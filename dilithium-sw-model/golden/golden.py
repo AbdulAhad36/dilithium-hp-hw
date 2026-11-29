@@ -266,6 +266,129 @@ def load_nist(args):
     return cases, skipped, sources
 
 
+def keygen_seed_patterns():
+    """KG-C02 inputs in the byte order supplied to the C model."""
+    return {
+        'zeros': bytes(32),
+        'ones': b'\xff' * 32,
+        'aa55': b'\xaa\x55' * 16,
+        '55aa': b'\x55\xaa' * 16,
+        'ascending': bytes(range(32)),
+        'descending': bytes(reversed(range(32))),
+        'uneven': bytes.fromhex('001780c94624f583b9720954edf16b2a3fd08e127ca155d6be63480fb87ad594'),
+    }
+
+
+def uvm_source_token(suite, inputs, expected):
+    sim = REPO / 'sim/dilithium'
+    sources = [
+        Path(__file__), HERE / 'bridge.c', REF / 'sign.c', *(REF / name for name in SOURCES),
+        *(sim / name for name in ('run_uvm.do', 'report_uvm_coverage.tcl', 'setup_cyclonev.tcl')),
+        *(REPO / 'quartus/dilithium' / name for name in ('dilithium_full.qsf', 'dilithium.sdc')),
+        *sorted(REF.glob('*.h')),
+        *sorted((REPO / 'src').rglob('*.sv')),
+        *sorted((REPO / 'tb_uvm/tb_uvm_dilithium').glob('*.sv')),
+    ]
+    result = hashlib.sha256()
+    for path in sources:
+        result.update(f'{path.relative_to(REPO).as_posix()} {digest(path)}\n'.encode('ascii'))
+    for part in (suite, inputs, expected):
+        result.update(part.encode('ascii'))
+    return result.hexdigest()
+
+
+def prepare_uvm(suite, out):
+    """Generate the selected KeyGen inputs and C reference keys."""
+    jobs, expected, builds = [], [], {}
+
+    # KG-P02 / KG-P09 / KG-C08 BEGIN: Use one C-reference key pair per level.
+    fixed_seed_tests = {
+        'same-seed-levels': ('KG-C05', 'one fixed seed at all three levels'),
+        'seed-input': ('KG-A01', 'seed input to SHAKE256'),
+        'seed-expansion': ('KG-A02', 'seed expansion output from SHAKE256'),
+        'invalid-command': ('KG-C09', 'invalid opcode, invalid level and a valid recovery'),
+        'key-switch': ('KG-P02', 'public-to-secret key switch'),
+        'completion-stall': ('KG-P09', 'completion held while a new command is offered'),
+        'command-latch': ('KG-C08', 'command pins changed after the start handshake'),
+        'ntt-terms': ('KG-A12', 'NTT multiply-add order and accumulation'),
+        'unused-inputs': ('KG-C10', 'activity on unused Sign and Verify inputs'),
+        'public-key-hash': ('KG-P07', 'hash the public-key bytes transferred by the DUT'),
+        'job-ids': ('KG-C06', 'six job IDs including internal wraparound'),
+    }
+    # KG-P02 / KG-P09 / KG-C08 END
+    if suite in fixed_seed_tests:
+        # KG-C05 BEGIN: Use one fixed seed for separate C runs at levels 2, 3 and 5.
+        test_id, description = fixed_seed_tests[suite]
+        seeds = {'same_seed': bytes.fromhex(
+            '6dc345710afa3492d78b52f3e109b65720cf914b8e367a0cf056a712db834ed9')}
+        # KG-C05 END
+    else:
+        test_id = 'KG-C02'
+        description = 'custom seed patterns'
+        seeds = keygen_seed_patterns()
+
+    # KG-C09 BEGIN: Exercise the two top-level errors before sending a valid job.
+    if suite == 'invalid-command':
+        for serial, (op, p, code, label) in enumerate((
+            (3, 0, 2, 'invalid_opcode'),
+            (0, 3, 1, 'invalid_level'),
+        )):
+            jobs.append((serial, op, p, serial, 0, 0, 0, 1, 0, '0' * 64,
+                         '0' * 64, '-', '-', '-'))
+            expected.append((serial, code, 0, 0, 0, '-', '-', '-', f'{test_id}_{label}'))
+    # KG-C09 END
+
+    levels = (2,) if suite == 'invalid-command' else LEVELS
+    # KG-C06: Spread six job IDs across all three levels in one run.
+    level_jobs = [(p, level, None) for p, level in enumerate(levels)]
+    if suite == 'job-ids':
+        level_values = tuple(LEVELS)
+        level_jobs = [(i % len(level_values), level_values[i % len(level_values)], job_id)
+                      for i, job_id in enumerate((0, 1, 0x7fff, 0x8000, 0xfffe, 0xffff))]
+    for p, level, job_id in level_jobs:
+        for pattern, seed in seeds.items():
+            serial = len(jobs)
+            label = f'{test_id}_{pattern}' if job_id is None else f'{test_id}_id_{job_id:04x}'
+            case = normalize(dict(id=label, operation='keygen', level=level, seed=seed.hex()))
+            keys = call_c(case, 'keygen', None, builds)
+            jobs.append((serial, 0, p, serial if job_id is None else job_id, 0, 0, 0, 0, 0, seed[::-1].hex(),
+                         '0' * 64, '-', '-', '-'))
+            row = (serial, 0, 0, 0, 0, keys['pk'], keys['sk'], '-', label)
+            # KG-A02 BEGIN: Independently compute rho, rhoprime and K in byte order.
+            if suite == 'seed-expansion':
+                dimensions = bytes(((4, 4), (6, 5), (8, 7))[p])
+                row += (hashlib.shake_256(seed + dimensions).hexdigest(128),)
+            # KG-A02 END
+            expected.append(row)
+
+    def rows(items):
+        return ''.join(' '.join(map(str, item)) + '\n' for item in items)
+
+    inputs, outputs = rows(jobs), rows(expected)
+    token = uvm_source_token(suite, inputs, outputs)
+    out.mkdir(parents=True, exist_ok=True)
+    header = f'{token} {len(jobs)}\n'
+    (out / 'uvm_inputs.txt').write_text(
+        header
+        + f'# {test_id} inputs: {description}. First line: source token, case count.\n'
+        + '# Op 0 is KeyGen. Level codes 0, 1, 2 select levels 2, 3, 5. Read seed bytes from the right.\n'
+        + '# case op level_code job_id context_bytes message_bytes signature_bytes stall_profile '
+        'reset_after_cycles seed randomness first_frame second_frame message\n'
+        + inputs,
+        encoding='ascii',
+    )
+    (out / 'uvm_expected.txt').write_text(
+        header
+        + f'# {test_id} expected outputs: C reference keys. First line: source token, case count.\n'
+        + '# Match input and expected rows by case. Read the public and secret keys from the left.\n'
+        + '# case done_code done_stage done_detail verify_accept public_key secret_key signature case_label'
+        + (' seed_expansion' if suite == 'seed-expansion' else '') + '\n'
+        + outputs,
+        encoding='ascii',
+    )
+    print(f'UVM_PREPARE_PASS:{len(jobs)} {suite} scenarios; token {token}')
+
+
 def skipped_group_summary(skipped):
     groups = {}
     for item in skipped or []:
@@ -407,6 +530,12 @@ def compare(actual_path, expected_path, report):
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     sub = p.add_subparsers(dest='command', required=True)
+    uvm = sub.add_parser('uvm', help='Generate inputs and C expectations for the UVM testbench')
+    uvm.add_argument('--suite', choices=('seed-patterns', 'same-seed-levels', 'seed-input',
+                                        'seed-expansion', 'invalid-command', 'key-switch',
+                                        'completion-stall', 'command-latch', 'ntt-terms',
+                                        'unused-inputs', 'public-key-hash', 'job-ids'), default='seed-patterns')
+    uvm.add_argument('--out', type=Path, required=True, help='Directory for UVM fixture files')
     n = sub.add_parser('nist', help='Run stored official NIST inputs against stored expected results')
     n.add_argument('--operation', choices=['all', *NIST_NAMES], default='all')
     n.add_argument('--level', choices=['all', '2', '3', '5'], default='all')
@@ -423,6 +552,8 @@ def main():
     cmp.add_argument('--expected', type=Path, required=True)
     cmp.add_argument('--report', type=Path, default=HERE / 'comparison.txt')
     args = p.parse_args()
+    if args.command == 'uvm':
+        return prepare_uvm(args.suite, args.out)
     if args.command == 'compare':
         return compare(args.actual, args.expected, args.report)
     if args.command == 'nist':

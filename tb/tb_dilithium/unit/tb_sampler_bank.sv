@@ -183,7 +183,7 @@ module tb_sampler_bank;
     end
     if(jobs!=n || retired!=n)$fatal(1,"Incomplete sampler job capture");
     $fdisplay(file_out,"F %0d",n);$fclose(file_in);$fclose(file_out);
-    $display("LIGHTHD_SAMPLER_BANK_CAPTURE_PASS:bank_mode%0d jobs%0d coefficients%0d regrouped%0d scalar_pin_cycles%0d;run independent Python comparison",
+    $display("DILITHIUM_SAMPLER_BANK_CAPTURE_PASS:bank_mode%0d jobs%0d coefficients%0d regrouped%0d scalar_pin_cycles%0d;run independent Python comparison",
       BANK_IO,jobs,coefficients,regrouped,legacy_pin_cycles);
     $finish;
   end

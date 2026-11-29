@@ -180,8 +180,8 @@ module tb_keygen;
     if(overlap_cycles==0 || max_ring>9)$fatal(1,"Compact schedule overlap/ring gate");
     if(PROTOCOL && (reset_count!=8 || invalid_count!=3 || completed!=20))$fatal(1,"Incomplete compact KeyGen protocol campaign");
     $fdisplay(output_file,"F %0d",completed);$fclose(output_file);$fclose(ledger_file);if(text_file)$fclose(text_file);
-    $display("LIGHTHD_KEYGEN_CAPTURE_PASS:%0d outcomes/%0d words/overlap_cycles%0d/peak_A_ring%0d/reset%0d/invalid%0d;independent NIST comparison required",completed,key_words,overlap_cycles,max_ring,reset_count,invalid_count);
-    $display("LIGHTHD_KEYGEN_SECRET_OVERLAP:cycles%0d",secret_overlap_cycles);
+    $display("DILITHIUM_KEYGEN_CAPTURE_PASS:%0d outcomes/%0d words/overlap_cycles%0d/peak_A_ring%0d/reset%0d/invalid%0d;independent NIST comparison required",completed,key_words,overlap_cycles,max_ring,reset_count,invalid_count);
+    $display("DILITHIUM_KEYGEN_SECRET_OVERLAP:cycles%0d",secret_overlap_cycles);
     $finish;
   end
   generate if(ID_PROOF_ONLY)begin:descriptor_proof

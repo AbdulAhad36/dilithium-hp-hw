@@ -275,7 +275,7 @@ module tb_memory;
     launch(1,15,0,900,64,0);retire(1);
     if(max_parallel!=8 || queued_conflicts==0 || stable_checks==0)$fatal(1,"Missing real port concurrency/stall/collision stimulus");
     for(int p=0;p<2;p++)for(int b=0;b<4;b++)if(physical_expected[p][b].size()!=0)$fatal(1,"Bank completed before physical requests drained");
-    $display("LIGHTHD_DIRECT_MEMORY_PASS:commands%0d writes%0d reads%0d accepted_requests%0d physical_requests%0d max_parallel%0d queued_conflicts%0d physical_collisions%0d stable_checks%0d;all3 maps/reset and both boundaries checked",
+    $display("DILITHIUM_DIRECT_MEMORY_PASS:commands%0d writes%0d reads%0d accepted_requests%0d physical_requests%0d max_parallel%0d queued_conflicts%0d physical_collisions%0d stable_checks%0d;all3 maps/reset and both boundaries checked",
       commands,writes,reads,requests,physical_requests,max_parallel,queued_conflicts,collisions,stable_checks);
     $finish;
   end

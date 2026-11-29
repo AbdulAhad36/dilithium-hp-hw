@@ -151,7 +151,7 @@ module tb_ntt_bank;
       mac=operation==4;op=mac?OP_PWM:ntt_op_e'(operation);run_case(c);
     end
     $fclose(input_file);$fclose(output_file);
-    $display("LIGHTHD_BANK_NTT_PASS:cases%0d coefficients%0d scalar_pin_cycles%0d load_beats%0d pwm_beats%0d resets%0d;start-to-done-valid edge intervals%0d/%0d/%0d/%0d,inclusive busy counts%0d/%0d/%0d/%0d;scalar preservation/fused MAC checked",
+    $display("DILITHIUM_BANK_NTT_PASS:cases%0d coefficients%0d scalar_pin_cycles%0d load_beats%0d pwm_beats%0d resets%0d;start-to-done-valid edge intervals%0d/%0d/%0d/%0d,inclusive busy counts%0d/%0d/%0d/%0d;scalar preservation/fused MAC checked",
       cases_checked,coefficients,scalar_pin_cycles,load_beats,pwm_beats,resets_checked,computed[0],computed[1],computed[2],computed[3],
       computed[0]+1,computed[1]+1,computed[2]+1,computed[3]+1);
     $finish;

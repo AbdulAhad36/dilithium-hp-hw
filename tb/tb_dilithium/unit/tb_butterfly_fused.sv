@@ -93,7 +93,7 @@ module tb_butterfly_fused;
     @(negedge clk);#1;valid=0;a=0;b=0;z=0;product=0;
     repeat(10)@(negedge clk);
     if(butterflies<240000 || reductions<240000 || wide_gs<10000 || resets!=31)$fatal(1,"Incomplete fused arithmetic campaign");
-    $display("LIGHTHD_FUSED_BF_PASS:butterflies%0d reductions%0d resets%0d GS47bitproducts%0d;independent integer math+C11 pin equivalence/II1/7cycles",butterflies,reductions,resets,wide_gs);
+    $display("DILITHIUM_FUSED_BF_PASS:butterflies%0d reductions%0d resets%0d GS47bitproducts%0d;independent integer math+C11 pin equivalence/II1/7cycles",butterflies,reductions,resets,wide_gs);
     $finish;
   end
   initial begin #10000000;$fatal(1,"Fused BF watchdog");end

@@ -192,7 +192,7 @@ module tb_process_ports;
    $fatal(1,"Phase port mismatch level%0d op%0d pack%0d flags%h banks%h compact%0d",level,op,pack,flags,banks,compact);
   checked++;rejected+=int'(dut.bad_command);
  end
- $display("LIGHTHD_PROCESS_PHASE_PORT_PASS:%0d actual production/C12 descriptor comparisons/%0d expected rejects;all bank,enable,operation,level,format and compact combinations",checked,rejected);
+ $display("DILITHIUM_PROCESS_PHASE_PORT_PASS:%0d actual production/C12 descriptor comparisons/%0d expected rejects;all bank,enable,operation,level,format and compact combinations",checked,rejected);
  $finish;
  end
 endmodule

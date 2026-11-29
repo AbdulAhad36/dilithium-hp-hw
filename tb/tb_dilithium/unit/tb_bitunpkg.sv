@@ -106,7 +106,7 @@ module tb_bitunpkg;
       run_case(op,3,0);run_case(op,0,1,0,1);run_case(op,0,2);
     end
     run_case(6,0,0);
-    $display("LIGHTHD_BITUNPKG_PASS:packets%0d coefficients%0d invalid%0d reset_recoveries%0d held_output_checks%0d;6 formats/all levels/each invalid eta field and framing",packets,coefficients,errors,resets,stalls);
+    $display("DILITHIUM_BITUNPKG_PASS:packets%0d coefficients%0d invalid%0d reset_recoveries%0d held_output_checks%0d;6 formats/all levels/each invalid eta field and framing",packets,coefficients,errors,resets,stalls);
     $finish;
   end
   initial begin #10000000;$fatal(1,"Unpacker global watchdog");end

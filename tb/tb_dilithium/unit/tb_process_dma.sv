@@ -351,8 +351,8 @@ module tb_process_dma;
     command_h_base_i=576;
     if(operand_refills==0 || operand_consecutive==0 || operand_held_checks==0 || operand_reset_payloads!=3)
       $fatal(1,"Missing registered-operand refill,II1,stall or occupied-reset scenario");
-    $display("LIGHTHD_PROCESS_OPERAND_STAGE_PASS:refills%0d consecutive_accepts%0d stalled_checks%0d occupied_resets%0d;II1 transfers and payload/tag stability checked",operand_refills,operand_consecutive,operand_held_checks,operand_reset_payloads);
-    $display("LIGHTHD_PROCESS_DMA_PASS:cases%0d coefficients%0d packed_words%0d negatives%0d reset_recoveries%0d;real bank reads/writes independent mathematical checks",cases_checked,coefficients,packed_words,negative_checks,reset_checks);
+    $display("DILITHIUM_PROCESS_OPERAND_STAGE_PASS:refills%0d consecutive_accepts%0d stalled_checks%0d occupied_resets%0d;II1 transfers and payload/tag stability checked",operand_refills,operand_consecutive,operand_held_checks,operand_reset_payloads);
+    $display("DILITHIUM_PROCESS_DMA_PASS:cases%0d coefficients%0d packed_words%0d negatives%0d reset_recoveries%0d;real bank reads/writes independent mathematical checks",cases_checked,coefficients,packed_words,negative_checks,reset_checks);
     $finish;
   end
   initial begin #10000000;$fatal(1,"Process DMA global watchdog");end

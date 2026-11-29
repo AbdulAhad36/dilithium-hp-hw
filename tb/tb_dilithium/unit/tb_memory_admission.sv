@@ -103,7 +103,7 @@ module tb_memory_admission;
     @(negedge clk);command_valid_i=0;done_ready_i=0;
     @(posedge clk);#1;if(request_valid_o!=7 || done_error_o!=0)$fatal(1,"Renewal did not validate captured descriptor");
     if(checked!=8448 || valid_cases==0 || invalid_cases==0 || admit_resets!=128)$fatal(1,"Incomplete admission campaign");
-    $display("LIGHTHD_MEMORY_ADMISSION_PASS:%0d commands/%0d valid/%0d invalid/%0d ADMIT resets;live-input mutation,consecutive-bank isolation and atomic renewal checked",checked,valid_cases,invalid_cases,admit_resets);
+    $display("DILITHIUM_MEMORY_ADMISSION_PASS:%0d commands/%0d valid/%0d invalid/%0d ADMIT resets;live-input mutation,consecutive-bank isolation and atomic renewal checked",checked,valid_cases,invalid_cases,admit_resets);
     $finish;
   end
 endmodule

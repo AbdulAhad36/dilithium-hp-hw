@@ -276,7 +276,7 @@ module tb_sign;
       done_ready_i=1;@(negedge clk);done_ready_i=0;completed++;
     end
     $fdisplay(output_file,"F %0d",completed);$fclose(input_file);$fclose(output_file);$fclose(ledger_file);$fclose(text_file);
-    $display("LIGHTHD_SIGN_CAPTURE_PASS:%0d signatures/%0d words/overlap%0d/peak_A_ring%0d;independent published-signature comparison required",completed,total_words,overlap,max_ring);
+    $display("DILITHIUM_SIGN_CAPTURE_PASS:%0d signatures/%0d words/overlap%0d/peak_A_ring%0d;independent published-signature comparison required",completed,total_words,overlap,max_ring);
     $finish;
   end
   initial begin #(64'd10000000000);$fatal(1,"Compact Sign global watchdog");end

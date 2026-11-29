@@ -71,7 +71,7 @@ module tb_memory_geometry;
       end
     end
     if(checked!=16842752)$fatal(1,"Incomplete exhaustive geometry gate");
-    $display("LIGHTHD_MEMORY_GEOMETRY_PASS:%0d exact C7 command-admission comparisons",checked);
+    $display("DILITHIUM_MEMORY_GEOMETRY_PASS:%0d exact C7 command-admission comparisons",checked);
     $finish;
   end
 endmodule

@@ -71,6 +71,7 @@ module tb_hint_shared;
  parameter bit CYCLE_REFERENCE=0;
  parameter bit PIPELINE_APPEND=0;
  parameter bit PREDECODE_HINT=0;
+ parameter bit PIPELINE_DECODE=0;
  parameter bit BURST=0;
  logic reference_output_ready;
  assign reference_output_ready=e_output_ready_i && (!PIPELINE_APPEND || !dut.append_valid_r);
@@ -111,7 +112,8 @@ module tb_hint_shared;
   end
   final $display("HINT_RETAINED_CYCLE_REFERENCE_PASS:%0d clocks/exact640bit indices,counts,read address,FSMs,total",compared_clocks);
  end endgenerate
- hint_codec #(.PIPELINE_APPEND(PIPELINE_APPEND),.PREDECODE_HINT(PREDECODE_HINT)) dut(.*);
+ hint_codec #(.PIPELINE_APPEND(PIPELINE_APPEND),.PREDECODE_HINT(PREDECODE_HINT),
+              .PIPELINE_DECODE(PIPELINE_DECODE)) dut(.*);
  hintpkg_c13_reference reference_0(.clk(clk),.rst(rst),
   .cancel_i(e_cancel_i),
   .command_valid_i(e_command_valid_i),

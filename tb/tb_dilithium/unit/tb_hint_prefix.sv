@@ -64,7 +64,7 @@ module tb_hint_prefix;
     if(dut.e_new_total!=new_total || dut.e_first_index!=first_index || dut.e_second_index!=second_index || dut.e_first_write!==fw || dut.e_second_write!==sw || dut.e_overflow!==(new_total>int'(omega_cfg)) || dut.e_first_word!==gold_first || dut.e_second_word!==gold_second)$fatal(1,"Independent hint append oracle mismatch");
     checks++;
    end
-  $display("LIGHTHD_HINT_PREFIX_PROOF_PASS:%0d combinations/all masks/all64words/all128totals/3limits/reject0and1;integer prefix oracle/C22 actual logic;field-only,no UVM credit",checks);
+  $display("DILITHIUM_HINT_PREFIX_PROOF_PASS:%0d combinations/all masks/all64words/all128totals/3limits/reject0and1;integer prefix oracle/C22 actual logic;field-only,no UVM credit",checks);
   $finish;
  end
 endmodule

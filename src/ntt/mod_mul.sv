@@ -25,11 +25,11 @@
 import ntt_pkg::*;
 
 module mod_mul (
-    input  logic                clk,
-    input  logic                rst,
-    input  logic [COEFF_W-1:0]  a_i,
-    input  logic [COEFF_W-1:0]  b_i,
-    output logic [COEFF_W-1:0]  r_o
+    input  logic               clk,
+    input  logic               rst,
+    input  logic [COEFF_W-1:0] a_i,
+    input  logic [COEFF_W-1:0] b_i,
+    output logic [COEFF_W-1:0] r_o
 );
 
   localparam int unsigned LAT = 5;
@@ -39,7 +39,7 @@ module mod_mul (
 
   always_ff @(posedge clk or posedge rst) begin
     if (rst) prod_s1 <= '0;
-    else     prod_s1 <= a_i * b_i;
+    else prod_s1 <= a_i * b_i;
   end
 
   // ---- q-specific fold:  x -> (hi<<13) - hi + lo  (mod q preserved) -------
@@ -49,17 +49,17 @@ module mod_mul (
     logic [22:0] hi, lo;
     logic [37:0] hs, lo_ext, neg_hi;
     logic [37:0] save_bits, majority;
-    hi = x[45:23];
-    lo = x[22:0];
-    hs = {2'b00, hi, 13'b0};            // hi << 13  (36-bit value in 38 bits)
-    lo_ext = 38'(lo);
-    neg_hi = ~{15'b0, hi};
+    hi        = x[45:23];
+    lo        = x[22:0];
+    hs        = {2'b00, hi, 13'b0};  // hi << 13  (36-bit value in 38 bits)
+    lo_ext    = 38'(lo);
+    neg_hi    = ~{15'b0, hi};
     // hs + lo - hi = hs + lo + ~hi + 1 (modulo 2^38).
     // Compress the three operands without propagating a carry. Inject the
     // subtraction's +1 into the otherwise-zero carry bit 0, then use ONE
     // carry-propagate adder. The exact nonnegative result fits 38 bits.
     save_bits = hs ^ lo_ext ^ neg_hi;
-    majority = (hs & lo_ext) | (hs & neg_hi) | (lo_ext & neg_hi);
+    majority  = (hs & lo_ext) | (hs & neg_hi) | (lo_ext & neg_hi);
     return save_bits + {majority[36:0], 1'b1};
   endfunction
 
@@ -71,17 +71,21 @@ module mod_mul (
   logic [35:0] s2_shift, s2_low, s2_neg, s2_save, s2_carry;
   logic [35:0] s2_save_q, s2_carry_q;
   always_comb begin
-    s2_shift = {prod_s1[45:23],13'b0};
-    s2_low = {13'b0,prod_s1[22:0]};
-    s2_neg = ~{13'b0,prod_s1[45:23]};
+    s2_shift = {prod_s1[45:23], 13'b0};
+    s2_low = {13'b0, prod_s1[22:0]};
+    s2_neg = ~{13'b0, prod_s1[45:23]};
     s2_save = s2_shift ^ s2_low ^ s2_neg;
-    s2_carry = ((s2_shift & s2_low) | (s2_shift & s2_neg) |
-                (s2_low & s2_neg)) << 1;
+    s2_carry = ((s2_shift & s2_low) | (s2_shift & s2_neg) | (s2_low & s2_neg)) << 1;
     s2_carry[0] = 1'b1;
   end
   always_ff @(posedge clk or posedge rst) begin
-    if (rst) begin s2_save_q <= '0; s2_carry_q <= '0; end
-    else begin s2_save_q <= s2_save; s2_carry_q <= s2_carry; end
+    if (rst) begin
+      s2_save_q  <= '0;
+      s2_carry_q <= '0;
+    end else begin
+      s2_save_q  <= s2_save;
+      s2_carry_q <= s2_carry;
+    end
   end
 
   // ---- Stage 3 : first-fold carry propagation --------------------------
@@ -89,7 +93,7 @@ module mod_mul (
   logic [35:0] t1_q;
   always_ff @(posedge clk or posedge rst) begin
     if (rst) t1_q <= '0;
-    else     t1_q <= s2_save_q + s2_carry_q;
+    else t1_q <= s2_save_q + s2_carry_q;
   end
 
   // ---- Stage 4 : fold 2 (36 bits -> at most 27 bits) -------------------
@@ -99,7 +103,7 @@ module mod_mul (
   always_comb s3_t2 = fold(46'(t1_q));
   always_ff @(posedge clk or posedge rst) begin
     if (rst) t2_q <= '0;
-    else     t2_q <= s3_t2[26:0];
+    else t2_q <= s3_t2[26:0];
   end
 
   // ---- Stage 5 : fold 3 + parallel canonical correction ---------------
@@ -115,23 +119,22 @@ module mod_mul (
   logic [23:0] s4_raw, s4_biased;
   logic [COEFF_W-1:0] canonical;
   always_comb begin
-    s4_low = {1'b0,t2_q[22:0]};
-    s4_high_shift = {7'b0,t2_q[26:23],13'b0};
-    s4_neg_high = ~{20'b0,t2_q[26:23]};
+    s4_low = {1'b0, t2_q[22:0]};
+    s4_high_shift = {7'b0, t2_q[26:23], 13'b0};
+    s4_neg_high = ~{20'b0, t2_q[26:23]};
     s4_save = s4_low ^ s4_high_shift ^ s4_neg_high;
     s4_carry = ((s4_low & s4_high_shift) | (s4_low & s4_neg_high) |
                 (s4_high_shift & s4_neg_high)) << 1;
-    s4_raw = s4_save + {s4_carry[23:1],1'b1};
+    s4_raw = s4_save + {s4_carry[23:1], 1'b1};
     s4_bias_save = s4_save ^ s4_carry ^ 24'd8191;
-    s4_bias_carry = ((s4_save & s4_carry) | (s4_save & 24'd8191) |
-                     (s4_carry & 24'd8191)) << 1;
-    s4_biased = s4_bias_save + {s4_bias_carry[23:1],1'b1};
+    s4_bias_carry = ((s4_save & s4_carry) | (s4_save & 24'd8191) | (s4_carry & 24'd8191)) << 1;
+    s4_biased = s4_bias_save + {s4_bias_carry[23:1], 1'b1};
     canonical = s4_biased[23] ? s4_biased[22:0] : s4_raw[22:0];
   end
 
   always_ff @(posedge clk or posedge rst) begin
     if (rst) r_o <= '0;
-    else     r_o <= canonical;
+    else r_o <= canonical;
   end
 
 endmodule : mod_mul

@@ -1,20 +1,83 @@
-  class dilithium_config extends uvm_object;
-    `uvm_object_utils(dilithium_config)
-    dilithium_transaction cases[$];string token,directory,prefix;
-    uvm_active_passive_enum is_active=UVM_ACTIVE;
-    function new(string name="dilithium_config");super.new(name);endfunction
-    function void load();
-      int f,n,rc;string t;dilithium_transaction c;
-      if(!$value$plusargs("DILITHIUM_DIR=%s",directory))directory=".";
-      if(!$value$plusargs("DILITHIUM_PREFIX=%s",prefix))prefix={directory,"/uvm"};
-      f=$fopen({directory,"/uvm_inputs.txt"},"r");
-      if(!f || $fscanf(f,"%s %d",token,n)!=2)`uvm_fatal("FIXTURE","Run Python uvm_prepare")
-      repeat(n)begin
-        c=dilithium_transaction::type_id::create($sformatf("case_%0d",cases.size()));rc=$fscanf(f,"%d %d %d %d %d %d %d %d %d %h %h %s %s %s",c.serial,c.op,c.p,c.id,c.ctx,c.mlen,c.siglen,c.profile,c.abort_cycles,c.seed,c.rnd,c.first,c.second,c.body);
-        if(rc!=14 || c.serial!=cases.size())`uvm_fatal("FIXTURE","Malformed input row")
-        cases.push_back(c);
+class dilithium_config extends uvm_object;
+  `uvm_object_utils(dilithium_config)
+  dilithium_transaction cases[$];
+  typedef struct {
+    string name, directory, prefix, token;
+    int first_case, count;
+  } suite_t;
+  suite_t suites[$];
+  uvm_active_passive_enum is_active = UVM_ACTIVE;
+  function new(string name = "dilithium_config");
+    super.new(name);
+  endfunction
+  function void load();
+    int count;
+    string basename;
+    suite_t suite;
+    if (!$value$plusargs("DILITHIUM_SUITE_COUNT=%d", count) || count < 1)
+      `uvm_fatal("FIXTURE", "Missing UVM suite list. Run sim/dilithium/run_uvm.do.")
+    if (!$value$plusargs("DILITHIUM_BASENAME=%s", basename)) basename = "uvm";
+    for (int i = 0; i < count; i++) begin
+      if (!$value$plusargs($sformatf("DILITHIUM_SUITE_%0d_NAME=%%s", i), suite.name) ||
+          !$value$plusargs($sformatf("DILITHIUM_SUITE_%0d_DIR=%%s", i), suite.directory))
+        `uvm_fatal("FIXTURE", $sformatf("Missing name or directory for suite %0d", i))
+      suite.prefix = {suite.directory, "/", basename};
+      suite.first_case = cases.size();
+      load_suite(suite);
+      suites.push_back(suite);
+    end
+  endfunction
+  // Skip blank space and full-line # comments before the next fixture record.
+  static function void skip_fixture_comments(int f);
+    int ch;
+    string comment_line;
+    do begin
+      ch = $fgetc(f);
+      if (ch == 35) begin // '#'
+        void'($fgets(comment_line, f));
+        ch = 10;
       end
-      if($fscanf(f,"%s",t)==1)`uvm_fatal("FIXTURE","Trailing input row")
-      $fclose(f);
-    endfunction
-  endclass
+    end while (ch inside {9, 10, 13, 32});
+    if (ch != -1) void'($ungetc(ch, f));
+  endfunction
+
+  function void load_suite(ref suite_t suite);
+    int f, n, rc;
+    string t;
+    dilithium_transaction c;
+    f = $fopen({suite.directory, "/uvm_inputs.txt"}, "r");
+    if (!f || $fscanf(f, "%s %d", suite.token, n) != 2 || n < 1)
+      `uvm_fatal("FIXTURE", "Missing or unreadable UVM inputs. Run sim/dilithium/run_uvm.do.")
+    suite.count = n;
+    repeat (n) begin
+      skip_fixture_comments(f);
+      c = dilithium_transaction::type_id::create($sformatf("case_%0d", cases.size()));
+      rc = $fscanf(
+          f,
+          "%d %d %d %d %d %d %d %d %d %h %h %s %s %s",
+          c.serial,
+          c.op,
+          c.p,
+          c.id,
+          c.ctx,
+          c.mlen,
+          c.siglen,
+          c.profile,
+          c.abort_cycles,
+          c.seed,
+          c.rnd,
+          c.first,
+          c.second,
+          c.body
+      );
+      if (rc != 14 || c.serial != cases.size() - suite.first_case)
+        `uvm_fatal("FIXTURE", "Malformed input row")
+      c.serial = cases.size();
+      c.plan_test = suite.name;
+      cases.push_back(c);
+    end
+    skip_fixture_comments(f);
+    if ($fscanf(f, "%s", t) == 1) `uvm_fatal("FIXTURE", "Trailing input row")
+    $fclose(f);
+  endfunction
+endclass

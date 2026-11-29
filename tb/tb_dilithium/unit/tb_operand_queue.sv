@@ -290,11 +290,11 @@ module tb_operand_queue #(parameter bit PIPELINE_OPERANDS=0,parameter bit PIPELI
     end
     if(operand_refills==0 || operand_consecutive==0 || operand_held_checks==0 || operand_reset_payloads!=3)
       $fatal(1,"Missing operand witness refill%0d consecutive%0d held%0d resets%0d",operand_refills,operand_consecutive,operand_held_checks,operand_reset_payloads);
-    $display("LIGHTHD_PROCESS_OPERAND_STAGE_PASS:refills%0d consecutive_accepts%0d stalled_checks%0d occupied_resets%0d;II1 transfers and payload/tag stability checked",operand_refills,operand_consecutive,operand_held_checks,operand_reset_payloads);
-    $display("LIGHTHD_PROCESS_DMA_PASS:cases%0d coefficients%0d packed_words%0d negatives%0d reset_recoveries%0d;real bank reads/writes independent mathematical checks",cases_checked,coefficients,packed_words,negative_checks,reset_checks);
+    $display("DILITHIUM_PROCESS_OPERAND_STAGE_PASS:refills%0d consecutive_accepts%0d stalled_checks%0d occupied_resets%0d;II1 transfers and payload/tag stability checked",operand_refills,operand_consecutive,operand_held_checks,operand_reset_payloads);
+    $display("DILITHIUM_PROCESS_DMA_PASS:cases%0d coefficients%0d packed_words%0d negatives%0d reset_recoveries%0d;real bank reads/writes independent mathematical checks",cases_checked,coefficients,packed_words,negative_checks,reset_checks);
     if(queue_peak!=2 || queue_full==0 || queue_renewals==0 || queue_reset_occupied!=3 || reset_read_phases!=3)
       $fatal(1,"Operand queue pressure/reset witness missing");
-    $display("LIGHTHD_OPERAND_QUEUE_MODEL_PASS:%0d pushes/%0d pops/%0d full clocks/%0d renewals/%0d occupied reset observations/phases%b;actual RAM and Process",queue_pushes,queue_pops,queue_full,queue_renewals,queue_reset_occupied,reset_read_phases);
+    $display("DILITHIUM_OPERAND_QUEUE_MODEL_PASS:%0d pushes/%0d pops/%0d full clocks/%0d renewals/%0d occupied reset observations/phases%b;actual RAM and Process",queue_pushes,queue_pops,queue_full,queue_renewals,queue_reset_occupied,reset_read_phases);
     $finish;
   end
   initial begin #10000000;$fatal(1,"Process DMA global watchdog");end

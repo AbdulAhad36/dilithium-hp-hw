@@ -63,7 +63,7 @@ module tb_area_arithmetic;
     end
     release keygen.k_r;release keygen.l_r;release keygen.level_r;
     if(checked!=41943040)$fatal(1,"Incomplete exhaustive encoding campaign");
-    $display("LIGHTHD_AREA_ARITHMETIC_PASS:%0d field encodings/16 compact nibbles/64 row strides/1024 actual parameter-count lengths",checked);
+    $display("DILITHIUM_AREA_ARITHMETIC_PASS:%0d field encodings/16 compact nibbles/64 row strides/1024 actual parameter-count lengths",checked);
     $finish;
   end
 endmodule

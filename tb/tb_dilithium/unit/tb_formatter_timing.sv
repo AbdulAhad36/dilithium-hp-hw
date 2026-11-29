@@ -28,7 +28,9 @@ module tb_formatter_timing #(parameter bit STABLE_PREFIX_INPUTS=0,parameter bit 
   assign request_ready_i=!rst && !hold_request && cycles%7>=2;
   assign input_ready_i=!rst && !hold_input && cycles%11>=4;
   sign_hash_message #(.STABLE_PREFIX_INPUTS(STABLE_PREFIX_INPUTS)) dut(.*);
-  sign_hash_message_timing_reference #(.STABLE_PREFIX_INPUTS(STABLE_PREFIX_INPUTS)) old(
+  // The historical reference implements external message formatting only.
+  generate if (!INTERNAL_MESSAGE) begin : external_reference
+   sign_hash_message_timing_reference #(.STABLE_PREFIX_INPUTS(STABLE_PREFIX_INPUTS)) old(
     .clk(clk),.rst(rst),.command_valid_i(command_valid_i),.command_ready_o(old_command_ready),.busy_o(old_busy),
     .command_op_i(command_op_i),.command_param_i(command_param_i),.command_id_i(command_id_i),
     .command_message_len_i(command_message_len_i),.command_nonce_i(command_nonce_i),.command_context_len_i(command_context_len_i),
@@ -42,6 +44,7 @@ module tb_formatter_timing #(parameter bit STABLE_PREFIX_INPUTS=0,parameter bit 
     .input_valid_o(old_input_valid),.input_ready_i(input_ready_i),.input_data_o(old_data),
     .input_bytes_o(old_bytes),.input_index_o(old_index),.input_last_o(old_input_last),
     .done_valid_o(old_done_valid),.done_ready_i(done_ready_i),.done_code_o(old_code),.done_id_o(old_done_id));
+  end endgenerate
   function automatic logic [7:0] body_byte(input int index);
     return 8'((jobs*13+index*7)^165);
   endfunction

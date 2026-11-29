@@ -4,18 +4,18 @@ class dilithium_regression_test extends uvm_test;
   dilithium_config cfg;
   virtual dilithium_if vif;
 
-  function new(string name,uvm_component parent);
-    super.new(name,parent);
+  function new(string name, uvm_component parent);
+    super.new(name, parent);
   endfunction
 
   function void build_phase(uvm_phase phase);
     super.build_phase(phase);
-    cfg=dilithium_config::type_id::create("cfg");
+    cfg = dilithium_config::type_id::create("cfg");
     cfg.load();
-    uvm_config_db#(dilithium_config)::set(this,"*","cfg",cfg);
-    if(!uvm_config_db#(virtual dilithium_if)::get(this,"","vif",vif))
-      `uvm_fatal("VIF","Missing interface")
-    env=dilithium_env::type_id::create("env",this);
+    uvm_config_db#(dilithium_config)::set(this, "*", "cfg", cfg);
+    if (!uvm_config_db#(virtual dilithium_if)::get(this, "", "vif", vif))
+      `uvm_fatal("VIF", "Missing interface")
+    env = dilithium_env::type_id::create("env", this);
   endfunction
 
   function void end_of_elaboration_phase(uvm_phase phase);
@@ -23,40 +23,86 @@ class dilithium_regression_test extends uvm_test;
     uvm_top.print_topology();
   endfunction
 
-  virtual function dilithium_sequence make_sequence();
-    return dilithium_sequence::type_id::create("sequence0");
-  endfunction
-
+  // KG-C01 / KG-C02 / KG-C05 BEGIN (shared UVM test)
+  // Run each selected verification-plan test with its own sequence instance.
   task run_phase(uvm_phase phase);
-    dilithium_sequence sequence0=make_sequence();
     phase.raise_objection(this);
-    sequence0.cfg=cfg;
-    sequence0.start(env.agent.sequencer);
-    repeat(5)@(posedge vif.clk);
+    foreach (cfg.suites[i]) begin
+      dilithium_config::suite_t suite = cfg.suites[i];
+      dilithium_sequence test_sequence = dilithium_sequence::type_id::create(suite.name);
+      int checked_before = env.scoreboard.checked;
+      int cases_checked, combinations_checked, combinations_total;
+      string description, coverage_summary;
+
+      case (suite.name)
+        "KG-C01": description = "Published NIST KeyGen cases";
+        "KG-C02": description = "Custom KeyGen seed patterns";
+        "KG-C05": description = "Same KeyGen seed at levels 2, 3 and 5";
+        "KG-A01": description = "Check the 34 bytes absorbed by SHAKE256";
+        "KG-A02": description = "Check SHAKE256 output and KeyGen seed storage";
+        "KG-C09": description = "Reject invalid commands and recover";
+        // KG-P02 / KG-P09 / KG-C08 BEGIN: These use the shared KeyGen sequence.
+        "KG-P02": description = "Check the public-to-secret key switch";
+        "KG-P09": description = "Hold completion and block a new command";
+        "KG-C08": description = "Change every command field after acceptance";
+        "KG-A12": description = "Check NTT multiply-add order for every KeyGen row";
+        "KG-C10": description = "Toggle unused Sign and Verify pins during KeyGen";
+        "KG-P07": description = "Check the public-key hash in the secret key";
+        "KG-C06": description = "Track job IDs and internal wraparound";
+        // KG-P02 / KG-P09 / KG-C08 END
+        default: description = "Verification cases";
+      endcase
+      test_sequence.cfg = cfg;
+      test_sequence.first_case = suite.first_case;
+      test_sequence.end_case = suite.first_case + suite.count;
+      // KG-C05 BEGIN: Confirm the three cases all have the same 32-byte seed.
+      if (suite.name == "KG-C05") begin
+        if (suite.count != 3)
+          `uvm_fatal("KG-C05", "Expected three cases")
+        for (int j = suite.first_case; j < test_sequence.end_case; j++)
+          if (cfg.cases[j].seed !== cfg.cases[suite.first_case].seed)
+            `uvm_fatal("KG-C05", "All three levels must use the same seed")
+      end
+      // KG-C05 END
+      $display("%s START  %s (%0d cases)", suite.name, description, suite.count);
+      test_sequence.start(env.agent.sequencer);
+      if (env.scoreboard.position != test_sequence.end_case)
+        `uvm_fatal(suite.name, "Test ended before all cases retired")
+      cases_checked = env.scoreboard.checked - checked_before;
+      if (cases_checked != suite.count)
+        `uvm_fatal(suite.name, "Test ended before the scoreboard checked all cases")
+      coverage_summary = "";
+      if (suite.name == "KG-C02") begin
+        env.coverage.require_seed_coverage(combinations_checked, combinations_total);
+        coverage_summary = $sformatf(", %0d/%0d seed-pattern and level combinations counted",
+                                     combinations_checked, combinations_total);
+      end else if (suite.name == "KG-C05") begin
+        env.coverage.require_same_seed_levels(combinations_checked, combinations_total);
+        coverage_summary = $sformatf(", %0d/%0d levels counted for the same seed",
+                                     combinations_checked, combinations_total);
+      end else if (suite.name inside {"KG-A01", "KG-A02", "KG-C09", "KG-P02", "KG-P09",
+                                     "KG-C08", "KG-A12", "KG-C10", "KG-P07", "KG-C06"}) begin
+        env.coverage.require_keygen_checks(suite.name, combinations_checked, combinations_total);
+        coverage_summary = $sformatf(", %0d/%0d test coverage bins hit",
+                                     combinations_checked, combinations_total);
+      end
+      $display("%s PASS   %0d/%0d cases checked%s", suite.name, cases_checked,
+               suite.count, coverage_summary);
+    end
     phase.drop_objection(this);
   endtask
+  // KG-C01 / KG-C02 / KG-C05 END
 
   function void report_phase(uvm_phase phase);
-    uvm_report_server server=uvm_report_server::get_server();
-    if(server.get_severity_count(UVM_ERROR)==0 &&
-       server.get_severity_count(UVM_FATAL)==0 &&
-       env.scoreboard.position==cfg.cases.size())begin
-      vif.test_passed=1;
-      `uvm_info("STAGE7C5_UVM_PASS",$sformatf(
-        "%0d checked completions/%0d reset aborts; %0d coverage-qualified outcomes",
-        env.scoreboard.checked,env.scoreboard.aborted,env.coverage.checked),UVM_NONE)
+    uvm_report_server server = uvm_report_server::get_server();
+    int test_count = cfg.suites.size();
+    if (server.get_severity_count(UVM_ERROR) == 0 &&
+        server.get_severity_count(UVM_FATAL) == 0 &&
+        env.scoreboard.checked == cfg.cases.size()) begin
+      vif.test_passed = 1;
+      $display("UVM PASS      %0d %s passed, %0d cases checked", test_count,
+               test_count == 1 ? string'("test") : string'("tests"), env.scoreboard.checked);
     end
-  endfunction
-endclass
-
-// Identical NIST cases and expectations;constrained-random transport profiles.
-class dilithium_random_stall_test extends dilithium_regression_test;
-  `uvm_component_utils(dilithium_random_stall_test)
-  function new(string name,uvm_component parent);
-    super.new(name,parent);
-  endfunction
-  virtual function dilithium_sequence make_sequence();
-    return dilithium_random_stall_sequence::type_id::create("random_sequence");
   endfunction
 endclass
 

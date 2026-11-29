@@ -151,10 +151,10 @@ module tb_process;
         for(int i=0;i<4;i++)a[i]=23'(base+i<8380417?base+i:8380416);
         send(PROC_DECOMPOSE,level,0,a,0);
       end
-      drain();$display("LIGHTHD_DECOMPOSE_CANONICAL_DOMAIN_PASS:level%0d all8380417 inputs",level);
+      drain();$display("DILITHIUM_DECOMPOSE_CANONICAL_DOMAIN_PASS:level%0d all8380417 inputs",level);
     end
     if(stalls==0 || errors_checked==0)$fatal(1,"Missing Process stalls/invalid inputs");
-    $display("LIGHTHD_PROCESS_PASS:accepted%0d checked%0d invalid_words%0d stalled_checks%0d decomposed_coefficients%0d exhaustive%0d;interval-division oracle/reset checked",
+    $display("DILITHIUM_PROCESS_PASS:accepted%0d checked%0d invalid_words%0d stalled_checks%0d decomposed_coefficients%0d exhaustive%0d;interval-division oracle/reset checked",
       accepted,checked,errors_checked,stalls,decomp_coefficients,EXHAUSTIVE);
     $finish;
   end

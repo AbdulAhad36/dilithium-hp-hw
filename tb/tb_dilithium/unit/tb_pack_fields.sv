@@ -99,7 +99,7 @@ module tb_pack_fields #(parameter bit EXHAUSTIVE=0,CAPACITY_ONLY=0);
           capacity_checks++;
         end
     end
-    $display("LIGHTHD_PACK_CAPACITY_PROOF_PASS:%0d reset/end/ready/width/occupancy combinations",capacity_checks);
+    $display("DILITHIUM_PACK_CAPACITY_PROOF_PASS:%0d reset/end/ready/width/occupancy combinations",capacity_checks);
     release dut.state;release old.state;release dut.count_r;release old.count_r;
     release dut.ended_r;release old.ended_r;rst=1;output_ready_i=0;
     if(CAPACITY_ONLY)$finish;
@@ -117,9 +117,9 @@ module tb_pack_fields #(parameter bit EXHAUSTIVE=0,CAPACITY_ONLY=0);
           boundary==7?8376322:boundary==8?8380417:8388607;
         value=(value+delta)&8388607;input_data_i='0;input_data_i[lane]=23'(value);check();isolated++;
       end
-      $display("LIGHTHD_PACK_FIELDS_PROGRESS:op%0d level%0d vectors%0d",op,level,vectors);
+      $display("DILITHIUM_PACK_FIELDS_PROGRESS:op%0d level%0d vectors%0d",op,level,vectors);
     end
-    $display("LIGHTHD_PACK_FIELD_PROOF_PASS:exhaustive%0d/%0d vectors/%0d lane checks/%0d valid-lane encodings/%0d isolated-boundary vectors;field-only,no transport/UVM credit",EXHAUSTIVE,vectors,lanes,accepted_lanes,isolated);
+    $display("DILITHIUM_PACK_FIELD_PROOF_PASS:exhaustive%0d/%0d vectors/%0d lane checks/%0d valid-lane encodings/%0d isolated-boundary vectors;field-only,no transport/UVM credit",EXHAUSTIVE,vectors,lanes,accepted_lanes,isolated);
     $finish;
   end
 endmodule

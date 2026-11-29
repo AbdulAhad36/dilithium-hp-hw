@@ -10,7 +10,7 @@ It does not establish an integrated Dilithium operating clock or board timing.
 
 Read actual placed ALMs from **[A] ALMs used in final placement** in the Fitter
 report, and worst-corner Fmax/setup/hold/TNS in TimeQuest. Fresh relocation
-results are recorded in `docs/dilithium_docs/SPECIFICATION.md`.
+results are recorded in `docs/dilithium_docs/design/SPECIFICATION.md`.
 
 The simulation project is `sim/keccak/`; current generated netlists must be
 exported to `simulation_postsynth/` and `simulation_postfit/` before its netlist

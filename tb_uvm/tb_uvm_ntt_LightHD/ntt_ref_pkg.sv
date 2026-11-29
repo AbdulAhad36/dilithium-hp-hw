@@ -28,7 +28,7 @@ package ntt_ref_pkg;
 
   // A coefficient in [0, q-1] and a degree-256 polynomial.
   typedef logic [COEFF_W-1:0] coeff_t;
-  typedef coeff_t             poly_t [N];
+  typedef coeff_t poly_t[N];
 
   // --------------------------------------------------------------------------
   // Modular arithmetic mod q = 8380417
@@ -45,15 +45,15 @@ package ntt_ref_pkg;
 
   function automatic coeff_t mulm(input coeff_t x, input coeff_t y);
     longint unsigned p;
-    p = longint'(x) * longint'(y);     // <= (2^23)^2, fits in 64 bits
+    p = longint'(x) * longint'(y);  // <= (2^23)^2, fits in 64 bits
     return coeff_t'(p % Q);
   endfunction
 
   // x ^ e  mod q  (square-and-multiply)
   function automatic coeff_t powm(input coeff_t x, input int unsigned e);
-    coeff_t       r;
-    coeff_t       b;
-    int unsigned  ee;
+    coeff_t      r;
+    coeff_t      b;
+    int unsigned ee;
     r  = coeff_t'(1);
     b  = x;
     ee = e;
@@ -91,19 +91,19 @@ package ntt_ref_pkg;
   //         t = zeta * a[j+len];  a[j+len] = a[j]-t;  a[j] = a[j]+t
   // --------------------------------------------------------------------------
   function automatic poly_t ntt_fwd(input poly_t a);
-    poly_t        r;
-    int unsigned  k;
-    coeff_t       z, t;
+    poly_t       r;
+    int unsigned k;
+    coeff_t z, t;
     r = a;
     k = 0;
-    for (int len = N/2; len >= 1; len = len >> 1) begin
-      for (int start = 0; start < N; start = start + 2*len) begin
+    for (int len = N / 2; len >= 1; len = len >> 1) begin
+      for (int start = 0; start < N; start = start + 2 * len) begin
         k = k + 1;
         z = tw(k);
         for (int j = start; j < start + len; j++) begin
-          t          = mulm(z, r[j+len]);
-          r[j+len]   = subm(r[j], t);
-          r[j]       = addm(r[j], t);
+          t        = mulm(z, r[j+len]);
+          r[j+len] = subm(r[j], t);
+          r[j]     = addm(r[j], t);
         end
       end
     end
@@ -122,24 +122,23 @@ package ntt_ref_pkg;
   //   for j: a[j] = a[j] * N_INV
   // --------------------------------------------------------------------------
   function automatic poly_t ntt_inv(input poly_t a);
-    poly_t        r;
-    int unsigned  k;
-    coeff_t       z, t;
+    poly_t       r;
+    int unsigned k;
+    coeff_t z, t;
     r = a;
     k = N;
     for (int len = 1; len < N; len = len << 1) begin
-      for (int start = 0; start < N; start = start + 2*len) begin
+      for (int start = 0; start < N; start = start + 2 * len) begin
         k = k - 1;
-        z = subm(coeff_t'(0), tw(k));            // -zetas[k]  mod q
+        z = subm(coeff_t'(0), tw(k));  // -zetas[k]  mod q
         for (int j = start; j < start + len; j++) begin
-          t          = r[j];
-          r[j]       = addm(t, r[j+len]);
-          r[j+len]   = mulm(z, subm(t, r[j+len]));
+          t        = r[j];
+          r[j]     = addm(t, r[j+len]);
+          r[j+len] = mulm(z, subm(t, r[j+len]));
         end
       end
     end
-    for (int j = 0; j < N; j++)
-      r[j] = mulm(r[j], coeff_t'(N_INV));        // 1/N scaling
+    for (int j = 0; j < N; j++) r[j] = mulm(r[j], coeff_t'(N_INV));  // 1/N scaling
     return r;
   endfunction
 
@@ -163,12 +162,12 @@ package ntt_ref_pkg;
     int     idx;
     for (int i = 0; i < N; i++) r[i] = coeff_t'(0);
     for (int i = 0; i < N; i++)
-      for (int j = 0; j < N; j++) begin
-        p   = mulm(a[i], b[j]);
-        idx = i + j;
-        if (idx < N) r[idx]     = addm(r[idx],     p);
-        else         r[idx-N]   = subm(r[idx-N],   p);   // x^256 = -1
-      end
+    for (int j = 0; j < N; j++) begin
+      p   = mulm(a[i], b[j]);
+      idx = i + j;
+      if (idx < N) r[idx] = addm(r[idx], p);
+      else r[idx-N] = subm(r[idx-N], p);  // x^256 = -1
+    end
     return r;
   endfunction
 
@@ -182,8 +181,7 @@ package ntt_ref_pkg;
   // --------------------------------------------------------------------------
   // Element-wise equality of two polynomials.
   function automatic bit poly_eq(input poly_t x, input poly_t y);
-    for (int i = 0; i < N; i++)
-      if (x[i] !== y[i]) return 1'b0;
+    for (int i = 0; i < N; i++) if (x[i] !== y[i]) return 1'b0;
     return 1'b1;
   endfunction
 

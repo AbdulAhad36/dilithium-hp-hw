@@ -185,7 +185,7 @@ module tb_process_payload;
         for(int i=0;i<4;i++)a[i]=23'(base+i<8380417?base+i:8380416);
         send(PROC_DECOMPOSE,level,0,a,0);send(PROC_USEHINT,level,0,a,0);send(PROC_USEHINT,level,0,a,{4{23'd1}});
       end
-      drain();$display("LIGHTHD_DECOMPOSE_CANONICAL_DOMAIN_PASS:level%0d all8380417 inputs/UseHint0/UseHint1",level);
+      drain();$display("DILITHIUM_DECOMPOSE_CANONICAL_DOMAIN_PASS:level%0d all8380417 inputs/UseHint0/UseHint1",level);
     end
     if(stalls==0 || errors_checked==0)$fatal(1,"Missing Process stalls/invalid inputs");
     $display("PAYLOAD_REUSE_PROBE_PIPELINE_EQUIVALENCE_PASS:accepted%0d checked%0d invalid_words%0d stalled_checks%0d decomposed_coefficients%0d exhaustive%0d;interval-division oracle/reset checked",

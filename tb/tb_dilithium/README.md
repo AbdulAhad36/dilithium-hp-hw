@@ -5,7 +5,7 @@ This directory contains the independent file-capture and focused block checks.
 
 | Location | Contents |
 |---|---|
-| `tb_main.sv` | Complete RTL NIST input/output capture used by `sim/dilithium/run.do` |
+| `tb_main.sv` | Standalone `NIST_full` capture selected by `DILITHIUM_RUN nist` in `run_uvm.do` |
 | `tb_keygen.sv` | Standalone KeyGen capture |
 | `tb_sign.sv` | Standalone Sign capture |
 | `tb_sign_protocol.sv` | Sign framing/reset/error capture |

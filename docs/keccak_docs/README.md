@@ -18,8 +18,8 @@ On the `integration` branch the current standalone paths are:
 Use [the current standalone simulation instructions](../../sim/keccak/README.md)
 and [Quartus instructions](../../quartus/keccak/README.md) for actual commands.
 Fresh relocation results and all subsequent integration milestones belong in
-[the universal Dilithium specification](../dilithium_docs/SPECIFICATION.md) and
-[roadmap](../dilithium_docs/DILITHIUM_PLAN.md).
+[the universal Dilithium specification](../dilithium_docs/design/SPECIFICATION.md) and
+[roadmap](../dilithium_docs/design/DILITHIUM_PLAN.md).
 
 Historical standalone resource/timing/coverage figures are not full-design
 Dilithium metrics. Existing SHAKE NIST checks do not validate complete ML-DSA.

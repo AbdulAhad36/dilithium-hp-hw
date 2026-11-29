@@ -276,8 +276,8 @@ module tb_ntt_dma #(parameter bit TIMING_PIPELINE=0,parameter bit REGISTER_RETIR
     $fclose(input_file);$fclose(output_file);
     if(overlap_cycles==0 || side_words!=n*64)$fatal(1,"Missing actual NTT/concurrent-client overlap");
     if(split_renewals!=48 || reserved_split_checks<48)$fatal(1,"Missing deliberate split-port renewals");
-    $display("LIGHTHD_NTT_SPLIT_RENEWAL_PASS:%0d deliberate split A/B renewals/%0d reserved-port checks",split_renewals,reserved_split_checks);
-    $display("LIGHTHD_NTT_DMA_CAPTURE_PASS:commands%0d input_words%0d engine_written%0d readback_words%0d concurrent_writes%0d overlap_cycles%0d;independent Python compare required",commands,words_written,engine_words,words_read,side_words,overlap_cycles);
+    $display("DILITHIUM_NTT_SPLIT_RENEWAL_PASS:%0d deliberate split A/B renewals/%0d reserved-port checks",split_renewals,reserved_split_checks);
+    $display("DILITHIUM_NTT_DMA_CAPTURE_PASS:commands%0d input_words%0d engine_written%0d readback_words%0d concurrent_writes%0d overlap_cycles%0d;independent Python compare required",commands,words_written,engine_words,words_read,side_words,overlap_cycles);
     $finish;
   end
   initial begin #10000000;$fatal(1,"NTT DMA global watchdog");end

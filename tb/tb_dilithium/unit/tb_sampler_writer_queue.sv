@@ -257,7 +257,7 @@ module tb_sampler_writer_queue;
     reset_dut();profile=0;full_batch(3);
     if(longest<128 || reset_cases!=4 || rejections!=8 || batches!=17 || total_writes!=2178 || reset_prefix_writes!=2 || total_completions!=34 || renewals==0 || full_cycles==0)
       $fatal(1,"Missing queue rate/reset/fault witness batches%0d writes%0d longest%0d",batches,total_writes,longest);
-    $display("LIGHTHD_WRITER_QUEUE_STRESS_PASS:%0dbatches/%0dwrites/%0dcompletions/%0doccupied-reset recoveries/%0drejects/%0dreset-prefix writes;longest%0d/full%0d/renew%0d/held%0d",batches,total_writes,total_completions,reset_cases,rejections,reset_prefix_writes,longest,full_cycles,renewals,held_checks);
+    $display("DILITHIUM_WRITER_QUEUE_STRESS_PASS:%0dbatches/%0dwrites/%0dcompletions/%0doccupied-reset recoveries/%0drejects/%0dreset-prefix writes;longest%0d/full%0d/renew%0d/held%0d",batches,total_writes,total_completions,reset_cases,rejections,reset_prefix_writes,longest,full_cycles,renewals,held_checks);
     $finish;
   end
   initial begin #10000000;$fatal(1,"Writer queue unit watchdog");end

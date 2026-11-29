@@ -122,7 +122,7 @@ module tb_bank_pipe;
   input_valid_i=0;response_ready=3;watchdog=0;
   while(expected_a.size() || expected_b.size())begin @(negedge clk);if(watchdog++>1000)$fatal(1,"Failed to drain after backpressure release");end
   if(full_clocks==0 || renewals==0 || bypass==0 || reset_pending!=12 || resets!=3 || reset_read_phases!=3 || reads<1000 || age_checks==0)$fatal(1,"Missing request-pipeline pressure scenario");
-  $display("LIGHTHD_BANK_PIPE_PASS:%0d accepted/%0d issued/%0d replies/%0d reads/%0d writes/%0d age checks/%0d full clocks/%0d renewals/%0d independent bypasses/%0d resets/%0d discarded pending/reset phases%0d;real RAM/acceptance-ordered model/dual-port II1",accepted,issued,replies,reads,writes,age_checks,full_clocks,renewals,bypass,resets,reset_pending,reset_read_phases);
+  $display("DILITHIUM_BANK_PIPE_PASS:%0d accepted/%0d issued/%0d replies/%0d reads/%0d writes/%0d age checks/%0d full clocks/%0d renewals/%0d independent bypasses/%0d resets/%0d discarded pending/reset phases%0d;real RAM/acceptance-ordered model/dual-port II1",accepted,issued,replies,reads,writes,age_checks,full_clocks,renewals,bypass,resets,reset_pending,reset_read_phases);
   $finish;
  end
  initial begin #1000000;$fatal(1,"Bank-pipe watchdog");end

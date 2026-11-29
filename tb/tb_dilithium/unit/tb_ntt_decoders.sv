@@ -50,7 +50,7 @@ module tb_ntt_decoders;
         end
       end
     end
-    $display("LIGHTHD_NTT_DECODER_PASS:%0d selections/all4 operations/256ticks/24 data patterns",checked);
+    $display("DILITHIUM_NTT_DECODER_PASS:%0d selections/all4 operations/256ticks/24 data patterns",checked);
     $finish;
   end
 endmodule

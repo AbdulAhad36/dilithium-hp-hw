@@ -152,7 +152,7 @@ module tb_sign_protocol;
     for(int phase=0;phase<12;phase++)begin run_case(phase%3,phase,-1,-1);run_case(phase%3,-1,-1,-1);end
     if(completed!=69 || aborted!=12 || errors!=24 || valids!=33 || busy_probes!=33)$fatal(1,"Incomplete Sign protocol coverage");
     $fdisplay(output_file,"F %0d %0d %0d %0d",completed,aborted,errors,valids);$fclose(output_file);
-    $display("LIGHTHD_SIGN_PROTOCOL_CAPTURE_PASS:69 commands/12 resets/24 errors/33 same-ID recoveries;independent comparison required");$finish;
+    $display("DILITHIUM_SIGN_PROTOCOL_CAPTURE_PASS:69 commands/12 resets/24 errors/33 same-ID recoveries;independent comparison required");$finish;
   end
   initial begin #(64'd10000000000);$fatal(1,"Sign protocol global watchdog");end
 endmodule

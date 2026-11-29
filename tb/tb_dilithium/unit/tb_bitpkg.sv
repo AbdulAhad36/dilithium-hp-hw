@@ -150,7 +150,7 @@ module tb_bitpkg #(parameter bit PIPELINE_FORMAT=0);
     end
     finish();
     if(stalls==0)$fatal(1,"No packed output stalls checked");
-    $display("LIGHTHD_X4_BITPKG_PASS:packets%0d coefficients%0d checked_words%0d stalled_checks%0d;all5formats/all3levels/invalidlanes/framing/reset checked",
+    $display("DILITHIUM_X4_BITPKG_PASS:packets%0d coefficients%0d checked_words%0d stalled_checks%0d;all5formats/all3levels/invalidlanes/framing/reset checked",
       packets,coefficients,words,stalls);
     $finish;
   end

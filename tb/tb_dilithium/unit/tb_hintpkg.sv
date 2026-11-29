@@ -89,7 +89,7 @@ module tb_hintpkg;
     end
     run_case(3,0);
     if(stalls==0 || rejections!=6 || reset_checks!=3 || cancels!=3)$fatal(1,"Missing hint boundary/reset/cancel/stall cases");
-    $display("LIGHTHD_HINTPKG_PASS:packets%0d algorithmic_reject%0d format_errors%0d cancels%0d resets%0d held_output_checks%0d;exact FIPS suffix order/counts/padding checked",packets,rejections,errors,cancels,reset_checks,stalls);
+    $display("DILITHIUM_HINTPKG_PASS:packets%0d algorithmic_reject%0d format_errors%0d cancels%0d resets%0d held_output_checks%0d;exact FIPS suffix order/counts/padding checked",packets,rejections,errors,cancels,reset_checks,stalls);
     $finish;
   end
   initial begin #10000000;$fatal(1,"Hint packer global watchdog");end

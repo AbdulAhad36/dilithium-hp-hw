@@ -150,7 +150,7 @@ module tb_load_decode #(parameter bit PIPELINE_FRAME=0);
       run_case(op,3,0);run_case(op,0,1,0,1);run_case(op,0,2);
     end
     run_case(6,0,0);
-    $display("LIGHTHD_SHARED_LOAD_DECODE_PASS:packets%0d coefficients%0d RAMwords%0d invalid%0d resets%0d zero_fill%0d;correct-prefix and bounded cleanup verified",packets,coefficients,ram_words,errors,resets,zero_fill_coefficients);
+    $display("DILITHIUM_SHARED_LOAD_DECODE_PASS:packets%0d coefficients%0d RAMwords%0d invalid%0d resets%0d zero_fill%0d;correct-prefix and bounded cleanup verified",packets,coefficients,ram_words,errors,resets,zero_fill_coefficients);
     $finish;
   end
   initial begin #20000000;$fatal(1,"Shared decode global watchdog");end

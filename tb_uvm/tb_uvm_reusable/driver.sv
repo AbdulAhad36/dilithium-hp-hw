@@ -3,7 +3,7 @@
 // available and drive it out into the DUT interface.
 class driver extends uvm_driver #(Item);
   `uvm_component_utils(driver)
-  function new(string name = "driver", uvm_component parent=null);
+  function new(string name = "driver", uvm_component parent = null);
     super.new(name, parent);
   endfunction
 
@@ -28,6 +28,6 @@ class driver extends uvm_driver #(Item);
 
   virtual task drive_item(Item m_item);
     @(vif.cb);
-      vif.cb.in <= m_item.in;
+    vif.cb.in <= m_item.in;
   endtask
 endclass

@@ -63,7 +63,7 @@ module tb_verify;
       done_ready_i=1;@(negedge clk);done_ready_i=0;completed++;
     end
     $fdisplay(output_file,"F %0d",completed);$fclose(input_file);$fclose(output_file);
-    $display("LIGHTHD_VERIFY_CAPTURE_PASS:%0d completions/overlap%0d/peak_A_ring%0d;independent official-verdict and equation-digest comparison required",completed,overlap,max_ring);$finish;
+    $display("DILITHIUM_VERIFY_CAPTURE_PASS:%0d completions/overlap%0d/peak_A_ring%0d;independent official-verdict and equation-digest comparison required",completed,overlap,max_ring);$finish;
   end
   initial begin #1000000000;$fatal(1,"Verify global watchdog");end
 endmodule

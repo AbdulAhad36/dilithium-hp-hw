@@ -26,26 +26,26 @@
 import ntt_pkg::*;
 
 module ntt_engine (
-    input  logic                 clk,
-    input  logic                 rst,
+    input logic clk,
+    input logic rst,
 
     // ---- operation request ------------------------------------------------
-    input  logic                  start_i,
-    input  ntt_op_e                op_i,
-    output logic                   busy_o,
-    output logic                   done_o,
+    input  logic    start_i,
+    input  ntt_op_e op_i,
+    output logic    busy_o,
+    output logic    done_o,
 
     // ---- coefficient sink (input polynomial[ies]) -------------------------
-    input  logic [COEFF_W-1:0]     s_tdata,
-    input  logic                   s_tvalid,
-    input  logic                   s_tlast,    // accepted but not required
-    output logic                   s_tready,
+    input  logic [COEFF_W-1:0] s_tdata,
+    input  logic               s_tvalid,
+    input  logic               s_tlast,   // accepted but not required
+    output logic               s_tready,
 
     // ---- coefficient source (output polynomial) ---------------------------
-    output logic [COEFF_W-1:0]     m_tdata,
-    output logic                   m_tvalid,
-    output logic                   m_tlast,
-    input  logic                   m_tready
+    output logic [COEFF_W-1:0] m_tdata,
+    output logic               m_tvalid,
+    output logic               m_tlast,
+    input  logic               m_tready
 );
 
   // ---- core control / memory wires ----------------------------------------
@@ -54,27 +54,27 @@ module ntt_engine (
   logic                  core_done;
   logic                  core_wr_en;
   logic                  core_wr_b_sel;
-  logic [LOGN-1:0]       core_wr_addr;
-  logic [COEFF_W-1:0]    core_wr_data;
+  logic    [   LOGN-1:0] core_wr_addr;
+  logic    [COEFF_W-1:0] core_wr_data;
   logic                  core_rd_en;
-  logic [LOGN-1:0]       core_rd_addr;
-  logic [COEFF_W-1:0]    core_rd_data;
-  ntt_op_e               op_r;            // operation latched at start
+  logic    [   LOGN-1:0] core_rd_addr;
+  logic    [COEFF_W-1:0] core_rd_data;
+  ntt_op_e               op_r;  // operation latched at start
 
   ntt_core u_core (
-      .clk        (clk),
-      .rst        (rst),
-      .start_i    (core_start),
-      .op_i       (op_r),
-      .busy_o     (core_busy),
-      .done_o     (core_done),
-      .wr_en_i    (core_wr_en),
-      .wr_b_sel_i (core_wr_b_sel),
-      .wr_addr_i  (core_wr_addr),
-      .wr_data_i  (core_wr_data),
-      .rd_en_i    (core_rd_en),
-      .rd_addr_i  (core_rd_addr),
-      .rd_data_o  (core_rd_data)
+      .clk       (clk),
+      .rst       (rst),
+      .start_i   (core_start),
+      .op_i      (op_r),
+      .busy_o    (core_busy),
+      .done_o    (core_done),
+      .wr_en_i   (core_wr_en),
+      .wr_b_sel_i(core_wr_b_sel),
+      .wr_addr_i (core_wr_addr),
+      .wr_data_i (core_wr_data),
+      .rd_en_i   (core_rd_en),
+      .rd_addr_i (core_rd_addr),
+      .rd_data_o (core_rd_data)
   );
 
   // ==========================================================================
@@ -83,12 +83,19 @@ module ntt_engine (
   //   PWM      : IDLE -> RX_A (256) -> RX_B (256) -> RUN_START -> ... -> DONE
   // ==========================================================================
   typedef enum logic [3:0] {
-    E_IDLE, E_RX_A, E_RX_B, E_RUN_START, E_RUN_WAIT, E_TX_RD, E_TX_VALID, E_DONE
+    E_IDLE,
+    E_RX_A,
+    E_RX_B,
+    E_RUN_START,
+    E_RUN_WAIT,
+    E_TX_RD,
+    E_TX_VALID,
+    E_DONE
   } estate_e;
 
-  estate_e        state;
-  logic [LOGN:0]  rx_idx;          // 0..256 sink beat counter
-  logic [LOGN:0]  tx_idx;          // 0..256 source beat counter
+  estate_e          state;
+  logic    [LOGN:0] rx_idx;  // 0..256 sink beat counter
+  logic    [LOGN:0] tx_idx;  // 0..256 source beat counter
 
   // --------------------------------------------------------------------------
   // Combinational outputs
@@ -109,34 +116,33 @@ module ntt_engine (
     // coefficient throughout TX_VALID, including stalls/final beat; this
     // removes ready/terminal-count gating from the address carry/mux path.
     // The existing read enable still suppresses stalled and final prefetches.
-    core_rd_addr  = (state == E_TX_VALID) ? LOGN'(tx_idx + 1'b1)
-                                        : tx_idx[LOGN-1:0];
+    core_rd_addr  = (state == E_TX_VALID) ? LOGN'(tx_idx + 1'b1) : tx_idx[LOGN-1:0];
 
     unique case (state)
       E_RX_A: begin
         s_tready      = 1'b1;
         core_wr_en    = s_tvalid;
-        core_wr_b_sel = 1'b0;          // operand A
+        core_wr_b_sel = 1'b0;  // operand A
       end
       E_RX_B: begin
         s_tready      = 1'b1;
         core_wr_en    = s_tvalid;
-        core_wr_b_sel = 1'b1;          // operand B (PWM)
+        core_wr_b_sel = 1'b1;  // operand B (PWM)
       end
       E_RUN_START: core_start = 1'b1;
       E_TX_RD:     core_rd_en = 1'b1;
       E_TX_VALID: begin
         m_tvalid = 1'b1;
-        m_tlast  = (tx_idx == N-1);
+        m_tlast  = (tx_idx == N - 1);
         // Prefetch only when the current beat is accepted. The synchronous
         // read port then supplies the next coefficient on the next clock;
         // a stalled beat holds its data and address.
-        if (m_tready && tx_idx != N-1) begin
-          core_rd_en   = 1'b1;
+        if (m_tready && tx_idx != N - 1) begin
+          core_rd_en = 1'b1;
 
         end
       end
-      default: ;
+      default:     ;
     endcase
   end
 
@@ -168,7 +174,7 @@ module ntt_engine (
         // ---- load 256 coefficients of operand A ---------------------------
         E_RX_A: begin
           if (s_tvalid) begin
-            if (rx_idx == N-1) begin
+            if (rx_idx == N - 1) begin
               rx_idx <= '0;
               state  <= (op_r == OP_PWM) ? E_RX_B : E_RUN_START;
             end else begin
@@ -180,8 +186,8 @@ module ntt_engine (
         // ---- (PWM only) load 256 coefficients of operand B ---------------
         E_RX_B: begin
           if (s_tvalid) begin
-            if (rx_idx == N-1) state  <= E_RUN_START;
-            else               rx_idx <= rx_idx + 1'b1;
+            if (rx_idx == N - 1) state <= E_RUN_START;
+            else rx_idx <= rx_idx + 1'b1;
           end
         end
 
@@ -198,7 +204,7 @@ module ntt_engine (
         E_TX_RD: state <= E_TX_VALID;
         E_TX_VALID: begin
           if (m_tready) begin
-            if (tx_idx == N-1) state  <= E_DONE;
+            if (tx_idx == N - 1) state <= E_DONE;
             else begin
               tx_idx <= tx_idx + 1'b1;
               state  <= E_TX_VALID;

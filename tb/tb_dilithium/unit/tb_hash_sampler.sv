@@ -170,7 +170,7 @@ module tb_hash_sampler;
     raw_hash(0,0);raw_hash(1,33);raw_hash(2,136);
     if(jobs!=104 || statuses!=96 || invalids!=8 || aborts!=8)$fatal(1,"Incomplete chain campaign");
     $fclose(input_file);$fclose(output_file);
-    $display("LIGHTHD_HASH_SAMPLER_CAPTURE_PASS:104 commands/88 complete polynomials/8 rejected/8 reset aborts/%0d physical words/3 shared raw hashes;independent Python compare required",words);
+    $display("DILITHIUM_HASH_SAMPLER_CAPTURE_PASS:104 commands/88 complete polynomials/8 rejected/8 reset aborts/%0d physical words/3 shared raw hashes;independent Python compare required",words);
     $finish;
   end
   initial begin #20000000;$fatal(1,"Hash sampler global watchdog");end

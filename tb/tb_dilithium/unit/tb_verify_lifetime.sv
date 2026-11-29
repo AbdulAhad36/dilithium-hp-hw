@@ -8,7 +8,7 @@ module tb_verify_lifetime;
   logic [2:0] reference_code,reference_stage,reference_detail;
   request_t reference_service;
   int cycles=0,completed=0;
-  `define REF mainbench.dut.core.verify_controller
+  `define REF mainbench.dut.verify_controller
   verify_c17_reference reference_dut(
     .clk(`REF.clk),
     .rst(`REF.rst),
@@ -51,7 +51,7 @@ module tb_verify_lifetime;
   end
   final begin
     if(completed!=3 || cycles<1000)$error("Incomplete Verify lifetime probe:%0d",completed);
-    else $display("LIGHTHD_VERIFY_DIGEST_LIFETIME_PASS:%0d cycles/%0d complete digests/pins and complete service requests exact",cycles,completed);
+    else $display("DILITHIUM_VERIFY_DIGEST_LIFETIME_PASS:%0d cycles/%0d complete digests/pins and complete service requests exact",cycles,completed);
   end
   `undef REF
 endmodule

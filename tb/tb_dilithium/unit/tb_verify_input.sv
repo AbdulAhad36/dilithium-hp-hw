@@ -202,7 +202,7 @@ module tb_verify_input #(parameter bit FRAMING_ONLY=0,CYCLE_REFERENCE=0);
     if(completed!=n || resets!=9)$fatal(1,"Incomplete Verify input campaign");
     if(CYCLE_REFERENCE)$display("VERIFY_INPUT_CYCLE_EQUIVALENCE_PASS:%0d commands;all control pins,service requests and raw contexts exact",completed);
     $fdisplay(output_file,"F %0d",completed);$fclose(input_file);$fclose(output_file);
-    $display("LIGHTHD_VERIFY_INPUT_CAPTURE_PASS:%0d commands/%0d physical bank words/9 resets;independent raw-input comparison required",completed,reads);$finish;
+    $display("DILITHIUM_VERIFY_INPUT_CAPTURE_PASS:%0d commands/%0d physical bank words/9 resets;independent raw-input comparison required",completed,reads);$finish;
   end
   initial begin #100000000;$fatal(1,"Verify input global watchdog");end
 endmodule

@@ -97,7 +97,7 @@ module tb_sign_input;
       total_cases++;
     end
     $fdisplay(output_file,"F %0d",total_cases);$fclose(input_file);$fclose(output_file);
-    $display("LIGHTHD_SIGN_INPUT_CAPTURE_PASS:commands%0d reset%0d;actual fixed-bank SK fields;independent published-SK unpack comparison required",total_cases,reset_cases);
+    $display("DILITHIUM_SIGN_INPUT_CAPTURE_PASS:commands%0d reset%0d;actual fixed-bank SK fields;independent published-SK unpack comparison required",total_cases,reset_cases);
     $finish;
   end
   initial begin #100000000;$fatal(1,"SK parser global watchdog");end

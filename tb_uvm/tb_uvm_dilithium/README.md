@@ -3,7 +3,7 @@
 Compile through the launcher: component files are included by the package,
 not compiled individually.
 
-The DUT is the production `dilithium_fpga` top. Levels 2/3/5 select final
+The DUT is the production `dilithium` top. Levels 2/3/5 select final
 ML-DSA-44/65/87. The default test is `dilithium_regression_test`.
 
 | File | Responsibility |
@@ -16,7 +16,7 @@ ML-DSA-44/65/87. The default test is `dilithium_regression_test`.
 | `dilithium_sequence.sv` | Sends the input cases through sequence items |
 | `dilithium_driver.sv` | Drives command/data streams, stalls and reset scenarios |
 | `dilithium_monitor.sv` | Independently observes accepted transfers and checks protocol stability |
-| `dilithium_scoreboard.sv` | Loads separate expected results; checks bytes, frames, ownership, status and retirement |
+| `dilithium_scoreboard.sv` | Checks output bytes, framing, ownership, status and retirement, and saves KeyGen output words |
 | `dilithium_coverage.sv` | Samples checked outcomes, tails and reset recovery through an analysis export |
 | `dilithium_agent.sv` | Active/passive agent; creates driver and sequencer only in active mode |
 | `dilithium_env.sv` | Connects monitor -> scoreboard -> coverage |
@@ -29,56 +29,40 @@ sequence -> sequencer -> driver -> DUT pins
                                     |
                                  monitor
                                     |
-                                 scoreboard <- separate NIST expected file
-                                    |
-                          checked-result analysis port
+                                 scoreboard <- expected output file
                                     |
                                  coverage
 ```
 
 The driver never reads expected keys/signatures. The monitor never trusts
-sequence intent as proof that the DUT accepted a transfer. Coverage is released
-only after the scoreboard validates complete output and physical retirement.
-An aborted reset case does not receive normal completion credit. This retains
-the existing 33 scenarios and raw coverage definitions; percentages are measured,
-not forced toward a target.
+sequence intent as proof that the DUT accepted a transfer. Coverage samples
+after the scoreboard validates the output bytes, framing and physical
+retirement.
+An aborted reset case does not receive normal completion credit. The active
+The supported verification-plan tests and individual run commands are listed
+in the [simulation README](../../sim/dilithium/README.md).
 
-From the repository root, prepare after verification source changes:
+From the repository root, run in PowerShell:
 
 ```powershell
-python sim/dilithium/dilithium_vectors.py uvm_prepare
+cd .\sim\dilithium\
+vsim -do run_uvm.do
 ```
 
-Then run in the Questa Transcript:
+The default launch loads the testbench once and runs the selected
+verification-plan tests as named sequences. The launcher prepares inputs and expected outputs for
+each selected suite,
+then opens coverage in the GUI and prints functional and code coverage in the
+Transcript. Use `vsim -do "set DILITHIUM_FAST 0; do run_uvm.do"` to enable
+waveforms.
+To check that a bad output is detected, run
+`vsim -do "set DILITHIUM_INJECT_BAD_KEY 1; do run_uvm.do"` from the same folder.
+The scoreboard reports the mismatch during simulation, before the case earns
+coverage credit.
 
-```tcl
-do sim/dilithium/run_uvm.do
-```
-
-The launcher opens waves and coverage in the GUI and prints functional and code
-coverage in the Transcript.
-To check that a bad output is detected, set `DILITHIUM_INJECT_BAD_KEY` to 1 before
-running the same launcher. That negative test is expected to fail at byte zero;
-it must produce no checked-outcome coverage. Unset the variable afterward.
-
-Standalone file capture for manual NIST comparison remains in
-`tb/tb_dilithium/tb_main.sv` and `sim/dilithium/run.do`. It is separate from the
-main UVM environment. Focused block tests, support fixtures and independent
-reference models are organized under `tb/tb_dilithium/`.
-
-For constrained-random input/output/completion pressure on the same NIST data:
-
-```tcl
-set DILITHIUM_UVM_TEST dilithium_random_stall_test
-do sim/dilithium/run_uvm.do
-```
-
-The random sequence copies each input transaction and randomizes only its
-bounded stall profile. Message/key/randomness bytes remain those of the official
-case, so the expected outputs remain independent published answers. The launcher
-uses a fixed simulator seed for reproducibility. Unset `DILITHIUM_UVM_TEST` to
-return to the default regression.
-
+The standalone `NIST_full` test uses `tb/tb_dilithium/tb_main.sv` behind
+the same launcher. See the [full NIST PowerShell command](../../sim/dilithium/README.md#full-nist-test).
+Focused block tests and reference models are under `tb/tb_dilithium/`.
 
 Current-source coverage requires a fresh run. Internal-message stimulus/coverage
 needs extension; saved database percentages are not current API signoff.

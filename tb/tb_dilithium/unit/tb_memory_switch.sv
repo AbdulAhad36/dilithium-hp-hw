@@ -211,7 +211,7 @@ module tb_memory_switch #(parameter bit ONEHOT_OWNERS=0);
     if(eligibility_seen!=='1 || owner_seen!=='1 || pending_seen!=='1)
       $fatal(1,"Missing switch scenarios:eligible%h owners%h pending%h",eligibility_seen,owner_seen,pending_seen);
     for(int c=0;c<3;c++)if(commands[c]==0)$fatal(1,"Client never admitted");
-    $display("LIGHTHD_MEMORY_DIRECT_DATA_PASS:%0d control-state/valid-payload/direct-wire checks/%0d resets/all eligibility sets,owners,deferred lanes;admissions%0d/%0d/%0d",checks,resets,commands[0],commands[1],commands[2]);
+    $display("DILITHIUM_MEMORY_DIRECT_DATA_PASS:%0d control-state/valid-payload/direct-wire checks/%0d resets/all eligibility sets,owners,deferred lanes;admissions%0d/%0d/%0d",checks,resets,commands[0],commands[1],commands[2]);
     $finish;
   end
 endmodule

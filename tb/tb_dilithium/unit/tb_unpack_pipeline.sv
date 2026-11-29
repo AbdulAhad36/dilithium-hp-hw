@@ -125,9 +125,9 @@ module tb_unpack_pipeline;
       ready_mode=profile;
       for(int n=0;n<288;n++)run_case(n%6,(n/6)%3,10+n);
     end
-    $display("LIGHTHD_BITUNPKG_RING_PASS:packets%0d coefficients%0d invalid%0d reset_recoveries%0d held_output_checks%0d;6 formats/all levels/each invalid eta field and framing",packets,coefficients,errors,resets,stalls);
+    $display("DILITHIUM_BITUNPKG_RING_PASS:packets%0d coefficients%0d invalid%0d reset_recoveries%0d held_output_checks%0d;6 formats/all levels/each invalid eta field and framing",packets,coefficients,errors,resets,stalls);
     if(captures==0 || occupied_resets!=6 || held_windows==0)$fatal(1,"Missing pipeline/reset pressure");
-    $display("LIGHTHD_UNPACK_PIPELINE_PASS:%0d packets/%0d coefficients/%0d invalid/%0d resets/%0d occupied resets/%0d held outputs/%0d captures/%0d held windows;independent serial-bit/integer oracle",packets,coefficients,errors,resets,occupied_resets,stalls,captures,held_windows);
+    $display("DILITHIUM_UNPACK_PIPELINE_PASS:%0d packets/%0d coefficients/%0d invalid/%0d resets/%0d occupied resets/%0d held outputs/%0d captures/%0d held windows;independent serial-bit/integer oracle",packets,coefficients,errors,resets,occupied_resets,stalls,captures,held_windows);
     $finish;
   end
   initial begin #10000000;$fatal(1,"Unpacker global watchdog");end

@@ -2,13 +2,13 @@
 // driver, monitor and sequencer
 class agent extends uvm_agent;
   `uvm_component_utils(agent)
-  function new(string name="agent", uvm_component parent=null);
+  function new(string name = "agent", uvm_component parent = null);
     super.new(name, parent);
   endfunction
 
-  driver 		d0; 		// Driver handle
-  monitor 		m0; 		// Monitor handle
-  uvm_sequencer #(Item)	s0; 		// Sequencer Handle
+  driver d0;  // Driver handle
+  monitor m0;  // Monitor handle
+  uvm_sequencer #(Item) s0;  // Sequencer Handle
 
   virtual function void build_phase(uvm_phase phase);
     super.build_phase(phase);

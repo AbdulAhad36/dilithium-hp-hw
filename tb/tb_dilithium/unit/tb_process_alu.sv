@@ -166,7 +166,7 @@ module tb_process_alu;
       end
       send(PROC_ADD,0,0,a,b);
     end
-    drain();$display("LIGHTHD_PROCESS_ALU_SUM_DOMAIN_PASS:all16760833 canonical reachable sums");
+    drain();$display("DILITHIUM_PROCESS_ALU_SUM_DOMAIN_PASS:all16760833 canonical reachable sums");
     for(int diff=-8380416;diff<=8380416;diff+=4)begin
       for(int i=0;i<4;i++)begin
         int d;d=diff+i<=8380416?diff+i:8380416;
@@ -174,21 +174,21 @@ module tb_process_alu;
       end
       send(PROC_SUB,0,0,a,b);
     end
-    drain();$display("LIGHTHD_PROCESS_ALU_DIFF_DOMAIN_PASS:all16760833 canonical reachable differences");
+    drain();$display("DILITHIUM_PROCESS_ALU_DIFF_DOMAIN_PASS:all16760833 canonical reachable differences");
     for(int base=0;base<8388608;base+=4)begin
       for(int i=0;i<4;i++)a[i]=23'(base+i);
       send(PROC_P2R,0,0,a,0);
     end
-    drain();$display("LIGHTHD_PROCESS_ALU_P2R_DOMAIN_PASS:all8388608 coefficient encodings");
+    drain();$display("DILITHIUM_PROCESS_ALU_P2R_DOMAIN_PASS:all8388608 coefficient encodings");
     if(EXHAUSTIVE)for(int level=0;level<3;level++)begin
       for(int base=0;base<8380417;base+=4)begin
         for(int i=0;i<4;i++)a[i]=23'(base+i<8380417?base+i:8380416);
         send(PROC_DECOMPOSE,level,0,a,0);
       end
-      drain();$display("LIGHTHD_DECOMPOSE_CANONICAL_DOMAIN_PASS:level%0d all8380417 inputs",level);
+      drain();$display("DILITHIUM_DECOMPOSE_CANONICAL_DOMAIN_PASS:level%0d all8380417 inputs",level);
     end
     if(stalls==0 || errors_checked==0)$fatal(1,"Missing Process stalls/invalid inputs");
-    $display("LIGHTHD_PROCESS_ALU_PIPELINE_EQUIVALENCE_PASS:accepted%0d checked%0d invalid_words%0d stalled_checks%0d decomposed_coefficients%0d exhaustive%0d;interval-division oracle/reset checked",
+    $display("DILITHIUM_PROCESS_ALU_PIPELINE_EQUIVALENCE_PASS:accepted%0d checked%0d invalid_words%0d stalled_checks%0d decomposed_coefficients%0d exhaustive%0d;interval-division oracle/reset checked",
       accepted,checked,errors_checked,stalls,decomp_coefficients,EXHAUSTIVE);
     $finish;
   end

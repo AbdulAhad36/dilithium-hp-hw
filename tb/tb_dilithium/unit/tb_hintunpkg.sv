@@ -93,7 +93,7 @@ module tb_hintunpkg;
     end
     if(resets!=9 || completed!=n || stalls==0)$fatal(1,"Incomplete hint decoder campaign");
     $fdisplay(output_file,"F %0d",completed);$fclose(input_file);$fclose(output_file);
-    $display("LIGHTHD_HINT_CAPTURE_PASS:%0d commands/%0d x4 words/9 resets/%0d stalls;independent suffix comparison required",completed,words,stalls);$finish;
+    $display("DILITHIUM_HINT_CAPTURE_PASS:%0d commands/%0d x4 words/9 resets/%0d stalls;independent suffix comparison required",completed,words,stalls);$finish;
   end
   initial begin #100000000;$fatal(1,"Hint decoder global watchdog");end
 endmodule

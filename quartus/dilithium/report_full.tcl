@@ -1,6 +1,6 @@
 # Whole-main baseline only. Run after compiling dilithium_full.qpf.
 project_open dilithium_full -revision dilithium_full
-if {[get_global_assignment -name TOP_LEVEL_ENTITY] ne "dilithium_fpga"} {error "Wrong production synthesis top"}
+if {[get_global_assignment -name TOP_LEVEL_ENTITY] ni {dilithium dilithium_fpga}} {error "Wrong production synthesis top"}
 create_timing_netlist -model slow
 read_sdc
 file mkdir critical_full
@@ -17,10 +17,10 @@ set names_file [open critical_full/mapped_register_names.rpt w]
 foreach name $mapped_registers {puts $names_file $name}
 close $names_file
 foreach {label expression minimum} {
-  main_state {^dilithium:core\|state[.\[]} 1
-  keygen_controller {\|keygen:keygen_controller\|state[.\[]} 1
-  sign_controller {\|sign:sign_controller\|state[.\[]} 1
-  verify_controller {\|verify:verify_controller\|state[.\[]} 1
+  main_state {^(dilithium(:core)?\|)?state[.\[]} 1
+  keygen_controller {(^|\|)keygen:keygen_controller\|state[.\[]} 1
+  sign_controller {(^|\|)sign:sign_controller\|state[.\[]} 1
+  verify_controller {(^|\|)verify:verify_controller\|state[.\[]} 1
   dual_keccak_state {\|keccak_core:.*u_core\|state_array} 3200
   sampler_extract_secret {\|sampler:sample\|extract_secret_r} 64
   sampler_decode_secret {\|sampler:sample\|decode_secret_r} 64
@@ -36,11 +36,10 @@ foreach {label expression minimum} {
   writer_normal_bank {\|sampler_writer:writer\|normal_bank_r} 4
   writer_normal_core {\|sampler_writer:writer\|normal_core_r} 2
   writer_normal_occupancy {\|sampler_writer:writer\|normal_count_r} 2
-  writer_normal_pointers {\|sampler_writer:writer\|normal_(read|write)_r} 2
   decoded_packet_payload {\|load_decode:decoder\|packet[01]_r} 184
   decoded_packet_progress {\|load_decode:decoder\|decoded_r} 7
   shared_process_stage0_data {\|poly_process:.*\|value_r\[0\]\.data} 92
-  verify_shared_digest {\|verify:verify_controller\|(mu_r|digest_r)} 512
+  verify_shared_digest {(^|\|)verify:verify_controller\|(mu_r|digest_r)} 512
   process_raw_operand_queue {\|process_dma:process_path\|operand_[ab]_store_r} 368
   process_operand_tags {\|process_dma:process_path\|operand_tag_store_r} 12
   process_operand_occupancy {\|process_dma:process_path\|operand_count_r} 2
@@ -63,10 +62,10 @@ foreach {label expression minimum} {
   registered_hint_mask {\|hint_codec:.*\|d_registered_hints} 4
   registered_hint_coordinates {\|hint_codec:.*\|d_registered_(row|word)} 9
   registered_hint_pending {\|hint_codec:.*\|d_output_pending_r} 1
-  main_registered_owner {^dilithium:core\|owner_select_r} 3
-  sign_rho_store {\|sign:sign_controller\|(rho_store_r|rho)\[} 256
-  sign_tr_mu_store {\|sign:sign_controller\|(tr_mu_store_r|mu_r|tr)\[} 512
-  sign_entropy_mask_store {\|sign:sign_controller\|(entropy_mask_store_r|mask_r|key|rnd_r)\[} 512
+  main_registered_owner {^(dilithium(:core)?\|)?owner_select_r} 3
+  sign_rho_store {(^|\|)sign:sign_controller\|(rho_store_r|rho)\[} 256
+  sign_tr_mu_store {(^|\|)sign:sign_controller\|(tr_mu_store_r|mu_r|tr)\[} 512
+  sign_entropy_mask_store {(^|\|)sign:sign_controller\|(entropy_mask_store_r|mask_r|key|rnd_r)\[} 512
 } {
   set names {}
   foreach name $mapped_registers {

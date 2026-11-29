@@ -26,7 +26,7 @@ module tb_process_ranges;
           kind=2'(k);#1;check();norm_checks+=4;if(k==0)hint_checks+=8;
         end
       end
-      $display("LIGHTHD_PROCESS_RANGE_DOMAIN_PASS:level%0d all8388608 encodings/all4 norm kinds/zero and nonzero hint high",p);
+      $display("DILITHIUM_PROCESS_RANGE_DOMAIN_PASS:level%0d all8388608 encodings/all4 norm kinds/zero and nonzero hint high",p);
     end
     // Every high encoding at exact threshold/bad-value boundaries.
     for(int p=0;p<4;p++)for(int h=0;h<64;h++)for(int n=0;n<12;n++)begin
@@ -40,7 +40,7 @@ module tb_process_ranges;
       endcase
       #1;check();
     end
-    $display("LIGHTHD_PROCESS_RANGE_EXHAUSTIVE_PASS:norm%0d/hint%0d coefficient comparisons;all23-bit values including8191noncanonical encodings;all high values at boundaries",norm_checks,hint_checks);
+    $display("DILITHIUM_PROCESS_RANGE_EXHAUSTIVE_PASS:norm%0d/hint%0d coefficient comparisons;all23-bit values including8191noncanonical encodings;all high values at boundaries",norm_checks,hint_checks);
     $finish;
   end
 endmodule

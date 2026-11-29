@@ -132,10 +132,10 @@ module tb_unpack_counter;
       ready_mode=profile;
       for(int n=0;n<288;n++)run_case(n%6,(n/6)%3,10+n);
     end
-    $display("LIGHTHD_BITUNPKG_RING_PASS:packets%0d coefficients%0d invalid%0d reset_recoveries%0d held_output_checks%0d;6 formats/all levels/each invalid eta field and framing",packets,coefficients,errors,resets,stalls);
-    $display("LIGHTHD_UNPACK_COUNTER_CYCLE_PASS:%0d cycles/valid controls and qualified data/status;invalid-edge ready documented",cycle_checks);
+    $display("DILITHIUM_BITUNPKG_RING_PASS:packets%0d coefficients%0d invalid%0d reset_recoveries%0d held_output_checks%0d;6 formats/all levels/each invalid eta field and framing",packets,coefficients,errors,resets,stalls);
+    $display("DILITHIUM_UNPACK_COUNTER_CYCLE_PASS:%0d cycles/valid controls and qualified data/status;invalid-edge ready documented",cycle_checks);
     if(reject_ready_deltas!=0)$fatal(1,"Unexpected ready delta");
-    $display("LIGHTHD_UNPACK_READY_ISOLATION_PASS:%0d cycles/%0d invalid-edge ready changes;valid controls/payload/status exact",cycle_checks,reject_ready_deltas);
+    $display("DILITHIUM_UNPACK_READY_ISOLATION_PASS:%0d cycles/%0d invalid-edge ready changes;valid controls/payload/status exact",cycle_checks,reject_ready_deltas);
     $finish;
   end
   initial begin #10000000;$fatal(1,"Unpacker global watchdog");end

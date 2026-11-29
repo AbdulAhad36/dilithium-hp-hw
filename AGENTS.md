@@ -51,7 +51,7 @@ along with every
 qualified timing_screen profile(active,next,dev,work,probe,trial),sourcefreeze,
 QSF/SDC,map/fit/report/proof log,capture/UCDB and independent reference.
 Do not overwrite them as disposable scratch. Past-build summaries are in
-docs/dilithium_docs/PAST_BUILDS.md; exact pre-cleanup notes are in the verified
+docs/dilithium_docs/design/PAST_BUILDS.md; exact pre-cleanup notes are in the verified
 reference_build/evidence/documentation_history/before_current_names.zip.
 
 ## Active naming and documentation
@@ -83,7 +83,7 @@ allow isolated tests without disturbing the user's running Questa session.
 
 Python:C:/Python314/python.exe;Questa:C:/questasim64_2024.1/win64;
 Quartus:F:/altera/quartus/bin64. Do not use the other unlicensed Questa install.
-Production project:quartus/dilithium/dilithium_full.qpf;top dilithium_fpga.
+Production project:quartus/dilithium/dilithium_full.qpf;top dilithium.
 Capture launcher:sim/dilithium/run.do;UVM:sim/dilithium/run_uvm.do.
 Reference CLI:sim/dilithium/dilithium_vectors.py. Reuse existing timing_screen
 scratch and report tools. A --post_map screen can accidentally load a placed

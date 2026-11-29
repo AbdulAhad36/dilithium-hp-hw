@@ -133,11 +133,11 @@ module tb_sampler_writer #(parameter bit MIXED_ORDER=0,DIFFERENT_BANKS=0,STRESS_
     end
     if(jobs!=112 || statuses!=112)$fatal(1,"Incomplete sampler writer campaign");
     $fclose(input_file);$fclose(output_file);
-    $display("LIGHTHD_SAMPLER_WRITER_CAPTURE_PASS:112 full polynomials/%0d physical words;interleaved same-bank B-port writes;independent Python compare required",words);
+    $display("DILITHIUM_SAMPLER_WRITER_CAPTURE_PASS:112 full polynomials/%0d physical words;interleaved same-bank B-port writes;independent Python compare required",words);
     if(STRESS_QUEUE && (queue_peak!=2 || queue_held==0 || queue_renew==0))$fatal(1,"Normal queue stress missing");
-    $display("LIGHTHD_WRITER_NORMAL_QUEUE_PASS:depth%0d full_cycles%0d simultaneous_renewals%0d",queue_peak,queue_held,queue_renew);
+    $display("DILITHIUM_WRITER_NORMAL_QUEUE_PASS:depth%0d full_cycles%0d simultaneous_renewals%0d",queue_peak,queue_held,queue_renew);
     if(MIXED_ORDER && DIFFERENT_BANKS && dual_writes==0)$fatal(1,"No independent bank dual write");
-    $display("LIGHTHD_WRITER_MIXED_BANK_PASS:mixed%0d different%0d dual_write_cycles%0d",MIXED_ORDER,DIFFERENT_BANKS,dual_writes);
+    $display("DILITHIUM_WRITER_MIXED_BANK_PASS:mixed%0d different%0d dual_write_cycles%0d",MIXED_ORDER,DIFFERENT_BANKS,dual_writes);
     $finish;
   end
   initial begin #10000000;$fatal(1,"Sampler writer global watchdog");end

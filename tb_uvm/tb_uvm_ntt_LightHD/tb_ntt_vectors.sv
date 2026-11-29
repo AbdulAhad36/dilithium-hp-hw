@@ -3,7 +3,7 @@ module tb_ntt_vectors;
   import ntt_pkg::*;
 
   typedef logic [COEFF_W-1:0] coeff_t;
-  typedef coeff_t poly_t [N];
+  typedef coeff_t poly_t[N];
 
   logic clk = 1'b0;
   always #5 clk = ~clk;
@@ -17,18 +17,35 @@ module tb_ntt_vectors;
   int run_cycles, run_drain_cycles, scale_cycles, scale_drain_cycles;
   int pwm_cycles, pwm_drain_cycles, other_cycles;
   longint unsigned fifo_core_launch;
-  always @(posedge clk) if (!rst) begin
-    if (dut.core_start) fifo_core_launch = cycles;
-    if (dut.core_done) $display("NTT_VECTOR_CORE_LATENCY operation=%s cycles=%0d", dut.op_r.name(), cycles - fifo_core_launch);
-  end
+  always @(posedge clk)
+    if (!rst) begin
+      if (dut.core_start) fifo_core_launch = cycles;
+      if (dut.core_done)
+        $display(
+            "NTT_VECTOR_CORE_LATENCY operation=%s cycles=%0d",
+            dut.op_r.name(),
+            cycles - fifo_core_launch
+        );
+    end
+
   ntt_engine dut (
-    .clk(clk), .rst(rst), .start_i(start), .op_i(op), .busy_o(busy), .done_o(done),
-    .s_tdata(s_tdata), .s_tvalid(s_tvalid), .s_tlast(s_tlast), .s_tready(s_tready),
-    .m_tdata(m_tdata), .m_tvalid(m_tvalid), .m_tlast(m_tlast), .m_tready(m_tready)
+      .clk(clk),
+      .rst(rst),
+      .start_i(start),
+      .op_i(op),
+      .busy_o(busy),
+      .done_o(done),
+      .s_tdata(s_tdata),
+      .s_tvalid(s_tvalid),
+      .s_tlast(s_tlast),
+      .s_tready(s_tready),
+      .m_tdata(m_tdata),
+      .m_tvalid(m_tvalid),
+      .m_tlast(m_tlast),
+      .m_tready(m_tready)
   );
 
-  task automatic run_engine(input ntt_op_e operation, input poly_t source,
-                            output poly_t result);
+  task automatic run_engine(input ntt_op_e operation, input poly_t source, output poly_t result);
     longint unsigned launch_cycle;
     @(negedge clk);
     while (busy) @(negedge clk);
@@ -40,18 +57,18 @@ module tb_ntt_vectors;
     while (!s_tready) @(negedge clk);
     for (int i = 0; i < N; i++) begin
       s_tvalid = 1'b1;
-      s_tdata = source[i];
-      s_tlast = (i == N - 1);
+      s_tdata  = source[i];
+      s_tlast  = (i == N - 1);
       @(negedge clk);
     end
     s_tvalid = 1'b0;
-    s_tlast = 1'b0;
+    s_tlast  = 1'b0;
     for (int i = 0; i < N; i++) begin
       do @(negedge clk); while (!m_tvalid);
       result[i] = m_tdata;
     end
-    $display("NTT_VECTOR_LATENCY operation=%s launch_to_last_output_cycles=%0d",
-             operation.name(), cycles - launch_cycle);
+    $display("NTT_VECTOR_LATENCY operation=%s launch_to_last_output_cycles=%0d", operation.name(),
+             cycles - launch_cycle);
   endtask
 
   // PWM has two input polynomials, so it has a separate load sequence.
@@ -67,8 +84,8 @@ module tb_ntt_vectors;
     while (!s_tready) @(negedge clk);
     for (int i = 0; i < N; i++) begin
       s_tvalid = 1'b1;
-      s_tdata = a[i];
-      s_tlast = (i == N - 1);
+      s_tdata  = a[i];
+      s_tlast  = (i == N - 1);
       @(negedge clk);
     end
     for (int i = 0; i < N; i++) begin
@@ -77,7 +94,7 @@ module tb_ntt_vectors;
       @(negedge clk);
     end
     s_tvalid = 1'b0;
-    s_tlast = 1'b0;
+    s_tlast  = 1'b0;
     for (int i = 0; i < N; i++) begin
       do @(negedge clk); while (!m_tvalid);
       result[i] = m_tdata;
@@ -98,16 +115,14 @@ module tb_ntt_vectors;
   initial begin
     if (!$value$plusargs("NTT_INPUT_FILE=%s", input_path))
       input_path = "../FIPS204_NTT/ntt_inputs.txt";
-    if (!$value$plusargs("NTT_OUTPUT_FILE=%s", output_path))
-      output_path = "ntt_dut_outputs.txt";
+    if (!$value$plusargs("NTT_OUTPUT_FILE=%s", output_path)) output_path = "ntt_dut_outputs.txt";
     input_fd = $fopen(input_path, "r");
     if (input_fd == 0) $fatal(1, "Cannot open NTT inputs: %s", input_path);
     output_fd = $fopen(output_path, "w");
     if (output_fd == 0) $fatal(1, "Cannot create NTT DUT outputs: %s", output_path);
 
     status = $fscanf(input_fd, "%s %d", marker, count);
-    if (status != 2 || marker != "COUNT" || count <= 0)
-      $fatal(1, "Invalid NTT input header");
+    if (status != 2 || marker != "COUNT" || count <= 0) $fatal(1, "Invalid NTT input header");
     $fdisplay(output_fd, "COUNT %0d", count);
 
     rst = 1'b1;
@@ -123,8 +138,7 @@ module tb_ntt_vectors;
 
     for (int case_number = 0; case_number < count; case_number++) begin
       status = $fscanf(input_fd, "%s %s %s", marker, case_id, operation);
-      if (status != 3 || marker != "CASE")
-        $fatal(1, "Bad CASE header at case %0d", case_number);
+      if (status != 3 || marker != "CASE") $fatal(1, "Bad CASE header at case %0d", case_number);
       status = $fscanf(input_fd, "%s", marker);
       if (status != 1 || marker != "A") $fatal(1, "Missing A for %s", case_id);
       for (int i = 0; i < N; i++) begin
@@ -141,8 +155,7 @@ module tb_ntt_vectors;
       end
 
       if (operation == "NTT")
-        run_engine((case_id == "ntt_bounded") ? OP_PRE_NTT : OP_NTT,
-                   a, output_poly);
+        run_engine((case_id == "ntt_bounded") ? OP_PRE_NTT : OP_NTT, a, output_poly);
       else if (operation == "INTT") run_engine(OP_INTT, a, output_poly);
       else if (operation == "PWM") run_pwm(a, b, output_poly);
       else if (operation == "ROUNDTRIP") begin
@@ -163,7 +176,8 @@ module tb_ntt_vectors;
     end
     $fclose(input_fd);
     $fclose(output_fd);
-    $display("NTT VECTOR CAPTURE COMPLETE: %0d cases; run py FIPS204_NTT/ntt_vectors.py compare", count);
+    $display("NTT VECTOR CAPTURE COMPLETE: %0d cases; run py FIPS204_NTT/ntt_vectors.py compare",
+             count);
     $finish;
   end
 endmodule

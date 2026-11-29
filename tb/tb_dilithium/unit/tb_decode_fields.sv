@@ -45,10 +45,10 @@ module tb_decode_fields;
           $fatal(1,"Decode field mismatch op%0d level%0d encoded%0d actual%h baseline%h want%h invalid%b/%b/%b",op,level,encoded,actual,reference_data,gold,dut.bad_value,baseline.bad_value,invalid);
         vectors++;
       end
-      $display("LIGHTHD_DECODE_DOMAIN_PASS:op%0d/level%0d width%0d/%0d vectors",op,level,width,limit);
+      $display("DILITHIUM_DECODE_DOMAIN_PASS:op%0d/level%0d width%0d/%0d vectors",op,level,width,limit);
     end
     if(vectors!=2390144 || lanes!=9560960)$fatal(1,"Incomplete decode domain");
-    $display("LIGHTHD_DECODE_FIELD_EXHAUSTIVE_PASS:%0d vectors/%0d lane results;all encodings/6 formats/3levels,integer oracle and C22 actual logic",vectors,lanes);
+    $display("DILITHIUM_DECODE_FIELD_EXHAUSTIVE_PASS:%0d vectors/%0d lane results;all encodings/6 formats/3levels,integer oracle and C22 actual logic",vectors,lanes);
     $finish;
   end
 endmodule

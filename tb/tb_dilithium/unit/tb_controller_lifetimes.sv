@@ -2,8 +2,8 @@
 module tb_controller_lifetimes #(parameter bit DIAGNOSTIC=1,PROTOCOL=0);
   import dilithium_pkg::*;
   tb_main #(.DIAGNOSTIC(DIAGNOSTIC),.PROTOCOL(PROTOCOL)) mainbench();
-  `define S mainbench.dut.core.sign_controller
-  `define V mainbench.dut.core.verify_controller
+  `define S mainbench.dut.sign_controller
+  `define V mainbench.dut.verify_controller
   int cycles=0,sign_completions=0,verify_completions=0,digests=0,attempt_contexts=0;
   logic s_ready,s_busy,s_fault,s_input_ready,s_sig_valid,s_sig_last,s_done;
   logic [63:0] s_sig_data;logic [3:0] s_sig_bytes;logic [9:0] s_sig_index;
@@ -143,6 +143,6 @@ module tb_controller_lifetimes #(parameter bit DIAGNOSTIC=1,PROTOCOL=0);
   end
   final begin
     if(sign_completions<3 || verify_completions<3 || digests<3 || attempt_contexts<3)$error("Incomplete lifetime probe");
-    else $display("LIGHTHD_CONTROLLER_LIFETIME_CYCLE_PASS:%0dcycles/%0dSign/%0dVerify/%0dfull digests/%0dretry contexts;all controls/qualified requests/output exact",cycles,sign_completions,verify_completions,digests,attempt_contexts);
+    else $display("DILITHIUM_CONTROLLER_LIFETIME_CYCLE_PASS:%0dcycles/%0dSign/%0dVerify/%0dfull digests/%0dretry contexts;all controls/qualified requests/output exact",cycles,sign_completions,verify_completions,digests,attempt_contexts);
   end
 endmodule

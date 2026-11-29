@@ -155,7 +155,7 @@ module tb_pack_stream #(parameter bit ALLOW_REJECT_PAYLOAD_RESIDUE=0,parameter b
     if(jobs!=360 || resets!=60 || errors!=240 || outputs==0 || stalls==0 || renewals==0)$fatal(1,"C24 missing stream scenario");
     if(ALLOW_REJECT_PAYLOAD_RESIDUE && rejected_payload_checks==0)$fatal(1,"Missing discarded payload probe");
     $display("PACK_REJECTED_PAYLOAD_ISOLATION_PASS:%0d checked invalid-payload clocks;strict profile%0d",rejected_payload_checks,!ALLOW_REJECT_PAYLOAD_RESIDUE);
-    $display("LIGHTHD_PACK_STREAM_EQUIVALENCE_PASS:%0d jobs/%0d resets/%0d malformed/%0d words/%0d stalled/%0d pop-push renewals/%0d clocks;controls/live reservoir/published payload exact C22",jobs,resets,errors,outputs,stalls,renewals,clocks);
+    $display("DILITHIUM_PACK_STREAM_EQUIVALENCE_PASS:%0d jobs/%0d resets/%0d malformed/%0d words/%0d stalled/%0d pop-push renewals/%0d clocks;controls/live reservoir/published payload exact C22",jobs,resets,errors,outputs,stalls,renewals,clocks);
     $finish;
   end
 endmodule
