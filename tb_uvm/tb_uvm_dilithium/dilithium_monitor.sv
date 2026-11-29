@@ -16,6 +16,26 @@ class dilithium_monitor extends uvm_monitor;
   bit command_changed;
   int blocked_start_cycles;
   int kg_rows, kg_columns, kg_ntt_steps;
+  // KG-C11 / KG-P10 / KG-A14: Keep evidence from the actual handshakes.
+  int reset_offers = 0, kg_inverse_count, kg_add_commands;
+  logic [255:0] reset_seed;
+  bit kg_ready_before_valid, kg_key_started, kg_inverse_pending;
+  bit [5:0] kg_key_stalls;
+  int reset_epoch = 0, kg_reuse_epoch, kg_busy_pulses, kg_pre_commands;
+  bit kg_waiting_successor, kg_pre_pending;
+  command_pins_t kg_successor;
+  // KG-M02: One independent lifetime and word map per physical slot.
+  typedef enum {SLOT_FREE, SLOT_FILL, SLOT_READY, SLOT_READ} slot_state_e;
+  slot_state_e kg_slots[9];
+  bit [63:0] kg_a_written[9], kg_a_read_words;
+  logic [91:0] kg_a_memory[9][64];
+  int kg_a_issued, kg_a_completed;
+  bit kg_a_active;
+  int kg_slot_ordinal[9];
+  int kg_fork_words, kg_host_first, kg_hash_first, kg_double_stalls;
+  bit kg_host_seen, kg_hash_seen, kg_fork_held, kg_both_this_word, kg_both_last;
+  logic [63:0] kg_fork_snapshot;
+  int kg_memory_words[4][2], kg_process_steps, kg_secret_jobs;
   int kg_sign_offers, kg_verify_offers;
   int kg_raw_commands, kg_raw_completions;
   logic [15:0] kg_live_raw_id;
@@ -115,6 +135,231 @@ class dilithium_monitor extends uvm_monitor;
     end
   endfunction
   // KG-C06 END
+
+  // KG-M02 BEGIN: Keep each matrix entry reserved from sampling to NTT retirement.
+  function void check_matrix_slots();
+    if (vif.kg_sample_take && vif.kg_sample.mode == 0) begin
+      int slot = kg_a_issued % 9;
+      int wanted_id = int'(accepted_pins.id) + 256 +
+          16 * (kg_a_issued / kg_columns) + (kg_a_issued % kg_columns);
+      if (kg_a_issued >= kg_rows*kg_columns || kg_slots[slot] != SLOT_FREE ||
+          {vif.kg_sample.bank, vif.kg_sample.base, vif.kg_sample.id} !==
+          {2'd3, 10'(64*slot), 16'(wanted_id)})
+        `uvm_fatal("KG-M02", "Wrong matrix slot or row/column, or slot overwritten while live")
+      kg_slots[slot] = SLOT_FILL;
+      kg_a_written[slot] = 0;
+      kg_slot_ordinal[slot] = kg_a_issued;
+      kg_a_issued++;
+    end
+    for (int port = 0; port < 2; port++) begin
+      if (vif.kg_a_write[port]) begin
+        int address = int'(vif.kg_a_write_address[port]);
+        int slot = address / 64;
+        int word = address % 64;
+        if ($isunknown({vif.kg_a_write_address[port], vif.kg_a_write_data[port]}) ||
+            slot > 8 || kg_slots[slot] != SLOT_FILL || kg_a_written[slot][word])
+          `uvm_fatal("KG-M02", "Unexpected physical matrix write")
+        kg_a_written[slot][word] = 1;
+        kg_a_memory[slot][word] = vif.kg_a_write_data[port];
+        if (active_test == "KG-A03")
+          publish(KG_MATRIX_WORD, port, 64*kg_slot_ordinal[slot] + word);
+      end
+    end
+    if (vif.kg_sample_done) begin
+      int matrix = ((int'(vif.kg_sample_done_id) - int'(accepted_pins.id)) & 'hffff) - 256;
+      if (matrix >= 0) begin
+        int ordinal = (matrix / 16)*kg_columns + matrix % 16;
+        int slot = ordinal % 9;
+        if (matrix % 16 >= kg_columns || ordinal >= kg_a_issued || ordinal < kg_a_completed ||
+            kg_slots[slot] != SLOT_FILL || kg_a_written[slot] != '1)
+          `uvm_fatal("KG-M02", "Matrix completion before all 64 words were written")
+        kg_slots[slot] = SLOT_READY;
+      end
+    end
+    if (vif.kg_ntt_take && vif.kg_ntt.op == 2) begin
+      int slot = kg_a_completed % 9;
+      if (kg_a_active || kg_slots[slot] != SLOT_READY ||
+          {vif.kg_ntt.a_bank, vif.kg_ntt.a_base} !== {2'd3, 10'(64*slot)})
+        `uvm_fatal("KG-M02", "NTT used a wrong or unready matrix slot")
+      kg_a_active = 1;
+      kg_slots[slot] = SLOT_READ;
+      kg_a_read_words = 0;
+    end
+    for (int port = 0; port < 2; port++) begin
+      if (vif.kg_a_read[port]) begin
+        int address = int'(vif.kg_a_read_address[port]);
+        int slot = kg_a_completed % 9;
+        int word = address % 64;
+        if (!kg_a_active || $isunknown(vif.kg_a_read_address[port]) ||
+            address / 64 != slot || kg_a_read_words[word] ||
+            vif.kg_a_read_data[port] !== kg_a_memory[slot][word])
+          `uvm_fatal("KG-M02", "Missing, duplicate or overwritten matrix data")
+        kg_a_read_words[word] = 1;
+      end
+    end
+    if (kg_a_active && vif.kg_ntt_done) begin
+      if (kg_a_read_words != '1)
+        `uvm_fatal("KG-M02", "Matrix slot released before all 64 words were read")
+      kg_slots[kg_a_completed % 9] = SLOT_FREE;
+      kg_a_completed++;
+      kg_a_active = 0;
+    end
+  endfunction
+  // KG-M02 END
+
+  // KG-P04 / KG-P05 / KG-P06 BEGIN: Count actual deliveries to both receivers.
+  function void check_public_fork();
+    if (kg_fork_held && (!vif.kg_fork_valid || vif.kg_fork_data !== kg_fork_snapshot))
+      `uvm_fatal(active_test, "Public-key source changed before both receivers took the word")
+    if (vif.kg_fork_valid) begin
+      bit host_fire = vif.key_valid_o && vif.key_ready_i;
+      if (int'(vif.key_index_o) != kg_fork_words ||
+          kg_fork_words >= keygen_key_words(int'(accepted_pins.level), 0))
+        `uvm_fatal(active_test, "Public-key source skipped or repeated a slot")
+      if (host_fire) begin
+        if (kg_host_seen || vif.key_data_o !== vif.kg_fork_data)
+          `uvm_fatal(active_test, "Caller received duplicate or incorrect source data")
+        if (vif.kg_block_hash && !kg_hash_seen) kg_host_first++;
+        kg_host_seen = 1;
+      end
+      if (vif.kg_fork_hash_take) begin
+        if (kg_hash_seen || vif.kg_block_hash)
+          `uvm_fatal(active_test, "Hash admitted a duplicate or blocked source word")
+        if (!vif.key_ready_i && !kg_host_seen) kg_hash_first++;
+        kg_hash_seen = 1;
+      end
+      if (!vif.key_ready_i && vif.kg_block_hash) begin
+        kg_both_this_word = 1;
+        if (vif.key_last_o) kg_both_last = 1;
+      end
+      kg_fork_held = !vif.kg_fork_retire;
+      kg_fork_snapshot = vif.kg_fork_data;
+      if (vif.kg_fork_retire) begin
+        if (!kg_host_seen || !kg_hash_seen)
+          `uvm_fatal(active_test, "Public-key word retired before both deliveries")
+        if (kg_both_this_word) kg_double_stalls++;
+        kg_fork_words++;
+        kg_host_seen = 0;
+        kg_hash_seen = 0;
+        kg_both_this_word = 0;
+      end
+    end
+    if (vif.kg_hash_input_take) begin
+      if ($isunknown(vif.kg_hash_input_data))
+        `uvm_fatal(active_test, "Unknown hash input word")
+      publish(KG_HASH_WORD);
+    end
+  endfunction
+  // KG-P04 / KG-P05 / KG-P06 END
+
+  // KG-M01 BEGIN: Check address bounds and total words by bank and direction.
+  function void check_keygen_memory();
+    for (int port = 0; port < 2; port++) begin
+      if (vif.kg_memory_take[port]) begin
+        if ($isunknown(vif.kg_memory.mask[port]) || vif.kg_memory.mask[port] == 0)
+          `uvm_fatal("KG-M01", "Invalid memory command mask")
+        for (int bank = 0; bank < 4; bank++) begin
+          if (vif.kg_memory.mask[port][bank]) begin
+            int base = int'(vif.kg_memory.base[port][bank]);
+            int words = int'(vif.kg_memory.words[port][bank]);
+            int mode = int'(vif.kg_memory.mode[port][bank]);
+            bit wr = vif.kg_memory.write[port][bank];
+            int high_address;
+            if ($isunknown({vif.kg_memory.base[port][bank], vif.kg_memory.words[port][bank],
+                            vif.kg_memory.mode[port][bank], vif.kg_memory.write[port][bank]}) ||
+                words <= 0)
+              `uvm_fatal("KG-M01", "Unknown or empty physical descriptor")
+            case (mode)
+              0: high_address = base + words - 1;
+              1: high_address = base + 2*(words - 1);
+              2: high_address = base + 7;
+              default: high_address = base + 15;
+            endcase
+            if (high_address >= 1024)
+              `uvm_fatal("KG-M01", "Physical descriptor exceeds bank bounds")
+            case (bank)
+              0: begin
+                if (mode == 2 && wr) begin
+                  if (base != 0 || !(words inside {16,32}))
+                    `uvm_fatal("KG-M01", "Wrong compact secret write span")
+                end else if (mode == 2 && !wr) begin
+                  if (words != 32 || base >= 64*kg_columns || !(base % 64 inside {0,8}))
+                    `uvm_fatal("KG-M01", "Wrong Pre-NTT source span")
+                end else if (mode == 3 && !wr) begin
+                  if (words != 64 || base % 64 != 0 ||
+                      !(base < 64*kg_columns || (base >= 448 && base < 448+64*kg_rows)))
+                    `uvm_fatal("KG-M01", "Wrong compact secret read span")
+                end else if (mode != 0 || (wr ? (!(base inside {960,992}) || words != 32) :
+                                                        (base != 960 || words != 64)))
+                  `uvm_fatal("KG-M01", "Wrong inverse scratch span")
+              end
+              1: begin
+                if (mode == 1 && !wr) begin
+                  if (!(base inside {0,1}) || words != 32)
+                    `uvm_fatal("KG-M01", "Wrong inverse source stride")
+                end else if (mode != 0 || base % 64 != 0 || base > 64*kg_rows || words != 64)
+                  `uvm_fatal("KG-M01", "Wrong accumulator or t0 span")
+              end
+              2: begin
+                if (base >= 64*kg_columns ||
+                    (wr ? (mode != 1 || words != 32 || !(base % 64 inside {0,1})) :
+                          (mode != 0 || words != 64 || base % 64 != 0)))
+                  `uvm_fatal("KG-M01", "Wrong transformed-secret span")
+              end
+              3: begin
+                if (mode == 2 && wr) begin
+                  if (base != 0 || !(words inside {64,128}))
+                    `uvm_fatal("KG-M01", "Wrong matrix write span")
+                end else if (mode != 0 ||
+                    (wr ? (base < 576 || (base-576) % 40 != 0 ||
+                           base >= 576+40*kg_rows || words != 40) :
+                          (!(base < 576 && base % 64 == 0 && words == 64) &&
+                           !(base == 576 && words == 40*kg_rows))))
+                  `uvm_fatal("KG-M01", "Wrong matrix read or packed t1 span")
+              end
+            endcase
+            kg_memory_words[bank][wr] += words;
+          end
+        end
+      end
+    end
+    if (vif.kg_sample_take && vif.kg_sample.mode == 1) begin
+      int slot = ((int'(vif.kg_sample.id) - int'(accepted_pins.id)) & 'hffff) - 16;
+      int base = slot < kg_columns ? 64*slot : 448+64*(slot-kg_columns);
+      if (slot < 0 || slot >= kg_columns + kg_rows || vif.kg_sample.bank != 0 ||
+          vif.kg_sample.base != base)
+        `uvm_fatal("KG-M01", "Wrong s1/s2 sampler address")
+      kg_secret_jobs++;
+    end
+    if (vif.kg_process_take) begin
+      dilithium_pkg::process_request_t cmd = vif.kg_process;
+      int row_index = kg_process_steps / 2;
+      int pack_index = kg_process_steps - 2*kg_rows;
+      if (pack_index < 0) begin
+        if (kg_process_steps % 2 == 0) begin
+          if ({cmd.op, cmd.a_bank, cmd.a_base, cmd.b_enable, cmd.b_compact, cmd.b_bank, cmd.b_base,
+               cmd.low_enable, cmd.d_bank, cmd.d_base} !==
+              {dilithium_pkg::PROC_ADD, 2'd0, 10'd960, 1'b1, 1'b1, 2'd0,
+               10'(448+64*row_index), 1'b1, 2'd1, 10'd0})
+            `uvm_fatal("KG-M01", "Wrong s2 add bank roles")
+        end else if ({cmd.op, cmd.a_bank, cmd.a_base, cmd.low_enable, cmd.d_bank, cmd.d_base,
+                      cmd.pack_enable, cmd.pack_store, cmd.h_bank, cmd.h_base} !==
+                     {dilithium_pkg::PROC_P2R, 2'd1, 10'd0, 1'b1, 2'd1, 10'(64+64*row_index),
+                      1'b1, 1'b1, 2'd3, 10'(576+40*row_index)})
+          `uvm_fatal("KG-M01", "Wrong Power2Round source or t1/t0 destinations")
+      end else begin
+        bit t0 = pack_index >= kg_columns+kg_rows;
+        int base = pack_index < kg_columns ? 64*pack_index :
+            t0 ? 64+64*(pack_index-kg_columns-kg_rows) : 448+64*(pack_index-kg_columns);
+        if (pack_index >= kg_columns+2*kg_rows ||
+            {cmd.op, cmd.a_bank, cmd.a_base, cmd.a_compact, cmd.pack_enable, cmd.pack_store} !==
+            {dilithium_pkg::PROC_PACK, (t0 ? 2'd1 : 2'd0), 10'(base), !t0, 1'b1, 1'b0})
+          `uvm_fatal("KG-M01", "Wrong secret-key pack source")
+      end
+      kg_process_steps++;
+    end
+  endfunction
+  // KG-M01 END
   function void build_phase(uvm_phase phase);
     super.build_phase(phase);
     if (!uvm_config_db#(virtual dilithium_if)::get(this, "", "vif", vif))
@@ -128,7 +373,7 @@ class dilithium_monitor extends uvm_monitor;
             vif.start_signature_len_i, vif.start_context_len_i, vif.start_seed_i,
             vif.start_rnd_i, vif.start_internal_message_i};
   endfunction
-  function void publish(event_e kind, int core = 0);
+  function void publish(event_e kind, int core = 0, int word = 0);
     dilithium_transaction e = dilithium_transaction::type_id::create("observed_event");
     e.kind = kind;
     e.cycle = cycle;
@@ -155,6 +400,7 @@ class dilithium_monitor extends uvm_monitor;
         e.ctx = vif.start_context_len_i;
         e.mlen = vif.start_message_len_i;
         e.siglen = vif.start_signature_len_i;
+        e.internal_message = vif.start_internal_message_i;
       end
       INPUT_SIGN: begin
         e.data   = vif.sign_input_data_i;
@@ -186,6 +432,11 @@ class dilithium_monitor extends uvm_monitor;
         e.index = vif.signature_index_o;
         e.last = vif.signature_last_o;
         e.id = vif.signature_id_o;
+        e.attempts = vif.sign_attempts_o;
+      end
+      SIGN_REJECTION: begin
+        e.attempts = vif.sign_attempts_o;
+        e.detail = vif.sign_rejection_reason;
       end
       DONE: begin
         e.command_changed = command_changed;
@@ -219,6 +470,31 @@ class dilithium_monitor extends uvm_monitor;
       end
       SEED_STORED: e.seed_observation = vif.seed_material;
       // KG-A01 / KG-A02 END
+      KG_T1_WRITE: begin
+        e.index = int'(vif.kg_t1_write_address[core]);
+        e.seed_observation = 1024'(vif.kg_t1_write_data[core]);
+      end
+      KG_T1_READ: begin
+        e.index = int'(vif.kg_t1_read_address);
+        e.seed_observation = 1024'(vif.kg_t1_read_data);
+      end
+      KG_ADD_INPUT: begin
+        e.index = int'(vif.kg_add_input_tag);
+        e.seed_observation = 1024'({vif.kg_add_b, vif.kg_add_a});
+      end
+      KG_ADD_RESULT: begin
+        e.index = int'(vif.kg_add_result_tag);
+        e.seed_observation = 1024'(vif.kg_add_data);
+      end
+      KG_PRE_WORD: begin
+        e.index = int'(vif.kg_pre_address[core]);
+        e.seed_observation = 1024'(vif.kg_pre_data[core]);
+      end
+      KG_MATRIX_WORD: begin
+        e.index = word;
+        e.seed_observation = 1024'(vif.kg_a_write_data[core]);
+      end
+      KG_HASH_WORD: e.data = vif.kg_hash_input_data;
       default: ;
     endcase
     observed.write(e);
@@ -228,6 +504,16 @@ class dilithium_monitor extends uvm_monitor;
       @(posedge vif.clk);
       cycle++;
       if (vif.rst) begin
+        if (!was_reset) reset_epoch++;
+        // KG-C11 BEGIN: No command or output may escape while reset is asserted.
+        if (serial < cfg.cases.size() && cfg.cases[serial].plan_test == "KG-C11" &&
+            vif.start_valid_i === 1'b1) begin
+          if ({vif.start_ready_o, vif.engine_command, vif.key_valid_o, vif.done_valid_o} !== '0)
+            `uvm_fatal("KG-C11", "Reset-time command exposed a handshake")
+          reset_seed = vif.start_seed_i;
+          reset_offers++;
+        end
+        // KG-C11 END
         if (!was_reset && active) begin
           publish(RESET);
           serial++;
@@ -242,7 +528,18 @@ class dilithium_monitor extends uvm_monitor;
         was_reset = 1;
         continue;
       end
+      // KG-C11: The first edge outside reset must accept the replacement.
+      if (was_reset && reset_offers > 0 &&
+          ({vif.start_valid_i, vif.start_ready_o} !== 2'b11 ||
+           vif.start_seed_i === reset_seed))
+        `uvm_fatal("KG-C11", "Fresh command did not transfer on the first edge after reset")
       was_reset = 0;
+      // KG-C07: The valid successor must stay stable until its first ready edge.
+      if (kg_waiting_successor) begin
+        if (vif.start_valid_i !== 1'b1 || command_pins() !== kg_successor)
+          `uvm_fatal("KG-C07", "The held successor changed or dropped valid")
+        if (vif.start_ready_o) kg_waiting_successor = 0;
+      end
       if ($isunknown(
               {
                 vif.start_ready_o,
@@ -316,6 +613,44 @@ class dilithium_monitor extends uvm_monitor;
         active_op = vif.start_op_i;
         if (serial >= cfg.cases.size()) `uvm_fatal("PROTOCOL", "Unexpected extra start")
         active_test = cfg.cases[serial].plan_test;
+        // KG-M07 BEGIN: Keep RAM live across the three differently seeded jobs.
+        if (active_test == "KG-M07") begin
+          if (vif.start_id_i == 0) kg_reuse_epoch = reset_epoch;
+          if (reset_epoch != kg_reuse_epoch ||
+              vif.start_param_i !== (vif.start_id_i == 1 ? 2'd0 : 2'd2))
+            `uvm_fatal("KG-M07", "Expected 5 -> 2 -> 5 without reset")
+          if (vif.start_id_i != 0 && vif.start_seed_i === cfg.cases[serial-1].seed)
+            `uvm_fatal("KG-M07", "Memory reuse needs different seeds")
+        end
+        // KG-M07 END
+        if (active_test == "KG-C11" && reset_offers < 2)
+          `uvm_fatal("KG-C11", "Expected a held command during reset")
+        reset_offers = 0;
+        kg_ready_before_valid = 0;
+        kg_key_started = 0;
+        kg_inverse_pending = 0;
+        kg_inverse_count = 0;
+        kg_add_commands = 0;
+        kg_key_stalls = 0;
+        kg_busy_pulses = 0;
+        kg_pre_commands = 0;
+        kg_pre_pending = 0;
+        kg_a_issued = 0;
+        kg_a_completed = 0;
+        kg_a_active = 0;
+        foreach (kg_slots[slot]) kg_slots[slot] = SLOT_FREE;
+        kg_fork_words = 0;
+        kg_host_first = 0;
+        kg_hash_first = 0;
+        kg_double_stalls = 0;
+        kg_host_seen = 0;
+        kg_hash_seen = 0;
+        kg_fork_held = 0;
+        kg_both_this_word = 0;
+        kg_both_last = 0;
+        kg_process_steps = 0;
+        kg_secret_jobs = 0;
+        foreach (kg_memory_words[bank, wr]) kg_memory_words[bank][wr] = 0;
         accepted_pins = command_pins();
         kg_rows = cfg.cases[serial].p == 0 ? 4 : cfg.cases[serial].p == 1 ? 6 : 8;
         kg_columns = cfg.cases[serial].p == 0 ? 4 : cfg.cases[serial].p == 1 ? 5 : 7;
@@ -347,8 +682,95 @@ class dilithium_monitor extends uvm_monitor;
         publish(START);
       end
       if (active) begin
-        if (active_test == "KG-A12") begin
-          if ($isunknown(vif.kg_ntt_take)) `uvm_fatal("KG-A12", "Unknown NTT handshake")
+        // KG-P08 BEGIN: Count only the six observed hold points.
+        if (active_test == "KG-P08" && held_key) begin
+          int words = keygen_key_words(int'(accepted_pins.level), vif.key_type_o);
+          int offset = vif.key_type_o ? 3 : 0;
+          if (vif.done_valid_o) `uvm_fatal("KG-P08", "Completion while a key word is held")
+          case (int'(vif.key_index_o))
+            0: kg_key_stalls[offset] = 1;
+            words / 2: kg_key_stalls[offset + 1] = 1;
+            words - 1: kg_key_stalls[offset + 2] = 1;
+            default: `uvm_fatal("KG-P08", "Stall at an unplanned key index")
+          endcase
+        end
+        // KG-P08 END
+        // KG-C07 BEGIN: Distinguish the one-clock busy pulse from the held request.
+        if (active_test == "KG-C07" && !accepted_pins.id[0] &&
+            cycle > start_cycle && vif.busy_o && vif.start_valid_i && !vif.start_ready_o) begin
+          if (vif.start_id_i == cfg.cases[serial + 1].id) begin
+            if (kg_busy_pulses != 1)
+              `uvm_fatal("KG-C07", "Missing or repeated busy pulse")
+            if (!kg_waiting_successor) kg_successor = command_pins();
+            kg_waiting_successor = 1;
+          end else kg_busy_pulses++;
+        end
+        // KG-C07 END
+        if (active_test inside {"KG-M02", "KG-A03", "KG-M01"}) check_matrix_slots();
+        if (active_test == "KG-M01") check_keygen_memory();
+        if (keygen_fork_test(active_test)) begin
+          check_public_fork();
+          if (cycle - start_cycle > 100000)
+            `uvm_fatal(active_test, $sformatf("Public-key fork timeout after word %0d", kg_fork_words))
+        end
+        // KG-A09 BEGIN: Require Pre-NTT for all s1 polynomials and observe bank 2.
+        if (active_test == "KG-A09") begin
+          if (vif.kg_ntt_take && (kg_pre_commands < kg_columns || vif.kg_ntt.op == 3)) begin
+            if (kg_pre_pending || kg_pre_commands >= kg_columns ||
+                {vif.kg_ntt.op, vif.kg_ntt.a_bank, vif.kg_ntt.d_bank, vif.kg_ntt.a_base,
+                 vif.kg_ntt.d_base} !== {2'd3, 2'd0, 2'd2, 10'(64*kg_pre_commands),
+                                         10'(64*kg_pre_commands)})
+              `uvm_fatal("KG-A09", "Expected one Pre-NTT per s1 polynomial")
+            kg_pre_commands++;
+            kg_pre_pending = 1;
+          end
+          for (int port = 0; port < 2; port++) begin
+            if (vif.kg_pre_write[port]) begin
+              if (!kg_pre_pending || vif.kg_pre_address[port][9:6] !== 4'(kg_pre_commands - 1))
+                `uvm_fatal("KG-A09", "Pre-NTT result wrote the wrong polynomial")
+              publish(KG_PRE_WORD, port);
+            end
+          end
+          if (vif.kg_ntt_done && kg_pre_pending) kg_pre_pending = 0;
+        end
+        // KG-A09 END
+        // KG-P10 BEGIN: Observe ready ahead of valid and require it to remain high.
+        if (active_test == "KG-P10") begin
+          if (vif.key_ready_i !== 1'b1)
+            `uvm_fatal("KG-P10", "Key ready dropped during the always-ready case")
+          if (!kg_key_started && !vif.key_valid_o) kg_ready_before_valid = 1;
+          if (vif.key_valid_o) kg_key_started = 1;
+        end
+        // KG-P10 END
+        // KG-M03 BEGIN: Forward accepted bank traffic for reference comparison.
+        if (active_test == "KG-M03") begin
+          for (int port = 0; port < 2; port++)
+            if (vif.kg_t1_write[port]) publish(KG_T1_WRITE, port);
+          if (vif.kg_t1_read) publish(KG_T1_READ);
+        end
+        // KG-M03 END
+        // KG-A14 BEGIN: One completed inverse NTT must precede each row add.
+        if (active_test == "KG-A14") begin
+          if (vif.kg_ntt_take && vif.kg_ntt.op == 1) begin
+            if (kg_inverse_pending || kg_inverse_count != kg_add_commands)
+              `uvm_fatal("KG-A14", "Extra inverse command before the row add")
+            kg_inverse_pending = 1;
+          end
+          if (vif.kg_ntt_done && kg_inverse_pending) begin
+            kg_inverse_pending = 0;
+            kg_inverse_count++;
+          end
+          if (vif.kg_add_command) begin
+            if (kg_inverse_count != kg_add_commands + 1)
+              `uvm_fatal("KG-A14", "Add accepted without a completed inverse")
+            kg_add_commands++;
+          end
+          if (vif.kg_add_input) publish(KG_ADD_INPUT);
+          if (vif.kg_add_result) publish(KG_ADD_RESULT);
+        end
+        // KG-A14 END
+        if (active_test inside {"KG-A12", "KG-M01"}) begin
+          if ($isunknown(vif.kg_ntt_take)) `uvm_fatal(active_test, "Unknown NTT handshake")
           if (vif.kg_ntt_take) check_keygen_ntt();
         end
         if (active_test == "KG-C06") check_keygen_ids();
@@ -425,6 +847,9 @@ class dilithium_monitor extends uvm_monitor;
         publish(KEY_WORD);
       end
       // KG-C01 / KG-C05 END
+      // SG-R02 / SG-R03: Observe rejection before any signature from a retry.
+      if (sign_rejection_test(active_test) && vif.sign_rejection_reason != 0)
+        publish(SIGN_REJECTION);
       if (vif.signature_valid_o && vif.signature_ready_i) begin
         if ($isunknown(
                 {
@@ -454,14 +879,51 @@ class dilithium_monitor extends uvm_monitor;
                 }
             ))
           `uvm_fatal("PROTOCOL", "Unknown completion")
-        if (active_test == "KG-A12" && kg_ntt_steps != kg_columns + kg_rows * (kg_columns + 1))
-          `uvm_fatal("KG-A12", "Missing NTT commands before completion")
+        if (active_test inside {"KG-A12", "KG-M01"} &&
+            kg_ntt_steps != kg_columns + kg_rows * (kg_columns + 1))
+          `uvm_fatal(active_test, "Missing NTT commands before completion")
         if (active_test == "KG-C06" &&
             (kg_sample_pending.num() != 0 || kg_raw_completions != 2 ||
              kg_sample_seen.num() != kg_rows * kg_columns + kg_rows + kg_columns))
           `uvm_fatal("KG-C06", "Missing issued IDs or completions")
         if (active_test == "KG-C10" && (kg_sign_offers < 2 || kg_verify_offers < 2))
           `uvm_fatal("KG-C10", "Both irrelevant streams must make repeated offers")
+        if (active_test == "KG-P10" && (!kg_ready_before_valid || !kg_key_started))
+          `uvm_fatal("KG-P10", "Missing ready-before-valid key transfer")
+        if (active_test == "KG-A14" && (kg_add_commands != kg_rows || kg_inverse_pending))
+          `uvm_fatal("KG-A14", "Missing inverse/add work at completion")
+        if (active_test == "KG-P08" && kg_key_stalls != '1)
+          `uvm_fatal("KG-P08", "Missing a required key stall")
+        if (active_test == "KG-C07" && !accepted_pins.id[0] &&
+            (kg_busy_pulses != 1 || !kg_waiting_successor))
+          `uvm_fatal("KG-C07", "Missing busy pulse or held successor at completion")
+        if (active_test inside {"KG-M02", "KG-A03", "KG-M01"} &&
+            (kg_a_issued != kg_rows*kg_columns || kg_a_completed != kg_a_issued))
+          `uvm_fatal(active_test, "Missing matrix writes, reads or reuse")
+        if (active_test == "KG-M01") begin
+          int k = kg_rows;
+          int l = kg_columns;
+          int expected_reads[4] = '{64*(2*l+3*k), 64*k*(l+2), 64*k*l, 64*k*l+40*k};
+          int expected_writes[4] = '{16*(l+k)+64*k, 64*k*(l+2), 64*l, 64*k*l+40*k};
+          if (kg_process_steps != 4*k+l || kg_secret_jobs != k+l)
+            `uvm_fatal("KG-M01", "Missing secret sampler or Process roles")
+          for (int bank = 0; bank < 4; bank++)
+            if (kg_memory_words[bank][0] != expected_reads[bank] ||
+                kg_memory_words[bank][1] != expected_writes[bank])
+              `uvm_fatal("KG-M01", $sformatf("bank %0d reads %0d/%0d writes %0d/%0d", bank,
+                         kg_memory_words[bank][0], expected_reads[bank],
+                         kg_memory_words[bank][1], expected_writes[bank]))
+        end
+        if (keygen_fork_test(active_test)) begin
+          if (kg_fork_words != keygen_key_words(int'(accepted_pins.level), 0) || kg_fork_held ||
+              (active_test == "KG-P04" && kg_hash_first != 3) ||
+              (active_test == "KG-P05" && kg_host_first != 3) ||
+              (active_test == "KG-P06" &&
+               (kg_double_stalls != 3 || !kg_both_last || kg_hash_first == 0 || kg_host_first == 0)))
+            `uvm_fatal(active_test, "Missing public-key fork transfers or directed stall order")
+        end
+        if (active_test == "KG-A09" && (kg_pre_commands != kg_columns || kg_pre_pending))
+          `uvm_fatal("KG-A09", "Missing Pre-NTT commands at completion")
         publish(DONE);
         acked = 1;
       end

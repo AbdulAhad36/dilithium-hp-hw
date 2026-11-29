@@ -6,22 +6,19 @@ available; source-identical replication is not claimed.
 
 ```mermaid
 flowchart TD
-  HOST["Host command + 64-bit streams"] --> MAIN["dilithium: production ports and one active operation owner"]
-  MAIN --> KG["keygen"]
-  MAIN --> SIGN["sign: attempt/rejection loop"]
-  MAIN --> VERIFY["verify: decode and equation"]
-  KG --> SHARED["datapath: shared requests/responses"]
-  SIGN --> SHARED
-  VERIFY --> SHARED
-  SHARED --> HASH["Dual-core Keccak + tagged raw SHAKE"]
-  HASH --> SAMPLE["Dual-context sampler"]
-  SHARED --> NTT["NTT / inverse / multiply-accumulate / Pre-NTT"]
-  SHARED --> PROCESS["x4 Process + shared packing/hint codec"]
-  SAMPLE --> MEM["Four 1024 x 92-bit banks; independent A/B ports"]
-  NTT <--> MEM
-  PROCESS <--> MEM
-  SHARED <--> MEM
-  SHARED --> OUT["64-bit key/signature streams; completion/verdict"]
+    HOST["Host command and 64-bit data streams"] --> TOP["dilithium.sv"]
+    TOP --> KG["KeyGen controller"]
+    TOP --> SG["Sign controller"]
+    TOP --> VF["Verify controller"]
+    KG --> DP["One shared datapath"]
+    SG --> DP
+    VF --> DP
+    DP --> HASH["Dual-core Keccak and sampler"]
+    DP --> NTT["NTT engine"]
+    DP --> PROC["Four-lane Process, packing and hints"]
+    HASH --> RAM["Four dual-port polynomial banks"]
+    NTT <--> RAM
+    PROC <--> RAM
 ```
 
 ## Main control

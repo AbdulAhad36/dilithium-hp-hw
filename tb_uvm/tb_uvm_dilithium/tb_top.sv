@@ -115,6 +115,123 @@ module tb_top;
   assign vif.kg_raw_done_id = dut.response.raw.done_id;
   // KG-A12 / KG-C06 END
 
+  // KG-M03 BEGIN: Observe Process-owned commits and public-key readback.
+  for (genvar port = 0; port < 2; port++) begin : g_t1_write
+    assign vif.kg_t1_write[port] = vif.bank_owners[port][3] == 2 &&
+        dut.datapath.memory.storage.banks.bank[3].queued_valid[port] &&
+        dut.datapath.memory.storage.banks.bank[3].queued_ready[port] &&
+        dut.datapath.memory.storage.banks.bank[3].queued_write[port];
+    assign vif.kg_t1_write_address[port] =
+        dut.datapath.memory.storage.banks.bank[3].queued_address[port];
+    assign vif.kg_t1_write_data[port] = dut.datapath.memory.storage.banks.bank[3].queued_data[port];
+  end
+  assign vif.kg_t1_read = dut.response.bank.read_valid[0][3] && dut.request.bank.read_ready[0][3];
+  assign vif.kg_t1_read_address = dut.response.bank.read_address[0][3];
+  assign vif.kg_t1_read_data = dut.response.bank.read_data[0][3];
+  // KG-M03 END
+
+  // KG-A14 BEGIN: Sample actual accepted work, including the low-result write.
+  assign vif.kg_ntt_done = dut.response.ntt.done_valid && dut.request.ntt.done_ready;
+  assign vif.kg_add_command = dut.request.poly_process.op == dilithium_pkg::PROC_ADD &&
+      dut.request.poly_process.valid && dut.response.poly_process.ready;
+  assign vif.kg_add_input = dut.datapath.process_path.op_r == dilithium_pkg::PROC_ADD &&
+      dut.datapath.process_path.process_valid && dut.datapath.process_path.process_ready;
+  assign vif.kg_add_result = dut.datapath.process_path.op_r == dilithium_pkg::PROC_ADD &&
+      dut.datapath.process_path.low_fire;
+  assign vif.kg_add_input_tag = dut.datapath.process_path.operand_feed_tag;
+  assign vif.kg_add_result_tag = dut.datapath.process_path.result_tag[5:0];
+  assign vif.kg_add_a = dut.datapath.process_path.operand_feed_a;
+  assign vif.kg_add_b = dut.datapath.process_path.operand_feed_b;
+  assign vif.kg_add_data = dut.datapath.process_path.result_data;
+  // KG-A14 END
+
+  // KG-M02 / KG-A09 BEGIN: Observe writes committed to RAM and A reads by NTT.
+  assign vif.kg_sample = dut.request.sample;
+  for (genvar port = 0; port < 2; port++) begin : g_matrix_pre_probe
+    assign vif.kg_a_write[port] = vif.bank_owners[port][3] == 1 &&
+        dut.datapath.memory.storage.banks.bank[3].queued_valid[port] &&
+        dut.datapath.memory.storage.banks.bank[3].queued_ready[port] &&
+        dut.datapath.memory.storage.banks.bank[3].queued_write[port];
+    assign vif.kg_a_write_address[port] = dut.datapath.memory.storage.banks.bank[3].queued_address[port];
+    assign vif.kg_a_write_data[port] = dut.datapath.memory.storage.banks.bank[3].queued_data[port];
+    assign vif.kg_a_read[port] = dut.datapath.client_read_ready_i[0][port][3] &&
+        dut.datapath.client_read_valid_o[0][port][3];
+    assign vif.kg_a_read_address[port] = dut.datapath.client_read_address_o[0][port][3];
+    assign vif.kg_a_read_data[port] = dut.datapath.client_read_data_o[0][port][3];
+    assign vif.kg_pre_write[port] = vif.bank_owners[port][2] == 0 &&
+        dut.datapath.memory.storage.banks.bank[2].queued_valid[port] &&
+        dut.datapath.memory.storage.banks.bank[2].queued_ready[port] &&
+        dut.datapath.memory.storage.banks.bank[2].queued_write[port];
+    assign vif.kg_pre_address[port] = dut.datapath.memory.storage.banks.bank[2].queued_address[port];
+    assign vif.kg_pre_data[port] = dut.datapath.memory.storage.banks.bank[2].queued_data[port];
+  end
+  // KG-M02 / KG-A09 END
+
+  // KG-P04 / KG-P05 / KG-P06 BEGIN: Backpressure at the elastic fork boundary.
+  // Gate room, which gates both the raw-ready signal and the register push.
+  // The hash can still consume any word already in the register.
+  // The driver can request a stall before the first word exists. Apply it
+  // only at the public-key fork so seed and sampler input can still run.
+  always @(vif.kg_block_hash or vif.kg_fork_valid) begin
+    if (vif.kg_block_hash && vif.kg_fork_valid)
+      force dut.keygen_controller.input_stage_room = 1'b0;
+    else release dut.keygen_controller.input_stage_room;
+  end
+  assign vif.kg_fork_valid = dut.selected_k && dut.keygen_controller.source_valid;
+  assign vif.kg_fork_retire = vif.kg_fork_valid && dut.keygen_controller.source_fire;
+  assign vif.kg_fork_hash_take = vif.kg_fork_valid &&
+      dut.keygen_controller.raw_source_valid && dut.keygen_controller.raw_source_ready;
+  assign vif.kg_fork_data = dut.keygen_controller.source_data;
+  assign vif.kg_hash_input_take = dut.selected_k &&
+      dut.keygen_controller.state inside {dut.keygen_controller.PK_HEADER,
+          dut.keygen_controller.PK_BODY, dut.keygen_controller.PK_DRAIN} &&
+      dut.k_request.raw.input_valid && dut.response.raw.input_ready;
+  assign vif.kg_hash_input_data = dut.k_request.raw.input_data;
+  // KG-P04 / KG-P05 / KG-P06 END
+
+  // KG-M01 BEGIN: Sample admitted commands after routing to the two physical ports.
+  assign vif.kg_memory_take = dut.datapath.memory.memory_command_valid_o &
+      dut.datapath.memory.memory_command_ready_i;
+  assign vif.kg_memory.mask = dut.datapath.memory.memory_command_mask_o;
+  assign vif.kg_memory.write = dut.datapath.memory.memory_command_write_o;
+  assign vif.kg_memory.base = dut.datapath.memory.memory_command_base_o;
+  assign vif.kg_memory.words = dut.datapath.memory.memory_command_words_o;
+  assign vif.kg_memory.mode = dut.datapath.memory.memory_command_mode_o;
+  assign vif.kg_process = dut.request.poly_process;
+  assign vif.kg_process_take = vif.kg_process.valid && dut.response.poly_process.ready;
+  // KG-M01 END
+
+  // KG-A15 BEGIN: Run the rounding sweep without a KeyGen operation per input.
+  power2round rounding_probe (
+      .coefficient_i(vif.kg_round_input),
+      .high_o(vif.kg_round_high),
+      .low_o(vif.kg_round_low),
+      .packed_t0_o(vif.kg_round_packed)
+  );
+  // KG-A15 END
+
+  // SG-R02 / SG-R03 BEGIN: Observe the same rejection handshakes as tb_main.
+  always_comb begin
+    vif.sign_rejection_reason = 0;
+    if (dut.state == dut.EXECUTE && dut.op_r == 1) begin
+      if (dut.s_request.poly_process.done_ready && dut.response.poly_process.done_valid &&
+          dut.response.poly_process.reject) begin
+        case (dut.sign_controller.state)
+          dut.sign_controller.Z_NORM_RUN:   vif.sign_rejection_reason = 1;
+          dut.sign_controller.R0_NORM_RUN:  vif.sign_rejection_reason = 2;
+          dut.sign_controller.CT0_NORM_RUN: vif.sign_rejection_reason = 3;
+          default: ;
+        endcase
+      end
+      if ((dut.sign_controller.state == dut.sign_controller.MHINT_RUN &&
+           dut.response.poly_process.done_valid && dut.sign_controller.hint_reject) ||
+          (dut.sign_controller.state == dut.sign_controller.HINT_RESULT &&
+           dut.sign_controller.hint_result && dut.sign_controller.hint_reject))
+        vif.sign_rejection_reason = 4;
+    end
+  end
+  // SG-R02 / SG-R03 END
+
   for (genvar p = 0; p < 2; p++) begin : g_ports
     for (genvar b = 0; b < 4; b++) begin : g_banks
       assign vif.bank_ports[4*p+b] = vif.bank_owners[p][b] != 3;

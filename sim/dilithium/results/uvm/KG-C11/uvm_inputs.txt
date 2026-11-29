@@ -1,0 +1,7 @@
+073830f009834a1f2860189cbb3a45adde690e806a68f060ad5f1ee0b19e7eb2 3
+# KG-C11 inputs: stale command during reset and fresh command after reset. First line: source token, case count.
+# Op 0 is KeyGen. Level codes 0, 1, 2 select levels 2, 3, 5. Read seed bytes from the right.
+# case op level_code job_id context_bytes message_bytes signature_bytes stall_profile reset_after_cycles seed randomness first_frame second_frame message
+0 0 0 0 0 0 0 0 0 d94e83db12a756f00c7a368e4b91cf2057b609e1f3528bd79234fa0a7145c36d 0000000000000000000000000000000000000000000000000000000000000000 - - -
+1 0 1 1 0 0 0 0 0 d94e83db12a756f00c7a368e4b91cf2057b609e1f3528bd79234fa0a7145c36d 0000000000000000000000000000000000000000000000000000000000000000 - - -
+2 0 2 2 0 0 0 0 0 d94e83db12a756f00c7a368e4b91cf2057b609e1f3528bd79234fa0a7145c36d 0000000000000000000000000000000000000000000000000000000000000000 - - -

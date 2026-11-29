@@ -33,7 +33,7 @@ custom KeyGen keys also use GCC for the C golden model.
 | `DILITHIUM_NIST_CASES` | `full` (default) runs all supported cases for the selected operation. `diagnostic` runs a short subset. `protocol` checks command errors and reset recovery. |
 | `DILITHIUM_OPERATION` | `all` (default), `keygen`, `sign`, or `verify` selects operations for the standalone NIST test. `protocol` requires `all`. |
 | `DILITHIUM_FAST` | `1` (default) skips waveform logging and broad signal access for NIST and UVM. `0` enables broad signal access and shows waves in the GUI. UVM coverage works in both modes. |
-| `DILITHIUM_UVM_SUITE` | Select a KeyGen test ID such as `KG-A12`, `KG-C10`, `KG-P07`, or `KG-C06`. `all` (default) runs all implemented UVM tests. |
+| `DILITHIUM_UVM_SUITE` | Select one verification-plan test ID, such as `KG-P03`. `all` (default) runs the KeyGen UVM tests. Select either Sign rejection test by its ID. |
 | `DILITHIUM_UVM_OUT` | Sets an alternate output root for the run. The default is `sim/dilithium/results/`. |
 | `DILITHIUM_INJECT_BAD_KEY` | `1` deliberately corrupts an observed key word so the scoreboard reports a mismatch during simulation. |
 | `DILITHIUM_UVM_KEYGEN`, `DILITHIUM_UVM_SEED_PATTERNS` | Older shortcuts for KG-C01 and KG-C02. Set one to `1` in verification mode with no explicit `DILITHIUM_UVM_SUITE`. |
@@ -55,6 +55,12 @@ Set `DILITHIUM_NIST_CASES` to `diagnostic` for the 15-case smoke test,
 or `full` to restore the full NIST selection. The protocol campaign requires
 `DILITHIUM_OPERATION all`. Set `DILITHIUM_FAST 0` to enable waveform
 debugging in the GUI.
+
+Diagnostic mode also enables Questa DUT code coverage. After the case
+comparison passes, read `OVERALL DUT CODE COVERAGE` in the Transcript.
+The database and reports are saved as `nist_diagnostic.ucdb`,
+`nist_diagnostic_code.rpt`, and `nist_diagnostic_package_code.rpt`
+under `results/NIST_full/`.
 
 ## UVM KeyGen NIST cases
 
@@ -148,6 +154,76 @@ vsim -do "set DILITHIUM_RUN all; set DILITHIUM_NIST_CASES full; set DILITHIUM_OP
 
 The launcher prepares the selected NIST files first, then calls `golden.py`
 for the UVM suites that need it. All preparation finishes before simulation.
+
+## UVM KeyGen field, memory, arithmetic and handshake tests
+
+Run one command at a time from `sim/dilithium`.
+
+```powershell
+vsim -do "set DILITHIUM_UVM_SUITE KG-P03; do run_uvm.do"
+vsim -do "set DILITHIUM_UVM_SUITE KG-M03; do run_uvm.do"
+vsim -do "set DILITHIUM_UVM_SUITE KG-A14; do run_uvm.do"
+vsim -do "set DILITHIUM_UVM_SUITE KG-P10; do run_uvm.do"
+vsim -do "set DILITHIUM_UVM_SUITE KG-C11; do run_uvm.do"
+vsim -do "set DILITHIUM_UVM_SUITE KG-C04; do run_uvm.do"
+```
+
+Each test writes to `results/uvm/<test-ID>/`. KG-C04 runs six jobs, two at
+each level. Each other test in this list runs three jobs, one per level.
+
+## UVM KeyGen stalls, memory reuse and coefficient checks
+
+Run each test separately from `sim/dilithium`.
+
+```powershell
+vsim -do "set DILITHIUM_UVM_SUITE KG-P08; do run_uvm.do"
+vsim -do "set DILITHIUM_UVM_SUITE KG-M07; do run_uvm.do"
+vsim -do "set DILITHIUM_UVM_SUITE KG-M02; do run_uvm.do"
+vsim -do "set DILITHIUM_UVM_SUITE KG-C07; do run_uvm.do"
+vsim -do "set DILITHIUM_UVM_SUITE KG-P01; do run_uvm.do"
+vsim -do "set DILITHIUM_UVM_SUITE KG-A09; do run_uvm.do"
+```
+
+KG-C07 runs six jobs, two per level. KG-M07 runs levels 5, 2, then 5.
+Each other test runs one job per level. Reports go in `results/uvm/<test-ID>/`.
+
+## UVM KeyGen public-key fork, bank roles and Power2Round
+
+Run the test you want from `sim/dilithium`.
+
+```powershell
+vsim -do "set DILITHIUM_UVM_SUITE KG-P04; do run_uvm.do"
+vsim -do "set DILITHIUM_UVM_SUITE KG-P05; do run_uvm.do"
+vsim -do "set DILITHIUM_UVM_SUITE KG-P06; do run_uvm.do"
+vsim -do "set DILITHIUM_UVM_SUITE KG-M01; do run_uvm.do"
+vsim -do "set DILITHIUM_UVM_SUITE KG-A03; do run_uvm.do"
+vsim -do "set DILITHIUM_UVM_SUITE KG-A15; do run_uvm.do"
+```
+
+Each suite checks one KeyGen job per level. KG-A15 first checks Power2Round
+over its full coefficient range in a separate instance.
+
+## UVM Sign rejection tests
+
+Run either verification-plan test from `sim/dilithium`.
+
+```powershell
+vsim -do "set DILITHIUM_UVM_SUITE SG-R02; do run_uvm.do"
+vsim -do "set DILITHIUM_UVM_SUITE SG-R03; do run_uvm.do"
+```
+
+SG-R02 checks a NIST case that exercises all four signing rejection reasons.
+SG-R03 checks a NIST case that requires 64 rejections before a signature is accepted.
+The C reference must match the published key and signature hashes before
+simulation. The scoreboard checks rejection order, the final signature bytes, and
+the retry counters. These are individually selected runs. SG-R03 takes longer
+because it exercises 65 hardware signing attempts.
+
+Read `uvm_outputs.txt` in each test's results folder to see the actual rejection
+events and transferred signature words. An `R` row contains the case, attempt,
+and reason code. An `S` row contains the case, word index, data, byte count, and
+last flag. The reason codes are 1 for the `z` norm, 2 for the corrected-low norm,
+3 for the `ct0` norm, and 4 for hint weight.
 
 ## Find the results
 

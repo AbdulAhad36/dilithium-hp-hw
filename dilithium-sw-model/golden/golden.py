@@ -9,6 +9,7 @@ from pathlib import Path
 import shutil
 import subprocess
 import sys
+from tempfile import TemporaryDirectory
 
 HERE = Path(__file__).resolve().parent
 MODEL = HERE.parent
@@ -297,6 +298,41 @@ def uvm_source_token(suite, inputs, expected):
     return result.hexdigest()
 
 
+def uvm_keygen_reference(case, suite, builds):
+    """Read the C trace before packing for the coefficient-focused suites."""
+    fields = {'key-bit-boundaries': ('t1', 't0'), 'pre-ntt': ('s1_hat',),
+              'matrix-coefficients': ('A_hat',)}.get(suite)
+    if fields is None:
+        return call_c(case, 'keygen', None, builds), ()
+    with TemporaryDirectory() as temp:
+        trace = Path(temp) / 'keygen.txt'
+        keys = call_c(case, 'keygen', trace, builds)
+        trace_text = trace.read_text()
+    level = case['level']
+    rows, columns = {2: (4, 4), 3: (6, 5), 5: (8, 7)}[level]
+    extra = []
+    for field in fields:
+        polynomials = re.findall(rf'^{field}\[(\d+)\](?:\[(\d+)\])? =\s*\n((?:[ \t]+coeff\[[^\n]+\n)+)',
+                                 trace_text, flags=re.MULTILINE)
+        encoded = bytearray()
+        for serial, (index, column, body) in enumerate(polynomials):
+            ordinal = int(index)*columns + int(column) if field == 'A_hat' else int(index)
+            coefficients = [int(v) for line in body.splitlines()
+                            for v in line.split(':', 1)[1].split()]
+            if ordinal != serial or len(coefficients) != 256:
+                raise ValueError(f'Incomplete C trace for {field}[{index}]')
+            for value in coefficients:
+                if field in ('s1_hat', 'A_hat'):
+                    encoded.extend((value % 8380417).to_bytes(3, 'little'))
+                else:
+                    encoded.extend(value.to_bytes(2, 'little', signed=True))
+        count = {'s1_hat': columns, 'A_hat': rows*columns}.get(field, rows)
+        if len(polynomials) != count:
+            raise ValueError(f'Missing polynomials in C trace for {field}')
+        extra.append(encoded.hex())
+    return keys, tuple(extra)
+
+
 def prepare_uvm(suite, out):
     """Generate the selected KeyGen inputs and C reference keys."""
     jobs, expected, builds = [], [], {}
@@ -314,6 +350,24 @@ def prepare_uvm(suite, out):
         'unused-inputs': ('KG-C10', 'activity on unused Sign and Verify inputs'),
         'public-key-hash': ('KG-P07', 'hash the public-key bytes transferred by the DUT'),
         'job-ids': ('KG-C06', 'six job IDs including internal wraparound'),
+        'key-fields': ('KG-P03', 'public and secret key field boundaries'),
+        't1-memory': ('KG-M03', 'packed public polynomial memory'),
+        'inverse-add': ('KG-A14', 'inverse NTT followed by the secret addition'),
+        'early-ready': ('KG-P10', 'key ready asserted before valid and held high'),
+        'reset-start': ('KG-C11', 'stale command during reset and fresh command after reset'),
+        'repeat-keygen': ('KG-C04', 'same seed and level with different IDs and stalls'),
+        'key-word-stalls': ('KG-P08', 'stall the first middle and last key words'),
+        'memory-reuse': ('KG-M07', 'levels 5 2 5 without clearing memory'),
+        'matrix-ring': ('KG-M02', 'reuse matrix slots after reading each polynomial'),
+        'busy-start': ('KG-C07', 'pulse a command while busy and hold a valid successor'),
+        'key-bit-boundaries': ('KG-P01', 'unpack t1 and t0 and compare against C coefficients'),
+        'pre-ntt': ('KG-A09', 'check each Pre-NTT coefficient against C'),
+        'pk-host-stall': ('KG-P04', 'stall the external public-key receiver'),
+        'pk-hash-stall': ('KG-P05', 'stall the public-key hash input'),
+        'pk-both-stall': ('KG-P06', 'stall both public-key receivers'),
+        'memory-roles': ('KG-M01', 'check KeyGen memory descriptors'),
+        'matrix-coefficients': ('KG-A03', 'compare matrix A coefficients with C'),
+        'rounding-boundaries': ('KG-A15', 'KeyGen smoke after focused Power2Round sweep'),
     }
     # KG-P02 / KG-P09 / KG-C08 END
     if suite in fixed_seed_tests:
@@ -345,21 +399,32 @@ def prepare_uvm(suite, out):
         level_values = tuple(LEVELS)
         level_jobs = [(i % len(level_values), level_values[i % len(level_values)], job_id)
                       for i, job_id in enumerate((0, 1, 0x7fff, 0x8000, 0xfffe, 0xffff))]
+    # KG-C04 BEGIN: Pair two jobs at each level with the same seed.
+    if suite in ('repeat-keygen', 'busy-start'):
+        level_jobs = [job for job in level_jobs for _ in range(2)]
+    if suite == 'memory-reuse':
+        level_jobs = [(2, 5, 0), (0, 2, 1), (2, 5, 2)]
     for p, level, job_id in level_jobs:
         for pattern, seed in seeds.items():
             serial = len(jobs)
+            if suite in ('memory-reuse', 'busy-start'):
+                seed = hashlib.sha256(seed + bytes([serial])).digest()
+            profile = 2 if suite == 'repeat-keygen' and serial % 2 else 0
             label = f'{test_id}_{pattern}' if job_id is None else f'{test_id}_id_{job_id:04x}'
+            if suite == 'repeat-keygen':
+                label = f'{label}_L{level}_profile{profile}'
             case = normalize(dict(id=label, operation='keygen', level=level, seed=seed.hex()))
-            keys = call_c(case, 'keygen', None, builds)
-            jobs.append((serial, 0, p, serial if job_id is None else job_id, 0, 0, 0, 0, 0, seed[::-1].hex(),
+            keys, extra = uvm_keygen_reference(case, suite, builds)
+            jobs.append((serial, 0, p, serial if job_id is None else job_id, 0, 0, 0, profile, 0, seed[::-1].hex(),
                          '0' * 64, '-', '-', '-'))
+            # KG-C04 END
             row = (serial, 0, 0, 0, 0, keys['pk'], keys['sk'], '-', label)
             # KG-A02 BEGIN: Independently compute rho, rhoprime and K in byte order.
             if suite == 'seed-expansion':
                 dimensions = bytes(((4, 4), (6, 5), (8, 7))[p])
                 row += (hashlib.shake_256(seed + dimensions).hexdigest(128),)
             # KG-A02 END
-            expected.append(row)
+            expected.append(row + extra)
 
     def rows(items):
         return ''.join(' '.join(map(str, item)) + '\n' for item in items)
@@ -382,7 +447,10 @@ def prepare_uvm(suite, out):
         + f'# {test_id} expected outputs: C reference keys. First line: source token, case count.\n'
         + '# Match input and expected rows by case. Read the public and secret keys from the left.\n'
         + '# case done_code done_stage done_detail verify_accept public_key secret_key signature case_label'
-        + (' seed_expansion' if suite == 'seed-expansion' else '') + '\n'
+        + {'seed-expansion': ' seed_expansion',
+           'key-bit-boundaries': ' t1_coefficients_le16 t0_coefficients_le16',
+           'pre-ntt': ' s1_hat_coefficients_le24',
+           'matrix-coefficients': ' matrix_coefficients_le24'}.get(suite, '') + '\n'
         + outputs,
         encoding='ascii',
     )
@@ -527,6 +595,48 @@ def compare(actual_path, expected_path, report):
     return 1 if failures else 0
 
 
+def prepare_sign_rejection_uvm(suite, out):
+    """Expand NIST's seed and validate the C reference against both published hashes."""
+    kats = REPO / 'NIST/ML-DSA-sigGen-FIPS204/rejection_kats.txt'
+    builds, inputs, expected = {}, [], []
+    for line in kats.read_text(encoding='ascii').splitlines():
+        if not line or line.startswith('#'):
+            continue
+        test, label, level_text, seed, key_hash, message, sig_hash, reasons = line.split()
+        if test != suite:
+            continue
+        level = int(level_text)
+        if not re.fullmatch('[1-4]+', reasons) or (suite == 'SG-R03' and len(reasons) < 32):
+            raise ValueError(f'{label}: invalid rejection expectations')
+        keys = call_c(normalize(dict(level=level, operation='keygen', seed=seed)),
+                      'keygen', None, builds)
+        if hashlib.sha256(bytes.fromhex(keys['pk'] + keys['sk'])).hexdigest() != key_hash:
+            raise ValueError(f'{label}: C key pair differs from the NIST hash')
+        case = normalize(dict(level=level, operation='sign', interface='internal',
+                              message=message, sk=keys['sk'], rnd='00' * 32))
+        sig = call_c(case, 'sign', None, builds)['signature']
+        if hashlib.sha256(bytes.fromhex(sig)).hexdigest() != sig_hash:
+            raise ValueError(f'{label}: C signature differs from the NIST hash')
+        i = len(inputs)
+        inputs.append(f"{i} 1 {tuple(LEVELS).index(level)} {i} 0 {len(message)//2} "
+                      f"{len(sig)//2} 0 0 {'0'*64} {'0'*64} {keys['sk']} - {message} 1\n")
+        expected.append(f'{i} 0 0 0 0 - - {sig} {label} {reasons}\n')
+    if not inputs:
+        raise ValueError(f'{suite}: no rejection KATs')
+    stimuli, answers = ''.join(inputs), ''.join(expected)
+    token = uvm_source_token(suite, stimuli, answers)
+    header = f'{token} {len(inputs)}\n'
+    out.mkdir(parents=True, exist_ok=True)
+    (out / 'uvm_inputs.txt').write_text(
+        header + '# case op level_code job_id ctx_bytes msg_bytes sig_bytes stall_profile '
+        'reset_cycles seed rnd secret_key unused formatted_message internal_message\n' + stimuli,
+        encoding='ascii')
+    (out / 'uvm_expected.txt').write_text(
+        header + '# case done_code done_stage done_detail verify_accept public_key secret_key '
+        'signature case_label rejection_reason_order\n' + answers, encoding='ascii')
+    print(f'{suite} NIST KEY/SIGNATURE HASH PASS   {len(inputs)} fixtures checked')
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     sub = p.add_subparsers(dest='command', required=True)
@@ -534,7 +644,13 @@ def main():
     uvm.add_argument('--suite', choices=('seed-patterns', 'same-seed-levels', 'seed-input',
                                         'seed-expansion', 'invalid-command', 'key-switch',
                                         'completion-stall', 'command-latch', 'ntt-terms',
-                                        'unused-inputs', 'public-key-hash', 'job-ids'), default='seed-patterns')
+                                        'unused-inputs', 'public-key-hash', 'job-ids',
+                                        'key-fields', 't1-memory', 'inverse-add', 'early-ready',
+                                        'reset-start', 'repeat-keygen', 'key-word-stalls',
+                                        'memory-reuse', 'matrix-ring', 'busy-start',
+                                        'key-bit-boundaries', 'pre-ntt', 'pk-host-stall', 'pk-hash-stall',
+                                        'pk-both-stall', 'memory-roles', 'matrix-coefficients',
+                                        'rounding-boundaries', 'SG-R02', 'SG-R03'), default='seed-patterns')
     uvm.add_argument('--out', type=Path, required=True, help='Directory for UVM fixture files')
     n = sub.add_parser('nist', help='Run stored official NIST inputs against stored expected results')
     n.add_argument('--operation', choices=['all', *NIST_NAMES], default='all')
@@ -553,6 +669,8 @@ def main():
     cmp.add_argument('--report', type=Path, default=HERE / 'comparison.txt')
     args = p.parse_args()
     if args.command == 'uvm':
+        if args.suite in ('SG-R02', 'SG-R03'):
+            return prepare_sign_rejection_uvm(args.suite, args.out)
         return prepare_uvm(args.suite, args.out)
     if args.command == 'compare':
         return compare(args.actual, args.expected, args.report)

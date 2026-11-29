@@ -1,0 +1,8 @@
+# NIST ACVP ML-DSA Sign_internal known-answer tests, Tables 1 and 2.
+# https://pages.nist.gov/ACVP/draft-celi-acvp-ml-dsa.html#section-6.1.2
+# Case IDs identify the selected table rows. Hashes are SHA-256.
+# The reason order was computed separately using the repository's Python arithmetic.
+# Reasons are 1=z norm, 2=corrected-low norm, 3=ct0 norm, 4=hint weight.
+# plan_test case_id level seed key_hash formatted_message signature_hash reason_order
+SG-R02 nist_table1_44_row1 2 5c624fcc1862452452d0c665840d8237f43108e5499edcdc108fbc49d596e4b7 ac825c59d8a4c453a2c4efea8395741ca404f3000e28d56b25d03bb402e5cb2f 951fdf5473a4cba6d9e5b5db7e79fb8173921ba5b13e9271401b8f907b8b7d5b dcc71a421bc6ffafb7df0c7f6d018a19ada154d1e2ee360ed533cecd5dc980ad 4213
+SG-R03 nist_table2_65_row1 3 26b605c78ac762fa1634c6f91dd117c4fbff7f3a7e7781f0cc83b6281f04ad7f 5da13e571df80867a8f27e0ff81be7252a1abf89b3d6a03d4036af643efbb04b c9b07e7ddc0274468f312f5c692a54ac73d1e34d8638e20a2cd3c788f27d4355 12a4637e3a833a5a2a46f6a991399e544b62a230b7aa82f7366840ff6a88de61 2212112211221221222121212211211112211211222121221222111112221121

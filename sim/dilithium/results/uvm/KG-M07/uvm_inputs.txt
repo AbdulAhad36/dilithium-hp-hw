@@ -1,0 +1,7 @@
+58fcba9824aca8e7b05a0704925a96bb9f5353b4062255954147834a7834df07 3
+# KG-M07 inputs: levels 5 2 5 without clearing memory. First line: source token, case count.
+# Op 0 is KeyGen. Level codes 0, 1, 2 select levels 2, 3, 5. Read seed bytes from the right.
+# case op level_code job_id context_bytes message_bytes signature_bytes stall_profile reset_after_cycles seed randomness first_frame second_frame message
+0 0 2 0 0 0 0 0 0 47a8d3cc5f2132fa8eb3066dbab27d7a575e750d254c91ad6452da4b3cef856f 0000000000000000000000000000000000000000000000000000000000000000 - - -
+1 0 0 1 0 0 0 0 0 bc4ceaa0c2ca00ba210f03edfd3503ebc1e2441710810a18bbc8f45ecb50e636 0000000000000000000000000000000000000000000000000000000000000000 - - -
+2 0 2 2 0 0 0 0 0 a6a29b3fc33f9e3252faf6fd3b666d8aee94649af7c6f9f76b4be2fa3de4f2bc 0000000000000000000000000000000000000000000000000000000000000000 - - -

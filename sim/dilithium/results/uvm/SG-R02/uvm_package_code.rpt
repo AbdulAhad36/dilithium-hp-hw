@@ -1,0 +1,399 @@
+Coverage Report by DU with details
+
+=================================================================================
+=== Design Unit: work.dilithium_pkg
+=================================================================================
+Branch Coverage:
+    Enabled Coverage              Bins      Hits    Misses  Coverage
+    ----------------              ----      ----    ------  --------
+    Branches                        33         2        31     6.06%
+
+================================Branch Details================================
+
+Branch Coverage for Design Unit work.dilithium_pkg
+
+    Line         Item                      Count     Source 
+    ----         ----                      -----     ------ 
+  File D:/GitHub/dilithium-hp-hw/src/controller/helpers/dilithium_pkg.sv
+------------------------------------CASE Branch------------------------------------
+    200                                        1     Count coming in to CASE
+    201             1                          1     
+    202             1                    ***0***     
+    203             1                    ***0***     
+    204             1                    ***0***     
+Branch totals: 1 hit of 4 branches = 25.00%
+
+------------------------------------CASE Branch------------------------------------
+    208                                        1     Count coming in to CASE
+    209             1                          1     
+    210             1                    ***0***     
+    211             1                    ***0***     
+    212             1                    ***0***     
+Branch totals: 1 hit of 4 branches = 25.00%
+
+------------------------------------IF Branch------------------------------------
+    220                                  ***0***     Count coming in to IF
+    220             1                    ***0***     
+                                         ***0***     All False Count
+Branch totals: 0 hits of 2 branches = 0.00%
+
+------------------------------------CASE Branch------------------------------------
+    221                                  ***0***     Count coming in to CASE
+    222             1                    ***0***     
+    227             1                    ***0***     
+    232             1                    ***0***     
+    237             1                    ***0***     
+    242             1                    ***0***     
+    247             1                    ***0***     
+    252             1                    ***0***     
+    258             1                    ***0***     
+    266             1                    ***0***     
+    271             1                    ***0***     
+    276             1                    ***0***     
+    281             1                    ***0***     
+    287             1                    ***0***     
+    294             1                    ***0***     
+    300             1                    ***0***     
+Branch totals: 0 hits of 15 branches = 0.00%
+
+------------------------------------IF Branch------------------------------------
+    245                                  ***0***     Count coming in to IF
+    245             1                    ***0***     
+    245             2                    ***0***     
+Branch totals: 0 hits of 2 branches = 0.00%
+
+------------------------------------IF Branch------------------------------------
+    262                                  ***0***     Count coming in to IF
+    262             1                    ***0***     
+    262             2                    ***0***     
+Branch totals: 0 hits of 2 branches = 0.00%
+
+------------------------------------IF Branch------------------------------------
+    267                                  ***0***     Count coming in to IF
+    267             1                    ***0***     
+    267             2                    ***0***     
+Branch totals: 0 hits of 2 branches = 0.00%
+
+------------------------------------IF Branch------------------------------------
+    302                                  ***0***     Count coming in to IF
+    302             1                    ***0***     
+                                         ***0***     All False Count
+Branch totals: 0 hits of 2 branches = 0.00%
+
+
+Condition Coverage:
+    Enabled Coverage              Bins   Covered    Misses  Coverage
+    ----------------              ----      ----    ------  --------
+    Conditions                       3         0         3     0.00%
+
+================================Condition Details================================
+
+Condition Coverage for Design Unit work.dilithium_pkg --
+
+  File D:/GitHub/dilithium-hp-hw/src/controller/helpers/dilithium_pkg.sv
+----------------Focused Condition View-------------------
+Line       220 Item    1  (level != 3)
+Condition totals: 0 of 1 input term covered = 0.00%
+
+    Input Term   Covered  Reason for no coverage   Hint
+   -----------  --------  -----------------------  --------------
+  (level != 3)         N  No hits                  Hit '_0' and '_1'
+
+     Rows:       Hits  FEC Target            Non-masking condition(s)      
+ ---------  ---------  --------------------  -------------------------     
+  Row   1:    ***0***  (level != 3)_0        -                             
+  Row   2:    ***0***  (level != 3)_1        -                             
+
+----------------Focused Condition View-------------------
+Line       245 Item    1  (index == 7)
+Condition totals: 0 of 1 input term covered = 0.00%
+
+    Input Term   Covered  Reason for no coverage   Hint
+   -----------  --------  -----------------------  --------------
+  (index == 7)         N  No hits                  Hit '_0' and '_1'
+
+     Rows:       Hits  FEC Target            Non-masking condition(s)      
+ ---------  ---------  --------------------  -------------------------     
+  Row   1:    ***0***  (index == 7)_0        -                             
+  Row   2:    ***0***  (index == 7)_1        -                             
+
+----------------Focused Condition View-------------------
+Line       262 Item    1  (level == 2)
+Condition totals: 0 of 1 input term covered = 0.00%
+
+    Input Term   Covered  Reason for no coverage   Hint
+   -----------  --------  -----------------------  --------------
+  (level == 2)         N  No hits                  Hit '_0' and '_1'
+
+     Rows:       Hits  FEC Target            Non-masking condition(s)      
+ ---------  ---------  --------------------  -------------------------     
+  Row   1:    ***0***  (level == 2)_0        -                             
+  Row   2:    ***0***  (level == 2)_1        -                             
+
+
+Expression Coverage:
+    Enabled Coverage              Bins   Covered    Misses  Coverage
+    ----------------              ----      ----    ------  --------
+    Expressions                     14         0        14     0.00%
+
+================================Expression Details================================
+
+Expression Coverage for Design Unit work.dilithium_pkg --
+
+  File D:/GitHub/dilithium-hp-hw/src/controller/helpers/dilithium_pkg.sv
+----------------Focused Expression View-----------------
+Line       223 Item    1  (index < columns(level))
+Expression totals: 0 of 1 input term covered = 0.00%
+
+                Input Term   Covered  Reason for no coverage   Hint
+               -----------  --------  -----------------------  --------------
+  (index < columns(level))         N  No hits                  Hit '_0' and '_1'
+
+     Rows:       Hits  FEC Target                  Non-masking condition(s)      
+ ---------  ---------  --------------------        -------------------------     
+  Row   1:    ***0***  (index < columns(level))_0  -                             
+  Row   2:    ***0***  (index < columns(level))_1  -                             
+
+----------------Focused Expression View-----------------
+Line       228 Item    1  (index < rows(level))
+Expression totals: 0 of 1 input term covered = 0.00%
+
+             Input Term   Covered  Reason for no coverage   Hint
+            -----------  --------  -----------------------  --------------
+  (index < rows(level))         N  No hits                  Hit '_0' and '_1'
+
+     Rows:       Hits  FEC Target               Non-masking condition(s)      
+ ---------  ---------  --------------------     -------------------------     
+  Row   1:    ***0***  (index < rows(level))_0  -                             
+  Row   2:    ***0***  (index < rows(level))_1  -                             
+
+----------------Focused Expression View-----------------
+Line       233 Item    1  (index < rows(level))
+Expression totals: 0 of 1 input term covered = 0.00%
+
+             Input Term   Covered  Reason for no coverage   Hint
+            -----------  --------  -----------------------  --------------
+  (index < rows(level))         N  No hits                  Hit '_0' and '_1'
+
+     Rows:       Hits  FEC Target               Non-masking condition(s)      
+ ---------  ---------  --------------------     -------------------------     
+  Row   1:    ***0***  (index < rows(level))_0  -                             
+  Row   2:    ***0***  (index < rows(level))_1  -                             
+
+----------------Focused Expression View-----------------
+Line       238 Item    1  (index == 0)
+Expression totals: 0 of 1 input term covered = 0.00%
+
+    Input Term   Covered  Reason for no coverage   Hint
+   -----------  --------  -----------------------  --------------
+  (index == 0)         N  No hits                  Hit '_0' and '_1'
+
+     Rows:       Hits  FEC Target            Non-masking condition(s)      
+ ---------  ---------  --------------------  -------------------------     
+  Row   1:    ***0***  (index == 0)_0        -                             
+  Row   2:    ***0***  (index == 0)_1        -                             
+
+----------------Focused Expression View-----------------
+Line       243 Item    1  (index < rows(level))
+Expression totals: 0 of 1 input term covered = 0.00%
+
+             Input Term   Covered  Reason for no coverage   Hint
+            -----------  --------  -----------------------  --------------
+  (index < rows(level))         N  No hits                  Hit '_0' and '_1'
+
+     Rows:       Hits  FEC Target               Non-masking condition(s)      
+ ---------  ---------  --------------------     -------------------------     
+  Row   1:    ***0***  (index < rows(level))_0  -                             
+  Row   2:    ***0***  (index < rows(level))_1  -                             
+
+----------------Focused Expression View-----------------
+Line       248 Item    1  (index < columns(level))
+Expression totals: 0 of 1 input term covered = 0.00%
+
+                Input Term   Covered  Reason for no coverage   Hint
+               -----------  --------  -----------------------  --------------
+  (index < columns(level))         N  No hits                  Hit '_0' and '_1'
+
+     Rows:       Hits  FEC Target                  Non-masking condition(s)      
+ ---------  ---------  --------------------        -------------------------     
+  Row   1:    ***0***  (index < columns(level))_0  -                             
+  Row   2:    ***0***  (index < columns(level))_1  -                             
+
+----------------Focused Expression View-----------------
+Line       253 Item    1  (index < columns(level))
+Expression totals: 0 of 1 input term covered = 0.00%
+
+                Input Term   Covered  Reason for no coverage   Hint
+               -----------  --------  -----------------------  --------------
+  (index < columns(level))         N  No hits                  Hit '_0' and '_1'
+
+     Rows:       Hits  FEC Target                  Non-masking condition(s)      
+ ---------  ---------  --------------------        -------------------------     
+  Row   1:    ***0***  (index < columns(level))_0  -                             
+  Row   2:    ***0***  (index < columns(level))_1  -                             
+
+----------------Focused Expression View-----------------
+Line       259 Item    1  (index == 0)
+Expression totals: 0 of 1 input term covered = 0.00%
+
+    Input Term   Covered  Reason for no coverage   Hint
+   -----------  --------  -----------------------  --------------
+  (index == 0)         N  No hits                  Hit '_0' and '_1'
+
+     Rows:       Hits  FEC Target            Non-masking condition(s)      
+ ---------  ---------  --------------------  -------------------------     
+  Row   1:    ***0***  (index == 0)_0        -                             
+  Row   2:    ***0***  (index == 0)_1        -                             
+
+----------------Focused Expression View-----------------
+Line       267 Item    1  (index < ((level == 2)? 16: 9))
+Expression totals: 0 of 1 input term covered = 0.00%
+
+                       Input Term   Covered  Reason for no coverage   Hint
+                      -----------  --------  -----------------------  --------------
+  (index < ((level == 2)? 16: 9))         N  No hits                  Hit '_0' and '_1'
+
+     Rows:       Hits  FEC Target                         Non-masking condition(s)      
+ ---------  ---------  --------------------               -------------------------     
+  Row   1:    ***0***  (index < ((level == 2)? 16: 9))_0  -                             
+  Row   2:    ***0***  (index < ((level == 2)? 16: 9))_1  -                             
+
+----------------Focused Expression View-----------------
+Line       272 Item    1  (index < columns(level))
+Expression totals: 0 of 1 input term covered = 0.00%
+
+                Input Term   Covered  Reason for no coverage   Hint
+               -----------  --------  -----------------------  --------------
+  (index < columns(level))         N  No hits                  Hit '_0' and '_1'
+
+     Rows:       Hits  FEC Target                  Non-masking condition(s)      
+ ---------  ---------  --------------------        -------------------------     
+  Row   1:    ***0***  (index < columns(level))_0  -                             
+  Row   2:    ***0***  (index < columns(level))_1  -                             
+
+----------------Focused Expression View-----------------
+Line       277 Item    1  (index == 0)
+Expression totals: 0 of 1 input term covered = 0.00%
+
+    Input Term   Covered  Reason for no coverage   Hint
+   -----------  --------  -----------------------  --------------
+  (index == 0)         N  No hits                  Hit '_0' and '_1'
+
+     Rows:       Hits  FEC Target            Non-masking condition(s)      
+ ---------  ---------  --------------------  -------------------------     
+  Row   1:    ***0***  (index == 0)_0        -                             
+  Row   2:    ***0***  (index == 0)_1        -                             
+
+----------------Focused Expression View-----------------
+Line       282 Item    1  (index < rows(level))
+Expression totals: 0 of 1 input term covered = 0.00%
+
+             Input Term   Covered  Reason for no coverage   Hint
+            -----------  --------  -----------------------  --------------
+  (index < rows(level))         N  No hits                  Hit '_0' and '_1'
+
+     Rows:       Hits  FEC Target               Non-masking condition(s)      
+ ---------  ---------  --------------------     -------------------------     
+  Row   1:    ***0***  (index < rows(level))_0  -                             
+  Row   2:    ***0***  (index < rows(level))_1  -                             
+
+----------------Focused Expression View-----------------
+Line       288 Item    1  (index == 0)
+Expression totals: 0 of 1 input term covered = 0.00%
+
+    Input Term   Covered  Reason for no coverage   Hint
+   -----------  --------  -----------------------  --------------
+  (index == 0)         N  No hits                  Hit '_0' and '_1'
+
+     Rows:       Hits  FEC Target            Non-masking condition(s)      
+ ---------  ---------  --------------------  -------------------------     
+  Row   1:    ***0***  (index == 0)_0        -                             
+  Row   2:    ***0***  (index == 0)_1        -                             
+
+----------------Focused Expression View-----------------
+Line       295 Item    1  (index == 0)
+Expression totals: 0 of 1 input term covered = 0.00%
+
+    Input Term   Covered  Reason for no coverage   Hint
+   -----------  --------  -----------------------  --------------
+  (index == 0)         N  No hits                  Hit '_0' and '_1'
+
+     Rows:       Hits  FEC Target            Non-masking condition(s)      
+ ---------  ---------  --------------------  -------------------------     
+  Row   1:    ***0***  (index == 0)_0        -                             
+  Row   2:    ***0***  (index == 0)_1        -                             
+
+
+Statement Coverage:
+    Enabled Coverage              Bins      Hits    Misses  Coverage
+    ----------------              ----      ----    ------  --------
+    Statements                      57         2        55     3.50%
+
+================================Statement Details================================
+
+Statement Coverage for Design Unit work.dilithium_pkg --
+
+    Line         Item                      Count     Source 
+    ----         ----                      -----     ------ 
+  File D:/GitHub/dilithium-hp-hw/src/controller/helpers/dilithium_pkg.sv
+    201             1                          1     
+    202             1                    ***0***     
+    203             1                    ***0***     
+    204             1                    ***0***     
+    209             1                          1     
+    210             1                    ***0***     
+    211             1                    ***0***     
+    212             1                    ***0***     
+    218             1                    ***0***     
+    219             1                    ***0***     
+    223             1                    ***0***     
+    224             1                    ***0***     
+    225             1                    ***0***     
+    228             1                    ***0***     
+    229             1                    ***0***     
+    230             1                    ***0***     
+    233             1                    ***0***     
+    234             1                    ***0***     
+    235             1                    ***0***     
+    238             1                    ***0***     
+    239             1                    ***0***     
+    240             1                    ***0***     
+    243             1                    ***0***     
+    244             1                    ***0***     
+    245             1                    ***0***     
+    248             1                    ***0***     
+    249             1                    ***0***     
+    250             1                    ***0***     
+    253             1                    ***0***     
+    254             1                    ***0***     
+    255             1                    ***0***     
+    259             1                    ***0***     
+    260             1                    ***0***     
+    261             1                    ***0***     
+    262             1                    ***0***     
+    267             1                    ***0***     
+    268             1                    ***0***     
+    269             1                    ***0***     
+    272             1                    ***0***     
+    273             1                    ***0***     
+    274             1                    ***0***     
+    277             1                    ***0***     
+    278             1                    ***0***     
+    279             1                    ***0***     
+    282             1                    ***0***     
+    283             1                    ***0***     
+    284             1                    ***0***     
+    288             1                    ***0***     
+    289             1                    ***0***     
+    290             1                    ***0***     
+    295             1                    ***0***     
+    296             1                    ***0***     
+    297             1                    ***0***     
+    298             1                    ***0***     
+    300             1                    ***0***     
+    302             1                    ***0***     
+    303             1                    ***0***     
+
+
+Total Coverage By Design Unit (filtered view): 2.39%
+

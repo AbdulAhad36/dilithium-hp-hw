@@ -48,6 +48,7 @@ interface dilithium_if (
   logic [2:0] done_detail_o;
   logic [16:0] sign_attempts_o;
   logic [16:0] sign_rejections_o;
+  logic [2:0] sign_rejection_reason;
   logic [16:0] sign_next_nonce_o;
   logic done_valid_o;
   logic done_ready_i;
@@ -80,5 +81,36 @@ interface dilithium_if (
   logic kg_ntt_take, kg_sample_take, kg_sample_done, kg_raw_take, kg_raw_done;
   logic kg_sample_core, kg_sample_done_core;
   logic [15:0] kg_sample_id, kg_sample_done_id, kg_raw_id, kg_raw_done_id;
+
+  // KG-M03: Accepted writes at physical bank 3 and public-key read responses.
+  logic [1:0] kg_t1_write;
+  logic [1:0][9:0] kg_t1_write_address;
+  logic [1:0][91:0] kg_t1_write_data;
+  logic kg_t1_read;
+  logic [9:0] kg_t1_read_address;
+  logic [91:0] kg_t1_read_data;
+  // KG-A14: Inverse retirement and accepted Process operands/results.
+  logic kg_ntt_done, kg_add_command, kg_add_input, kg_add_result;
+  logic [5:0] kg_add_input_tag, kg_add_result_tag;
+  logic [91:0] kg_add_a, kg_add_b, kg_add_data;
+  // KG-M02 / KG-A09: Accepted data at the bank, with addresses and ownership.
+  dilithium_pkg::sample_request_t kg_sample;
+  logic [1:0] kg_a_write, kg_a_read, kg_pre_write;
+  logic [1:0][9:0] kg_a_write_address, kg_a_read_address, kg_pre_address;
+  logic [1:0][91:0] kg_a_write_data, kg_a_read_data, kg_pre_data;
+  // KG-P04/P05/P06: Separate deliveries at the public-key fork and hash ingress.
+  bit kg_block_hash;
+  logic kg_fork_valid, kg_fork_retire, kg_fork_hash_take, kg_hash_input_take;
+  logic [63:0] kg_fork_data, kg_hash_input_data;
+  // KG-M01: Commands accepted by the physical bank command schedulers.
+  logic [1:0] kg_memory_take;
+  dilithium_pkg::bank_request_t kg_memory;
+  dilithium_pkg::process_request_t kg_process;
+  logic kg_process_take;
+  // KG-A15: Independent focused instance of the production rounding module.
+  logic [22:0] kg_round_input;
+  logic [9:0] kg_round_high;
+  logic signed [13:0] kg_round_low;
+  logic [12:0] kg_round_packed;
 endinterface
 

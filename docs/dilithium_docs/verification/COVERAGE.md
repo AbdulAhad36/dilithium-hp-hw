@@ -4,10 +4,10 @@
 
 | Plan | Total tests | Passed in UVM | Pending | Completion |
 |---|---:|---:|---:|---:|
-| [KeyGen](KEYGEN_VERIFICATION_PLAN.md) | 61 | 13 / 61 | 48 | 21.31% |
-| [Sign](SIGN_VERIFICATION_PLAN.md) | 75 | 0 / 75 | 75 | 0.00% |
+| [KeyGen](KEYGEN_VERIFICATION_PLAN.md) | 61 | 31 / 61 | 30 | 50.82% |
+| [Sign](SIGN_VERIFICATION_PLAN.md) | 75 | 2 / 75 | 73 | 2.67% |
 | [Verify](VERIFIER_VERIFICATION_PLAN.md) | 83 | 0 / 83 | 83 | 0.00% |
-| **Total** | **219** | **13 / 219** | **206** | **5.94%** |
+| **Total** | **219** | **33 / 219** | **186** | **15.07%** |
 
 Each verification-plan test counts once, even if it runs many input cases. Mark a test as passed when its checks pass and its result is linked in the [verification guide](DILITHIUM_VERIFICATION.md).
 
@@ -22,51 +22,51 @@ The [standalone NIST_full run](DILITHIUM_VERIFICATION.md#nist_full--standalone-n
 | [KG-C01](KEYGEN_VERIFICATION_PLAN.md#L123) | Run every supported NIST KeyGen case at all three levels. | **Passed.** 75/75 cases, 433,600 key bytes matched. `operation_cg.op_level` hit all **3/3 KeyGen-level bins (100% of that set)**, with 25 hits at each level. [Details](DILITHIUM_VERIFICATION.md#kg-c01--all-supported-nist-keygen-cases) |
 | [KG-C02](KEYGEN_VERIFICATION_PLAN.md#L124) | Try 32-byte seeds filled with zeros, ones, alternating AA/55, counting up or down, and uneven byte patterns. | **Passed.** 21/21 cases, 121,408 key bytes matched. `seed_pattern_cg.pattern_level` hit **21/21 bins (100%)**. [Details](DILITHIUM_VERIFICATION.md#kg-c02--keygen-seed-patterns) |
 | [KG-C03](KEYGEN_VERIFICATION_PLAN.md#L125) | Try every seed bit as the only 1, then as the only 0. | Pending. |
-| [KG-C04](KEYGEN_VERIFICATION_PLAN.md#L126) | Repeat the same seed and level with a different job ID and different stalls. | Pending. |
+| [KG-C04](KEYGEN_VERIFICATION_PLAN.md#L126) | Repeat the same seed and level with a different job ID and different stalls. | **Passed.** 6/6 jobs, three matching pairs with different IDs and stalls, and 3/3 level bins. [Details](DILITHIUM_VERIFICATION.md#kg-c04--repeat-keygen-with-a-different-id-and-stalls) |
 | [KG-C05](KEYGEN_VERIFICATION_PLAN.md#L127) | Use the same seed at all three levels. | **Passed.** 3/3 cases, 17,344 key bytes matched. `same_seed_level_cg.cp_level` hit **3/3 bins (100%)**, once per level. [Details](DILITHIUM_VERIFICATION.md#kg-c05--same-seed-at-all-three-levels) |
 | [KG-C06](KEYGEN_VERIFICATION_PLAN.md#L128) | Use six job IDs and check internal wraparound. | **Passed.** 6/6 jobs and 6/6 ID bins. [Details](DILITHIUM_VERIFICATION.md#kg-c06--job-ids-and-wraparound) |
-| [KG-C07](KEYGEN_VERIFICATION_PLAN.md#L129) | Hold valid before ready. Pulse valid while busy, then try holding it until ready. | Pending. |
+| [KG-C07](KEYGEN_VERIFICATION_PLAN.md#L129) | Hold valid before ready. Pulse valid while busy, then try holding it until ready. | **Passed.** 6/6 jobs, three blocked pulses and three held successors, with 3/3 level bins. [Details](DILITHIUM_VERIFICATION.md#kg-c07--busy-command-pulse-and-held-successor) |
 | [KG-C08](KEYGEN_VERIFICATION_PLAN.md#L130) | Change every command field after the start handshake. | **Passed.** 3/3 cases, 17,344 key bytes matched. `KG-C08_command_latch_levels.cp_level` hit **3/3 bins (100%)**. [Details](DILITHIUM_VERIFICATION.md#kg-c08--change-the-command-fields-after-acceptance) |
 | [KG-C09](KEYGEN_VERIFICATION_PLAN.md#L131) | Send level code 3 and operation code 3 in separate cases, then run a legal command. | **Passed.** 3/3 cases. `invalid_command_cg.cp_outcome` covered **3/3 bins (100%)** for the two error codes and recovery. [Details](DILITHIUM_VERIFICATION.md#kg-c09--invalid-commands-and-recovery) |
 | [KG-C10](KEYGEN_VERIFICATION_PLAN.md#L132) | Toggle Sign and Verify inputs during KeyGen. | **Passed.** 3/3 jobs and 3/3 level bins. [Details](DILITHIUM_VERIFICATION.md#kg-c10--ignore-unrelated-inputs-during-keygen) |
-| [KG-C11](KEYGEN_VERIFICATION_PLAN.md#L133) | Assert start valid during reset, then send a fresh seed at the first legal edge. | Pending. |
+| [KG-C11](KEYGEN_VERIFICATION_PLAN.md#L133) | Assert start valid during reset, then send a fresh seed at the first legal edge. | **Passed.** 3/3 fresh jobs accepted on the first edge after reset, 3/3 level bins. [Details](DILITHIUM_VERIFICATION.md#kg-c11--fresh-command-on-reset-release) |
 | [KG-C12](KEYGEN_VERIFICATION_PLAN.md#L134) | Use repeatable random seeds, levels and IDs. Target coverage gaps. | Pending. |
 | [KG-A01](KEYGEN_VERIFICATION_PLAN.md#L147) | Check the 34 seed and dimension bytes absorbed by SHAKE256. | **Passed.** 3/3 cases, 102 absorbed bytes checked. `seed_input_levels.cp_level` hit **3/3 bins (100%)**. [Details](DILITHIUM_VERIFICATION.md#kg-a01--seed-bytes-absorbed-by-shake256) |
 | [KG-A02](KEYGEN_VERIFICATION_PLAN.md#L148) | Check all 128 bytes returned by SHAKE256 and stored by KeyGen. | **Passed.** 3/3 cases, 384 bytes checked at the output and again in storage. `seed_expansion_levels.cp_level` hit **3/3 bins (100%)**. [Details](DILITHIUM_VERIFICATION.md#kg-a02--seed-expansion-output-and-storage) |
-| [KG-A03](KEYGEN_VERIFICATION_PLAN.md#L149) | Check every matrix row/column pair at every level. | Pending. |
+| [KG-A03](KEYGEN_VERIFICATION_PLAN.md#L149) | Check every matrix row/column pair at every level. | 3/3 jobs, 26,112 coefficients matched and 3/3 level bins. |
 | [KG-A04](KEYGEN_VERIFICATION_PLAN.md#L150) | Feed q−1, q, q+1, the largest 23-bit value and long rejection runs in a controlled sampler test. | Pending. |
 | [KG-A05](KEYGEN_VERIFICATION_PLAN.md#L151) | Try every 4-bit candidate class for eta=2 and eta=4. Split inputs across hash words. | Pending. |
 | [KG-A06](KEYGEN_VERIFICATION_PLAN.md#L152) | Run single and paired jobs. Delay or stall one of the two active cores. | Pending. |
 | [KG-A07](KEYGEN_VERIFICATION_PLAN.md#L153) | Overlap secret and matrix writes to the same bank and to different banks. | Pending. |
 | [KG-A08](KEYGEN_VERIFICATION_PLAN.md#L154) | Watch the last sampler packet and the last discarded SHAKE word. Stop during rounds and during output. | Pending. |
-| [KG-A09](KEYGEN_VERIFICATION_PLAN.md#L155) | Watch each s1 polynomial use Pre-NTT. | Pending. |
+| [KG-A09](KEYGEN_VERIFICATION_PLAN.md#L155) | Watch each s1 polynomial use Pre-NTT. | **Passed.** 3/3 jobs, 4,096 coefficients matched and 3/3 level bins. [Details](DILITHIUM_VERIFICATION.md#kg-a09--pre-ntt-mode-and-coefficients) |
 | [KG-A10](KEYGEN_VERIFICATION_PLAN.md#L156) | Try every compact value from −eta to eta, in every lane and regroup position. | Pending. |
 | [KG-A11](KEYGEN_VERIFICATION_PLAN.md#L157) | Use zero, a single nonzero coefficient at 0 or 255, all q−1, alternating signs and random legal values. | Pending. |
 | [KG-A12](KEYGEN_VERIFICATION_PLAN.md#L158) | Watch NTT command order and accumulation for each row. | **Passed.** 3/3 jobs and 3/3 level bins. [Details](DILITHIUM_VERIFICATION.md#kg-a12--ntt-multiply-add-schedule) |
 | [KG-A13](KEYGEN_VERIFICATION_PLAN.md#L159) | Make s2 arrive early and late while sampling overlaps secret transforms. | Pending. |
-| [KG-A14](KEYGEN_VERIFICATION_PLAN.md#L160) | Watch inverse NTT followed by the s2 add. | Pending. |
-| [KG-A15](KEYGEN_VERIFICATION_PLAN.md#L161) | Try 0, q−1 and values below, at and above remainder 4096 around every 8192 boundary. | Pending. |
+| [KG-A14](KEYGEN_VERIFICATION_PLAN.md#L160) | Watch inverse NTT followed by the s2 add. | **Passed.** 3/3 jobs, 4,608 coefficient positions checked and 3/3 level bins. [Details](DILITHIUM_VERIFICATION.md#kg-a14--inverse-ntt-and-modular-secret-addition) |
+| [KG-A15](KEYGEN_VERIFICATION_PLAN.md#L161) | Try 0, q−1 and values below, at and above remainder 4096 around every 8192 boundary. | 8,380,417 rounding values matched, plus 3/3 integration jobs and 3/3 level bins. |
 | [KG-A16](KEYGEN_VERIFICATION_PLAN.md#L162) | Try arithmetic boundaries in one lane at a time and all four together. | Pending. |
 | [KG-A17](KEYGEN_VERIFICATION_PLAN.md#L163) | Delay NTT completion after the source-release signal. | Pending. |
 | [KG-A18](KEYGEN_VERIFICATION_PLAN.md#L164) | Change which core finishes first. | Pending. |
-| [KG-M01](KEYGEN_VERIFICATION_PLAN.md#L175) | Check every memory role at every level. | Pending. |
-| [KG-M02](KEYGEN_VERIFICATION_PLAN.md#L176) | Fill and reuse the nine A slots (0–8). Wrap around more than once. | Pending. |
-| [KG-M03](KEYGEN_VERIFICATION_PLAN.md#L177) | Watch the packed t1 region in bank 3. | Pending. |
+| [KG-M01](KEYGEN_VERIFICATION_PLAN.md#L175) | Check every memory role at every level. | 3/3 jobs, four banks and 3/3 level bins. |
+| [KG-M02](KEYGEN_VERIFICATION_PLAN.md#L176) | Fill and reuse the nine A slots (0–8). Wrap around more than once. | **Passed.** 3/3 jobs, 102 matrix entries and 3/3 level bins. [Details](DILITHIUM_VERIFICATION.md#kg-m02--matrix-slot-lifetime-and-wraparound) |
+| [KG-M03](KEYGEN_VERIFICATION_PLAN.md#L177) | Watch the packed t1 region in bank 3. | **Passed.** 3/3 jobs, 720 writes and 720 reads matched, 3/3 level bins. [Details](DILITHIUM_VERIFICATION.md#kg-m03--packed-t1-bank-writes-and-reads) |
 | [KG-M04](KEYGEN_VERIFICATION_PLAN.md#L178) | Use ports A and B together on conflicting and independent accesses. | Pending. |
 | [KG-M05](KEYGEN_VERIFICATION_PLAN.md#L179) | Fill and empty request queues and read-response buffers. | Pending. |
 | [KG-M06](KEYGEN_VERIFICATION_PLAN.md#L180) | Finish one command as the same client asks to keep its port. Renew A and B on different clocks. | Pending. |
-| [KG-M07](KEYGEN_VERIFICATION_PLAN.md#L181) | Start with old data in RAM and run levels 5, 2, then 5. | Pending. |
+| [KG-M07](KEYGEN_VERIFICATION_PLAN.md#L181) | Start with old data in RAM and run levels 5, 2, then 5. | **Passed.** 3/3 jobs in 5 → 2 → 5 order, with 3/3 sequence-position bins. [Details](DILITHIUM_VERIFICATION.md#kg-m07--reuse-ram-across-levels) |
 | [KG-M08](KEYGEN_VERIFICATION_PLAN.md#L182) | Try the first and last coefficients, polynomial word 63 and bank word 1023. | Pending. |
-| [KG-P01](KEYGEN_VERIFICATION_PLAN.md#L183) | Exercise every byte or word boundary crossed by 10-bit t1 and 13-bit t0 fields. | Pending. |
+| [KG-P01](KEYGEN_VERIFICATION_PLAN.md#L183) | Exercise every byte or word boundary crossed by 10-bit t1 and 13-bit t0 fields. | **Passed.** 3/3 jobs and 9,216 decoded coefficients matched, with 3/3 level bins. [Details](DILITHIUM_VERIFICATION.md#kg-p01--packed-coefficient-bit-boundaries) |
 | [KG-P02](KEYGEN_VERIFICATION_PLAN.md#L184) | Watch the change from public to secret key. | **Passed.** 3/3 cases, 17,344 key bytes matched. `KG-P02_key_switch_levels.cp_level` hit **3/3 bins (100%)**. [Details](DILITHIUM_VERIFICATION.md#kg-p02--public-to-secret-key-switch) |
-| [KG-P03](KEYGEN_VERIFICATION_PLAN.md#L185) | Watch the boundaries of rho, K, tr, s1, s2 and t0, including the first and last polynomial and field word. | Pending. |
-| [KG-P04](KEYGEN_VERIFICATION_PLAN.md#L186) | Pause the external public-key receiver while the hash is ready. | Pending. |
-| [KG-P05](KEYGEN_VERIFICATION_PLAN.md#L187) | Pause the hash while the external receiver is ready. | Pending. |
-| [KG-P06](KEYGEN_VERIFICATION_PLAN.md#L188) | Pause both receivers, then release them in different orders, including at the last public-key word. | Pending. |
+| [KG-P03](KEYGEN_VERIFICATION_PLAN.md#L185) | Watch the boundaries of rho, K, tr, s1, s2 and t0, including the first and last polynomial and field word. | **Passed.** 3/3 jobs, 82 boundaries and 3/3 level bins. [Details](DILITHIUM_VERIFICATION.md#kg-p03--encoded-key-field-boundaries) |
+| [KG-P04](KEYGEN_VERIFICATION_PLAN.md#L186) | Pause the external public-key receiver while the hash is ready. | 3/3 jobs, nine caller-side stalls and 3/3 level bins. |
+| [KG-P05](KEYGEN_VERIFICATION_PLAN.md#L187) | Pause the hash while the external receiver is ready. | 3/3 jobs, nine hash-side stalls and 3/3 level bins. |
+| [KG-P06](KEYGEN_VERIFICATION_PLAN.md#L188) | Pause both receivers, then release them in different orders, including at the last public-key word. | 3/3 jobs, nine dual stalls and both release orders, with 3/3 level bins. |
 | [KG-P07](KEYGEN_VERIFICATION_PLAN.md#L189) | Hash the public bytes that actually transferred, then check tr inside the secret key. | **Passed.** 3/3 public-key digests and 3/3 level bins. [Details](DILITHIUM_VERIFICATION.md#kg-p07--public-key-hash-in-the-secret-key) |
-| [KG-P08](KEYGEN_VERIFICATION_PLAN.md#L190) | Pause the first, middle and last words of both keys and at the frame change. | Pending. |
+| [KG-P08](KEYGEN_VERIFICATION_PLAN.md#L190) | Pause the first, middle and last words of both keys and at the frame change. | **Passed.** 3/3 jobs, 18 stall points and 3/3 level bins. [Details](DILITHIUM_VERIFICATION.md#kg-p08--stall-selected-key-words) |
 | [KG-P09](KEYGEN_VERIFICATION_PLAN.md#L191) | Hold completion ready low and change unrelated inputs. | **Passed.** 3/3 cases, six held completion clocks per case. `KG-P09_completion_stall_levels.cp_level` hit **3/3 bins (100%)**. [Details](DILITHIUM_VERIFICATION.md#kg-p09--hold-completion) |
-| [KG-P10](KEYGEN_VERIFICATION_PLAN.md#L192) | Set ready before valid and try leaving ready high. | Pending. |
+| [KG-P10](KEYGEN_VERIFICATION_PLAN.md#L192) | Set ready before valid and try leaving ready high. | **Passed.** 3/3 jobs with ready high before and throughout output, 3/3 level bins. [Details](DILITHIUM_VERIFICATION.md#kg-p10--ready-high-before-key-valid) |
 | [KG-R01](KEYGEN_VERIFICATION_PLAN.md#L202) | Reset in every phase listed below with zero, one or two queued words. | Pending. |
 | [KG-R02](KEYGEN_VERIFICATION_PLAN.md#L203) | Reset on command, key and completion transfer edges. | Pending. |
 | [KG-R03](KEYGEN_VERIFICATION_PLAN.md#L204) | Reset with a blocked output, two busy hash cores or a pending RAM response. | Pending. |
@@ -126,8 +126,8 @@ The [standalone NIST_full run](DILITHIUM_VERIFICATION.md#nist_full--standalone-n
 | [SG-A14](SIGN_VERIFICATION_PLAN.md#L234) | MHint low at +/-gamma2, high=0/nonzero, high extremes and wrap cases | Pending. |
 | [SG-A15](SIGN_VERIFICATION_PLAN.md#L235) | Hint weights0,1,omega-1,omega,omega+1; overflow early/late row | Pending. |
 | [SG-R01](SIGN_VERIFICATION_PLAN.md#L236) | Reference-selected first-attempt acceptance | Pending. |
-| [SG-R02](SIGN_VERIFICATION_PLAN.md#L237) | Natural NIST/C cases rejecting individually at z, corrected-low, ct0 and hint-weight gates | Pending. |
-| [SG-R03](SIGN_VERIFICATION_PLAN.md#L238) | Multiple consecutive rejections, alternating rejection reasons, followed by acceptance | Pending. |
+| [SG-R02](SIGN_VERIFICATION_PLAN.md#L237) | Natural NIST/C cases rejecting individually at z, corrected-low, ct0 and hint-weight gates | **Passed.** 1/1 NIST case, all four rejection reasons in order, and 2,420 signature bytes matched. [Details](DILITHIUM_VERIFICATION.md#sg-r02--all-four-signing-rejection-reasons) |
+| [SG-R03](SIGN_VERIFICATION_PLAN.md#L238) | Multiple consecutive rejections, alternating rejection reasons, followed by acceptance | **Passed.** 1/1 NIST case, all 64 rejection events in order, and 3,309 signature bytes matched. [Details](DILITHIUM_VERIFICATION.md#sg-r03--sign-after-64-consecutive-rejections) |
 | [SG-R04](SIGN_VERIFICATION_PLAN.md#L239) | Controlled response injection to force a rare retry branch | Pending. |
 | [SG-R05](SIGN_VERIFICATION_PLAN.md#L240) | Fault-free retry while the shared hint encoder is active | Pending. |
 | [SG-R06](SIGN_VERIFICATION_PLAN.md#L241) | Rejection on first/last polynomial or row and simultaneous service retirement | Pending. |
@@ -248,3 +248,7 @@ The [standalone NIST_full run](DILITHIUM_VERIFICATION.md#nist_full--standalone-n
 | [VF-X02](VERIFIER_VERIFICATION_PLAN.md#L277) | Valid -> invalid -> valid, invalid -> invalid -> valid and reset/fault -> recovery | Pending. |
 | [VF-X03](VERIFIER_VERIFICATION_PLAN.md#L278) | Long reproducible mixed-case/random-stall campaign | Pending. |
 | [VF-X04](VERIFIER_VERIFICATION_PLAN.md#L279) | Inject wrong expected/observed verdict, ID/status, digest byte, hint bit, consumed-prefix or memory witness | Pending. |
+
+## NIST diagnostic code coverage
+
+Questa measured **76.39% overall DUT code coverage** (**142,667 of 186,769** instrumented code items hit) for the standalone diagnostic run. All **15 cases passed** across ML-DSA-44, ML-DSA-65, and ML-DSA-87 (3 KeyGen, 6 Sign, and 6 Verify). The total includes the DUT modules and executable service package. [Transcript](../../../sim/dilithium/results/NIST_full/nist_diagnostic_batch.log) · [Detailed code report](../../../sim/dilithium/results/NIST_full/nist_diagnostic_code.rpt) · [Questa coverage database](../../../sim/dilithium/results/NIST_full/nist_diagnostic.ucdb)

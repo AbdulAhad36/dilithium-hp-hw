@@ -2,8 +2,10 @@
 class dilithium_driver extends uvm_driver #(dilithium_transaction);
   `uvm_component_utils(dilithium_driver)
   virtual dilithium_if vif;
+  dilithium_config cfg;
   int tick = 0, profile = 0;
   bit running = 0;
+  bit targeted_key_stalls = 0;
   function new(string name, uvm_component parent);
     super.new(name, parent);
   endfunction
@@ -11,6 +13,8 @@ class dilithium_driver extends uvm_driver #(dilithium_transaction);
     super.build_phase(phase);
     if (!uvm_config_db#(virtual dilithium_if)::get(this, "", "vif", vif))
       `uvm_fatal("VIF", "Missing interface")
+    if (!uvm_config_db#(dilithium_config)::get(this, "", "cfg", cfg))
+      `uvm_fatal("CFG", "Missing command fixtures")
   endfunction
   task defaults();
     vif.rst = 1;
@@ -110,7 +114,83 @@ class dilithium_driver extends uvm_driver #(dilithium_transaction);
   endtask
   // KG-C10 END
 
+  function void drive_command(dilithium_transaction command);
+    vif.start_op_i = 2'(command.op);
+    vif.start_param_i = 2'(command.p);
+    vif.start_id_i = 16'(command.id);
+    vif.start_seed_i = command.seed;
+    vif.start_rnd_i = command.rnd;
+    vif.start_context_len_i = 9'(command.ctx);
+    vif.start_message_len_i = 16'(command.mlen);
+    vif.start_signature_len_i = 16'(command.siglen);
+    vif.start_internal_message_i = command.internal_message;
+  endfunction
+
+  // KG-P08 BEGIN: Block selected words before they can transfer.
+  task stall_key_words(int level);
+    for (int stream = 0; stream < 2; stream++) begin
+      int words = keygen_key_words(level, bit'(stream));
+      for (int word = 0; word < words; word++) begin
+        if (word inside {0, words / 2, words - 1}) begin
+          vif.key_ready_i = 0;
+          do @(posedge vif.clk); while (!vif.key_valid_o);
+          repeat (2) @(posedge vif.clk);
+          @(negedge vif.clk);
+        end
+        vif.key_ready_i = 1;
+        do @(posedge vif.clk); while (!vif.key_valid_o);
+        @(negedge vif.clk);
+      end
+    end
+  endtask
+  // KG-P08 END
+
+  // KG-P04 / KG-P05 / KG-P06 BEGIN: Stall three exact source slots.
+  task stall_public_fork(string suite, int level);
+    int words = keygen_key_words(level, 0);
+    for (int word = 0; word < words; word++) begin
+      if (word inside {0, words / 2, words - 1}) begin
+        bit release_hash_first = word == 0 || (word == words - 1 && level != 1);
+        vif.key_ready_i = suite == "KG-P05";
+        vif.kg_block_hash = suite != "KG-P04";
+        if (suite == "KG-P06") begin
+          do @(posedge vif.clk); while (!vif.kg_fork_valid);
+          repeat (2) @(posedge vif.clk);
+          @(negedge vif.clk);
+          if (release_hash_first) vif.kg_block_hash = 0;
+          else vif.key_ready_i = 1;
+        end
+        if (suite == "KG-P04" || (suite == "KG-P06" && release_hash_first))
+          do @(posedge vif.clk); while (!vif.kg_fork_hash_take);
+        else
+          do @(posedge vif.clk); while (!(vif.key_valid_o && vif.key_ready_i));
+        repeat (2) @(posedge vif.clk);
+        @(negedge vif.clk);
+        vif.key_ready_i = 1;
+        vif.kg_block_hash = 0;
+      end
+      do @(posedge vif.clk); while (!vif.kg_fork_retire);
+      @(negedge vif.clk);
+    end
+  endtask
+  // KG-P04 / KG-P05 / KG-P06 END
+
+  // KG-C07 BEGIN: Pulse a legal but unplanned request, then hold the real successor.
+  task offer_busy_commands(dilithium_transaction successor);
+    drive_command(successor);
+    vif.start_id_i = ~16'(successor.id);
+    vif.start_seed_i = ~successor.seed;
+    vif.start_valid_i = 1;
+    @(negedge vif.clk);
+    vif.start_valid_i = 0;
+    @(negedge vif.clk);
+    drive_command(successor);
+    vif.start_valid_i = 1;
+  endtask
+  // KG-C07 END
+
   task run_phase(uvm_phase phase);
+    bit hold_busy_next;
     defaults();
     reset_dut();
     running = 1;
@@ -118,25 +198,36 @@ class dilithium_driver extends uvm_driver #(dilithium_transaction);
       forever begin
         @(negedge vif.clk);
         tick++;
-        vif.key_ready_i = !vif.rst && (profile == 0 || tick % 13 > profile * 3);
+        if (!targeted_key_stalls)
+          vif.key_ready_i = !vif.rst && (profile == 0 || tick % 13 > profile * 3);
         vif.signature_ready_i = !vif.rst && (profile == 0 || tick % 17 > profile * 4);
       end
     join_none
     forever begin
       seq_item_port.get_next_item(req);
       profile = req.profile;
+      targeted_key_stalls = req.plan_test == "KG-P08" || keygen_fork_test(req.plan_test);
+      hold_busy_next = req.plan_test == "KG-C07" && !req.id[0];
+      // KG-C11 BEGIN: Hold a stale request through reset; replace it before release.
+      if (req.plan_test == "KG-C11") begin
+        @(negedge vif.clk);
+        vif.rst = 1;
+        vif.start_op_i = 0;
+        vif.start_param_i = 2'(req.p);
+        vif.start_id_i = ~16'(req.id);
+        vif.start_seed_i = ~req.seed;
+        vif.start_valid_i = 1;
+        repeat (4) @(negedge vif.clk);
+      end
+      // KG-C11 END
       // KG-C01 / KG-C05 BEGIN (shared): Send the planned seed and level until the DUT accepts them.
-      while (!vif.start_ready_o) @(negedge vif.clk);
-      vif.start_op_i = 2'(req.op);
-      vif.start_param_i = 2'(req.p);
-      vif.start_id_i = 16'(req.id);
-      vif.start_seed_i = req.seed;
-      vif.start_rnd_i = req.rnd;
-      vif.start_context_len_i = 9'(req.ctx);
-      vif.start_message_len_i = 16'(req.mlen);
-      vif.start_signature_len_i = 16'(req.siglen);
-      vif.start_internal_message_i = 0;
+      while (!vif.rst && !vif.start_ready_o) @(negedge vif.clk);
+      drive_command(req);
       vif.start_valid_i = 1;
+      // KG-C11: The fresh request is already on the pins at reset release.
+      if (req.plan_test == "KG-C11") vif.rst = 0;
+      // KG-P10: Establish ready before any key data can become valid.
+      if (req.plan_test == "KG-P10") vif.key_ready_i = 1;
       do @(posedge vif.clk); while (!vif.start_ready_o);
       @(negedge vif.clk);
       vif.start_valid_i = 0;
@@ -170,6 +261,12 @@ class dilithium_driver extends uvm_driver #(dilithium_transaction);
             send_frame(req.body, req.op == 2);
           end else if (req.plan_test == "KG-C10") begin
             drive_unused_inputs();
+          end else if (keygen_fork_test(req.plan_test)) begin
+            stall_public_fork(req.plan_test, req.p);
+          end else if (targeted_key_stalls) begin
+            stall_key_words(req.p);
+          end else if (hold_busy_next) begin
+            offer_busy_commands(cfg.cases[req.serial + 1]);
           end
         end
         begin
@@ -184,9 +281,11 @@ class dilithium_driver extends uvm_driver #(dilithium_transaction);
               vif.start_seed_i = ~vif.start_seed_i;
               vif.start_id_i = ~vif.start_id_i;
             end
-            vif.start_valid_i = 1;
-            repeat (3) @(negedge vif.clk);
-            vif.start_valid_i = 0;
+            if (!hold_busy_next) begin
+              vif.start_valid_i = 1;
+              repeat (3) @(negedge vif.clk);
+              vif.start_valid_i = 0;
+            end
             // KG-P09 END
             vif.done_ready_i  = 1;
             @(posedge vif.clk);
@@ -195,8 +294,10 @@ class dilithium_driver extends uvm_driver #(dilithium_transaction);
           end
         end
       join
-      while (!vif.start_ready_o) @(negedge vif.clk);
-      repeat (3) @(negedge vif.clk);
+      if (!hold_busy_next) begin
+        while (!vif.start_ready_o) @(negedge vif.clk);
+        repeat (3) @(negedge vif.clk);
+      end
       seq_item_port.item_done();
     end
   endtask

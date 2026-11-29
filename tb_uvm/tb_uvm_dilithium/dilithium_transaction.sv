@@ -11,6 +11,7 @@ class dilithium_transaction extends uvm_sequence_item;
   int index, nbytes, code, stage, detail, attempts, rejections, nonce;
   bit last, key_type, accept;
   bit command_changed;
+  bit internal_message;
   int blocked_start_cycles;
   longint unsigned cycle, latency, ack_latency, hash_cycles, ntt_cycles, process_cycles;
   int input_wait, output_wait, done_wait, peak;
@@ -55,6 +56,7 @@ class dilithium_transaction extends uvm_sequence_item;
     `uvm_field_int(output_wait, UVM_DEFAULT)
     `uvm_field_int(done_wait, UVM_DEFAULT)
     `uvm_field_int(command_changed, UVM_DEFAULT)
+    `uvm_field_int(internal_message, UVM_DEFAULT)
     `uvm_field_int(blocked_start_cycles, UVM_DEFAULT)
     `uvm_field_int(peak, UVM_DEFAULT)
     `uvm_field_int(recovered_from_op, UVM_DEFAULT)

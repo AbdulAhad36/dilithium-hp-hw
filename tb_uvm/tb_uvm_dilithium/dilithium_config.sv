@@ -72,6 +72,12 @@ class dilithium_config extends uvm_object;
       );
       if (rc != 14 || c.serial != cases.size() - suite.first_case)
         `uvm_fatal("FIXTURE", "Malformed input row")
+      if (sign_rejection_test(suite.name)) begin
+        int mode;
+        if ($fscanf(f, "%d", mode) != 1 || mode != 1 || c.op != 1 || c.ctx != 0)
+          `uvm_fatal(suite.name, "Rejection KAT requires the internal Sign interface")
+        c.internal_message = 1;
+      end
       c.serial = cases.size();
       c.plan_test = suite.name;
       cases.push_back(c);

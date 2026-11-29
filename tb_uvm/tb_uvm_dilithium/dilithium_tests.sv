@@ -23,6 +23,21 @@ class dilithium_regression_test extends uvm_test;
     uvm_top.print_topology();
   endfunction
 
+  // KG-A15 BEGIN: Exhaust the canonical domain in a focused rounding instance.
+  task check_power2round_domain();
+    for (int a = 0; a < 8380417; a++) begin
+      int high = (a + 4095) / 8192;
+      int low = a - high*8192;
+      vif.kg_round_input = 23'(a);
+      #1ps;
+      if (vif.kg_round_high !== 10'(high) || vif.kg_round_low !== 14'(low) ||
+          vif.kg_round_packed !== 13'(4096-low))
+        `uvm_fatal("KG-A15", $sformatf("Power2Round result mismatch for coefficient %0d", a))
+    end
+    $display("KG-A15 DOMAIN PASS   8,380,417 coefficients checked");
+  endtask
+  // KG-A15 END
+
   // KG-C01 / KG-C02 / KG-C05 BEGIN (shared UVM test)
   // Run each selected verification-plan test with its own sequence instance.
   task run_phase(uvm_phase phase);
@@ -49,6 +64,30 @@ class dilithium_regression_test extends uvm_test;
         "KG-C10": description = "Toggle unused Sign and Verify pins during KeyGen";
         "KG-P07": description = "Check the public-key hash in the secret key";
         "KG-C06": description = "Track job IDs and internal wraparound";
+        // KG-P03 / KG-M03 / KG-A14 / KG-P10 / KG-C11 / KG-C04 BEGIN
+        "KG-P03": description = "Check every encoded key field and polynomial boundary";
+        "KG-M03": description = "Check packed t1 writes and public-key reads";
+        "KG-A14": description = "Check inverse NTT and modular secret addition";
+        "KG-P10": description = "Hold key ready high before key valid";
+        "KG-C11": description = "Reject a reset-time command and accept the fresh command";
+        "KG-C04": description = "Repeat each seed with different job IDs and stalls";
+        // KG-P08 / KG-M07 / KG-M02 / KG-C07 / KG-P01 / KG-A09 BEGIN
+        "KG-P08": description = "Stall key output at six exact words";
+        "KG-M07": description = "Reuse polynomial memory across levels 5, 2 and 5";
+        "KG-M02": description = "Check matrix slot reuse and readback";
+        "KG-C07": description = "Pulse a busy command and hold a valid successor";
+        "KG-P01": description = "Unpack t1 and t0 across byte and word boundaries";
+        "KG-A09": description = "Check every Pre-NTT output coefficient";
+        "KG-P04": description = "Stall the public-key caller while hash receives";
+        "KG-P05": description = "Stall the public-key hash while caller receives";
+        "KG-P06": description = "Stall both public-key receivers and vary release order";
+        "KG-M01": description = "Check all KeyGen bank roles and command spans";
+        "KG-A03": description = "Check every matrix A coefficient";
+        "KG-A15": description = "Sweep Power2Round and check three integration keys";
+        "SG-R02": description = "NIST internal Sign rejection paths";
+        "SG-R03": description = "NIST internal Sign with 64 consecutive rejections";
+        // KG-P08 / KG-M07 / KG-M02 / KG-C07 / KG-P01 / KG-A09 END
+        // KG-P03 / KG-M03 / KG-A14 / KG-P10 / KG-C11 / KG-C04 END
         // KG-P02 / KG-P09 / KG-C08 END
         default: description = "Verification cases";
       endcase
@@ -65,6 +104,7 @@ class dilithium_regression_test extends uvm_test;
       end
       // KG-C05 END
       $display("%s START  %s (%0d cases)", suite.name, description, suite.count);
+      if (suite.name == "KG-A15") check_power2round_domain();
       test_sequence.start(env.agent.sequencer);
       if (env.scoreboard.position != test_sequence.end_case)
         `uvm_fatal(suite.name, "Test ended before all cases retired")
@@ -81,7 +121,10 @@ class dilithium_regression_test extends uvm_test;
         coverage_summary = $sformatf(", %0d/%0d levels counted for the same seed",
                                      combinations_checked, combinations_total);
       end else if (suite.name inside {"KG-A01", "KG-A02", "KG-C09", "KG-P02", "KG-P09",
-                                     "KG-C08", "KG-A12", "KG-C10", "KG-P07", "KG-C06"}) begin
+                                     "KG-C08", "KG-A12", "KG-C10", "KG-P07", "KG-C06",
+                                     "KG-P03", "KG-M03", "KG-A14", "KG-P10", "KG-C11", "KG-C04",
+                                     "KG-P08", "KG-M07", "KG-M02", "KG-C07", "KG-P01", "KG-A09",
+                                     "KG-P04", "KG-P05", "KG-P06", "KG-M01", "KG-A03", "KG-A15"}) begin
         env.coverage.require_keygen_checks(suite.name, combinations_checked, combinations_total);
         coverage_summary = $sformatf(", %0d/%0d test coverage bins hit",
                                      combinations_checked, combinations_total);

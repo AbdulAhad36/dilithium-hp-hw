@@ -25,6 +25,15 @@ class dilithium_coverage extends uvm_subscriber #(dilithium_transaction);
   `uvm_component_utils(dilithium_coverage)
   int checked = 0, prev_op = 4;
   keygen_interface_cg new_keygen_levels[string];
+  // KG-M07: Count the three positions of the checked 5 -> 2 -> 5 sequence.
+  covergroup keygen_memory_reuse_cg with function sample (int id);
+    option.per_instance = 1;
+    cp_job: coverpoint id {
+      bins first_level5 = {0};
+      bins middle_level2 = {1};
+      bins last_level5 = {2};
+    }
+  endgroup
   covergroup keygen_id_cg with function sample (int id);
     option.per_instance = 1;
     cp_id: coverpoint id {
@@ -237,17 +246,19 @@ class dilithium_coverage extends uvm_subscriber #(dilithium_transaction);
     // KG-P02 / KG-P09 / KG-C08 END
     // KG-A12 / KG-C10 / KG-P07 / KG-C06: Create bins only for selected tests.
     begin
-      string levels_tests[3] = '{"KG-A12", "KG-C10", "KG-P07"};
-      string flags[3] = '{"DILITHIUM_CHECK_KG_A12", "DILITHIUM_CHECK_KG_C10",
-                          "DILITHIUM_CHECK_KG_P07"};
+      string levels_tests[20] = '{"KG-A12", "KG-C10", "KG-P07", "KG-P03", "KG-M03",
+                                 "KG-A14", "KG-P10", "KG-C11", "KG-C04", "KG-P08",
+                                 "KG-M02", "KG-C07", "KG-P01", "KG-A09", "KG-P04", "KG-P05",
+                                 "KG-P06", "KG-M01", "KG-A03", "KG-A15"};
       foreach (levels_tests[i])
-        if ($test$plusargs(flags[i])) begin
+        if ($test$plusargs({"DILITHIUM_CHECK_KG_", levels_tests[i].substr(3, 5)})) begin
           keygen_interface_cg levels_cg = new;
           levels_cg.set_inst_name({levels_tests[i], "_checked_levels"});
           new_keygen_levels[levels_tests[i]] = levels_cg;
         end
     end
     if ($test$plusargs("DILITHIUM_CHECK_KG_C06")) keygen_id_cg = new;
+    if ($test$plusargs("DILITHIUM_CHECK_KG_M07")) keygen_memory_reuse_cg = new;
   endfunction
   function void write(dilithium_transaction t);
     dilithium_transaction e = t;
@@ -287,7 +298,13 @@ class dilithium_coverage extends uvm_subscriber #(dilithium_transaction);
       "KG-P09": if (e.code == 0) completion_stall_levels.sample(e.p);
       "KG-C08": if (e.code == 0) command_latch_levels.sample(e.p);
       "KG-C06": if (e.code == 0) keygen_id_cg.sample(e.id);
-      "KG-A12", "KG-C10", "KG-P07":
+      "KG-M07": if (e.code == 0) keygen_memory_reuse_cg.sample(e.id);
+      "KG-C07":
+        if (e.code == 0 && e.id[0]) new_keygen_levels[e.checked_suite].sample(e.p);
+      "KG-C04":
+        if (e.code == 0 && e.output_wait > 0) new_keygen_levels[e.checked_suite].sample(e.p);
+      "KG-A12", "KG-C10", "KG-P07", "KG-P03", "KG-M03", "KG-A14", "KG-P10", "KG-C11",
+      "KG-P08", "KG-M02", "KG-P01", "KG-A09", "KG-P04", "KG-P05", "KG-P06", "KG-M01", "KG-A03", "KG-A15":
         if (e.code == 0 && new_keygen_levels.exists(e.checked_suite))
           new_keygen_levels[e.checked_suite].sample(e.p);
       // KG-P02 / KG-P09 / KG-C08 END
@@ -324,7 +341,9 @@ class dilithium_coverage extends uvm_subscriber #(dilithium_transaction);
       "KG-P09": void'(completion_stall_levels.cp_level.get_inst_coverage(hits, total));
       "KG-C08": void'(command_latch_levels.cp_level.get_inst_coverage(hits, total));
       "KG-C06": void'(keygen_id_cg.cp_id.get_inst_coverage(hits, total));
-      "KG-A12", "KG-C10", "KG-P07":
+      "KG-M07": void'(keygen_memory_reuse_cg.cp_job.get_inst_coverage(hits, total));
+      "KG-A12", "KG-C10", "KG-P07", "KG-P03", "KG-M03", "KG-A14", "KG-P10", "KG-C11", "KG-C04",
+      "KG-P08", "KG-M02", "KG-C07", "KG-P01", "KG-A09", "KG-P04", "KG-P05", "KG-P06", "KG-M01", "KG-A03", "KG-A15":
         void'(new_keygen_levels[suite].cp_level.get_inst_coverage(hits, total));
       default: `uvm_fatal(suite, "Unknown focused KeyGen coverage check")
     endcase
