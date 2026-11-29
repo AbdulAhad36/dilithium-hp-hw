@@ -20,7 +20,7 @@ The seed and signing randomness account for **512 bits**. The four 64-bit data b
 
 | Signal | Direction | Bits | Purpose |
 | --- | --- | ---: | --- |
-| `clk` | input | 1 | Rising-edge core clock. The current SDC target is 100 MHz. |
+| `clk` | input | 1 | Rising-edge core clock, constrained to 100 MHz (10.000 ns). |
 | `rst` | input | 1 | Active-high reset |
 | `start_valid_i` | input | 1 | Host presents a new command |
 | `start_ready_o` | output | 1 | DUT is ready to accept a command |

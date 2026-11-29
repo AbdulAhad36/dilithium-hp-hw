@@ -205,10 +205,12 @@ module tb_main;
       internal_message;
   int
       text_file,
+      cycle_file = 0,
       input_file,
       output_file,
       n,
       start_cycle,
+      case_cycles,
       input_words = 0,
       key_words = 0,
       signature_words = 0;
@@ -543,6 +545,11 @@ module tb_main;
     end
     if (!input_file || !output_file || $fscanf(input_file, "%s %d", token, n) != 2)
       $fatal(1, "Prepare compact main fixtures");
+    if (!DIAGNOSTIC && !PROTOCOL) begin
+      cycle_file = $fopen({capture_dir, "/cycles.txt"}, "w");
+      if (!cycle_file) $fatal(1, "Cannot open NIST Full cycle report");
+      $fdisplay(cycle_file, "# RTL case | NIST case | level | operation | clock cycles");
+    end
     $fdisplay(output_file, "%s %0d", token, n);
     $fdisplay(output_file, "# First line: source token, number of cases.");
     $fdisplay(output_file, "# J - Case start: case op original_case level_code job_id");
@@ -754,9 +761,10 @@ module tb_main;
         $fatal(1, "Invalid main command/frame produced crypto output or input credit");
       if (done_id_o != start_id_i || !dut.response.idle || start_ready_o || !busy_o)
         $fatal(1, "Main completion owner/retirement gate");
+      case_cycles = cycles - start_cycle;
       $fdisplay(output_file, "D %0d %0d %0d %0d %0d %0d %0d %0d", done_code_o, done_stage_o,
                 done_detail_o, verify_accept_o, sign_attempts_o, sign_rejections_o,
-                sign_next_nonce_o, cycles - start_cycle);
+                sign_next_nonce_o, case_cycles);
       if (!PROTOCOL) begin
         if (done_code_o != 0 || done_stage_o != 0 || done_detail_o != 0)
           $fatal(1, "Cannot publish errored crypto output");
@@ -770,6 +778,11 @@ module tb_main;
           1: plain_operation = "sign";
           default: plain_operation = "verify";
         endcase
+        if (cycle_file) begin
+          $fdisplay(cycle_file, "%0d | %s | %0d | %s | %0d", serial, case_label,
+                    level == 0 ? 2 : level == 1 ? 3 : 5, plain_operation, case_cycles);
+          $fflush(cycle_file);
+        end
         if (completed > 0) $fdisplay(text_file, "");
         $fdisplay(text_file, "[%s] level=%0d operation=%s", case_label,
                   level == 0 ? 2 : level == 1 ? 3 : 5, plain_operation);
@@ -818,6 +831,7 @@ module tb_main;
     $fclose(input_file);
     $fclose(output_file);
     if (text_file) $fclose(text_file);
+    if (cycle_file) $fclose(cycle_file);
     $display(
         "Hardware capture complete: %0d cases, %0d input words, %0d key words, %0d signature words. Final comparison follows.",
         completed, input_words, key_words, signature_words);

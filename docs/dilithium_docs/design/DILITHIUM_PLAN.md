@@ -4,11 +4,13 @@
 
 Maintain correct KeyGen, Sign and Verify for final ML-DSA-44/65/87, using level
 names 2/3/5. The current functional interface includes external pure messages
-and internal formatted messages. Next physical work targets 150+ MHz with
-positive worst-corner setup slack, while improving measured operation times
-and rates. Area reduction is secondary to those objectives beyond fitting the
-same Cyclone V. No new optimization or board-acceptance work is started by the
-documentation/naming cleanup.
+and internal formatted messages. The saved fit closes at 100 MHz with
++0.023 ns worst setup slack and 100.23 MHz worst-corner Fmax. The live SDC
+uses the same 100 MHz target. The long-term goal is
+150+ MHz with positive worst-corner setup slack and improved operation rates.
+Area reduction is secondary beyond fitting the same Cyclone V. See the
+[timing specification](SPECIFICATION.md#physical-and-acceptance-constraints)
+and [throughput calculation](THROUGHPUT.md).
 
 ## Workspace organization
 

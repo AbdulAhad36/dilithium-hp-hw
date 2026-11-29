@@ -80,13 +80,29 @@ Fatal physical/control faults suppress publication and new commands until reset.
 
 ## Physical and acceptance constraints
 
-Target device: Cyclone V 5CGXFC7C7F23C8. The temporary constraint is 10.000 ns (100 MHz)
-with unchanged hold requirements and multicorner analysis. Production nonclock
-ports are virtual, so board I/O timing and pin assignments remain open.
-The current seed-1 fit measures a worst-corner Fmax of 97.10 MHz with
-33,909 placed ALMs, 59 M10Ks and eight DSP blocks. At 6.500 ns, worst setup
-slack is -3.799 ns, worst setup TNS is -37,243.049 ns, and minimum hold
-slack is +0.083 ns. Hold TNS is zero at all four corners. Setup closure and
-board validation remain open.
-See [PIN_CONFIG.md](PIN_CONFIG.md) and
+The baseline was fitted on Cyclone V 5CGXFC7C7F23C8 with seed 1 and a
+**100 MHz (10.000 ns)** clock constraint. It passed setup and hold across
+all four analyzed corners.
+
+| Fitted metric | Result |
+| --- | ---: |
+| Worst-corner Fmax | 100.23 MHz |
+| Worst setup slack | +0.023 ns |
+| Setup TNS | 0 ns |
+| Worst hold slack | +0.121 ns |
+| Hold TNS | 0 ns |
+| ALMs used in final placement | 33,251 |
+| M10K blocks | 59 |
+| DSP blocks | 8 |
+
+The saved [TimeQuest report](../../../sim/dilithium/reference_build/evidence/paired_datapath_100p23mhz_20261129/dilithium_full.sta.rpt#L366)
+and [Fitter report](../../../sim/dilithium/reference_build/evidence/paired_datapath_100p23mhz_20261129/dilithium_full.fit.rpt#L5268)
+record these results for the 100 MHz baseline. The RTL is identified by
+commit `b96c4eb`.
+
+The live SDC uses the same **100 MHz (10.000 ns)** clock constraint.
+Production nonclock
+ports are virtual, and board pin assignments and I/O timing still need
+board-level validation.
+See [PIN_CONFIG.md](PIN_CONFIG.md), [THROUGHPUT.md](THROUGHPUT.md), and
 [REFERENCE_VERIFICATION.md](../verification/REFERENCE_VERIFICATION.md).

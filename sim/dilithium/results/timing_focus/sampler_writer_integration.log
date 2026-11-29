@@ -1,0 +1,1288 @@
+# set DILITHIUM_UVM_OUT [file join [pwd] results timing_focus]
+# D:/GitHub/dilithium-hp-hw/sim/dilithium/results/timing_focus
+#  set DILITHIUM_RUN nist
+# nist
+#  set DILITHIUM_NIST_CASES diagnostic
+# diagnostic
+#  do run_uvm.do
+# D:/GitHub/dilithium-hp-hw/sim/dilithium
+# D:/GitHub/dilithium-hp-hw/sim/dilithium
+# D:/GitHub/dilithium-hp-hw
+# 1
+# 0
+# all
+# keygen seed-patterns same-seed-levels invalid-command seed-input seed-expansion key-switch completion-stall command-latch ntt-terms unused-inputs public-key-hash job-ids
+# keygen seed-patterns same-seed-levels invalid-command seed-input seed-expansion key-switch completion-stall command-latch ntt-terms unused-inputs public-key-hash job-ids
+# D:/GitHub/dilithium-hp-hw/sim/dilithium/results
+# D:/GitHub/dilithium-hp-hw/sim/dilithium/work
+# D:/GitHub/dilithium-hp-hw/sim/dilithium/results/timing_focus/work
+# D:/GitHub/dilithium-hp-hw/sim/dilithium/prepare_nist.py
+# D:/GitHub/dilithium-hp-hw/sim/dilithium/compare_nist_outputs.py
+# D:/GitHub/dilithium-hp-hw/dilithium-sw-model/golden/golden.py
+# 1
+# keygen KG-C01 seed-patterns KG-C02 same-seed-levels KG-C05 invalid-command KG-C09 seed-input KG-A01 seed-expansion KG-A02 key-switch KG-P02 completion-stall KG-P09 command-latch KG-C08 ntt-terms KG-A12 unused-inputs KG-C10 public-key-hash KG-P07 job-ids KG-C06
+# D:/GitHub/dilithium-hp-hw/sim/dilithium/results/timing_focus/NIST_full
+# NIST_PREPARE_PASS:diagnostic; 15 commands; token 7356b7c686b285efaf0b0cf853facdc2f38b88b79a24283354a886669a2da310
+# QuestaSim-64 vmap 2024.1 Lib Mapping Utility 2024.02 Feb  1 2024
+# vmap cyclonev_ver D:/GitHub/dilithium-hp-hw/sim/dilithium/cyclonev_sim_libs/questasim64_2024_1/cyclonev_ver 
+# Modifying modelsim.ini
+# dilithium_uvm_work
+# QuestaSim-64 vmap 2024.1 Lib Mapping Utility 2024.02 Feb  1 2024
+# vmap dilithium_uvm_work D:/GitHub/dilithium-hp-hw/sim/dilithium/results/timing_focus/work 
+# Modifying modelsim.ini
+# file69061d0
+# QuestaSim-64 vlog 2024.1 Compiler 2024.02 Feb  1 2024
+# Start time: 22:28:19 on Nov 29,2026
+# vlog -sv -work dilithium_uvm_work D:/GitHub/dilithium-hp-hw/src/keccak/keccak_pkg.sv 
+# -- Compiling package keccak_pkg
+# 
+# Top level modules:
+# 	--none--
+# End time: 22:28:19 on Nov 29,2026, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# QuestaSim-64 vlog 2024.1 Compiler 2024.02 Feb  1 2024
+# Start time: 22:28:19 on Nov 29,2026
+# vlog -sv -work dilithium_uvm_work D:/GitHub/dilithium-hp-hw/src/keccak/keccak_param_unit.sv 
+# -- Compiling package keccak_param_unit_sv_unit
+# -- Importing package keccak_pkg
+# -- Compiling module keccak_param_unit
+# 
+# Top level modules:
+# 	keccak_param_unit
+# End time: 22:28:19 on Nov 29,2026, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# QuestaSim-64 vlog 2024.1 Compiler 2024.02 Feb  1 2024
+# Start time: 22:28:19 on Nov 29,2026
+# vlog -sv -work dilithium_uvm_work D:/GitHub/dilithium-hp-hw/src/keccak/keccak_absorb_unit.sv 
+# -- Compiling package keccak_absorb_unit_sv_unit
+# -- Importing package keccak_pkg
+# -- Compiling module keccak_absorb_unit
+# 
+# Top level modules:
+# 	keccak_absorb_unit
+# End time: 22:28:19 on Nov 29,2026, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# QuestaSim-64 vlog 2024.1 Compiler 2024.02 Feb  1 2024
+# Start time: 22:28:19 on Nov 29,2026
+# vlog -sv -work dilithium_uvm_work D:/GitHub/dilithium-hp-hw/src/keccak/theta_step.sv 
+# -- Compiling package theta_step_sv_unit
+# -- Importing package keccak_pkg
+# -- Compiling module theta_step
+# 
+# Top level modules:
+# 	theta_step
+# End time: 22:28:19 on Nov 29,2026, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# QuestaSim-64 vlog 2024.1 Compiler 2024.02 Feb  1 2024
+# Start time: 22:28:19 on Nov 29,2026
+# vlog -sv -work dilithium_uvm_work D:/GitHub/dilithium-hp-hw/src/keccak/rho_step.sv 
+# -- Compiling package rho_step_sv_unit
+# -- Importing package keccak_pkg
+# -- Compiling module rho_step
+# 
+# Top level modules:
+# 	rho_step
+# End time: 22:28:19 on Nov 29,2026, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# QuestaSim-64 vlog 2024.1 Compiler 2024.02 Feb  1 2024
+# Start time: 22:28:19 on Nov 29,2026
+# vlog -sv -work dilithium_uvm_work D:/GitHub/dilithium-hp-hw/src/keccak/pi_step.sv 
+# -- Compiling package pi_step_sv_unit
+# -- Importing package keccak_pkg
+# -- Compiling module pi_step
+# 
+# Top level modules:
+# 	pi_step
+# End time: 22:28:20 on Nov 29,2026, Elapsed time: 0:00:01
+# Errors: 0, Warnings: 0
+# QuestaSim-64 vlog 2024.1 Compiler 2024.02 Feb  1 2024
+# Start time: 22:28:20 on Nov 29,2026
+# vlog -sv -work dilithium_uvm_work D:/GitHub/dilithium-hp-hw/src/keccak/chi_step.sv 
+# -- Compiling package chi_step_sv_unit
+# -- Importing package keccak_pkg
+# -- Compiling module chi_step
+# 
+# Top level modules:
+# 	chi_step
+# End time: 22:28:20 on Nov 29,2026, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# QuestaSim-64 vlog 2024.1 Compiler 2024.02 Feb  1 2024
+# Start time: 22:28:20 on Nov 29,2026
+# vlog -sv -work dilithium_uvm_work D:/GitHub/dilithium-hp-hw/src/keccak/iota_step.sv 
+# -- Compiling package iota_step_sv_unit
+# -- Importing package keccak_pkg
+# -- Compiling module iota_step
+# 
+# Top level modules:
+# 	iota_step
+# End time: 22:28:20 on Nov 29,2026, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# QuestaSim-64 vlog 2024.1 Compiler 2024.02 Feb  1 2024
+# Start time: 22:28:20 on Nov 29,2026
+# vlog -sv -work dilithium_uvm_work D:/GitHub/dilithium-hp-hw/src/keccak/keccak_step_unit.sv 
+# ** Warning: D:/GitHub/dilithium-hp-hw/src/keccak/keccak_step_unit.sv(15): (vlog-13314) Defaulting port 'state_array_i' kind to 'var' rather than 'wire' due to default compile option setting of -svinputport=relaxed.
+# -- Compiling package keccak_step_unit_sv_unit
+# -- Importing package keccak_pkg
+# -- Compiling module keccak_step_unit
+# ** Warning: D:/GitHub/dilithium-hp-hw/src/keccak/keccak_step_unit.sv(15): (vlog-13314) Defaulting port 'state_array_i' kind to 'var' rather than 'wire' due to default compile option setting of -svinputport=relaxed.
+# 
+# Top level modules:
+# 	keccak_step_unit
+# End time: 22:28:20 on Nov 29,2026, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 2
+# QuestaSim-64 vlog 2024.1 Compiler 2024.02 Feb  1 2024
+# Start time: 22:28:20 on Nov 29,2026
+# vlog -sv -work dilithium_uvm_work D:/GitHub/dilithium-hp-hw/src/keccak/keccak_output_unit.sv 
+# ** Warning: D:/GitHub/dilithium-hp-hw/src/keccak/keccak_output_unit.sv(19): (vlog-13314) Defaulting port 'state_array_i' kind to 'var' rather than 'wire' due to default compile option setting of -svinputport=relaxed.
+# -- Compiling package keccak_output_unit_sv_unit
+# -- Importing package keccak_pkg
+# -- Compiling module keccak_output_unit
+# ** Warning: D:/GitHub/dilithium-hp-hw/src/keccak/keccak_output_unit.sv(19): (vlog-13314) Defaulting port 'state_array_i' kind to 'var' rather than 'wire' due to default compile option setting of -svinputport=relaxed.
+# 
+# Top level modules:
+# 	keccak_output_unit
+# End time: 22:28:20 on Nov 29,2026, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 2
+# QuestaSim-64 vlog 2024.1 Compiler 2024.02 Feb  1 2024
+# Start time: 22:28:20 on Nov 29,2026
+# vlog -sv -work dilithium_uvm_work D:/GitHub/dilithium-hp-hw/src/keccak/keccak_core.sv 
+# -- Compiling package keccak_core_sv_unit
+# -- Importing package keccak_pkg
+# -- Compiling module keccak_core
+# 
+# Top level modules:
+# 	keccak_core
+# End time: 22:28:20 on Nov 29,2026, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# QuestaSim-64 vlog 2024.1 Compiler 2024.02 Feb  1 2024
+# Start time: 22:28:20 on Nov 29,2026
+# vlog -sv -work dilithium_uvm_work D:/GitHub/dilithium-hp-hw/src/keccak/keccak_dual_interleaved.sv 
+# -- Compiling package keccak_dual_interleaved_sv_unit
+# -- Importing package keccak_pkg
+# -- Compiling module keccak_dual_interleaved
+# 
+# Top level modules:
+# 	keccak_dual_interleaved
+# End time: 22:28:20 on Nov 29,2026, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# QuestaSim-64 vlog 2024.1 Compiler 2024.02 Feb  1 2024
+# Start time: 22:28:20 on Nov 29,2026
+# vlog -sv -work dilithium_uvm_work D:/GitHub/dilithium-hp-hw/src/sampler/sampler_pkg.sv 
+# -- Compiling package sampler_pkg
+# 
+# Top level modules:
+# 	--none--
+# End time: 22:28:20 on Nov 29,2026, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# QuestaSim-64 vlog 2024.1 Compiler 2024.02 Feb  1 2024
+# Start time: 22:28:20 on Nov 29,2026
+# vlog -sv -work dilithium_uvm_work D:/GitHub/dilithium-hp-hw/src/sampler/sampler_input_prepare.sv 
+# -- Compiling module sampler_input_prepare
+# 
+# Top level modules:
+# 	sampler_input_prepare
+# End time: 22:28:20 on Nov 29,2026, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# QuestaSim-64 vlog 2024.1 Compiler 2024.02 Feb  1 2024
+# Start time: 22:28:21 on Nov 29,2026
+# vlog -sv -work dilithium_uvm_work D:/GitHub/dilithium-hp-hw/src/sampler/sampler_mask_unpack.sv 
+# -- Compiling module sampler_mask_unpack
+# 
+# Top level modules:
+# 	sampler_mask_unpack
+# End time: 22:28:21 on Nov 29,2026, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# QuestaSim-64 vlog 2024.1 Compiler 2024.02 Feb  1 2024
+# Start time: 22:28:21 on Nov 29,2026
+# vlog -sv -work dilithium_uvm_work D:/GitHub/dilithium-hp-hw/src/sampler/sampler_secret_lane.sv 
+# -- Compiling module sampler_secret_lane
+# 
+# Top level modules:
+# 	sampler_secret_lane
+# End time: 22:28:21 on Nov 29,2026, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# QuestaSim-64 vlog 2024.1 Compiler 2024.02 Feb  1 2024
+# Start time: 22:28:21 on Nov 29,2026
+# vlog -sv -work dilithium_uvm_work D:/GitHub/dilithium-hp-hw/src/sampler/sampler_compact.sv 
+# -- Compiling module sampler_compact
+# ** Warning: D:/GitHub/dilithium-hp-hw/src/sampler/sampler_compact.sv(8): (vlog-13314) Defaulting port 'data_i' kind to 'var' rather than 'wire' due to default compile option setting of -svinputport=relaxed.
+# 
+# Top level modules:
+# 	sampler_compact
+# End time: 22:28:21 on Nov 29,2026, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 1
+# QuestaSim-64 vlog 2024.1 Compiler 2024.02 Feb  1 2024
+# Start time: 22:28:21 on Nov 29,2026
+# vlog -sv -work dilithium_uvm_work D:/GitHub/dilithium-hp-hw/src/sampler/sampler_ball.sv 
+# -- Compiling module sampler_ball
+# -- Importing package sampler_pkg
+# 
+# Top level modules:
+# 	sampler_ball
+# End time: 22:28:21 on Nov 29,2026, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# QuestaSim-64 vlog 2024.1 Compiler 2024.02 Feb  1 2024
+# Start time: 22:28:21 on Nov 29,2026
+# vlog -sv -work dilithium_uvm_work D:/GitHub/dilithium-hp-hw/src/sampler/sampler.sv 
+# -- Compiling module sampler
+# -- Importing package sampler_pkg
+# 
+# Top level modules:
+# 	sampler
+# End time: 22:28:21 on Nov 29,2026, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# QuestaSim-64 vlog 2024.1 Compiler 2024.02 Feb  1 2024
+# Start time: 22:28:21 on Nov 29,2026
+# vlog -sv -work dilithium_uvm_work D:/GitHub/dilithium-hp-hw/src/ntt/ntt_pkg.sv 
+# -- Compiling package ntt_pkg
+# 
+# Top level modules:
+# 	--none--
+# End time: 22:28:21 on Nov 29,2026, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# QuestaSim-64 vlog 2024.1 Compiler 2024.02 Feb  1 2024
+# Start time: 22:28:21 on Nov 29,2026
+# vlog -sv -work dilithium_uvm_work D:/GitHub/dilithium-hp-hw/src/ntt/mod_mul.sv 
+# -- Compiling package mod_mul_sv_unit
+# -- Importing package ntt_pkg
+# -- Compiling module mod_mul
+# 
+# Top level modules:
+# 	mod_mul
+# End time: 22:28:21 on Nov 29,2026, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# QuestaSim-64 vlog 2024.1 Compiler 2024.02 Feb  1 2024
+# Start time: 22:28:21 on Nov 29,2026
+# vlog -sv -work dilithium_uvm_work D:/GitHub/dilithium-hp-hw/src/ntt/butterfly_fused.sv 
+# -- Compiling module butterfly_fused
+# -- Importing package ntt_pkg
+# -- Compiling module dsp_fused_chain
+# -- Compiling module butterfly_reduce
+# 
+# Top level modules:
+# 	butterfly_fused
+# End time: 22:28:21 on Nov 29,2026, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# QuestaSim-64 vlog 2024.1 Compiler 2024.02 Feb  1 2024
+# Start time: 22:28:21 on Nov 29,2026
+# vlog -sv -work dilithium_uvm_work D:/GitHub/dilithium-hp-hw/src/ntt/butterfly_unit.sv 
+# -- Compiling package butterfly_unit_sv_unit
+# -- Importing package ntt_pkg
+# -- Compiling module butterfly_unit
+# 
+# Top level modules:
+# 	butterfly_unit
+# End time: 22:28:21 on Nov 29,2026, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# QuestaSim-64 vlog 2024.1 Compiler 2024.02 Feb  1 2024
+# Start time: 22:28:22 on Nov 29,2026
+# vlog -sv -work dilithium_uvm_work D:/GitHub/dilithium-hp-hw/src/ntt/twiddle_rom.sv 
+# -- Compiling package twiddle_rom_sv_unit
+# -- Importing package ntt_pkg
+# -- Compiling module twiddle_rom
+# 
+# Top level modules:
+# 	twiddle_rom
+# End time: 22:28:22 on Nov 29,2026, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# QuestaSim-64 vlog 2024.1 Compiler 2024.02 Feb  1 2024
+# Start time: 22:28:22 on Nov 29,2026
+# vlog -sv -work dilithium_uvm_work D:/GitHub/dilithium-hp-hw/src/ntt/ntt_core.sv 
+# -- Compiling package ntt_core_sv_unit
+# -- Importing package ntt_pkg
+# -- Compiling module ntt_core
+# 
+# Top level modules:
+# 	ntt_core
+# End time: 22:28:22 on Nov 29,2026, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# QuestaSim-64 vlog 2024.1 Compiler 2024.02 Feb  1 2024
+# Start time: 22:28:22 on Nov 29,2026
+# vlog -sv -work dilithium_uvm_work D:/GitHub/dilithium-hp-hw/src/controller/helpers/dilithium_pkg.sv 
+# -- Compiling package dilithium_pkg
+# 
+# Top level modules:
+# 	--none--
+# End time: 22:28:22 on Nov 29,2026, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# QuestaSim-64 vlog 2024.1 Compiler 2024.02 Feb  1 2024
+# Start time: 22:28:22 on Nov 29,2026
+# vlog -sv -work dilithium_uvm_work D:/GitHub/dilithium-hp-hw/src/controller/memory/memory_banks.sv 
+# -- Compiling module memory_banks
+# -- Compiling module poly_bram
+# -- Compiling module bank_request_pipe
+# 
+# Top level modules:
+# 	memory_banks
+# End time: 22:28:22 on Nov 29,2026, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# QuestaSim-64 vlog 2024.1 Compiler 2024.02 Feb  1 2024
+# Start time: 22:28:22 on Nov 29,2026
+# vlog -sv -work dilithium_uvm_work D:/GitHub/dilithium-hp-hw/src/controller/memory/memory.sv 
+# -- Compiling module memory
+# -- Compiling module bank_fabric
+# -- Compiling module memory_port
+# -- Compiling module memory_router
+# 
+# Top level modules:
+# 	bank_fabric
+# End time: 22:28:22 on Nov 29,2026, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# QuestaSim-64 vlog 2024.1 Compiler 2024.02 Feb  1 2024
+# Start time: 22:28:22 on Nov 29,2026
+# vlog -sv -work dilithium_uvm_work D:/GitHub/dilithium-hp-hw/src/controller/datapath/sampler_writer.sv 
+# -- Compiling module sampler_writer
+# -- Compiling module secret_regroup
+# 
+# Top level modules:
+# 	sampler_writer
+# End time: 22:28:22 on Nov 29,2026, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# QuestaSim-64 vlog 2024.1 Compiler 2024.02 Feb  1 2024
+# Start time: 22:28:22 on Nov 29,2026
+# vlog -sv -work dilithium_uvm_work D:/GitHub/dilithium-hp-hw/src/controller/process/poly_process.sv 
+# -- Compiling module poly_process
+# -- Importing package dilithium_pkg
+# -- Compiling module power2round
+# -- Compiling module cnb
+# -- Compiling module mhint
+# 
+# Top level modules:
+# 	poly_process
+# End time: 22:28:22 on Nov 29,2026, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# QuestaSim-64 vlog 2024.1 Compiler 2024.02 Feb  1 2024
+# Start time: 22:28:22 on Nov 29,2026
+# vlog -sv -work dilithium_uvm_work D:/GitHub/dilithium-hp-hw/src/controller/process/bitpkg.sv 
+# -- Compiling module bitpkg
+# -- Compiling module bitunpkg
+# 
+# Top level modules:
+# 	bitpkg
+# 	bitunpkg
+# End time: 22:28:22 on Nov 29,2026, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# QuestaSim-64 vlog 2024.1 Compiler 2024.02 Feb  1 2024
+# Start time: 22:28:22 on Nov 29,2026
+# vlog -sv -work dilithium_uvm_work D:/GitHub/dilithium-hp-hw/src/controller/datapath/keccak_sampler.sv 
+# -- Compiling module keccak_sampler
+# 
+# Top level modules:
+# 	keccak_sampler
+# End time: 22:28:23 on Nov 29,2026, Elapsed time: 0:00:01
+# Errors: 0, Warnings: 0
+# QuestaSim-64 vlog 2024.1 Compiler 2024.02 Feb  1 2024
+# Start time: 22:28:23 on Nov 29,2026
+# vlog -sv -work dilithium_uvm_work D:/GitHub/dilithium-hp-hw/src/controller/datapath/load_decode.sv 
+# -- Compiling module load_decode
+# 
+# Top level modules:
+# 	load_decode
+# End time: 22:28:23 on Nov 29,2026, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# QuestaSim-64 vlog 2024.1 Compiler 2024.02 Feb  1 2024
+# Start time: 22:28:23 on Nov 29,2026
+# vlog -sv -work dilithium_uvm_work D:/GitHub/dilithium-hp-hw/src/controller/datapath/hash_sampler.sv 
+# -- Compiling module hash_sampler
+# 
+# Top level modules:
+# 	hash_sampler
+# End time: 22:28:23 on Nov 29,2026, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# QuestaSim-64 vlog 2024.1 Compiler 2024.02 Feb  1 2024
+# Start time: 22:28:23 on Nov 29,2026
+# vlog -sv -work dilithium_uvm_work D:/GitHub/dilithium-hp-hw/src/controller/datapath/ntt_dma.sv 
+# -- Compiling module ntt_dma
+# -- Importing package ntt_pkg
+# 
+# Top level modules:
+# 	ntt_dma
+# End time: 22:28:23 on Nov 29,2026, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# QuestaSim-64 vlog 2024.1 Compiler 2024.02 Feb  1 2024
+# Start time: 22:28:23 on Nov 29,2026
+# vlog -sv -work dilithium_uvm_work D:/GitHub/dilithium-hp-hw/src/controller/datapath/process_dma.sv 
+# -- Compiling module process_dma
+# -- Importing package dilithium_pkg
+# 
+# Top level modules:
+# 	process_dma
+# End time: 22:28:23 on Nov 29,2026, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# QuestaSim-64 vlog 2024.1 Compiler 2024.02 Feb  1 2024
+# Start time: 22:28:23 on Nov 29,2026
+# vlog -sv -work dilithium_uvm_work D:/GitHub/dilithium-hp-hw/src/controller/datapath/datapath.sv 
+# -- Compiling module datapath
+# -- Importing package dilithium_pkg
+# -- Importing package ntt_pkg
+# 
+# Top level modules:
+# 	datapath
+# End time: 22:28:23 on Nov 29,2026, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# QuestaSim-64 vlog 2024.1 Compiler 2024.02 Feb  1 2024
+# Start time: 22:28:23 on Nov 29,2026
+# vlog -sv -work dilithium_uvm_work D:/GitHub/dilithium-hp-hw/src/controller/process/hint_codec.sv 
+# -- Compiling module hint_codec
+# -- Compiling module hintpkg
+# -- Compiling module hintunpkg
+# 
+# Top level modules:
+# 	hint_codec
+# 	hintpkg
+# 	hintunpkg
+# End time: 22:28:23 on Nov 29,2026, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# QuestaSim-64 vlog 2024.1 Compiler 2024.02 Feb  1 2024
+# Start time: 22:28:23 on Nov 29,2026
+# vlog -sv -work dilithium_uvm_work D:/GitHub/dilithium-hp-hw/src/controller/verify_input.sv 
+# -- Compiling module verify_input
+# -- Importing package dilithium_pkg
+# 
+# Top level modules:
+# 	verify_input
+# End time: 22:28:23 on Nov 29,2026, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# QuestaSim-64 vlog 2024.1 Compiler 2024.02 Feb  1 2024
+# Start time: 22:28:23 on Nov 29,2026
+# vlog -sv -work dilithium_uvm_work D:/GitHub/dilithium-hp-hw/src/controller/process/sign_hash_message.sv 
+# -- Compiling module sign_hash_message
+# 
+# Top level modules:
+# 	sign_hash_message
+# End time: 22:28:23 on Nov 29,2026, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# QuestaSim-64 vlog 2024.1 Compiler 2024.02 Feb  1 2024
+# Start time: 22:28:23 on Nov 29,2026
+# vlog -sv -work dilithium_uvm_work D:/GitHub/dilithium-hp-hw/src/controller/verify.sv 
+# -- Compiling module verify
+# -- Importing package dilithium_pkg
+# 
+# Top level modules:
+# 	verify
+# End time: 22:28:24 on Nov 29,2026, Elapsed time: 0:00:01
+# Errors: 0, Warnings: 0
+# QuestaSim-64 vlog 2024.1 Compiler 2024.02 Feb  1 2024
+# Start time: 22:28:24 on Nov 29,2026
+# vlog -sv -work dilithium_uvm_work D:/GitHub/dilithium-hp-hw/src/controller/keygen.sv 
+# -- Compiling module keygen
+# -- Importing package dilithium_pkg
+# 
+# Top level modules:
+# 	keygen
+# End time: 22:28:24 on Nov 29,2026, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# QuestaSim-64 vlog 2024.1 Compiler 2024.02 Feb  1 2024
+# Start time: 22:28:24 on Nov 29,2026
+# vlog -sv -work dilithium_uvm_work D:/GitHub/dilithium-hp-hw/src/controller/sign_input.sv 
+# -- Compiling module sign_input
+# 
+# Top level modules:
+# 	sign_input
+# End time: 22:28:24 on Nov 29,2026, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# QuestaSim-64 vlog 2024.1 Compiler 2024.02 Feb  1 2024
+# Start time: 22:28:24 on Nov 29,2026
+# vlog -sv -work dilithium_uvm_work D:/GitHub/dilithium-hp-hw/src/controller/sign.sv 
+# -- Compiling module sign
+# -- Importing package dilithium_pkg
+# 
+# Top level modules:
+# 	sign
+# End time: 22:28:24 on Nov 29,2026, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# QuestaSim-64 vlog 2024.1 Compiler 2024.02 Feb  1 2024
+# Start time: 22:28:24 on Nov 29,2026
+# vlog -sv -work dilithium_uvm_work D:/GitHub/dilithium-hp-hw/src/controller/dilithium.sv 
+# -- Compiling module dilithium
+# -- Importing package dilithium_pkg
+# 
+# Top level modules:
+# 	dilithium
+# End time: 22:28:24 on Nov 29,2026, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# QuestaSim-64 vlog 2024.1 Compiler 2024.02 Feb  1 2024
+# Start time: 22:28:24 on Nov 29,2026
+# vlog -sv -work dilithium_uvm_work D:/GitHub/dilithium-hp-hw/tb/tb_dilithium/tb_main.sv 
+# -- Compiling module tb_main
+# -- Importing package dilithium_pkg
+# -- Compiling module tb_sampler_prepare_timing
+# 
+# Top level modules:
+# 	tb_main
+# 	tb_sampler_prepare_timing
+# End time: 22:28:24 on Nov 29,2026, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# Running NIST_full (diagnostic, all)
+# vsim -L cyclonev_ver -wlf D:/GitHub/dilithium-hp-hw/sim/dilithium/results/timing_focus/NIST_full/nist_diagnostic.wlf dilithium_uvm_work.tb_main "+DILITHIUM_DATA_DIR=D:/GitHub/dilithium-hp-hw/sim/dilithium/results/timing_focus/NIST_full" -gDIAGNOSTIC=1 -gPROTOCOL=0 
+# Start time: 22:28:24 on Nov 29,2026
+# ** Note: (vsim-3813) Design is being optimized due to module recompilation...
+# Support of the MGLS_LICENSE_FILE and LM_LICENSE_FILE licensing environment variables will be discontinued starting with the 2025.1 release. Please update to using the SALT_LICENSE_SERVER variable.
+# Please contact Siemens EDA Customer Support (https://support.sw.siemens.com/) for assistance.
+# ** Warning: F:/altera/quartus/eda/sim_lib/mentor/cyclonev_atoms_ncrypt.v(38): (vopt-2241) Connection width does not match width of port '<protected>'.<protected>
+# ** Warning: F:/altera/quartus/eda/sim_lib/mentor/cyclonev_atoms_ncrypt.v(38): (vopt-2241) Connection width does not match width of port '<protected>'.<protected>
+# ** Warning: F:/altera/quartus/eda/sim_lib/mentor/cyclonev_atoms_ncrypt.v(38): (vopt-2241) Connection width does not match width of port '<protected>'.<protected>
+# ** Warning: F:/altera/quartus/eda/sim_lib/mentor/cyclonev_atoms_ncrypt.v(38): (vopt-2241) Connection width does not match width of port '<protected>'.<protected>
+# ** Warning: D:/GitHub/dilithium-hp-hw/src/keccak/keccak_step_unit.sv(15): (vopt-13314) Defaulting port 'state_array_i' kind to 'var' rather than 'wire' due to default compile option setting of -svinputport=relaxed.
+# ** Warning: D:/GitHub/dilithium-hp-hw/src/keccak/keccak_output_unit.sv(19): (vopt-13314) Defaulting port 'state_array_i' kind to 'var' rather than 'wire' due to default compile option setting of -svinputport=relaxed.
+# ** Warning: D:/GitHub/dilithium-hp-hw/src/sampler/sampler_compact.sv(8): (vopt-13314) Defaulting port 'data_i' kind to 'var' rather than 'wire' due to default compile option setting of -svinputport=relaxed.
+# ** Warning: D:/GitHub/dilithium-hp-hw/src/sampler/sampler_compact.sv(8): (vopt-13314) Defaulting port 'data_i' kind to 'var' rather than 'wire' due to default compile option setting of -svinputport=relaxed.
+# ** Warning: D:/GitHub/dilithium-hp-hw/src/ntt/butterfly_fused.sv(141): (vopt-2685) [TFMPC] - Too few port connections for 'product_dsp'.  Expected 22, found 7.
+# ** Warning: D:/GitHub/dilithium-hp-hw/src/ntt/butterfly_fused.sv(141): (vopt-2718) [TFMPC] - Missing connection for port 'dftout'.
+# ** Warning: D:/GitHub/dilithium-hp-hw/src/ntt/butterfly_fused.sv(141): (vopt-2718) [TFMPC] - Missing connection for port 'scanout'.
+# ** Warning: D:/GitHub/dilithium-hp-hw/src/ntt/butterfly_fused.sv(141): (vopt-2718) [TFMPC] - Missing connection for port 'resultb'.
+# ** Warning: D:/GitHub/dilithium-hp-hw/src/ntt/butterfly_fused.sv(141): (vopt-2718) [TFMPC] - Missing connection for port 'resulta'.
+# ** Warning: D:/GitHub/dilithium-hp-hw/src/ntt/butterfly_fused.sv(141): (vopt-2718) [TFMPC] - Missing connection for port 'sub'.
+# ** Warning: D:/GitHub/dilithium-hp-hw/src/ntt/butterfly_fused.sv(141): (vopt-2718) [TFMPC] - Missing connection for port 'negate'.
+# ** Warning: D:/GitHub/dilithium-hp-hw/src/ntt/butterfly_fused.sv(141): (vopt-2718) [TFMPC] - Missing connection for port 'accumulate'.
+# ** Warning: D:/GitHub/dilithium-hp-hw/src/ntt/butterfly_fused.sv(141): (vopt-2718) [TFMPC] - Missing connection for port 'loadconst'.
+# ** Warning: D:/GitHub/dilithium-hp-hw/src/ntt/butterfly_fused.sv(141): (vopt-2718) [TFMPC] - Missing connection for port 'chainin'.
+# ** Warning: D:/GitHub/dilithium-hp-hw/src/ntt/butterfly_fused.sv(141): (vopt-2718) [TFMPC] - Missing connection for port 'scanin'.
+# ** Warning: D:/GitHub/dilithium-hp-hw/src/ntt/butterfly_fused.sv(141): (vopt-2718) [TFMPC] - Missing connection for port 'coefselb'.
+# ** Warning: D:/GitHub/dilithium-hp-hw/src/ntt/butterfly_fused.sv(141): (vopt-2718) [TFMPC] - Missing connection for port 'bz'.
+# ** Warning: D:/GitHub/dilithium-hp-hw/src/ntt/butterfly_fused.sv(141): (vopt-2718) [TFMPC] - Missing connection for port 'by'.
+# ** Warning: D:/GitHub/dilithium-hp-hw/src/ntt/butterfly_fused.sv(141): (vopt-2718) [TFMPC] - Missing connection for port 'bx'.
+# ** Warning: D:/GitHub/dilithium-hp-hw/src/ntt/butterfly_fused.sv(141): (vopt-2718) [TFMPC] - Missing connection for port 'coefsela'.
+# ** Warning: D:/GitHub/dilithium-hp-hw/src/ntt/butterfly_fused.sv(151): (vopt-2685) [TFMPC] - Too few port connections for 'add_dsp'.  Expected 22, found 7.
+# ** Warning: D:/GitHub/dilithium-hp-hw/src/ntt/butterfly_fused.sv(151): (vopt-2718) [TFMPC] - Missing connection for port 'dftout'.
+# ** Warning: D:/GitHub/dilithium-hp-hw/src/ntt/butterfly_fused.sv(151): (vopt-2718) [TFMPC] - Missing connection for port 'chainout'.
+# ** Warning: D:/GitHub/dilithium-hp-hw/src/ntt/butterfly_fused.sv(151): (vopt-2718) [TFMPC] - Missing connection for port 'scanout'.
+# ** Warning: D:/GitHub/dilithium-hp-hw/src/ntt/butterfly_fused.sv(151): (vopt-2718) [TFMPC] - Missing connection for port 'resultb'.
+# ** Warning: D:/GitHub/dilithium-hp-hw/src/ntt/butterfly_fused.sv(151): (vopt-2718) [TFMPC] - Missing connection for port 'sub'.
+# ** Warning: D:/GitHub/dilithium-hp-hw/src/ntt/butterfly_fused.sv(151): (vopt-2718) [TFMPC] - Missing connection for port 'negate'.
+# ** Warning: D:/GitHub/dilithium-hp-hw/src/ntt/butterfly_fused.sv(151): (vopt-2718) [TFMPC] - Missing connection for port 'accumulate'.
+# ** Warning: D:/GitHub/dilithium-hp-hw/src/ntt/butterfly_fused.sv(151): (vopt-2718) [TFMPC] - Missing connection for port 'loadconst'.
+# ** Warning: D:/GitHub/dilithium-hp-hw/src/ntt/butterfly_fused.sv(151): (vopt-2718) [TFMPC] - Missing connection for port 'scanin'.
+# ** Warning: D:/GitHub/dilithium-hp-hw/src/ntt/butterfly_fused.sv(151): (vopt-2718) [TFMPC] - Missing connection for port 'coefselb'.
+# ** Warning: D:/GitHub/dilithium-hp-hw/src/ntt/butterfly_fused.sv(151): (vopt-2718) [TFMPC] - Missing connection for port 'bz'.
+# ** Warning: D:/GitHub/dilithium-hp-hw/src/ntt/butterfly_fused.sv(151): (vopt-2718) [TFMPC] - Missing connection for port 'by'.
+# ** Warning: D:/GitHub/dilithium-hp-hw/src/ntt/butterfly_fused.sv(151): (vopt-2718) [TFMPC] - Missing connection for port 'bx'.
+# ** Warning: D:/GitHub/dilithium-hp-hw/src/ntt/butterfly_fused.sv(151): (vopt-2718) [TFMPC] - Missing connection for port 'coefsela'.
+# ** Warning: D:/GitHub/dilithium-hp-hw/src/ntt/butterfly_fused.sv(151): (vopt-2718) [TFMPC] - Missing connection for port 'az'.
+# ** Note: (vsim-12126) Error and warning message counts have been restored: Errors=0, Warnings=40.
+# //  Questa Sim-64
+# //  Version 2024.1 win64 Feb  1 2024
+# //
+# // Unpublished work. Copyright 2024 Siemens
+# //
+# // This material contains trade secrets or otherwise confidential information
+# // owned by Siemens Industry Software Inc. or its affiliates (collectively,
+# // "SISW"), or its licensors. Access to and use of this information is strictly
+# // limited as set forth in the Customer's applicable agreements with SISW.
+# //
+# // This material may not be copied, distributed, or otherwise disclosed outside
+# // of the Customer's facilities without the express written permission of SISW,
+# // and may not be used in any way not expressly authorized by SISW.
+# //
+# Loading sv_std.std
+# Loading work.ntt_pkg(fast)
+# Loading work.twiddle_rom_sv_unit(fast)
+# Loading work.ntt_core_sv_unit(fast)
+# Loading work.sampler_pkg(fast)
+# Loading work.keccak_pkg(fast)
+# Loading work.keccak_output_unit_sv_unit(fast)
+# Loading work.keccak_absorb_unit_sv_unit(fast)
+# Loading work.iota_step_sv_unit(fast)
+# Loading work.chi_step_sv_unit(fast)
+# Loading work.pi_step_sv_unit(fast)
+# Loading work.rho_step_sv_unit(fast)
+# Loading work.theta_step_sv_unit(fast)
+# Loading work.keccak_step_unit_sv_unit(fast)
+# Loading work.keccak_param_unit_sv_unit(fast)
+# Loading work.keccak_core_sv_unit(fast)
+# Loading work.keccak_dual_interleaved_sv_unit(fast)
+# Loading work.dilithium_pkg(fast)
+# Loading work.tb_main(fast)
+# COMPACT_MAIN_CASE_PASS:case0 op0 level0 cycles8173
+# COMPACT_MAIN_CASE_PASS:case1 op0 level1 cycles13884
+# COMPACT_MAIN_CASE_PASS:case2 op0 level2 cycles21964
+# COMPACT_MAIN_CASE_PASS:case3 op1 level0 cycles19179
+# COMPACT_MAIN_CASE_PASS:case4 op1 level0 cycles19101
+# COMPACT_MAIN_CASE_PASS:case5 op1 level1 cycles28413
+# COMPACT_MAIN_CASE_PASS:case6 op1 level1 cycles28825
+# COMPACT_MAIN_CASE_PASS:case7 op1 level2 cycles42041
+# COMPACT_MAIN_CASE_PASS:case8 op1 level2 cycles42047
+# COMPACT_MAIN_CASE_PASS:case9 op2 level0 cycles11280
+# COMPACT_MAIN_CASE_PASS:case10 op2 level0 cycles9409
+# COMPACT_MAIN_CASE_PASS:case11 op2 level1 cycles16004
+# COMPACT_MAIN_CASE_PASS:case12 op2 level1 cycles16396
+# COMPACT_MAIN_CASE_PASS:case13 op2 level2 cycles24821
+# COMPACT_MAIN_CASE_PASS:case14 op2 level2 cycles23323
+# Hardware capture complete: 15 cases, 10664 input words, 2168 key words, 2592 signature words. Final comparison follows.
+# ** Note: $finish    : D:/GitHub/dilithium-hp-hw/tb/tb_dilithium/tb_main.sv(824)
+#    Time: 3249530 ns  Iteration: 1  Instance: /tb_main
+# Break at D:/GitHub/dilithium-hp-hw/tb/tb_dilithium/tb_main.sv line 824
+# Stopped at D:/GitHub/dilithium-hp-hw/tb/tb_dilithium/tb_main.sv line 824
+# NIST comparison PASSED: 15/15 cases matched.
+#   KeyGen: 3 passed | Sign: 6 passed | Verify: 6 passed
+#   38,056 key and signature bytes matched the published NIST values.
+#   Verify: 6 valid, 0 invalid, 6 digests matched.
+#   Source token: 7356b7c686b285efaf0b0cf853facdc2f38b88b79a24283354a886669a2da310
+# NIST_full results: D:/GitHub/dilithium-hp-hw/sim/dilithium/results/timing_focus/NIST_full
+#  quit -sim
+# End time: 22:28:46 on Nov 29,2026, Elapsed time: 0:00:22
+# Errors: 0, Warnings: 40
+#  set DILITHIUM_NIST_CASES protocol
+# protocol
+#  do run_uvm.do
+# D:/GitHub/dilithium-hp-hw/sim/dilithium
+# D:/GitHub/dilithium-hp-hw/sim/dilithium
+# D:/GitHub/dilithium-hp-hw
+# 0
+# keygen seed-patterns same-seed-levels invalid-command seed-input seed-expansion key-switch completion-stall command-latch ntt-terms unused-inputs public-key-hash job-ids
+# keygen seed-patterns same-seed-levels invalid-command seed-input seed-expansion key-switch completion-stall command-latch ntt-terms unused-inputs public-key-hash job-ids
+# D:/GitHub/dilithium-hp-hw/sim/dilithium/results
+# D:/GitHub/dilithium-hp-hw/sim/dilithium/work
+# D:/GitHub/dilithium-hp-hw/sim/dilithium/results/timing_focus/work
+# D:/GitHub/dilithium-hp-hw/sim/dilithium/prepare_nist.py
+# D:/GitHub/dilithium-hp-hw/sim/dilithium/compare_nist_outputs.py
+# D:/GitHub/dilithium-hp-hw/dilithium-sw-model/golden/golden.py
+# 1
+# keygen KG-C01 seed-patterns KG-C02 same-seed-levels KG-C05 invalid-command KG-C09 seed-input KG-A01 seed-expansion KG-A02 key-switch KG-P02 completion-stall KG-P09 command-latch KG-C08 ntt-terms KG-A12 unused-inputs KG-C10 public-key-hash KG-P07 job-ids KG-C06
+# D:/GitHub/dilithium-hp-hw/sim/dilithium/results/timing_focus/NIST_full
+# NIST_PREPARE_PASS:protocol; 88 commands; token 7356b7c686b285efaf0b0cf853facdc2f38b88b79a24283354a886669a2da310
+# QuestaSim-64 vmap 2024.1 Lib Mapping Utility 2024.02 Feb  1 2024
+# vmap cyclonev_ver D:/GitHub/dilithium-hp-hw/sim/dilithium/cyclonev_sim_libs/questasim64_2024_1/cyclonev_ver 
+# Modifying modelsim.ini
+# dilithium_uvm_work
+# QuestaSim-64 vmap 2024.1 Lib Mapping Utility 2024.02 Feb  1 2024
+# vmap dilithium_uvm_work D:/GitHub/dilithium-hp-hw/sim/dilithium/results/timing_focus/work 
+# Modifying modelsim.ini
+# fileda22370
+# QuestaSim-64 vlog 2024.1 Compiler 2024.02 Feb  1 2024
+# Start time: 22:29:10 on Nov 29,2026
+# vlog -sv -work dilithium_uvm_work D:/GitHub/dilithium-hp-hw/src/keccak/keccak_pkg.sv 
+# -- Compiling package keccak_pkg
+# 
+# Top level modules:
+# 	--none--
+# End time: 22:29:10 on Nov 29,2026, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# QuestaSim-64 vlog 2024.1 Compiler 2024.02 Feb  1 2024
+# Start time: 22:29:10 on Nov 29,2026
+# vlog -sv -work dilithium_uvm_work D:/GitHub/dilithium-hp-hw/src/keccak/keccak_param_unit.sv 
+# -- Compiling package keccak_param_unit_sv_unit
+# -- Importing package keccak_pkg
+# -- Compiling module keccak_param_unit
+# 
+# Top level modules:
+# 	keccak_param_unit
+# End time: 22:29:10 on Nov 29,2026, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# QuestaSim-64 vlog 2024.1 Compiler 2024.02 Feb  1 2024
+# Start time: 22:29:10 on Nov 29,2026
+# vlog -sv -work dilithium_uvm_work D:/GitHub/dilithium-hp-hw/src/keccak/keccak_absorb_unit.sv 
+# -- Compiling package keccak_absorb_unit_sv_unit
+# -- Importing package keccak_pkg
+# -- Compiling module keccak_absorb_unit
+# 
+# Top level modules:
+# 	keccak_absorb_unit
+# End time: 22:29:11 on Nov 29,2026, Elapsed time: 0:00:01
+# Errors: 0, Warnings: 0
+# QuestaSim-64 vlog 2024.1 Compiler 2024.02 Feb  1 2024
+# Start time: 22:29:11 on Nov 29,2026
+# vlog -sv -work dilithium_uvm_work D:/GitHub/dilithium-hp-hw/src/keccak/theta_step.sv 
+# -- Compiling package theta_step_sv_unit
+# -- Importing package keccak_pkg
+# -- Compiling module theta_step
+# 
+# Top level modules:
+# 	theta_step
+# End time: 22:29:11 on Nov 29,2026, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# QuestaSim-64 vlog 2024.1 Compiler 2024.02 Feb  1 2024
+# Start time: 22:29:11 on Nov 29,2026
+# vlog -sv -work dilithium_uvm_work D:/GitHub/dilithium-hp-hw/src/keccak/rho_step.sv 
+# -- Compiling package rho_step_sv_unit
+# -- Importing package keccak_pkg
+# -- Compiling module rho_step
+# 
+# Top level modules:
+# 	rho_step
+# End time: 22:29:11 on Nov 29,2026, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# QuestaSim-64 vlog 2024.1 Compiler 2024.02 Feb  1 2024
+# Start time: 22:29:11 on Nov 29,2026
+# vlog -sv -work dilithium_uvm_work D:/GitHub/dilithium-hp-hw/src/keccak/pi_step.sv 
+# -- Compiling package pi_step_sv_unit
+# -- Importing package keccak_pkg
+# -- Compiling module pi_step
+# 
+# Top level modules:
+# 	pi_step
+# End time: 22:29:11 on Nov 29,2026, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# QuestaSim-64 vlog 2024.1 Compiler 2024.02 Feb  1 2024
+# Start time: 22:29:11 on Nov 29,2026
+# vlog -sv -work dilithium_uvm_work D:/GitHub/dilithium-hp-hw/src/keccak/chi_step.sv 
+# -- Compiling package chi_step_sv_unit
+# -- Importing package keccak_pkg
+# -- Compiling module chi_step
+# 
+# Top level modules:
+# 	chi_step
+# End time: 22:29:11 on Nov 29,2026, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# QuestaSim-64 vlog 2024.1 Compiler 2024.02 Feb  1 2024
+# Start time: 22:29:11 on Nov 29,2026
+# vlog -sv -work dilithium_uvm_work D:/GitHub/dilithium-hp-hw/src/keccak/iota_step.sv 
+# -- Compiling package iota_step_sv_unit
+# -- Importing package keccak_pkg
+# -- Compiling module iota_step
+# 
+# Top level modules:
+# 	iota_step
+# End time: 22:29:11 on Nov 29,2026, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# QuestaSim-64 vlog 2024.1 Compiler 2024.02 Feb  1 2024
+# Start time: 22:29:11 on Nov 29,2026
+# vlog -sv -work dilithium_uvm_work D:/GitHub/dilithium-hp-hw/src/keccak/keccak_step_unit.sv 
+# ** Warning: D:/GitHub/dilithium-hp-hw/src/keccak/keccak_step_unit.sv(15): (vlog-13314) Defaulting port 'state_array_i' kind to 'var' rather than 'wire' due to default compile option setting of -svinputport=relaxed.
+# -- Compiling package keccak_step_unit_sv_unit
+# -- Importing package keccak_pkg
+# -- Compiling module keccak_step_unit
+# ** Warning: D:/GitHub/dilithium-hp-hw/src/keccak/keccak_step_unit.sv(15): (vlog-13314) Defaulting port 'state_array_i' kind to 'var' rather than 'wire' due to default compile option setting of -svinputport=relaxed.
+# 
+# Top level modules:
+# 	keccak_step_unit
+# End time: 22:29:11 on Nov 29,2026, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 2
+# QuestaSim-64 vlog 2024.1 Compiler 2024.02 Feb  1 2024
+# Start time: 22:29:11 on Nov 29,2026
+# vlog -sv -work dilithium_uvm_work D:/GitHub/dilithium-hp-hw/src/keccak/keccak_output_unit.sv 
+# ** Warning: D:/GitHub/dilithium-hp-hw/src/keccak/keccak_output_unit.sv(19): (vlog-13314) Defaulting port 'state_array_i' kind to 'var' rather than 'wire' due to default compile option setting of -svinputport=relaxed.
+# -- Compiling package keccak_output_unit_sv_unit
+# -- Importing package keccak_pkg
+# -- Compiling module keccak_output_unit
+# ** Warning: D:/GitHub/dilithium-hp-hw/src/keccak/keccak_output_unit.sv(19): (vlog-13314) Defaulting port 'state_array_i' kind to 'var' rather than 'wire' due to default compile option setting of -svinputport=relaxed.
+# 
+# Top level modules:
+# 	keccak_output_unit
+# End time: 22:29:11 on Nov 29,2026, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 2
+# QuestaSim-64 vlog 2024.1 Compiler 2024.02 Feb  1 2024
+# Start time: 22:29:11 on Nov 29,2026
+# vlog -sv -work dilithium_uvm_work D:/GitHub/dilithium-hp-hw/src/keccak/keccak_core.sv 
+# -- Compiling package keccak_core_sv_unit
+# -- Importing package keccak_pkg
+# -- Compiling module keccak_core
+# 
+# Top level modules:
+# 	keccak_core
+# End time: 22:29:11 on Nov 29,2026, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# QuestaSim-64 vlog 2024.1 Compiler 2024.02 Feb  1 2024
+# Start time: 22:29:12 on Nov 29,2026
+# vlog -sv -work dilithium_uvm_work D:/GitHub/dilithium-hp-hw/src/keccak/keccak_dual_interleaved.sv 
+# -- Compiling package keccak_dual_interleaved_sv_unit
+# -- Importing package keccak_pkg
+# -- Compiling module keccak_dual_interleaved
+# 
+# Top level modules:
+# 	keccak_dual_interleaved
+# End time: 22:29:12 on Nov 29,2026, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# QuestaSim-64 vlog 2024.1 Compiler 2024.02 Feb  1 2024
+# Start time: 22:29:12 on Nov 29,2026
+# vlog -sv -work dilithium_uvm_work D:/GitHub/dilithium-hp-hw/src/sampler/sampler_pkg.sv 
+# -- Compiling package sampler_pkg
+# 
+# Top level modules:
+# 	--none--
+# End time: 22:29:12 on Nov 29,2026, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# QuestaSim-64 vlog 2024.1 Compiler 2024.02 Feb  1 2024
+# Start time: 22:29:12 on Nov 29,2026
+# vlog -sv -work dilithium_uvm_work D:/GitHub/dilithium-hp-hw/src/sampler/sampler_input_prepare.sv 
+# -- Compiling module sampler_input_prepare
+# 
+# Top level modules:
+# 	sampler_input_prepare
+# End time: 22:29:12 on Nov 29,2026, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# QuestaSim-64 vlog 2024.1 Compiler 2024.02 Feb  1 2024
+# Start time: 22:29:12 on Nov 29,2026
+# vlog -sv -work dilithium_uvm_work D:/GitHub/dilithium-hp-hw/src/sampler/sampler_mask_unpack.sv 
+# -- Compiling module sampler_mask_unpack
+# 
+# Top level modules:
+# 	sampler_mask_unpack
+# End time: 22:29:12 on Nov 29,2026, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# QuestaSim-64 vlog 2024.1 Compiler 2024.02 Feb  1 2024
+# Start time: 22:29:12 on Nov 29,2026
+# vlog -sv -work dilithium_uvm_work D:/GitHub/dilithium-hp-hw/src/sampler/sampler_secret_lane.sv 
+# -- Compiling module sampler_secret_lane
+# 
+# Top level modules:
+# 	sampler_secret_lane
+# End time: 22:29:12 on Nov 29,2026, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# QuestaSim-64 vlog 2024.1 Compiler 2024.02 Feb  1 2024
+# Start time: 22:29:12 on Nov 29,2026
+# vlog -sv -work dilithium_uvm_work D:/GitHub/dilithium-hp-hw/src/sampler/sampler_compact.sv 
+# -- Compiling module sampler_compact
+# ** Warning: D:/GitHub/dilithium-hp-hw/src/sampler/sampler_compact.sv(8): (vlog-13314) Defaulting port 'data_i' kind to 'var' rather than 'wire' due to default compile option setting of -svinputport=relaxed.
+# 
+# Top level modules:
+# 	sampler_compact
+# End time: 22:29:12 on Nov 29,2026, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 1
+# QuestaSim-64 vlog 2024.1 Compiler 2024.02 Feb  1 2024
+# Start time: 22:29:12 on Nov 29,2026
+# vlog -sv -work dilithium_uvm_work D:/GitHub/dilithium-hp-hw/src/sampler/sampler_ball.sv 
+# -- Compiling module sampler_ball
+# -- Importing package sampler_pkg
+# 
+# Top level modules:
+# 	sampler_ball
+# End time: 22:29:12 on Nov 29,2026, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# QuestaSim-64 vlog 2024.1 Compiler 2024.02 Feb  1 2024
+# Start time: 22:29:12 on Nov 29,2026
+# vlog -sv -work dilithium_uvm_work D:/GitHub/dilithium-hp-hw/src/sampler/sampler.sv 
+# -- Compiling module sampler
+# -- Importing package sampler_pkg
+# 
+# Top level modules:
+# 	sampler
+# End time: 22:29:12 on Nov 29,2026, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# QuestaSim-64 vlog 2024.1 Compiler 2024.02 Feb  1 2024
+# Start time: 22:29:12 on Nov 29,2026
+# vlog -sv -work dilithium_uvm_work D:/GitHub/dilithium-hp-hw/src/ntt/ntt_pkg.sv 
+# -- Compiling package ntt_pkg
+# 
+# Top level modules:
+# 	--none--
+# End time: 22:29:13 on Nov 29,2026, Elapsed time: 0:00:01
+# Errors: 0, Warnings: 0
+# QuestaSim-64 vlog 2024.1 Compiler 2024.02 Feb  1 2024
+# Start time: 22:29:13 on Nov 29,2026
+# vlog -sv -work dilithium_uvm_work D:/GitHub/dilithium-hp-hw/src/ntt/mod_mul.sv 
+# -- Compiling package mod_mul_sv_unit
+# -- Importing package ntt_pkg
+# -- Compiling module mod_mul
+# 
+# Top level modules:
+# 	mod_mul
+# End time: 22:29:13 on Nov 29,2026, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# QuestaSim-64 vlog 2024.1 Compiler 2024.02 Feb  1 2024
+# Start time: 22:29:13 on Nov 29,2026
+# vlog -sv -work dilithium_uvm_work D:/GitHub/dilithium-hp-hw/src/ntt/butterfly_fused.sv 
+# -- Compiling module butterfly_fused
+# -- Importing package ntt_pkg
+# -- Compiling module dsp_fused_chain
+# -- Compiling module butterfly_reduce
+# 
+# Top level modules:
+# 	butterfly_fused
+# End time: 22:29:13 on Nov 29,2026, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# QuestaSim-64 vlog 2024.1 Compiler 2024.02 Feb  1 2024
+# Start time: 22:29:13 on Nov 29,2026
+# vlog -sv -work dilithium_uvm_work D:/GitHub/dilithium-hp-hw/src/ntt/butterfly_unit.sv 
+# -- Compiling package butterfly_unit_sv_unit
+# -- Importing package ntt_pkg
+# -- Compiling module butterfly_unit
+# 
+# Top level modules:
+# 	butterfly_unit
+# End time: 22:29:13 on Nov 29,2026, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# QuestaSim-64 vlog 2024.1 Compiler 2024.02 Feb  1 2024
+# Start time: 22:29:13 on Nov 29,2026
+# vlog -sv -work dilithium_uvm_work D:/GitHub/dilithium-hp-hw/src/ntt/twiddle_rom.sv 
+# -- Compiling package twiddle_rom_sv_unit
+# -- Importing package ntt_pkg
+# -- Compiling module twiddle_rom
+# 
+# Top level modules:
+# 	twiddle_rom
+# End time: 22:29:13 on Nov 29,2026, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# QuestaSim-64 vlog 2024.1 Compiler 2024.02 Feb  1 2024
+# Start time: 22:29:13 on Nov 29,2026
+# vlog -sv -work dilithium_uvm_work D:/GitHub/dilithium-hp-hw/src/ntt/ntt_core.sv 
+# -- Compiling package ntt_core_sv_unit
+# -- Importing package ntt_pkg
+# -- Compiling module ntt_core
+# 
+# Top level modules:
+# 	ntt_core
+# End time: 22:29:13 on Nov 29,2026, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# QuestaSim-64 vlog 2024.1 Compiler 2024.02 Feb  1 2024
+# Start time: 22:29:13 on Nov 29,2026
+# vlog -sv -work dilithium_uvm_work D:/GitHub/dilithium-hp-hw/src/controller/helpers/dilithium_pkg.sv 
+# -- Compiling package dilithium_pkg
+# 
+# Top level modules:
+# 	--none--
+# End time: 22:29:13 on Nov 29,2026, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# QuestaSim-64 vlog 2024.1 Compiler 2024.02 Feb  1 2024
+# Start time: 22:29:13 on Nov 29,2026
+# vlog -sv -work dilithium_uvm_work D:/GitHub/dilithium-hp-hw/src/controller/memory/memory_banks.sv 
+# -- Compiling module memory_banks
+# -- Compiling module poly_bram
+# -- Compiling module bank_request_pipe
+# 
+# Top level modules:
+# 	memory_banks
+# End time: 22:29:13 on Nov 29,2026, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# QuestaSim-64 vlog 2024.1 Compiler 2024.02 Feb  1 2024
+# Start time: 22:29:13 on Nov 29,2026
+# vlog -sv -work dilithium_uvm_work D:/GitHub/dilithium-hp-hw/src/controller/memory/memory.sv 
+# -- Compiling module memory
+# -- Compiling module bank_fabric
+# -- Compiling module memory_port
+# -- Compiling module memory_router
+# 
+# Top level modules:
+# 	bank_fabric
+# End time: 22:29:14 on Nov 29,2026, Elapsed time: 0:00:01
+# Errors: 0, Warnings: 0
+# QuestaSim-64 vlog 2024.1 Compiler 2024.02 Feb  1 2024
+# Start time: 22:29:14 on Nov 29,2026
+# vlog -sv -work dilithium_uvm_work D:/GitHub/dilithium-hp-hw/src/controller/datapath/sampler_writer.sv 
+# -- Compiling module sampler_writer
+# -- Compiling module secret_regroup
+# 
+# Top level modules:
+# 	sampler_writer
+# End time: 22:29:14 on Nov 29,2026, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# QuestaSim-64 vlog 2024.1 Compiler 2024.02 Feb  1 2024
+# Start time: 22:29:14 on Nov 29,2026
+# vlog -sv -work dilithium_uvm_work D:/GitHub/dilithium-hp-hw/src/controller/process/poly_process.sv 
+# -- Compiling module poly_process
+# -- Importing package dilithium_pkg
+# -- Compiling module power2round
+# -- Compiling module cnb
+# -- Compiling module mhint
+# 
+# Top level modules:
+# 	poly_process
+# End time: 22:29:14 on Nov 29,2026, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# QuestaSim-64 vlog 2024.1 Compiler 2024.02 Feb  1 2024
+# Start time: 22:29:14 on Nov 29,2026
+# vlog -sv -work dilithium_uvm_work D:/GitHub/dilithium-hp-hw/src/controller/process/bitpkg.sv 
+# -- Compiling module bitpkg
+# -- Compiling module bitunpkg
+# 
+# Top level modules:
+# 	bitpkg
+# 	bitunpkg
+# End time: 22:29:14 on Nov 29,2026, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# QuestaSim-64 vlog 2024.1 Compiler 2024.02 Feb  1 2024
+# Start time: 22:29:14 on Nov 29,2026
+# vlog -sv -work dilithium_uvm_work D:/GitHub/dilithium-hp-hw/src/controller/datapath/keccak_sampler.sv 
+# -- Compiling module keccak_sampler
+# 
+# Top level modules:
+# 	keccak_sampler
+# End time: 22:29:14 on Nov 29,2026, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# QuestaSim-64 vlog 2024.1 Compiler 2024.02 Feb  1 2024
+# Start time: 22:29:14 on Nov 29,2026
+# vlog -sv -work dilithium_uvm_work D:/GitHub/dilithium-hp-hw/src/controller/datapath/load_decode.sv 
+# -- Compiling module load_decode
+# 
+# Top level modules:
+# 	load_decode
+# End time: 22:29:14 on Nov 29,2026, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# QuestaSim-64 vlog 2024.1 Compiler 2024.02 Feb  1 2024
+# Start time: 22:29:14 on Nov 29,2026
+# vlog -sv -work dilithium_uvm_work D:/GitHub/dilithium-hp-hw/src/controller/datapath/hash_sampler.sv 
+# -- Compiling module hash_sampler
+# 
+# Top level modules:
+# 	hash_sampler
+# End time: 22:29:14 on Nov 29,2026, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# QuestaSim-64 vlog 2024.1 Compiler 2024.02 Feb  1 2024
+# Start time: 22:29:14 on Nov 29,2026
+# vlog -sv -work dilithium_uvm_work D:/GitHub/dilithium-hp-hw/src/controller/datapath/ntt_dma.sv 
+# -- Compiling module ntt_dma
+# -- Importing package ntt_pkg
+# 
+# Top level modules:
+# 	ntt_dma
+# End time: 22:29:14 on Nov 29,2026, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# QuestaSim-64 vlog 2024.1 Compiler 2024.02 Feb  1 2024
+# Start time: 22:29:14 on Nov 29,2026
+# vlog -sv -work dilithium_uvm_work D:/GitHub/dilithium-hp-hw/src/controller/datapath/process_dma.sv 
+# -- Compiling module process_dma
+# -- Importing package dilithium_pkg
+# 
+# Top level modules:
+# 	process_dma
+# End time: 22:29:15 on Nov 29,2026, Elapsed time: 0:00:01
+# Errors: 0, Warnings: 0
+# QuestaSim-64 vlog 2024.1 Compiler 2024.02 Feb  1 2024
+# Start time: 22:29:15 on Nov 29,2026
+# vlog -sv -work dilithium_uvm_work D:/GitHub/dilithium-hp-hw/src/controller/datapath/datapath.sv 
+# -- Compiling module datapath
+# -- Importing package dilithium_pkg
+# -- Importing package ntt_pkg
+# 
+# Top level modules:
+# 	datapath
+# End time: 22:29:15 on Nov 29,2026, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# QuestaSim-64 vlog 2024.1 Compiler 2024.02 Feb  1 2024
+# Start time: 22:29:15 on Nov 29,2026
+# vlog -sv -work dilithium_uvm_work D:/GitHub/dilithium-hp-hw/src/controller/process/hint_codec.sv 
+# -- Compiling module hint_codec
+# -- Compiling module hintpkg
+# -- Compiling module hintunpkg
+# 
+# Top level modules:
+# 	hint_codec
+# 	hintpkg
+# 	hintunpkg
+# End time: 22:29:15 on Nov 29,2026, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# QuestaSim-64 vlog 2024.1 Compiler 2024.02 Feb  1 2024
+# Start time: 22:29:15 on Nov 29,2026
+# vlog -sv -work dilithium_uvm_work D:/GitHub/dilithium-hp-hw/src/controller/verify_input.sv 
+# -- Compiling module verify_input
+# -- Importing package dilithium_pkg
+# 
+# Top level modules:
+# 	verify_input
+# End time: 22:29:15 on Nov 29,2026, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# QuestaSim-64 vlog 2024.1 Compiler 2024.02 Feb  1 2024
+# Start time: 22:29:15 on Nov 29,2026
+# vlog -sv -work dilithium_uvm_work D:/GitHub/dilithium-hp-hw/src/controller/process/sign_hash_message.sv 
+# -- Compiling module sign_hash_message
+# 
+# Top level modules:
+# 	sign_hash_message
+# End time: 22:29:15 on Nov 29,2026, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# QuestaSim-64 vlog 2024.1 Compiler 2024.02 Feb  1 2024
+# Start time: 22:29:15 on Nov 29,2026
+# vlog -sv -work dilithium_uvm_work D:/GitHub/dilithium-hp-hw/src/controller/verify.sv 
+# -- Compiling module verify
+# -- Importing package dilithium_pkg
+# 
+# Top level modules:
+# 	verify
+# End time: 22:29:15 on Nov 29,2026, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# QuestaSim-64 vlog 2024.1 Compiler 2024.02 Feb  1 2024
+# Start time: 22:29:15 on Nov 29,2026
+# vlog -sv -work dilithium_uvm_work D:/GitHub/dilithium-hp-hw/src/controller/keygen.sv 
+# -- Compiling module keygen
+# -- Importing package dilithium_pkg
+# 
+# Top level modules:
+# 	keygen
+# End time: 22:29:15 on Nov 29,2026, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# QuestaSim-64 vlog 2024.1 Compiler 2024.02 Feb  1 2024
+# Start time: 22:29:15 on Nov 29,2026
+# vlog -sv -work dilithium_uvm_work D:/GitHub/dilithium-hp-hw/src/controller/sign_input.sv 
+# -- Compiling module sign_input
+# 
+# Top level modules:
+# 	sign_input
+# End time: 22:29:15 on Nov 29,2026, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# QuestaSim-64 vlog 2024.1 Compiler 2024.02 Feb  1 2024
+# Start time: 22:29:16 on Nov 29,2026
+# vlog -sv -work dilithium_uvm_work D:/GitHub/dilithium-hp-hw/src/controller/sign.sv 
+# -- Compiling module sign
+# -- Importing package dilithium_pkg
+# 
+# Top level modules:
+# 	sign
+# End time: 22:29:16 on Nov 29,2026, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# QuestaSim-64 vlog 2024.1 Compiler 2024.02 Feb  1 2024
+# Start time: 22:29:16 on Nov 29,2026
+# vlog -sv -work dilithium_uvm_work D:/GitHub/dilithium-hp-hw/src/controller/dilithium.sv 
+# -- Compiling module dilithium
+# -- Importing package dilithium_pkg
+# 
+# Top level modules:
+# 	dilithium
+# End time: 22:29:16 on Nov 29,2026, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# QuestaSim-64 vlog 2024.1 Compiler 2024.02 Feb  1 2024
+# Start time: 22:29:16 on Nov 29,2026
+# vlog -sv -work dilithium_uvm_work D:/GitHub/dilithium-hp-hw/tb/tb_dilithium/tb_main.sv 
+# -- Compiling module tb_main
+# -- Importing package dilithium_pkg
+# -- Compiling module tb_sampler_prepare_timing
+# 
+# Top level modules:
+# 	tb_main
+# 	tb_sampler_prepare_timing
+# End time: 22:29:16 on Nov 29,2026, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# Running NIST_full (protocol, all)
+# vsim -L cyclonev_ver -wlf D:/GitHub/dilithium-hp-hw/sim/dilithium/results/timing_focus/NIST_full/nist_protocol.wlf dilithium_uvm_work.tb_main "+DILITHIUM_DATA_DIR=D:/GitHub/dilithium-hp-hw/sim/dilithium/results/timing_focus/NIST_full" -gDIAGNOSTIC=0 -gPROTOCOL=1 
+# Start time: 22:29:16 on Nov 29,2026
+# ** Note: (vsim-3813) Design is being optimized due to module recompilation...
+# Support of the MGLS_LICENSE_FILE and LM_LICENSE_FILE licensing environment variables will be discontinued starting with the 2025.1 release. Please update to using the SALT_LICENSE_SERVER variable.
+# Please contact Siemens EDA Customer Support (https://support.sw.siemens.com/) for assistance.
+# ** Warning: F:/altera/quartus/eda/sim_lib/mentor/cyclonev_atoms_ncrypt.v(38): (vopt-2241) Connection width does not match width of port '<protected>'.<protected>
+# ** Warning: F:/altera/quartus/eda/sim_lib/mentor/cyclonev_atoms_ncrypt.v(38): (vopt-2241) Connection width does not match width of port '<protected>'.<protected>
+# ** Warning: F:/altera/quartus/eda/sim_lib/mentor/cyclonev_atoms_ncrypt.v(38): (vopt-2241) Connection width does not match width of port '<protected>'.<protected>
+# ** Warning: F:/altera/quartus/eda/sim_lib/mentor/cyclonev_atoms_ncrypt.v(38): (vopt-2241) Connection width does not match width of port '<protected>'.<protected>
+# ** Warning: D:/GitHub/dilithium-hp-hw/src/keccak/keccak_step_unit.sv(15): (vopt-13314) Defaulting port 'state_array_i' kind to 'var' rather than 'wire' due to default compile option setting of -svinputport=relaxed.
+# ** Warning: D:/GitHub/dilithium-hp-hw/src/keccak/keccak_output_unit.sv(19): (vopt-13314) Defaulting port 'state_array_i' kind to 'var' rather than 'wire' due to default compile option setting of -svinputport=relaxed.
+# ** Warning: D:/GitHub/dilithium-hp-hw/src/sampler/sampler_compact.sv(8): (vopt-13314) Defaulting port 'data_i' kind to 'var' rather than 'wire' due to default compile option setting of -svinputport=relaxed.
+# ** Warning: D:/GitHub/dilithium-hp-hw/src/sampler/sampler_compact.sv(8): (vopt-13314) Defaulting port 'data_i' kind to 'var' rather than 'wire' due to default compile option setting of -svinputport=relaxed.
+# ** Warning: D:/GitHub/dilithium-hp-hw/src/ntt/butterfly_fused.sv(141): (vopt-2685) [TFMPC] - Too few port connections for 'product_dsp'.  Expected 22, found 7.
+# ** Warning: D:/GitHub/dilithium-hp-hw/src/ntt/butterfly_fused.sv(141): (vopt-2718) [TFMPC] - Missing connection for port 'dftout'.
+# ** Warning: D:/GitHub/dilithium-hp-hw/src/ntt/butterfly_fused.sv(141): (vopt-2718) [TFMPC] - Missing connection for port 'scanout'.
+# ** Warning: D:/GitHub/dilithium-hp-hw/src/ntt/butterfly_fused.sv(141): (vopt-2718) [TFMPC] - Missing connection for port 'resultb'.
+# ** Warning: D:/GitHub/dilithium-hp-hw/src/ntt/butterfly_fused.sv(141): (vopt-2718) [TFMPC] - Missing connection for port 'resulta'.
+# ** Warning: D:/GitHub/dilithium-hp-hw/src/ntt/butterfly_fused.sv(141): (vopt-2718) [TFMPC] - Missing connection for port 'sub'.
+# ** Warning: D:/GitHub/dilithium-hp-hw/src/ntt/butterfly_fused.sv(141): (vopt-2718) [TFMPC] - Missing connection for port 'negate'.
+# ** Warning: D:/GitHub/dilithium-hp-hw/src/ntt/butterfly_fused.sv(141): (vopt-2718) [TFMPC] - Missing connection for port 'accumulate'.
+# ** Warning: D:/GitHub/dilithium-hp-hw/src/ntt/butterfly_fused.sv(141): (vopt-2718) [TFMPC] - Missing connection for port 'loadconst'.
+# ** Warning: D:/GitHub/dilithium-hp-hw/src/ntt/butterfly_fused.sv(141): (vopt-2718) [TFMPC] - Missing connection for port 'chainin'.
+# ** Warning: D:/GitHub/dilithium-hp-hw/src/ntt/butterfly_fused.sv(141): (vopt-2718) [TFMPC] - Missing connection for port 'scanin'.
+# ** Warning: D:/GitHub/dilithium-hp-hw/src/ntt/butterfly_fused.sv(141): (vopt-2718) [TFMPC] - Missing connection for port 'coefselb'.
+# ** Warning: D:/GitHub/dilithium-hp-hw/src/ntt/butterfly_fused.sv(141): (vopt-2718) [TFMPC] - Missing connection for port 'bz'.
+# ** Warning: D:/GitHub/dilithium-hp-hw/src/ntt/butterfly_fused.sv(141): (vopt-2718) [TFMPC] - Missing connection for port 'by'.
+# ** Warning: D:/GitHub/dilithium-hp-hw/src/ntt/butterfly_fused.sv(141): (vopt-2718) [TFMPC] - Missing connection for port 'bx'.
+# ** Warning: D:/GitHub/dilithium-hp-hw/src/ntt/butterfly_fused.sv(141): (vopt-2718) [TFMPC] - Missing connection for port 'coefsela'.
+# ** Warning: D:/GitHub/dilithium-hp-hw/src/ntt/butterfly_fused.sv(151): (vopt-2685) [TFMPC] - Too few port connections for 'add_dsp'.  Expected 22, found 7.
+# ** Warning: D:/GitHub/dilithium-hp-hw/src/ntt/butterfly_fused.sv(151): (vopt-2718) [TFMPC] - Missing connection for port 'dftout'.
+# ** Warning: D:/GitHub/dilithium-hp-hw/src/ntt/butterfly_fused.sv(151): (vopt-2718) [TFMPC] - Missing connection for port 'chainout'.
+# ** Warning: D:/GitHub/dilithium-hp-hw/src/ntt/butterfly_fused.sv(151): (vopt-2718) [TFMPC] - Missing connection for port 'scanout'.
+# ** Warning: D:/GitHub/dilithium-hp-hw/src/ntt/butterfly_fused.sv(151): (vopt-2718) [TFMPC] - Missing connection for port 'resultb'.
+# ** Warning: D:/GitHub/dilithium-hp-hw/src/ntt/butterfly_fused.sv(151): (vopt-2718) [TFMPC] - Missing connection for port 'sub'.
+# ** Warning: D:/GitHub/dilithium-hp-hw/src/ntt/butterfly_fused.sv(151): (vopt-2718) [TFMPC] - Missing connection for port 'negate'.
+# ** Warning: D:/GitHub/dilithium-hp-hw/src/ntt/butterfly_fused.sv(151): (vopt-2718) [TFMPC] - Missing connection for port 'accumulate'.
+# ** Warning: D:/GitHub/dilithium-hp-hw/src/ntt/butterfly_fused.sv(151): (vopt-2718) [TFMPC] - Missing connection for port 'loadconst'.
+# ** Warning: D:/GitHub/dilithium-hp-hw/src/ntt/butterfly_fused.sv(151): (vopt-2718) [TFMPC] - Missing connection for port 'scanin'.
+# ** Warning: D:/GitHub/dilithium-hp-hw/src/ntt/butterfly_fused.sv(151): (vopt-2718) [TFMPC] - Missing connection for port 'coefselb'.
+# ** Warning: D:/GitHub/dilithium-hp-hw/src/ntt/butterfly_fused.sv(151): (vopt-2718) [TFMPC] - Missing connection for port 'bz'.
+# ** Warning: D:/GitHub/dilithium-hp-hw/src/ntt/butterfly_fused.sv(151): (vopt-2718) [TFMPC] - Missing connection for port 'by'.
+# ** Warning: D:/GitHub/dilithium-hp-hw/src/ntt/butterfly_fused.sv(151): (vopt-2718) [TFMPC] - Missing connection for port 'bx'.
+# ** Warning: D:/GitHub/dilithium-hp-hw/src/ntt/butterfly_fused.sv(151): (vopt-2718) [TFMPC] - Missing connection for port 'coefsela'.
+# ** Warning: D:/GitHub/dilithium-hp-hw/src/ntt/butterfly_fused.sv(151): (vopt-2718) [TFMPC] - Missing connection for port 'az'.
+# ** Note: (vsim-12126) Error and warning message counts have been restored: Errors=0, Warnings=40.
+# Loading sv_std.std
+# Loading work.ntt_pkg(fast)
+# Loading work.twiddle_rom_sv_unit(fast)
+# Loading work.ntt_core_sv_unit(fast)
+# Loading work.sampler_pkg(fast)
+# Loading work.keccak_pkg(fast)
+# Loading work.keccak_output_unit_sv_unit(fast)
+# Loading work.keccak_absorb_unit_sv_unit(fast)
+# Loading work.iota_step_sv_unit(fast)
+# Loading work.chi_step_sv_unit(fast)
+# Loading work.pi_step_sv_unit(fast)
+# Loading work.rho_step_sv_unit(fast)
+# Loading work.theta_step_sv_unit(fast)
+# Loading work.keccak_step_unit_sv_unit(fast)
+# Loading work.keccak_param_unit_sv_unit(fast)
+# Loading work.keccak_core_sv_unit(fast)
+# Loading work.keccak_dual_interleaved_sv_unit(fast)
+# Loading work.dilithium_pkg(fast)
+# Loading work.tb_main(fast)
+# COMPACT_MAIN_CASE_PASS:case0 op0 level0 cycles1
+# COMPACT_MAIN_CASE_PASS:case1 op1 level0 cycles19179
+# COMPACT_MAIN_CASE_PASS:case2 op0 level1 cycles1
+# COMPACT_MAIN_CASE_PASS:case3 op1 level1 cycles28418
+# COMPACT_MAIN_CASE_PASS:case4 op0 level2 cycles1
+# COMPACT_MAIN_CASE_PASS:case5 op1 level2 cycles42036
+# COMPACT_MAIN_CASE_PASS:case6 op0 level0 cycles1
+# COMPACT_MAIN_CASE_PASS:case7 op1 level0 cycles19182
+# COMPACT_MAIN_CASE_PASS:case8 op1 level1 cycles1
+# COMPACT_MAIN_CASE_PASS:case9 op2 level1 cycles16004
+# COMPACT_MAIN_CASE_PASS:case10 op2 level2 cycles1
+# COMPACT_MAIN_CASE_PASS:case11 op0 level2 cycles21965
+# COMPACT_MAIN_CASE_PASS:case12 op1 level0 cycles1
+# COMPACT_MAIN_CASE_PASS:case13 op2 level0 cycles11280
+# COMPACT_MAIN_CASE_PASS:case14 op1 level1 cycles1
+# COMPACT_MAIN_CASE_PASS:case15 op2 level1 cycles16004
+# COMPACT_MAIN_CASE_PASS:case16 op1 level2 cycles1
+# COMPACT_MAIN_CASE_PASS:case17 op2 level2 cycles24821
+# COMPACT_MAIN_CASE_PASS:case18 op2 level0 cycles1
+# COMPACT_MAIN_CASE_PASS:case19 op0 level0 cycles8161
+# COMPACT_MAIN_CASE_PASS:case20 op2 level1 cycles1
+# COMPACT_MAIN_CASE_PASS:case21 op0 level1 cycles13878
+# COMPACT_MAIN_CASE_PASS:case22 op2 level2 cycles1
+# COMPACT_MAIN_CASE_PASS:case23 op0 level2 cycles21971
+# COMPACT_MAIN_CASE_PASS:case24 op1 level0 cycles1
+# COMPACT_MAIN_CASE_PASS:case25 op2 level0 cycles11280
+# COMPACT_MAIN_CASE_PASS:case26 op2 level0 cycles1
+# COMPACT_MAIN_CASE_PASS:case27 op0 level0 cycles8164
+# COMPACT_MAIN_CASE_PASS:case28 op2 level0 cycles6
+# COMPACT_MAIN_CASE_PASS:case29 op0 level0 cycles8172
+# COMPACT_MAIN_CASE_PASS:case30 op2 level1 cycles6
+# COMPACT_MAIN_CASE_PASS:case31 op0 level1 cycles13885
+# COMPACT_MAIN_CASE_PASS:case32 op2 level2 cycles6
+# COMPACT_MAIN_CASE_PASS:case33 op0 level2 cycles21965
+# COMPACT_MAIN_CASE_PASS:case34 op1 level0 cycles7
+# COMPACT_MAIN_CASE_PASS:case35 op2 level0 cycles11280
+# COMPACT_MAIN_CASE_PASS:case36 op1 level1 cycles7
+# COMPACT_MAIN_CASE_PASS:case37 op2 level1 cycles16004
+# COMPACT_MAIN_CASE_PASS:case38 op1 level2 cycles7
+# COMPACT_MAIN_CASE_PASS:case39 op2 level2 cycles24821
+# COMPACT_MAIN_CASE_PASS:case40 op1 level0 cycles4154
+# COMPACT_MAIN_CASE_PASS:case41 op2 level0 cycles11280
+# COMPACT_MAIN_CASE_PASS:case42 op1 level1 cycles5819
+# COMPACT_MAIN_CASE_PASS:case43 op2 level1 cycles16004
+# COMPACT_MAIN_CASE_PASS:case44 op1 level2 cycles7921
+# COMPACT_MAIN_CASE_PASS:case45 op2 level2 cycles24821
+# COMPACT_MAIN_CASE_PASS:case46 op2 level0 cycles432
+# COMPACT_MAIN_CASE_PASS:case47 op0 level0 cycles8172
+# COMPACT_MAIN_CASE_PASS:case48 op2 level1 cycles637
+# COMPACT_MAIN_CASE_PASS:case49 op0 level1 cycles13878
+# COMPACT_MAIN_CASE_PASS:case50 op2 level2 cycles842
+# COMPACT_MAIN_CASE_PASS:case51 op0 level2 cycles21974
+# COMPACT_MAIN_CASE_PASS:case52 op2 level0 cycles661
+# COMPACT_MAIN_CASE_PASS:case53 op0 level0 cycles8161
+# COMPACT_MAIN_CASE_PASS:case54 op2 level1 cycles977
+# COMPACT_MAIN_CASE_PASS:case55 op0 level1 cycles13876
+# COMPACT_MAIN_CASE_PASS:case56 op2 level2 cycles1305
+# COMPACT_MAIN_CASE_PASS:case57 op0 level2 cycles21966
+# COMPACT_MAIN_CASE_PASS:case58 op2 level0 cycles3954
+# COMPACT_MAIN_CASE_PASS:case59 op0 level0 cycles8170
+# COMPACT_MAIN_CASE_PASS:case60 op2 level1 cycles4729
+# COMPACT_MAIN_CASE_PASS:case61 op0 level1 cycles13881
+# COMPACT_MAIN_CASE_PASS:case62 op2 level2 cycles6899
+# COMPACT_MAIN_CASE_PASS:case63 op0 level2 cycles21962
+# COMPACT_MAIN_CASE_PASS:case65 op1 level0 cycles19180
+# COMPACT_MAIN_CASE_PASS:case67 op1 level1 cycles28421
+# COMPACT_MAIN_CASE_PASS:case69 op1 level2 cycles42037
+# COMPACT_MAIN_CASE_PASS:case71 op1 level0 cycles19184
+# COMPACT_MAIN_CASE_PASS:case73 op2 level1 cycles16004
+# COMPACT_MAIN_CASE_PASS:case75 op2 level2 cycles24821
+# COMPACT_MAIN_CASE_PASS:case77 op2 level0 cycles11280
+# COMPACT_MAIN_CASE_PASS:case79 op2 level1 cycles16004
+# COMPACT_MAIN_CASE_PASS:case81 op0 level2 cycles21971
+# COMPACT_MAIN_CASE_PASS:case83 op0 level0 cycles8165
+# COMPACT_MAIN_CASE_PASS:case85 op0 level1 cycles13879
+# COMPACT_MAIN_CASE_PASS:case87 op0 level2 cycles21967
+# Hardware capture complete: 88 cases, 34158 input words, 15384 key words, 3208 signature words. Final comparison follows.
+# ** Note: $finish    : D:/GitHub/dilithium-hp-hw/tb/tb_dilithium/tb_main.sv(824)
+#    Time: 9184090 ns  Iteration: 1  Instance: /tb_main
+# Break at D:/GitHub/dilithium-hp-hw/tb/tb_dilithium/tb_main.sv line 824
+# Stopped at D:/GitHub/dilithium-hp-hw/tb/tb_dilithium/tb_main.sv line 824
+# Protocol comparison PASSED: 88/88 cases checked.
+#   29 command errors, 3 expected invalid results, 12 resets, 44 successful recoveries.
+#   148,704 key and signature bytes checked.
+#   Source token: 7356b7c686b285efaf0b0cf853facdc2f38b88b79a24283354a886669a2da310
+# NIST_full results: D:/GitHub/dilithium-hp-hw/sim/dilithium/results/timing_focus/NIST_full
+#  quit -f
+# End time: 22:30:11 on Nov 29,2026, Elapsed time: 0:00:55
+# Errors: 0, Warnings: 40

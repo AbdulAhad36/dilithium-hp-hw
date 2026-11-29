@@ -567,6 +567,17 @@ ingress. The 98.43 MHz baseline was restored because it had better Fmax and
 setup slack. The candidate RTL, constraints, reports, and full capture are in
 `sim/dilithium/reference_build/evidence/ntt_command_stage_96p81mhz_20261129/`.
 
+## Sampler writer bank selection (29 November 2026)
+
+Bank-local write selection and earlier address preparation passed the writer
+checks, 15 NIST diagnostic cases at identical cycle counts, and 88 protocol
+cases. The 125 MHz seed-1 fit reached 96.30 MHz, with −2.384 ns worst setup
+slack, −8,609.851 ns setup TNS, +0.095 ns worst hold slack, and 33,246 placed
+ALMs. KeyGen's sampling job ID path limited the fit. The 100.23 MHz RTL was
+restored with the 125 MHz target. The trial reports, RTL and integration log
+are saved in
+`sim/dilithium/reference_build/evidence/writer_banks_96p30mhz_20261129/`.
+
 ## Policy for the next replacement
 
 When an improved design is accepted, move its predecessor's meaningful source,

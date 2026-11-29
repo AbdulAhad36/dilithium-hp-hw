@@ -6,11 +6,11 @@ controller and one shared Keccak/sampler/NTT/Process/memory datapath. User level
 names 2/3/5 select final FIPS 204 ML-DSA-44/65/87.
 
 The current functional design supports external pure-message and internal-message
-Sign/Verify inputs. The qualified functional campaign covers 345 supported cases:
-75 KeyGen, 180 Sign and 90 Verify. Prehash and externally supplied mu are not
-supported. This is simulation evidence, not FPGA-board acceptance. Physical
-timing, placed area and full UVM coverage need qualification against the current
-source revision; the target remains 150+ MHz with positive setup slack.
+Sign/Verify inputs. The saved 100 MHz fit closed timing with 100.23 MHz
+worst-corner Fmax and +0.023 ns worst setup slack. Its RTL passed the 15-case
+NIST diagnostic comparison. The 345-case campaign belongs to a separate
+build. Full current-source verification and board validation remain open.
+The live target is 100 MHz, with 150+ MHz as the longer-term goal.
 
 ## Design
 
@@ -24,6 +24,7 @@ source revision; the target remains 150+ MHz with positive setup slack.
 | [PROCESS_BLOCKS.md](design/PROCESS_BLOCKS.md) | Arithmetic, packing, hints and formatting |
 | [PIN_CONFIG.md](design/PIN_CONFIG.md) | Current production ports and virtual-pin configuration |
 | [THROUGHPUT.md](design/THROUGHPUT.md) | Current operation clocks and measurement rules |
+| [COMPARISION.md](design/COMPARISION.md) | LightHD Table III with our measured results and a short table key |
 | [PAST_BUILDS.md](design/PAST_BUILDS.md) | Historical experiment summaries and frozen evidence |
 
 ## Verification

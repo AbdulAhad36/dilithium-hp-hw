@@ -1,0 +1,265 @@
+# set root D:/GitHub/dilithium-hp-hw
+# D:/GitHub/dilithium-hp-hw
+# vmap work [file join [pwd] work]
+# QuestaSim-64 vmap 2024.1 Lib Mapping Utility 2024.02 Feb  1 2024
+# vmap work D:/GitHub/dilithium-hp-hw/sim/dilithium/results/timing_focus/bank_unit/work 
+# Modifying modelsim.ini
+# foreach src {sampler_pkg sampler_input_prepare sampler_mask_unpack sampler_secret_lane sampler_compact sampler_ball sampler} {; vlog -sv [file join $root src sampler ${src}.sv];}
+# QuestaSim-64 vlog 2024.1 Compiler 2024.02 Feb  1 2024
+# Start time: 22:28:30 on Nov 29,2026
+# vlog -sv D:/GitHub/dilithium-hp-hw/src/sampler/sampler_pkg.sv 
+# -- Compiling package sampler_pkg
+# 
+# Top level modules:
+# 	--none--
+# End time: 22:28:30 on Nov 29,2026, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# QuestaSim-64 vlog 2024.1 Compiler 2024.02 Feb  1 2024
+# Start time: 22:28:30 on Nov 29,2026
+# vlog -sv D:/GitHub/dilithium-hp-hw/src/sampler/sampler_input_prepare.sv 
+# -- Compiling module sampler_input_prepare
+# 
+# Top level modules:
+# 	sampler_input_prepare
+# End time: 22:28:30 on Nov 29,2026, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# QuestaSim-64 vlog 2024.1 Compiler 2024.02 Feb  1 2024
+# Start time: 22:28:30 on Nov 29,2026
+# vlog -sv D:/GitHub/dilithium-hp-hw/src/sampler/sampler_mask_unpack.sv 
+# -- Compiling module sampler_mask_unpack
+# 
+# Top level modules:
+# 	sampler_mask_unpack
+# End time: 22:28:30 on Nov 29,2026, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# QuestaSim-64 vlog 2024.1 Compiler 2024.02 Feb  1 2024
+# Start time: 22:28:30 on Nov 29,2026
+# vlog -sv D:/GitHub/dilithium-hp-hw/src/sampler/sampler_secret_lane.sv 
+# -- Compiling module sampler_secret_lane
+# 
+# Top level modules:
+# 	sampler_secret_lane
+# End time: 22:28:30 on Nov 29,2026, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# QuestaSim-64 vlog 2024.1 Compiler 2024.02 Feb  1 2024
+# Start time: 22:28:30 on Nov 29,2026
+# vlog -sv D:/GitHub/dilithium-hp-hw/src/sampler/sampler_compact.sv 
+# -- Compiling module sampler_compact
+# ** Warning: D:/GitHub/dilithium-hp-hw/src/sampler/sampler_compact.sv(8): (vlog-13314) Defaulting port 'data_i' kind to 'var' rather than 'wire' due to default compile option setting of -svinputport=relaxed.
+# 
+# Top level modules:
+# 	sampler_compact
+# End time: 22:28:30 on Nov 29,2026, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 1
+# QuestaSim-64 vlog 2024.1 Compiler 2024.02 Feb  1 2024
+# Start time: 22:28:30 on Nov 29,2026
+# vlog -sv D:/GitHub/dilithium-hp-hw/src/sampler/sampler_ball.sv 
+# -- Compiling module sampler_ball
+# -- Importing package sampler_pkg
+# 
+# Top level modules:
+# 	sampler_ball
+# End time: 22:28:31 on Nov 29,2026, Elapsed time: 0:00:01
+# Errors: 0, Warnings: 0
+# QuestaSim-64 vlog 2024.1 Compiler 2024.02 Feb  1 2024
+# Start time: 22:28:31 on Nov 29,2026
+# vlog -sv D:/GitHub/dilithium-hp-hw/src/sampler/sampler.sv 
+# -- Compiling module sampler
+# -- Importing package sampler_pkg
+# 
+# Top level modules:
+# 	sampler
+# End time: 22:28:31 on Nov 29,2026, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# foreach src {src/controller/helpers/dilithium_pkg.sv src/controller/datapath/sampler_writer.sv src/controller/memory/memory_banks.sv src/controller/memory/memory.sv tb/tb_dilithium/support/bank_fixture.sv tb/tb_dilithium/unit/tb_sampler_writer.sv tb/tb_dilithium/unit/tb_sampler_writer_queue.sv} {; vlog -sv [file join $root $src];}
+# QuestaSim-64 vlog 2024.1 Compiler 2024.02 Feb  1 2024
+# Start time: 22:28:31 on Nov 29,2026
+# vlog -sv D:/GitHub/dilithium-hp-hw/src/controller/helpers/dilithium_pkg.sv 
+# -- Compiling package dilithium_pkg
+# 
+# Top level modules:
+# 	--none--
+# End time: 22:28:31 on Nov 29,2026, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# QuestaSim-64 vlog 2024.1 Compiler 2024.02 Feb  1 2024
+# Start time: 22:28:31 on Nov 29,2026
+# vlog -sv D:/GitHub/dilithium-hp-hw/src/controller/datapath/sampler_writer.sv 
+# -- Compiling module sampler_writer
+# -- Compiling module secret_regroup
+# 
+# Top level modules:
+# 	sampler_writer
+# End time: 22:28:31 on Nov 29,2026, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# QuestaSim-64 vlog 2024.1 Compiler 2024.02 Feb  1 2024
+# Start time: 22:28:31 on Nov 29,2026
+# vlog -sv D:/GitHub/dilithium-hp-hw/src/controller/memory/memory_banks.sv 
+# -- Compiling module memory_banks
+# -- Compiling module poly_bram
+# -- Compiling module bank_request_pipe
+# 
+# Top level modules:
+# 	memory_banks
+# End time: 22:28:31 on Nov 29,2026, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# QuestaSim-64 vlog 2024.1 Compiler 2024.02 Feb  1 2024
+# Start time: 22:28:31 on Nov 29,2026
+# vlog -sv D:/GitHub/dilithium-hp-hw/src/controller/memory/memory.sv 
+# -- Compiling module memory
+# -- Compiling module bank_fabric
+# -- Compiling module memory_port
+# -- Compiling module memory_router
+# 
+# Top level modules:
+# 	bank_fabric
+# End time: 22:28:31 on Nov 29,2026, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# QuestaSim-64 vlog 2024.1 Compiler 2024.02 Feb  1 2024
+# Start time: 22:28:31 on Nov 29,2026
+# vlog -sv D:/GitHub/dilithium-hp-hw/tb/tb_dilithium/support/bank_fixture.sv 
+# -- Compiling module bank_fixture
+# ** Warning: D:/GitHub/dilithium-hp-hw/tb/tb_dilithium/support/bank_fixture.sv(6): (vlog-13314) Defaulting port 'dut_command_valid_i' kind to 'var' rather than 'wire' due to default compile option setting of -svinputport=relaxed.
+# ** Warning: D:/GitHub/dilithium-hp-hw/tb/tb_dilithium/support/bank_fixture.sv(8): (vlog-13314) Defaulting port 'dut_command_mask_i' kind to 'var' rather than 'wire' due to default compile option setting of -svinputport=relaxed.
+# ** Warning: D:/GitHub/dilithium-hp-hw/tb/tb_dilithium/support/bank_fixture.sv(8): (vlog-13314) Defaulting port 'dut_command_write_i' kind to 'var' rather than 'wire' due to default compile option setting of -svinputport=relaxed.
+# ** Warning: D:/GitHub/dilithium-hp-hw/tb/tb_dilithium/support/bank_fixture.sv(9): (vlog-13314) Defaulting port 'dut_command_base_i' kind to 'var' rather than 'wire' due to default compile option setting of -svinputport=relaxed.
+# ** Warning: D:/GitHub/dilithium-hp-hw/tb/tb_dilithium/support/bank_fixture.sv(10): (vlog-13314) Defaulting port 'dut_command_words_i' kind to 'var' rather than 'wire' due to default compile option setting of -svinputport=relaxed.
+# ** Warning: D:/GitHub/dilithium-hp-hw/tb/tb_dilithium/support/bank_fixture.sv(11): (vlog-13314) Defaulting port 'dut_command_mode_i' kind to 'var' rather than 'wire' due to default compile option setting of -svinputport=relaxed.
+# ** Warning: D:/GitHub/dilithium-hp-hw/tb/tb_dilithium/support/bank_fixture.sv(12): (vlog-13314) Defaulting port 'dut_write_valid_i' kind to 'var' rather than 'wire' due to default compile option setting of -svinputport=relaxed.
+# ** Warning: D:/GitHub/dilithium-hp-hw/tb/tb_dilithium/support/bank_fixture.sv(14): (vlog-13314) Defaulting port 'dut_write_data_i' kind to 'var' rather than 'wire' due to default compile option setting of -svinputport=relaxed.
+# ** Warning: D:/GitHub/dilithium-hp-hw/tb/tb_dilithium/support/bank_fixture.sv(15): (vlog-13314) Defaulting port 'dut_write_address_i' kind to 'var' rather than 'wire' due to default compile option setting of -svinputport=relaxed.
+# ** Warning: D:/GitHub/dilithium-hp-hw/tb/tb_dilithium/support/bank_fixture.sv(17): (vlog-13314) Defaulting port 'dut_read_ready_i' kind to 'var' rather than 'wire' due to default compile option setting of -svinputport=relaxed.
+# ** Warning: D:/GitHub/dilithium-hp-hw/tb/tb_dilithium/support/bank_fixture.sv(21): (vlog-13314) Defaulting port 'dut_done_ready_i' kind to 'var' rather than 'wire' due to default compile option setting of -svinputport=relaxed.
+# 
+# Top level modules:
+# 	bank_fixture
+# End time: 22:28:31 on Nov 29,2026, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 11
+# QuestaSim-64 vlog 2024.1 Compiler 2024.02 Feb  1 2024
+# Start time: 22:28:31 on Nov 29,2026
+# vlog -sv D:/GitHub/dilithium-hp-hw/tb/tb_dilithium/unit/tb_sampler_writer.sv 
+# -- Compiling module tb_sampler_writer
+# 
+# Top level modules:
+# 	tb_sampler_writer
+# End time: 22:28:31 on Nov 29,2026, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# QuestaSim-64 vlog 2024.1 Compiler 2024.02 Feb  1 2024
+# Start time: 22:28:31 on Nov 29,2026
+# vlog -sv D:/GitHub/dilithium-hp-hw/tb/tb_dilithium/unit/tb_sampler_writer_queue.sv 
+# -- Compiling module tb_sampler_writer_queue
+# 
+# Top level modules:
+# 	tb_sampler_writer_queue
+# End time: 22:28:31 on Nov 29,2026, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# vlog -sv ../sampler_writer_paired_baseline.sv
+# QuestaSim-64 vlog 2024.1 Compiler 2024.02 Feb  1 2024
+# Start time: 22:28:31 on Nov 29,2026
+# vlog -sv ../sampler_writer_paired_baseline.sv 
+# -- Compiling module sampler_writer_timing_reference
+# 
+# Top level modules:
+# 	sampler_writer_timing_reference
+# End time: 22:28:31 on Nov 29,2026, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# vsim -gCYCLE_REFERENCE=1 work.tb_sampler_writer_queue
+# vsim work.tb_sampler_writer_queue -gCYCLE_REFERENCE=1 
+# Start time: 22:28:32 on Nov 29,2026
+# ** Note: (vsim-3812) Design is being optimized...
+# Support of the MGLS_LICENSE_FILE and LM_LICENSE_FILE licensing environment variables will be discontinued starting with the 2025.1 release. Please update to using the SALT_LICENSE_SERVER variable.
+# Please contact Siemens EDA Customer Support (https://support.sw.siemens.com/) for assistance.
+# //  Questa Sim-64
+# //  Version 2024.1 win64 Feb  1 2024
+# //
+# // Unpublished work. Copyright 2024 Siemens
+# //
+# // This material contains trade secrets or otherwise confidential information
+# // owned by Siemens Industry Software Inc. or its affiliates (collectively,
+# // "SISW"), or its licensors. Access to and use of this information is strictly
+# // limited as set forth in the Customer's applicable agreements with SISW.
+# //
+# // This material may not be copied, distributed, or otherwise disclosed outside
+# // of the Customer's facilities without the express written permission of SISW,
+# // and may not be used in any way not expressly authorized by SISW.
+# //
+# Loading sv_std.std
+# Loading work.tb_sampler_writer_queue(fast)
+# onfinish stop
+# run -all
+# DILITHIUM_WRITER_QUEUE_STRESS_PASS:17batches/2178writes/34completions/4occupied-reset recoveries/8rejects/2reset-prefix writes;longest128/full574/renew2061/held574
+# ** Note: $finish    : D:/GitHub/dilithium-hp-hw/tb/tb_dilithium/unit/tb_sampler_writer_queue.sv(261)
+#    Time: 30510 ns  Iteration: 1  Instance: /tb_sampler_writer_queue
+# Break at D:/GitHub/dilithium-hp-hw/tb/tb_dilithium/unit/tb_sampler_writer_queue.sv line 261
+# Stopped at D:/GitHub/dilithium-hp-hw/tb/tb_dilithium/unit/tb_sampler_writer_queue.sv line 261
+# quit -sim
+# WRITER_CYCLE_REFERENCE_PASS:2997 clocks/all public pins including fault timing
+# End time: 22:28:33 on Nov 29,2026, Elapsed time: 0:00:01
+# Errors: 0, Warnings: 0
+# foreach banks {0 1} {; vsim -gMIXED_ORDER=1 -gSTRESS_QUEUE=1 -gDIFFERENT_BANKS=$banks work.tb_sampler_writer; onfinish stop; run -all; quit -sim;}
+# vsim work.tb_sampler_writer -gSTRESS_QUEUE=1 -gDIFFERENT_BANKS=0 -gMIXED_ORDER=1 
+# Start time: 22:28:33 on Nov 29,2026
+# ** Note: (vsim-3812) Design is being optimized...
+# Support of the MGLS_LICENSE_FILE and LM_LICENSE_FILE licensing environment variables will be discontinued starting with the 2025.1 release. Please update to using the SALT_LICENSE_SERVER variable.
+# Please contact Siemens EDA Customer Support (https://support.sw.siemens.com/) for assistance.
+# ** Warning: D:/GitHub/dilithium-hp-hw/tb/tb_dilithium/support/bank_fixture.sv(6): (vopt-13314) Defaulting port 'dut_command_valid_i' kind to 'var' rather than 'wire' due to default compile option setting of -svinputport=relaxed.
+# ** Warning: D:/GitHub/dilithium-hp-hw/tb/tb_dilithium/support/bank_fixture.sv(8): (vopt-13314) Defaulting port 'dut_command_mask_i' kind to 'var' rather than 'wire' due to default compile option setting of -svinputport=relaxed.
+# ** Warning: D:/GitHub/dilithium-hp-hw/tb/tb_dilithium/support/bank_fixture.sv(8): (vopt-13314) Defaulting port 'dut_command_write_i' kind to 'var' rather than 'wire' due to default compile option setting of -svinputport=relaxed.
+# ** Warning: D:/GitHub/dilithium-hp-hw/tb/tb_dilithium/support/bank_fixture.sv(9): (vopt-13314) Defaulting port 'dut_command_base_i' kind to 'var' rather than 'wire' due to default compile option setting of -svinputport=relaxed.
+# ** Warning: D:/GitHub/dilithium-hp-hw/tb/tb_dilithium/support/bank_fixture.sv(10): (vopt-13314) Defaulting port 'dut_command_words_i' kind to 'var' rather than 'wire' due to default compile option setting of -svinputport=relaxed.
+# ** Warning: D:/GitHub/dilithium-hp-hw/tb/tb_dilithium/support/bank_fixture.sv(11): (vopt-13314) Defaulting port 'dut_command_mode_i' kind to 'var' rather than 'wire' due to default compile option setting of -svinputport=relaxed.
+# ** Warning: D:/GitHub/dilithium-hp-hw/tb/tb_dilithium/support/bank_fixture.sv(12): (vopt-13314) Defaulting port 'dut_write_valid_i' kind to 'var' rather than 'wire' due to default compile option setting of -svinputport=relaxed.
+# ** Warning: D:/GitHub/dilithium-hp-hw/tb/tb_dilithium/support/bank_fixture.sv(14): (vopt-13314) Defaulting port 'dut_write_data_i' kind to 'var' rather than 'wire' due to default compile option setting of -svinputport=relaxed.
+# ** Warning: D:/GitHub/dilithium-hp-hw/tb/tb_dilithium/support/bank_fixture.sv(15): (vopt-13314) Defaulting port 'dut_write_address_i' kind to 'var' rather than 'wire' due to default compile option setting of -svinputport=relaxed.
+# ** Warning: D:/GitHub/dilithium-hp-hw/tb/tb_dilithium/support/bank_fixture.sv(17): (vopt-13314) Defaulting port 'dut_read_ready_i' kind to 'var' rather than 'wire' due to default compile option setting of -svinputport=relaxed.
+# ** Warning: D:/GitHub/dilithium-hp-hw/tb/tb_dilithium/support/bank_fixture.sv(21): (vopt-13314) Defaulting port 'dut_done_ready_i' kind to 'var' rather than 'wire' due to default compile option setting of -svinputport=relaxed.
+# ** Warning: D:/GitHub/dilithium-hp-hw/src/sampler/sampler_compact.sv(8): (vopt-13314) Defaulting port 'data_i' kind to 'var' rather than 'wire' due to default compile option setting of -svinputport=relaxed.
+# ** Warning: D:/GitHub/dilithium-hp-hw/src/sampler/sampler_compact.sv(8): (vopt-13314) Defaulting port 'data_i' kind to 'var' rather than 'wire' due to default compile option setting of -svinputport=relaxed.
+# ** Warning: D:/GitHub/dilithium-hp-hw/tb/tb_dilithium/unit/tb_sampler_writer.sv(58): (vopt-2685) [TFMPC] - Too few port connections for 'dut'.  Expected 45, found 44.
+# ** Warning: D:/GitHub/dilithium-hp-hw/tb/tb_dilithium/unit/tb_sampler_writer.sv(58): (vopt-2718) [TFMPC] - Missing connection for port 'idle_o'.
+# ** Note: (vsim-12126) Error and warning message counts have been restored: Errors=0, Warnings=15.
+# Loading sv_std.std
+# Loading work.sampler_pkg(fast)
+# Loading work.tb_sampler_writer(fast)
+# DILITHIUM_SAMPLER_WRITER_CAPTURE_PASS:112 full polynomials/5824 physical words;interleaved same-bank B-port writes;independent Python compare required
+# DILITHIUM_WRITER_NORMAL_QUEUE_PASS:depth2 full_cycles4890 simultaneous_renewals1286
+# DILITHIUM_WRITER_MIXED_BANK_PASS:mixed1 different0 dual_write_cycles0
+# ** Note: $finish    : D:/GitHub/dilithium-hp-hw/tb/tb_dilithium/unit/tb_sampler_writer.sv(141)
+#    Time: 602590 ns  Iteration: 1  Instance: /tb_sampler_writer
+# Break at D:/GitHub/dilithium-hp-hw/tb/tb_dilithium/unit/tb_sampler_writer.sv line 141
+# Stopped at D:/GitHub/dilithium-hp-hw/tb/tb_dilithium/unit/tb_sampler_writer.sv line 141
+# End time: 22:28:36 on Nov 29,2026, Elapsed time: 0:00:03
+# Errors: 0, Warnings: 15
+# vsim work.tb_sampler_writer -gSTRESS_QUEUE=1 -gDIFFERENT_BANKS=1 -gMIXED_ORDER=1 
+# Start time: 22:28:36 on Nov 29,2026
+# ** Note: (vsim-3812) Design is being optimized...
+# Support of the MGLS_LICENSE_FILE and LM_LICENSE_FILE licensing environment variables will be discontinued starting with the 2025.1 release. Please update to using the SALT_LICENSE_SERVER variable.
+# Please contact Siemens EDA Customer Support (https://support.sw.siemens.com/) for assistance.
+# ** Warning: D:/GitHub/dilithium-hp-hw/tb/tb_dilithium/support/bank_fixture.sv(6): (vopt-13314) Defaulting port 'dut_command_valid_i' kind to 'var' rather than 'wire' due to default compile option setting of -svinputport=relaxed.
+# ** Warning: D:/GitHub/dilithium-hp-hw/tb/tb_dilithium/support/bank_fixture.sv(8): (vopt-13314) Defaulting port 'dut_command_mask_i' kind to 'var' rather than 'wire' due to default compile option setting of -svinputport=relaxed.
+# ** Warning: D:/GitHub/dilithium-hp-hw/tb/tb_dilithium/support/bank_fixture.sv(8): (vopt-13314) Defaulting port 'dut_command_write_i' kind to 'var' rather than 'wire' due to default compile option setting of -svinputport=relaxed.
+# ** Warning: D:/GitHub/dilithium-hp-hw/tb/tb_dilithium/support/bank_fixture.sv(9): (vopt-13314) Defaulting port 'dut_command_base_i' kind to 'var' rather than 'wire' due to default compile option setting of -svinputport=relaxed.
+# ** Warning: D:/GitHub/dilithium-hp-hw/tb/tb_dilithium/support/bank_fixture.sv(10): (vopt-13314) Defaulting port 'dut_command_words_i' kind to 'var' rather than 'wire' due to default compile option setting of -svinputport=relaxed.
+# ** Warning: D:/GitHub/dilithium-hp-hw/tb/tb_dilithium/support/bank_fixture.sv(11): (vopt-13314) Defaulting port 'dut_command_mode_i' kind to 'var' rather than 'wire' due to default compile option setting of -svinputport=relaxed.
+# ** Warning: D:/GitHub/dilithium-hp-hw/tb/tb_dilithium/support/bank_fixture.sv(12): (vopt-13314) Defaulting port 'dut_write_valid_i' kind to 'var' rather than 'wire' due to default compile option setting of -svinputport=relaxed.
+# ** Warning: D:/GitHub/dilithium-hp-hw/tb/tb_dilithium/support/bank_fixture.sv(14): (vopt-13314) Defaulting port 'dut_write_data_i' kind to 'var' rather than 'wire' due to default compile option setting of -svinputport=relaxed.
+# ** Warning: D:/GitHub/dilithium-hp-hw/tb/tb_dilithium/support/bank_fixture.sv(15): (vopt-13314) Defaulting port 'dut_write_address_i' kind to 'var' rather than 'wire' due to default compile option setting of -svinputport=relaxed.
+# ** Warning: D:/GitHub/dilithium-hp-hw/tb/tb_dilithium/support/bank_fixture.sv(17): (vopt-13314) Defaulting port 'dut_read_ready_i' kind to 'var' rather than 'wire' due to default compile option setting of -svinputport=relaxed.
+# ** Warning: D:/GitHub/dilithium-hp-hw/tb/tb_dilithium/support/bank_fixture.sv(21): (vopt-13314) Defaulting port 'dut_done_ready_i' kind to 'var' rather than 'wire' due to default compile option setting of -svinputport=relaxed.
+# ** Warning: D:/GitHub/dilithium-hp-hw/src/sampler/sampler_compact.sv(8): (vopt-13314) Defaulting port 'data_i' kind to 'var' rather than 'wire' due to default compile option setting of -svinputport=relaxed.
+# ** Warning: D:/GitHub/dilithium-hp-hw/src/sampler/sampler_compact.sv(8): (vopt-13314) Defaulting port 'data_i' kind to 'var' rather than 'wire' due to default compile option setting of -svinputport=relaxed.
+# ** Warning: D:/GitHub/dilithium-hp-hw/tb/tb_dilithium/unit/tb_sampler_writer.sv(58): (vopt-2685) [TFMPC] - Too few port connections for 'dut'.  Expected 45, found 44.
+# ** Warning: D:/GitHub/dilithium-hp-hw/tb/tb_dilithium/unit/tb_sampler_writer.sv(58): (vopt-2718) [TFMPC] - Missing connection for port 'idle_o'.
+# ** Note: (vsim-12126) Error and warning message counts have been restored: Errors=0, Warnings=15.
+# Loading sv_std.std
+# Loading work.sampler_pkg(fast)
+# Loading work.tb_sampler_writer(fast)
+# DILITHIUM_SAMPLER_WRITER_CAPTURE_PASS:112 full polynomials/5824 physical words;interleaved same-bank B-port writes;independent Python compare required
+# DILITHIUM_WRITER_NORMAL_QUEUE_PASS:depth2 full_cycles4843 simultaneous_renewals1286
+# DILITHIUM_WRITER_MIXED_BANK_PASS:mixed1 different1 dual_write_cycles69
+# ** Note: $finish    : D:/GitHub/dilithium-hp-hw/tb/tb_dilithium/unit/tb_sampler_writer.sv(141)
+#    Time: 602590 ns  Iteration: 1  Instance: /tb_sampler_writer
+# Break at D:/GitHub/dilithium-hp-hw/tb/tb_dilithium/unit/tb_sampler_writer.sv line 141
+# Stopped at D:/GitHub/dilithium-hp-hw/tb/tb_dilithium/unit/tb_sampler_writer.sv line 141
+# End time: 22:28:39 on Nov 29,2026, Elapsed time: 0:00:03
+# Errors: 0, Warnings: 15
+# quit -f
