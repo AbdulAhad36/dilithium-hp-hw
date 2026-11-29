@@ -1,0 +1,148 @@
+# vsim -L cyclonev_ver -coverage -sv_seed 20261024 -wlf D:/GitHub/dilithium-hp-hw/sim/dilithium/results/uvm/KG-C01_KG-C02_KG-C05_KG-C09_KG-A01_KG-A02/uvm.wlf dilithium_uvm_work.tb_top "+UVM_TESTNAME=dilithium_regression_test" "+DILITHIUM_BASENAME=uvm" "+DILITHIUM_SUITE_COUNT=6" "+DILITHIUM_SUITE_0_NAME=KG-C01" "+DILITHIUM_SUITE_0_DIR=D:/GitHub/dilithium-hp-hw/sim/dilithium/results/uvm/KG-C01" "+DILITHIUM_SUITE_1_NAME=KG-C02" "+DILITHIUM_SUITE_1_DIR=D:/GitHub/dilithium-hp-hw/sim/dilithium/results/uvm/KG-C02" "+DILITHIUM_UVM_SEED_PATTERNS" "+DILITHIUM_SUITE_2_NAME=KG-C05" "+DILITHIUM_SUITE_2_DIR=D:/GitHub/dilithium-hp-hw/sim/dilithium/results/uvm/KG-C05" "+DILITHIUM_UVM_SAME_SEED_LEVELS" "+DILITHIUM_SUITE_3_NAME=KG-C09" "+DILITHIUM_SUITE_3_DIR=D:/GitHub/dilithium-hp-hw/sim/dilithium/results/uvm/KG-C09" "+DILITHIUM_CHECK_KG_C09" "+DILITHIUM_SUITE_4_NAME=KG-A01" "+DILITHIUM_SUITE_4_DIR=D:/GitHub/dilithium-hp-hw/sim/dilithium/results/uvm/KG-A01" "+DILITHIUM_CHECK_KG_A01" "+DILITHIUM_SUITE_5_NAME=KG-A02" "+DILITHIUM_SUITE_5_DIR=D:/GitHub/dilithium-hp-hw/sim/dilithium/results/uvm/KG-A02" "+DILITHIUM_CHECK_KG_A02" 
+# Start time: 22:03:39 on Nov 28,2026
+# ** Note: (vsim-3813) Design is being optimized due to module recompilation...
+# Support of the MGLS_LICENSE_FILE and LM_LICENSE_FILE licensing environment variables will be discontinued starting with the 2025.1 release. Please update to using the SALT_LICENSE_SERVER variable.
+# Please contact Siemens EDA Customer Support (https://support.sw.siemens.com/) for assistance.
+# ** Warning: F:/altera/quartus/eda/sim_lib/mentor/cyclonev_atoms_ncrypt.v(38): (vopt-2241) Connection width does not match width of port '<protected>'.<protected>
+# ** Warning: F:/altera/quartus/eda/sim_lib/mentor/cyclonev_atoms_ncrypt.v(38): (vopt-2241) Connection width does not match width of port '<protected>'.<protected>
+# ** Warning: F:/altera/quartus/eda/sim_lib/mentor/cyclonev_atoms_ncrypt.v(38): (vopt-2241) Connection width does not match width of port '<protected>'.<protected>
+# ** Warning: F:/altera/quartus/eda/sim_lib/mentor/cyclonev_atoms_ncrypt.v(38): (vopt-2241) Connection width does not match width of port '<protected>'.<protected>
+# ** Warning: D:/GitHub/dilithium-hp-hw/src/keccak/keccak_step_unit.sv(15): (vopt-13314) Defaulting port 'state_array_i' kind to 'var' rather than 'wire' due to default compile option setting of -svinputport=relaxed.
+# ** Warning: D:/GitHub/dilithium-hp-hw/src/keccak/keccak_output_unit.sv(19): (vopt-13314) Defaulting port 'state_array_i' kind to 'var' rather than 'wire' due to default compile option setting of -svinputport=relaxed.
+# ** Warning: D:/GitHub/dilithium-hp-hw/src/sampler/sampler_compact.sv(8): (vopt-13314) Defaulting port 'data_i' kind to 'var' rather than 'wire' due to default compile option setting of -svinputport=relaxed.
+# ** Warning: D:/GitHub/dilithium-hp-hw/src/sampler/sampler_compact.sv(8): (vopt-13314) Defaulting port 'data_i' kind to 'var' rather than 'wire' due to default compile option setting of -svinputport=relaxed.
+# ** Warning: D:/GitHub/dilithium-hp-hw/src/ntt/butterfly_fused.sv(141): (vopt-2685) [TFMPC] - Too few port connections for 'product_dsp'.  Expected 22, found 7.
+# ** Warning: D:/GitHub/dilithium-hp-hw/src/ntt/butterfly_fused.sv(141): (vopt-2718) [TFMPC] - Missing connection for port 'dftout'.
+# ** Warning: D:/GitHub/dilithium-hp-hw/src/ntt/butterfly_fused.sv(141): (vopt-2718) [TFMPC] - Missing connection for port 'scanout'.
+# ** Warning: D:/GitHub/dilithium-hp-hw/src/ntt/butterfly_fused.sv(141): (vopt-2718) [TFMPC] - Missing connection for port 'resultb'.
+# ** Warning: D:/GitHub/dilithium-hp-hw/src/ntt/butterfly_fused.sv(141): (vopt-2718) [TFMPC] - Missing connection for port 'resulta'.
+# ** Warning: D:/GitHub/dilithium-hp-hw/src/ntt/butterfly_fused.sv(141): (vopt-2718) [TFMPC] - Missing connection for port 'sub'.
+# ** Warning: D:/GitHub/dilithium-hp-hw/src/ntt/butterfly_fused.sv(141): (vopt-2718) [TFMPC] - Missing connection for port 'negate'.
+# ** Warning: D:/GitHub/dilithium-hp-hw/src/ntt/butterfly_fused.sv(141): (vopt-2718) [TFMPC] - Missing connection for port 'accumulate'.
+# ** Warning: D:/GitHub/dilithium-hp-hw/src/ntt/butterfly_fused.sv(141): (vopt-2718) [TFMPC] - Missing connection for port 'loadconst'.
+# ** Warning: D:/GitHub/dilithium-hp-hw/src/ntt/butterfly_fused.sv(141): (vopt-2718) [TFMPC] - Missing connection for port 'chainin'.
+# ** Warning: D:/GitHub/dilithium-hp-hw/src/ntt/butterfly_fused.sv(141): (vopt-2718) [TFMPC] - Missing connection for port 'scanin'.
+# ** Warning: D:/GitHub/dilithium-hp-hw/src/ntt/butterfly_fused.sv(141): (vopt-2718) [TFMPC] - Missing connection for port 'coefselb'.
+# ** Warning: D:/GitHub/dilithium-hp-hw/src/ntt/butterfly_fused.sv(141): (vopt-2718) [TFMPC] - Missing connection for port 'bz'.
+# ** Warning: D:/GitHub/dilithium-hp-hw/src/ntt/butterfly_fused.sv(141): (vopt-2718) [TFMPC] - Missing connection for port 'by'.
+# ** Warning: D:/GitHub/dilithium-hp-hw/src/ntt/butterfly_fused.sv(141): (vopt-2718) [TFMPC] - Missing connection for port 'bx'.
+# ** Warning: D:/GitHub/dilithium-hp-hw/src/ntt/butterfly_fused.sv(141): (vopt-2718) [TFMPC] - Missing connection for port 'coefsela'.
+# ** Warning: D:/GitHub/dilithium-hp-hw/src/ntt/butterfly_fused.sv(151): (vopt-2685) [TFMPC] - Too few port connections for 'add_dsp'.  Expected 22, found 7.
+# ** Warning: D:/GitHub/dilithium-hp-hw/src/ntt/butterfly_fused.sv(151): (vopt-2718) [TFMPC] - Missing connection for port 'dftout'.
+# ** Warning: D:/GitHub/dilithium-hp-hw/src/ntt/butterfly_fused.sv(151): (vopt-2718) [TFMPC] - Missing connection for port 'chainout'.
+# ** Warning: D:/GitHub/dilithium-hp-hw/src/ntt/butterfly_fused.sv(151): (vopt-2718) [TFMPC] - Missing connection for port 'scanout'.
+# ** Warning: D:/GitHub/dilithium-hp-hw/src/ntt/butterfly_fused.sv(151): (vopt-2718) [TFMPC] - Missing connection for port 'resultb'.
+# ** Warning: D:/GitHub/dilithium-hp-hw/src/ntt/butterfly_fused.sv(151): (vopt-2718) [TFMPC] - Missing connection for port 'sub'.
+# ** Warning: D:/GitHub/dilithium-hp-hw/src/ntt/butterfly_fused.sv(151): (vopt-2718) [TFMPC] - Missing connection for port 'negate'.
+# ** Warning: D:/GitHub/dilithium-hp-hw/src/ntt/butterfly_fused.sv(151): (vopt-2718) [TFMPC] - Missing connection for port 'accumulate'.
+# ** Warning: D:/GitHub/dilithium-hp-hw/src/ntt/butterfly_fused.sv(151): (vopt-2718) [TFMPC] - Missing connection for port 'loadconst'.
+# ** Warning: D:/GitHub/dilithium-hp-hw/src/ntt/butterfly_fused.sv(151): (vopt-2718) [TFMPC] - Missing connection for port 'scanin'.
+# ** Warning: D:/GitHub/dilithium-hp-hw/src/ntt/butterfly_fused.sv(151): (vopt-2718) [TFMPC] - Missing connection for port 'coefselb'.
+# ** Warning: D:/GitHub/dilithium-hp-hw/src/ntt/butterfly_fused.sv(151): (vopt-2718) [TFMPC] - Missing connection for port 'bz'.
+# ** Warning: D:/GitHub/dilithium-hp-hw/src/ntt/butterfly_fused.sv(151): (vopt-2718) [TFMPC] - Missing connection for port 'by'.
+# ** Warning: D:/GitHub/dilithium-hp-hw/src/ntt/butterfly_fused.sv(151): (vopt-2718) [TFMPC] - Missing connection for port 'bx'.
+# ** Warning: D:/GitHub/dilithium-hp-hw/src/ntt/butterfly_fused.sv(151): (vopt-2718) [TFMPC] - Missing connection for port 'coefsela'.
+# ** Warning: D:/GitHub/dilithium-hp-hw/src/ntt/butterfly_fused.sv(151): (vopt-2718) [TFMPC] - Missing connection for port 'az'.
+# ** Note: (vopt-143) Recognized 1 FSM in module "dilithium(fast)".
+# ** Note: (vopt-143) Recognized 1 FSM in module "ntt_core(fast)".
+# ** Note: (vopt-143) Recognized 1 FSM in module "verify(fast)".
+# ** Note: (vopt-143) Recognized 1 FSM in module "bitunpkg(fast)".
+# ** Note: (vopt-143) Recognized 1 FSM in module "keygen(fast)".
+# ** Note: (vopt-143) Recognized 1 FSM in module "sampler_ball(fast)".
+# ** Note: (vopt-143) Recognized 1 FSM in module "sign_input(fast)".
+# ** Note: (vopt-143) Recognized 1 FSM in module "load_decode(fast)".
+# ** Note: (vopt-143) Recognized 1 FSM in module "sign_hash_message(fast)".
+# ** Note: (vopt-143) Recognized 1 FSM in module "sign(fast)".
+# ** Note: (vopt-143) Recognized 2 FSMs in module "hint_codec(fast)".
+# ** Note: (vopt-143) Recognized 1 FSM in module "bitpkg(fast)".
+# ** Note: (vopt-143) Recognized 1 FSM in module "keccak_core(fast)".
+# ** Note: (vopt-143) Recognized 1 FSM in module "process_dma(fast)".
+# ** Note: (vsim-12126) Error and warning message counts have been restored: Errors=0, Warnings=40.
+# Loading sv_std.std
+# Loading work.dilithium_if(fast)
+# Loading mtiUvm.uvm_pkg(fast)
+# Loading work.dilithium_uvm_pkg(fast)
+# Loading mtiUvm.questa_uvm_pkg(fast)
+# Loading work.tb_top(fast)
+# Loading work.ntt_pkg(fast)
+# Loading work.twiddle_rom_sv_unit(fast)
+# Loading work.ntt_core_sv_unit(fast)
+# Loading work.sampler_pkg(fast)
+# Loading work.keccak_pkg(fast)
+# Loading work.keccak_output_unit_sv_unit(fast)
+# Loading work.keccak_absorb_unit_sv_unit(fast)
+# Loading work.iota_step_sv_unit(fast)
+# Loading work.chi_step_sv_unit(fast)
+# Loading work.pi_step_sv_unit(fast)
+# Loading work.rho_step_sv_unit(fast)
+# Loading work.theta_step_sv_unit(fast)
+# Loading work.keccak_step_unit_sv_unit(fast)
+# Loading work.keccak_param_unit_sv_unit(fast)
+# Loading work.keccak_core_sv_unit(fast)
+# Loading work.keccak_dual_interleaved_sv_unit(fast)
+# Loading work.dilithium_pkg(fast)
+# Loading work.dilithium(fast)
+# Loading cyclonev_ver.cyclonev_mac(fast)
+# Loading cyclonev_ver.cyclonev_mac(fast__1)
+# Loading C:/questasim64_2024.1/uvm-1.1d\win64\uvm_dpi.dll
+# ----------------------------------------------------------------
+# UVM-1.1d
+# (C) 2007-2013 Mentor Graphics Corporation
+# (C) 2007-2013 Cadence Design Systems, Inc.
+# (C) 2006-2013 Synopsys, Inc.
+# (C) 2011-2013 Cypress Semiconductor Corp.
+# ----------------------------------------------------------------
+# 
+#   ***********       IMPORTANT RELEASE NOTES         ************
+# 
+#   You are using a version of the UVM library that has been compiled
+#   with `UVM_NO_DEPRECATED undefined.
+#   See http://www.eda.org/svdb/view.php?id=3313 for more details.
+# 
+#   You are using a version of the UVM library that has been compiled
+#   with `UVM_OBJECT_MUST_HAVE_CONSTRUCTOR undefined.
+#   See http://www.eda.org/svdb/view.php?id=3770 for more details.
+# 
+#       (Specify +UVM_NO_RELNOTES to turn off this notice)
+# 
+# UVM_INFO verilog_src/questa_uvm_pkg-1.2/src/questa_uvm_pkg.sv(277) @ 0: reporter [Questa UVM] QUESTA_UVM-1.2.3
+# UVM_INFO verilog_src/questa_uvm_pkg-1.2/src/questa_uvm_pkg.sv(278) @ 0: reporter [Questa UVM]  questa_uvm::init(+struct)
+# UVM_INFO @ 0: reporter [RNTST] Running test dilithium_regression_test...
+# UVM_INFO @ 0: reporter [UVMTOP] UVM testbench topology:
+# -----------------------------------------------------------------
+# Name                       Type                       Size  Value
+# -----------------------------------------------------------------
+# uvm_test_top               dilithium_regression_test  -     @472 
+#   env                      dilithium_env              -     @917 
+#     agent                  dilithium_agent            -     @924 
+#       driver               dilithium_driver           -     @1095
+#         rsp_port           uvm_analysis_port          -     @1110
+#         seq_item_port      uvm_seq_item_pull_port     -     @1102
+#       monitor              dilithium_monitor          -     @971 
+#         observed           uvm_analysis_port          -     @978 
+#       sequencer            dilithium_sequencer        -     @986 
+#         rsp_export         uvm_analysis_export        -     @993 
+#         seq_item_export    uvm_seq_item_pull_imp      -     @1087
+#         arbitration_queue  array                      0     -    
+#         lock_queue         array                      0     -    
+#         num_last_reqs      integral                   32    'd1  
+#         num_last_rsps      integral                   32    'd1  
+#     coverage               dilithium_coverage         -     @954 
+#       analysis_imp         uvm_analysis_imp           -     @961 
+#     scoreboard             dilithium_scoreboard       -     @931 
+#       accepted             uvm_analysis_port          -     @946 
+#       observed             uvm_analysis_imp           -     @938 
+# -----------------------------------------------------------------
+# 
+# KG-C01 START  Published NIST KeyGen cases (75 cases)
+# UVM_INFO D:/GitHub/dilithium-hp-hw/tb_uvm/tb_uvm_dilithium/dilithium_scoreboard.sv(292) @ 51561250: uvm_test_top.env.scoreboard [CHECKED] KG-C01 case0 op0 level-code0 checked (1/75 complete)
+# UVM_INFO D:/GitHub/dilithium-hp-hw/tb_uvm/tb_uvm_dilithium/dilithium_scoreboard.sv(292) @ 102482250: uvm_test_top.env.scoreboard [CHECKED] KG-C01 case1 op0 level-code0 checked (2/75 complete)
+# UVM_INFO D:/GitHub/dilithium-hp-hw/tb_uvm/tb_uvm_dilithium/dilithium_scoreboard.sv(292) @ 153253750: uvm_test_top.env.scoreboard [CHECKED] KG-C01 case2 op0 level-code0 checked (3/75 complete)
+# UVM_INFO D:/GitHub/dilithium-hp-hw/tb_uvm/tb_uvm_dilithium/dilithium_scoreboard.sv(292) @ 203914750: uvm_test_top.env.scoreboard [CHECKED] KG-C01 case3 op0 level-code0 checked (4/75 complete)
+# UVM_INFO D:/GitHub/dilithium-hp-hw/tb_uvm/tb_uvm_dilithium/dilithium_scoreboard.sv(292) @ 254855250: uvm_test_top.env.scoreboard [CHECKED] KG-C01 case4 op0 level-code0 checked (5/75 complete)
+# UVM_INFO D:/GitHub/dilithium-hp-hw/tb_uvm/tb_uvm_dilithium/dilithium_scoreboard.sv(292) @ 305847750: uvm_test_top.env.scoreboard [CHECKED] KG-C01 case5 op0 level-code0 checked (6/75 complete)
+# UVM_INFO D:/GitHub/dilithium-hp-hw/tb_uvm/tb_uvm_dilithium/dilithium_scoreboard.sv(292) @ 356911750: uvm_test_top.env.scoreboard [CHECKED] KG-C01 case6 op0 level-code0 checked (7/75 complete)
+# Break key hit
+# Simulation stop requested.
+# End time: 22:04:31 on Nov 28,2026, Elapsed time: 0:00:52
+# Errors: 0, Warnings: 40

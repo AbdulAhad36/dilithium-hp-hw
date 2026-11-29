@@ -1,0 +1,7 @@
+de28c2ba5b1703dd7cbb0e7065864e08d21553c02cbcc2a69e9c6be0fe815a67 3
+# KG-A02 inputs: seed expansion output from SHAKE256. First line: source token, case count.
+# Op 0 is KeyGen. Level codes 0, 1, 2 select levels 2, 3, 5. Read seed bytes from the right.
+# case op level_code job_id context_bytes message_bytes signature_bytes stall_profile reset_after_cycles seed randomness first_frame second_frame message
+0 0 0 0 0 0 0 0 0 d94e83db12a756f00c7a368e4b91cf2057b609e1f3528bd79234fa0a7145c36d 0000000000000000000000000000000000000000000000000000000000000000 - - -
+1 0 1 1 0 0 0 0 0 d94e83db12a756f00c7a368e4b91cf2057b609e1f3528bd79234fa0a7145c36d 0000000000000000000000000000000000000000000000000000000000000000 - - -
+2 0 2 2 0 0 0 0 0 d94e83db12a756f00c7a368e4b91cf2057b609e1f3528bd79234fa0a7145c36d 0000000000000000000000000000000000000000000000000000000000000000 - - -

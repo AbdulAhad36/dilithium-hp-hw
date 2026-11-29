@@ -1,0 +1,127 @@
+# vlog -sv -work format_pack_work ../../tb/tb_dilithium/unit/tb_formatter_timing.sv
+# QuestaSim-64 vlog 2024.1 Compiler 2024.02 Feb  1 2024
+# Start time: 02:12:43 on Nov 29,2026
+# vlog -sv -work format_pack_work ../../tb/tb_dilithium/unit/tb_formatter_timing.sv 
+# -- Compiling module tb_formatter_timing
+# 
+# Top level modules:
+# 	tb_formatter_timing
+# End time: 02:12:43 on Nov 29,2026, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+#  foreach {top args} {tb_formatter_timing {-gSTABLE_PREFIX_INPUTS=0} tb_formatter_timing {-gSTABLE_PREFIX_INPUTS=1} tb_formatter_timing {-gSTABLE_PREFIX_INPUTS=1 -gINTERNAL_MESSAGE=1} tb_formatter_timing {-gSTABLE_PREFIX_INPUTS=0 -gINTERNAL_MESSAGE=1} tb_pack_stream {-gPROBE_FOUR_STATE=1} tb_pack_registered {} tb_pack_fields {-gCAPACITY_ONLY=1}} {vsim {*}$args format_pack_work.$top; onfinish stop; run -all; quit -sim}
+# vsim format_pack_work.tb_formatter_timing -gSTABLE_PREFIX_INPUTS=0 
+# Start time: 02:12:43 on Nov 29,2026
+# ** Note: (vsim-3812) Design is being optimized...
+# Support of the MGLS_LICENSE_FILE and LM_LICENSE_FILE licensing environment variables will be discontinued starting with the 2025.1 release. Please update to using the SALT_LICENSE_SERVER variable.
+# Please contact Siemens EDA Customer Support (https://support.sw.siemens.com/) for assistance.
+# //  Questa Sim-64
+# //  Version 2024.1 win64 Feb  1 2024
+# //
+# // Unpublished work. Copyright 2024 Siemens
+# //
+# // This material contains trade secrets or otherwise confidential information
+# // owned by Siemens Industry Software Inc. or its affiliates (collectively,
+# // "SISW"), or its licensors. Access to and use of this information is strictly
+# // limited as set forth in the Customer's applicable agreements with SISW.
+# //
+# // This material may not be copied, distributed, or otherwise disclosed outside
+# // of the Customer's facilities without the express written permission of SISW,
+# // and may not be used in any way not expressly authorized by SISW.
+# //
+# Loading sv_std.std
+# Loading work.tb_formatter_timing(fast)
+# FORMATTER_TIMING_EQUIVALENCE_PASS:mode0/141 jobs/111 completions/31 resets/232689 independent bytes;all output pins and cycles exact oldRTL
+# ** Note: $finish    : ../../tb/tb_dilithium/unit/tb_formatter_timing.sv(160)
+#    Time: 943330 ns  Iteration: 1  Instance: /tb_formatter_timing
+# Break at ../../tb/tb_dilithium/unit/tb_formatter_timing.sv line 160
+# Stopped at ../../tb/tb_dilithium/unit/tb_formatter_timing.sv line 160
+# End time: 02:12:45 on Nov 29,2026, Elapsed time: 0:00:02
+# Errors: 0, Warnings: 0
+# vsim format_pack_work.tb_formatter_timing -gSTABLE_PREFIX_INPUTS=1 
+# Start time: 02:12:45 on Nov 29,2026
+# ** Note: (vsim-3812) Design is being optimized...
+# Support of the MGLS_LICENSE_FILE and LM_LICENSE_FILE licensing environment variables will be discontinued starting with the 2025.1 release. Please update to using the SALT_LICENSE_SERVER variable.
+# Please contact Siemens EDA Customer Support (https://support.sw.siemens.com/) for assistance.
+# Loading sv_std.std
+# Loading work.tb_formatter_timing(fast)
+# FORMATTER_TIMING_EQUIVALENCE_PASS:mode1/141 jobs/111 completions/31 resets/232689 independent bytes;all output pins and cycles exact oldRTL
+# ** Note: $finish    : ../../tb/tb_dilithium/unit/tb_formatter_timing.sv(160)
+#    Time: 943330 ns  Iteration: 1  Instance: /tb_formatter_timing
+# Break at ../../tb/tb_dilithium/unit/tb_formatter_timing.sv line 160
+# Stopped at ../../tb/tb_dilithium/unit/tb_formatter_timing.sv line 160
+# End time: 02:12:47 on Nov 29,2026, Elapsed time: 0:00:02
+# Errors: 0, Warnings: 0
+# vsim format_pack_work.tb_formatter_timing -gINTERNAL_MESSAGE=1 -gSTABLE_PREFIX_INPUTS=1 
+# Start time: 02:12:47 on Nov 29,2026
+# ** Note: (vsim-3812) Design is being optimized...
+# Support of the MGLS_LICENSE_FILE and LM_LICENSE_FILE licensing environment variables will be discontinued starting with the 2025.1 release. Please update to using the SALT_LICENSE_SERVER variable.
+# Please contact Siemens EDA Customer Support (https://support.sw.siemens.com/) for assistance.
+# Loading sv_std.std
+# Loading work.tb_formatter_timing(fast)
+# INTERNAL_MESSAGE_FORMATTER_PASS:snapshot1/231786 independent checked bytes;no added message prefix
+# ** Note: $finish    : ../../tb/tb_dilithium/unit/tb_formatter_timing.sv(160)
+#    Time: 939730 ns  Iteration: 1  Instance: /tb_formatter_timing
+# Break at ../../tb/tb_dilithium/unit/tb_formatter_timing.sv line 160
+# Stopped at ../../tb/tb_dilithium/unit/tb_formatter_timing.sv line 160
+# End time: 02:12:48 on Nov 29,2026, Elapsed time: 0:00:01
+# Errors: 0, Warnings: 0
+# vsim format_pack_work.tb_formatter_timing -gINTERNAL_MESSAGE=1 -gSTABLE_PREFIX_INPUTS=0 
+# Start time: 02:12:48 on Nov 29,2026
+# ** Note: (vsim-3812) Design is being optimized...
+# Support of the MGLS_LICENSE_FILE and LM_LICENSE_FILE licensing environment variables will be discontinued starting with the 2025.1 release. Please update to using the SALT_LICENSE_SERVER variable.
+# Please contact Siemens EDA Customer Support (https://support.sw.siemens.com/) for assistance.
+# Loading sv_std.std
+# Loading work.tb_formatter_timing(fast)
+# INTERNAL_MESSAGE_FORMATTER_PASS:snapshot0/231786 independent checked bytes;no added message prefix
+# ** Note: $finish    : ../../tb/tb_dilithium/unit/tb_formatter_timing.sv(160)
+#    Time: 939730 ns  Iteration: 1  Instance: /tb_formatter_timing
+# Break at ../../tb/tb_dilithium/unit/tb_formatter_timing.sv line 160
+# Stopped at ../../tb/tb_dilithium/unit/tb_formatter_timing.sv line 160
+# End time: 02:12:50 on Nov 29,2026, Elapsed time: 0:00:02
+# Errors: 0, Warnings: 0
+# vsim format_pack_work.tb_pack_stream -gPROBE_FOUR_STATE=1 
+# Start time: 02:12:50 on Nov 29,2026
+# ** Note: (vsim-3812) Design is being optimized...
+# Support of the MGLS_LICENSE_FILE and LM_LICENSE_FILE licensing environment variables will be discontinued starting with the 2025.1 release. Please update to using the SALT_LICENSE_SERVER variable.
+# Please contact Siemens EDA Customer Support (https://support.sw.siemens.com/) for assistance.
+# Loading sv_std.std
+# Loading work.tb_pack_stream(fast)
+# PACK_FOUR_STATE_PROBES_PASS:20 accepted unknown value/index/last probes;all controls,counts and published words exact
+# PACK_REJECTED_PAYLOAD_ISOLATION_PASS:0 checked invalid-payload clocks;strict profile1
+# DILITHIUM_PACK_STREAM_EQUIVALENCE_PASS:360 jobs/60 resets/240 malformed/7060 words/1490 stalled/6159 pop-push renewals/16881 clocks;controls/live reservoir/published payload exact C22
+# ** Note: $finish    : ../../tb/tb_dilithium/unit/tb_pack_stream.sv(159)
+#    Time: 168810 ns  Iteration: 1  Instance: /tb_pack_stream
+# Break at ../../tb/tb_dilithium/unit/tb_pack_stream.sv line 159
+# Stopped at ../../tb/tb_dilithium/unit/tb_pack_stream.sv line 159
+# End time: 02:12:52 on Nov 29,2026, Elapsed time: 0:00:02
+# Errors: 0, Warnings: 0
+# vsim format_pack_work.tb_pack_registered 
+# Start time: 02:12:52 on Nov 29,2026
+# ** Note: (vsim-3812) Design is being optimized...
+# Support of the MGLS_LICENSE_FILE and LM_LICENSE_FILE licensing environment variables will be discontinued starting with the 2025.1 release. Please update to using the SALT_LICENSE_SERVER variable.
+# Please contact Siemens EDA Customer Support (https://support.sw.siemens.com/) for assistance.
+# Loading sv_std.std
+# Loading work.tb_pack_registered(fast)
+# PACK_REJECTED_PAYLOAD_ISOLATION_PASS:0 checked invalid-payload clocks;strict profile1
+# DILITHIUM_PACK_STREAM_EQUIVALENCE_PASS:360 jobs/60 resets/240 malformed/7040 words/1427 stalled/6160 pop-push renewals/16723 clocks;controls/live reservoir/published payload exact pre-change integrated packer
+# ** Note: $finish    : results/timing_focus/tb_pack_registered.sv(159)
+#    Time: 167230 ns  Iteration: 1  Instance: /tb_pack_registered
+# Break at results/timing_focus/tb_pack_registered.sv line 159
+# Stopped at results/timing_focus/tb_pack_registered.sv line 159
+# End time: 02:12:53 on Nov 29,2026, Elapsed time: 0:00:01
+# Errors: 0, Warnings: 0
+# vsim format_pack_work.tb_pack_fields -gCAPACITY_ONLY=1 
+# Start time: 02:12:53 on Nov 29,2026
+# ** Note: (vsim-3812) Design is being optimized...
+# Support of the MGLS_LICENSE_FILE and LM_LICENSE_FILE licensing environment variables will be discontinued starting with the 2025.1 release. Please update to using the SALT_LICENSE_SERVER variable.
+# Please contact Siemens EDA Customer Support (https://support.sw.siemens.com/) for assistance.
+# Loading sv_std.std
+# Loading work.tb_pack_fields(fast)
+# DILITHIUM_PACK_CAPACITY_PROOF_PASS:30720 reset/end/ready/width/occupancy combinations
+# ** Note: $finish    : ../../tb/tb_dilithium/unit/tb_pack_fields.sv(105)
+#    Time: 30720 ns  Iteration: 0  Instance: /tb_pack_fields
+# Break at ../../tb/tb_dilithium/unit/tb_pack_fields.sv line 105
+# Stopped at ../../tb/tb_dilithium/unit/tb_pack_fields.sv line 105
+# End time: 02:12:54 on Nov 29,2026, Elapsed time: 0:00:01
+# Errors: 0, Warnings: 0
+#  quit -f

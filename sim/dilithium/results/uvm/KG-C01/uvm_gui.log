@@ -1,0 +1,166 @@
+# vsim -L cyclonev_ver -coverage -voptargs="+acc" -sv_seed 20261024 -wlf D:/GitHub/dilithium-hp-hw/sim/dilithium/results/uvm/KG-C01/uvm.wlf dilithium_uvm_work.tb_top "+UVM_TESTNAME=dilithium_regression_test" "+DILITHIUM_DIR=D:/GitHub/dilithium-hp-hw/sim/dilithium/results/uvm/KG-C01" "+DILITHIUM_PREFIX=D:/GitHub/dilithium-hp-hw/sim/dilithium/results/uvm/KG-C01/uvm" 
+# Start time: 20:15:50 on Nov 27,2026
+# ** Note: (vsim-3813) Design is being optimized due to module recompilation...
+# ** Warning: (vopt-10587) Some optimizations are turned off because the +acc switch is in effect. This will cause your simulation to run slowly. Please use -access/-debug to maintain needed visibility.
+# Support of the MGLS_LICENSE_FILE and LM_LICENSE_FILE licensing environment variables will be discontinued starting with the 2025.1 release. Please update to using the SALT_LICENSE_SERVER variable.
+# Please contact Siemens EDA Customer Support (https://support.sw.siemens.com/) for assistance.
+# ** Warning: F:/altera/quartus/eda/sim_lib/mentor/cyclonev_atoms_ncrypt.v(38): (vopt-2241) Connection width does not match width of port '<protected>'.<protected>
+# ** Warning: F:/altera/quartus/eda/sim_lib/mentor/cyclonev_atoms_ncrypt.v(38): (vopt-2241) Connection width does not match width of port '<protected>'.<protected>
+# ** Warning: F:/altera/quartus/eda/sim_lib/mentor/cyclonev_atoms_ncrypt.v(38): (vopt-2241) Connection width does not match width of port '<protected>'.<protected>
+# ** Warning: F:/altera/quartus/eda/sim_lib/mentor/cyclonev_atoms_ncrypt.v(38): (vopt-2241) Connection width does not match width of port '<protected>'.<protected>
+# ** Note: (vsim-12126) Error and warning message counts have been restored: Errors=0, Warnings=5.
+# Loading sv_std.std
+# Loading work.dilithium_if(fast)
+# Loading mtiUvm.uvm_pkg(fast)
+# Loading work.dilithium_uvm_pkg(fast)
+# Loading mtiUvm.questa_uvm_pkg(fast)
+# Loading work.tb_top(fast)
+# Loading work.dilithium_if(fast__2)
+# Loading work.dilithium_pkg(fast)
+# Loading work.dilithium(fast)
+# Loading work.keygen(fast)
+# Loading work.sign(fast)
+# Loading work.sign_input(fast)
+# Loading work.sign_hash_message(fast)
+# Loading work.verify(fast)
+# Loading work.verify_input(fast)
+# Loading work.ntt_pkg(fast)
+# Loading work.datapath(fast)
+# Loading work.bank_fabric(fast)
+# Loading work.memory_router(fast)
+# Loading work.memory(fast)
+# Loading work.memory_port(fast)
+# Loading work.memory_banks(fast)
+# Loading work.bank_request_pipe(fast)
+# Loading work.poly_bram(fast)
+# Loading work.hash_sampler(fast)
+# Loading work.keccak_sampler(fast)
+# Loading work.keccak_pkg(fast)
+# Loading work.keccak_dual_interleaved_sv_unit(fast)
+# Loading work.keccak_dual_interleaved(fast)
+# Loading work.keccak_core_sv_unit(fast)
+# Loading work.keccak_core(fast)
+# Loading work.keccak_param_unit_sv_unit(fast)
+# Loading work.keccak_param_unit(fast)
+# Loading work.keccak_step_unit_sv_unit(fast)
+# Loading work.keccak_step_unit(fast)
+# Loading work.theta_step_sv_unit(fast)
+# Loading work.theta_step(fast)
+# Loading work.rho_step_sv_unit(fast)
+# Loading work.rho_step(fast)
+# Loading work.pi_step_sv_unit(fast)
+# Loading work.pi_step(fast)
+# Loading work.chi_step_sv_unit(fast)
+# Loading work.chi_step(fast)
+# Loading work.iota_step_sv_unit(fast)
+# Loading work.iota_step(fast)
+# Loading work.keccak_absorb_unit_sv_unit(fast)
+# Loading work.keccak_absorb_unit(fast)
+# Loading work.keccak_output_unit_sv_unit(fast)
+# Loading work.keccak_output_unit(fast)
+# Loading work.sampler_pkg(fast)
+# Loading work.sampler(fast)
+# Loading work.sampler_compact(fast)
+# Loading work.sampler_compact(fast__1)
+# Loading work.sampler_ball(fast)
+# Loading work.sampler_secret_lane(fast)
+# Loading work.sampler_input_prepare(fast)
+# Loading work.sampler_mask_unpack(fast)
+# Loading work.sampler_writer(fast)
+# Loading work.secret_regroup(fast)
+# Loading work.load_decode(fast)
+# Loading work.bitunpkg(fast)
+# Loading work.ntt_dma(fast)
+# Loading work.ntt_core_sv_unit(fast)
+# Loading work.ntt_core(fast)
+# Loading work.twiddle_rom_sv_unit(fast)
+# Loading work.twiddle_rom(fast)
+# Loading work.butterfly_fused(fast)
+# Loading work.dsp_fused_chain(fast)
+# Loading cyclonev_ver.cyclonev_mac(fast)
+# Loading cyclonev_ver.cyclonev_mac(fast__1)
+# Loading work.butterfly_reduce(fast)
+# Loading work.process_dma(fast)
+# Loading work.hint_codec(fast)
+# Loading work.poly_process(fast)
+# Loading work.power2round(fast)
+# Loading work.cnb(fast)
+# Loading work.mhint(fast)
+# Loading work.bitpkg(fast)
+# Loading C:/questasim64_2024.1/uvm-1.1d\win64\uvm_dpi.dll
+# ----------------------------------------------------------------
+# UVM-1.1d
+# (C) 2007-2013 Mentor Graphics Corporation
+# (C) 2007-2013 Cadence Design Systems, Inc.
+# (C) 2006-2013 Synopsys, Inc.
+# (C) 2011-2013 Cypress Semiconductor Corp.
+# ----------------------------------------------------------------
+# 
+#   ***********       IMPORTANT RELEASE NOTES         ************
+# 
+#   You are using a version of the UVM library that has been compiled
+#   with `UVM_NO_DEPRECATED undefined.
+#   See http://www.eda.org/svdb/view.php?id=3313 for more details.
+# 
+#   You are using a version of the UVM library that has been compiled
+#   with `UVM_OBJECT_MUST_HAVE_CONSTRUCTOR undefined.
+#   See http://www.eda.org/svdb/view.php?id=3770 for more details.
+# 
+#       (Specify +UVM_NO_RELNOTES to turn off this notice)
+# 
+# UVM_INFO verilog_src/questa_uvm_pkg-1.2/src/questa_uvm_pkg.sv(277) @ 0: reporter [Questa UVM] QUESTA_UVM-1.2.3
+# UVM_INFO verilog_src/questa_uvm_pkg-1.2/src/questa_uvm_pkg.sv(278) @ 0: reporter [Questa UVM]  questa_uvm::init(+struct)
+# UVM_INFO @ 0: reporter [RNTST] Running test dilithium_regression_test...
+# UVM_INFO @ 0: reporter [UVMTOP] UVM testbench topology:
+# -----------------------------------------------------------------
+# Name                       Type                       Size  Value
+# -----------------------------------------------------------------
+# uvm_test_top               dilithium_regression_test  -     @472 
+#   env                      dilithium_env              -     @785 
+#     agent                  dilithium_agent            -     @792 
+#       driver               dilithium_driver           -     @963 
+#         rsp_port           uvm_analysis_port          -     @978 
+#         seq_item_port      uvm_seq_item_pull_port     -     @970 
+#       monitor              dilithium_monitor          -     @839 
+#         observed           uvm_analysis_port          -     @846 
+#       sequencer            dilithium_sequencer        -     @854 
+#         rsp_export         uvm_analysis_export        -     @861 
+#         seq_item_export    uvm_seq_item_pull_imp      -     @955 
+#         arbitration_queue  array                      0     -    
+#         lock_queue         array                      0     -    
+#         num_last_reqs      integral                   32    'd1  
+#         num_last_rsps      integral                   32    'd1  
+#     coverage               dilithium_coverage         -     @822 
+#       analysis_imp         uvm_analysis_imp           -     @829 
+#     scoreboard             dilithium_scoreboard       -     @799 
+#       accepted             uvm_analysis_port          -     @814 
+#       observed             uvm_analysis_imp           -     @806 
+# -----------------------------------------------------------------
+# 
+# UVM_INFO D:/GitHub/dilithium-hp-hw/tb_uvm/tb_uvm_dilithium/dilithium_scoreboard.sv(186) @ 51561250: uvm_test_top.env.scoreboard [CHECKED] case0 op0 level-code0 checked; 1/75 retired
+# UVM_INFO D:/GitHub/dilithium-hp-hw/tb_uvm/tb_uvm_dilithium/dilithium_scoreboard.sv(186) @ 102482250: uvm_test_top.env.scoreboard [CHECKED] case1 op0 level-code0 checked; 2/75 retired
+# UVM_INFO D:/GitHub/dilithium-hp-hw/tb_uvm/tb_uvm_dilithium/dilithium_scoreboard.sv(186) @ 153253750: uvm_test_top.env.scoreboard [CHECKED] case2 op0 level-code0 checked; 3/75 retired
+# UVM_INFO D:/GitHub/dilithium-hp-hw/tb_uvm/tb_uvm_dilithium/dilithium_scoreboard.sv(186) @ 203914750: uvm_test_top.env.scoreboard [CHECKED] case3 op0 level-code0 checked; 4/75 retired
+# UVM_INFO D:/GitHub/dilithium-hp-hw/tb_uvm/tb_uvm_dilithium/dilithium_scoreboard.sv(186) @ 254855250: uvm_test_top.env.scoreboard [CHECKED] case4 op0 level-code0 checked; 5/75 retired
+# UVM_INFO D:/GitHub/dilithium-hp-hw/tb_uvm/tb_uvm_dilithium/dilithium_scoreboard.sv(186) @ 305847750: uvm_test_top.env.scoreboard [CHECKED] case5 op0 level-code0 checked; 6/75 retired
+# UVM_INFO D:/GitHub/dilithium-hp-hw/tb_uvm/tb_uvm_dilithium/dilithium_scoreboard.sv(186) @ 356911750: uvm_test_top.env.scoreboard [CHECKED] case6 op0 level-code0 checked; 7/75 retired
+# UVM_INFO D:/GitHub/dilithium-hp-hw/tb_uvm/tb_uvm_dilithium/dilithium_scoreboard.sv(186) @ 408021250: uvm_test_top.env.scoreboard [CHECKED] case7 op0 level-code0 checked; 8/75 retired
+# UVM_INFO D:/GitHub/dilithium-hp-hw/tb_uvm/tb_uvm_dilithium/dilithium_scoreboard.sv(186) @ 459488250: uvm_test_top.env.scoreboard [CHECKED] case8 op0 level-code0 checked; 9/75 retired
+# UVM_INFO D:/GitHub/dilithium-hp-hw/tb_uvm/tb_uvm_dilithium/dilithium_scoreboard.sv(186) @ 510064750: uvm_test_top.env.scoreboard [CHECKED] case9 op0 level-code0 checked; 10/75 retired
+# UVM_INFO D:/GitHub/dilithium-hp-hw/tb_uvm/tb_uvm_dilithium/dilithium_scoreboard.sv(186) @ 560680250: uvm_test_top.env.scoreboard [CHECKED] case10 op0 level-code0 checked; 11/75 retired
+# UVM_INFO D:/GitHub/dilithium-hp-hw/tb_uvm/tb_uvm_dilithium/dilithium_scoreboard.sv(186) @ 611874250: uvm_test_top.env.scoreboard [CHECKED] case11 op0 level-code0 checked; 12/75 retired
+# UVM_INFO D:/GitHub/dilithium-hp-hw/tb_uvm/tb_uvm_dilithium/dilithium_scoreboard.sv(186) @ 663035750: uvm_test_top.env.scoreboard [CHECKED] case12 op0 level-code0 checked; 13/75 retired
+# UVM_INFO D:/GitHub/dilithium-hp-hw/tb_uvm/tb_uvm_dilithium/dilithium_scoreboard.sv(186) @ 714086750: uvm_test_top.env.scoreboard [CHECKED] case13 op0 level-code0 checked; 14/75 retired
+# UVM_INFO D:/GitHub/dilithium-hp-hw/tb_uvm/tb_uvm_dilithium/dilithium_scoreboard.sv(186) @ 765027250: uvm_test_top.env.scoreboard [CHECKED] case14 op0 level-code0 checked; 15/75 retired
+# UVM_INFO D:/GitHub/dilithium-hp-hw/tb_uvm/tb_uvm_dilithium/dilithium_scoreboard.sv(186) @ 816487750: uvm_test_top.env.scoreboard [CHECKED] case15 op0 level-code0 checked; 16/75 retired
+# UVM_INFO D:/GitHub/dilithium-hp-hw/tb_uvm/tb_uvm_dilithium/dilithium_scoreboard.sv(186) @ 867356750: uvm_test_top.env.scoreboard [CHECKED] case16 op0 level-code0 checked; 17/75 retired
+# UVM_INFO D:/GitHub/dilithium-hp-hw/tb_uvm/tb_uvm_dilithium/dilithium_scoreboard.sv(186) @ 918531250: uvm_test_top.env.scoreboard [CHECKED] case17 op0 level-code0 checked; 18/75 retired
+# UVM_INFO D:/GitHub/dilithium-hp-hw/tb_uvm/tb_uvm_dilithium/dilithium_scoreboard.sv(186) @ 969562750: uvm_test_top.env.scoreboard [CHECKED] case18 op0 level-code0 checked; 19/75 retired
+# UVM_INFO D:/GitHub/dilithium-hp-hw/tb_uvm/tb_uvm_dilithium/dilithium_scoreboard.sv(186) @ 1021159750: uvm_test_top.env.scoreboard [CHECKED] case19 op0 level-code0 checked; 20/75 retired
+# UVM_INFO D:/GitHub/dilithium-hp-hw/tb_uvm/tb_uvm_dilithium/dilithium_scoreboard.sv(186) @ 1072158750: uvm_test_top.env.scoreboard [CHECKED] case20 op0 level-code0 checked; 21/75 retired
+# UVM_INFO D:/GitHub/dilithium-hp-hw/tb_uvm/tb_uvm_dilithium/dilithium_scoreboard.sv(186) @ 1123307250: uvm_test_top.env.scoreboard [CHECKED] case21 op0 level-code0 checked; 22/75 retired
+# Break key hit
+# Break in Module sampler at D:/GitHub/dilithium-hp-hw/src/sampler/sampler.sv line 779
+# Saving coverage database on exit...
+# End time: 20:18:22 on Nov 27,2026, Elapsed time: 0:02:32
+# Errors: 0, Warnings: 5

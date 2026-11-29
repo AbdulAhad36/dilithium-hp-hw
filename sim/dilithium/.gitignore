@@ -1,5 +1,8 @@
 /work/
-/results/
+# Keep simulation results. Exclude compiled work libraries and scratch RTL.
+/results/**/work/
+/results/**/*_work/
+/results/timing_focus/*.sv
 /work_uvm/
 /cyclonev_sim_libs/
 /work_lighthd/

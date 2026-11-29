@@ -1,0 +1,1274 @@
+Coverage Report by instance with details
+
+=================================================================================
+=== Instance: /dilithium_uvm_pkg
+=== Design Unit: work.dilithium_uvm_pkg
+=================================================================================
+
+Covergroup Coverage:
+    Covergroups                     10        na        na    30.79%
+        Coverpoints/Crosses         31        na        na        na
+            Covergroup Bins        176        35       141    19.88%
+----------------------------------------------------------------------------------------------------------
+Covergroup                                             Metric       Goal       Bins    Status               
+                                                                                                         
+----------------------------------------------------------------------------------------------------------
+ TYPE /dilithium_uvm_pkg/dilithium_coverage/keygen_id_cg 
+                                                      100.00%        100          -    Covered              
+    covered/total bins:                                     6          6          -                      
+    missing/total bins:                                     0          6          -                      
+    % Hit:                                            100.00%        100          -                      
+    Coverpoint cp_id                                  100.00%        100          -    Covered              
+        covered/total bins:                                 6          6          -                      
+        missing/total bins:                                 0          6          -                      
+        % Hit:                                        100.00%        100          -                      
+        bin ids[0]                                          1          1          -    Covered              
+        bin ids[1]                                          1          1          -    Covered              
+        bin ids[32767]                                      1          1          -    Covered              
+        bin ids[32768]                                      1          1          -    Covered              
+        bin ids[65534]                                      1          1          -    Covered              
+        bin ids[65535]                                      1          1          -    Covered              
+ Covergroup instance \/dilithium_uvm_pkg::dilithium_coverage::keygen_id_cg  
+                                                      100.00%        100          -    Covered              
+    covered/total bins:                                     6          6          -                      
+    missing/total bins:                                     0          6          -                      
+    % Hit:                                            100.00%        100          -                      
+    Coverpoint cp_id                                  100.00%        100          -    Covered              
+        covered/total bins:                                 6          6          -                      
+        missing/total bins:                                 0          6          -                      
+        % Hit:                                        100.00%        100          -                      
+        bin ids[0]                                          1          1          -    Covered              
+        bin ids[1]                                          1          1          -    Covered              
+        bin ids[32767]                                      1          1          -    Covered              
+        bin ids[32768]                                      1          1          -    Covered              
+        bin ids[65534]                                      1          1          -    Covered              
+        bin ids[65535]                                      1          1          -    Covered              
+ TYPE /dilithium_uvm_pkg/dilithium_coverage/operation_cg 
+                                                       55.55%        100          -    Uncovered            
+    covered/total bins:                                     7         15          -                      
+    missing/total bins:                                     8         15          -                      
+    % Hit:                                             46.66%        100          -                      
+    Coverpoint cp_op                                   33.33%        100          -    Uncovered            
+        covered/total bins:                                 1          3          -                      
+        missing/total bins:                                 2          3          -                      
+        % Hit:                                         33.33%        100          -                      
+        bin keygen                                          6          1          -    Covered              
+        bin sign                                            0          1          -    ZERO                 
+        bin verify                                          0          1          -    ZERO                 
+    Coverpoint cp_level                               100.00%        100          -    Covered              
+        covered/total bins:                                 3          3          -                      
+        missing/total bins:                                 0          3          -                      
+        % Hit:                                        100.00%        100          -                      
+        bin level2                                          2          1          -    Covered              
+        bin level3                                          2          1          -    Covered              
+        bin level5                                          2          1          -    Covered              
+    Cross op_level                                     33.33%        100          -    Uncovered            
+        covered/total bins:                                 3          9          -                      
+        missing/total bins:                                 6          9          -                      
+        % Hit:                                         33.33%        100          -                      
+        Auto, Default and User Defined Bins:
+            bin <keygen,level5>                             2          1          -    Covered              
+            bin <keygen,level3>                             2          1          -    Covered              
+            bin <keygen,level2>                             2          1          -    Covered              
+            bin <verify,*>                                  0          1          3    ZERO                 
+            bin <sign,*>                                    0          1          3    ZERO                 
+ Covergroup instance \/dilithium_uvm_pkg::dilithium_coverage::operation_cg  
+                                                       55.55%        100          -    Uncovered            
+    covered/total bins:                                     7         15          -                      
+    missing/total bins:                                     8         15          -                      
+    % Hit:                                             46.66%        100          -                      
+    Coverpoint cp_op                                   33.33%        100          -    Uncovered            
+        covered/total bins:                                 1          3          -                      
+        missing/total bins:                                 2          3          -                      
+        % Hit:                                         33.33%        100          -                      
+        bin keygen                                          6          1          -    Covered              
+        bin sign                                            0          1          -    ZERO                 
+        bin verify                                          0          1          -    ZERO                 
+    Coverpoint cp_level                               100.00%        100          -    Covered              
+        covered/total bins:                                 3          3          -                      
+        missing/total bins:                                 0          3          -                      
+        % Hit:                                        100.00%        100          -                      
+        bin level2                                          2          1          -    Covered              
+        bin level3                                          2          1          -    Covered              
+        bin level5                                          2          1          -    Covered              
+    Cross op_level                                     33.33%        100          -    Uncovered            
+        covered/total bins:                                 3          9          -                      
+        missing/total bins:                                 6          9          -                      
+        % Hit:                                         33.33%        100          -                      
+        Auto, Default and User Defined Bins:
+            bin <keygen,level5>                             2          1          -    Covered              
+            bin <keygen,level3>                             2          1          -    Covered              
+            bin <keygen,level2>                             2          1          -    Covered              
+            bin <verify,*>                                  0          1          3    ZERO                 
+            bin <sign,*>                                    0          1          3    ZERO                 
+ TYPE /dilithium_uvm_pkg/dilithium_coverage/command_cg 
+                                                       46.66%        100          -    Uncovered            
+    covered/total bins:                                     5         13          -                      
+    missing/total bins:                                     8         13          -                      
+    % Hit:                                             38.46%        100          -                      
+    Coverpoint cp_id                                  100.00%        100          -    Covered              
+        covered/total bins:                                 3          3          -                      
+        missing/total bins:                                 0          3          -                      
+        % Hit:                                        100.00%        100          -                      
+        bin zero                                            1          1          -    Covered              
+        bin max                                             1          1          -    Covered              
+        bin other                                           4          1          -    Covered              
+    Coverpoint cp_context                              20.00%        100          -    Uncovered            
+        covered/total bins:                                 1          5          -                      
+        missing/total bins:                                 4          5          -                      
+        % Hit:                                         20.00%        100          -                      
+        bin empty                                           6          1          -    Covered              
+        bin one                                             0          1          -    ZERO                 
+        bin short                                           0          1          -    ZERO                 
+        bin long                                            0          1          -    ZERO                 
+        bin max                                             0          1          -    ZERO                 
+    Coverpoint cp_message                              20.00%        100          -    Uncovered            
+        covered/total bins:                                 1          5          -                      
+        missing/total bins:                                 4          5          -                      
+        % Hit:                                         20.00%        100          -                      
+        bin empty                                           6          1          -    Covered              
+        bin tail                                            0          1          -    ZERO                 
+        bin block                                           0          1          -    ZERO                 
+        bin mid_size                                        0          1          -    ZERO                 
+        bin long_message                                    0          1          -    ZERO                 
+ Covergroup instance \/dilithium_uvm_pkg::dilithium_coverage::command_cg  
+                                                       46.66%        100          -    Uncovered            
+    covered/total bins:                                     5         13          -                      
+    missing/total bins:                                     8         13          -                      
+    % Hit:                                             38.46%        100          -                      
+    Coverpoint cp_id                                  100.00%        100          -    Covered              
+        covered/total bins:                                 3          3          -                      
+        missing/total bins:                                 0          3          -                      
+        % Hit:                                        100.00%        100          -                      
+        bin zero                                            1          1          -    Covered              
+        bin max                                             1          1          -    Covered              
+        bin other                                           4          1          -    Covered              
+    Coverpoint cp_context                              20.00%        100          -    Uncovered            
+        covered/total bins:                                 1          5          -                      
+        missing/total bins:                                 4          5          -                      
+        % Hit:                                         20.00%        100          -                      
+        bin empty                                           6          1          -    Covered              
+        bin one                                             0          1          -    ZERO                 
+        bin short                                           0          1          -    ZERO                 
+        bin long                                            0          1          -    ZERO                 
+        bin max                                             0          1          -    ZERO                 
+    Coverpoint cp_message                              20.00%        100          -    Uncovered            
+        covered/total bins:                                 1          5          -                      
+        missing/total bins:                                 4          5          -                      
+        % Hit:                                         20.00%        100          -                      
+        bin empty                                           6          1          -    Covered              
+        bin tail                                            0          1          -    ZERO                 
+        bin block                                           0          1          -    ZERO                 
+        bin mid_size                                        0          1          -    ZERO                 
+        bin long_message                                    0          1          -    ZERO                 
+ TYPE /dilithium_uvm_pkg/dilithium_coverage/outcome_cg 
+                                                       13.09%        100          -    Uncovered            
+    covered/total bins:                                     2         13          -                      
+    missing/total bins:                                    11         13          -                      
+    % Hit:                                             15.38%        100          -                      
+    Coverpoint cp_op                                   25.00%        100          -    Uncovered            
+        covered/total bins:                                 1          4          -                      
+        missing/total bins:                                 3          4          -                      
+        % Hit:                                         25.00%        100          -                      
+        bin operations[0]                                   6          1          -    Covered              
+        bin operations[1]                                   0          1          -    ZERO                 
+        bin operations[2]                                   0          1          -    ZERO                 
+        bin operations[3]                                   0          1          -    ZERO                 
+    Coverpoint cp_code                                 14.28%        100          -    Uncovered            
+        covered/total bins:                                 1          7          -                      
+        missing/total bins:                                 6          7          -                      
+        % Hit:                                         14.28%        100          -                      
+        bin ok                                              6          1          -    Covered              
+        bin bad_command                                     0          1          -    ZERO                 
+        bin unsupported                                     0          1          -    ZERO                 
+        bin input_error                                     0          1          -    ZERO                 
+        bin arithmetic_error                                0          1          -    ZERO                 
+        bin equation_error                                  0          1          -    ZERO                 
+        bin publication_error                               0          1          -    ZERO                 
+    Coverpoint cp_verify                                0.00%        100          -    ZERO                 
+        covered/total bins:                                 0          2          -                      
+        missing/total bins:                                 2          2          -                      
+        % Hit:                                          0.00%        100          -                      
+        bin valid                                           0          1          -    ZERO                 
+        bin invalid                                         0          1          -    ZERO                 
+ Covergroup instance \/dilithium_uvm_pkg::dilithium_coverage::outcome_cg  
+                                                       13.09%        100          -    Uncovered            
+    covered/total bins:                                     2         13          -                      
+    missing/total bins:                                    11         13          -                      
+    % Hit:                                             15.38%        100          -                      
+    Coverpoint cp_op                                   25.00%        100          -    Uncovered            
+        covered/total bins:                                 1          4          -                      
+        missing/total bins:                                 3          4          -                      
+        % Hit:                                         25.00%        100          -                      
+        bin operations[0]                                   6          1          -    Covered              
+        bin operations[1]                                   0          1          -    ZERO                 
+        bin operations[2]                                   0          1          -    ZERO                 
+        bin operations[3]                                   0          1          -    ZERO                 
+    Coverpoint cp_code                                 14.28%        100          -    Uncovered            
+        covered/total bins:                                 1          7          -                      
+        missing/total bins:                                 6          7          -                      
+        % Hit:                                         14.28%        100          -                      
+        bin ok                                              6          1          -    Covered              
+        bin bad_command                                     0          1          -    ZERO                 
+        bin unsupported                                     0          1          -    ZERO                 
+        bin input_error                                     0          1          -    ZERO                 
+        bin arithmetic_error                                0          1          -    ZERO                 
+        bin equation_error                                  0          1          -    ZERO                 
+        bin publication_error                               0          1          -    ZERO                 
+    Coverpoint cp_verify                                0.00%        100          -    ZERO                 
+        covered/total bins:                                 0          2          -                      
+        missing/total bins:                                 2          2          -                      
+        % Hit:                                          0.00%        100          -                      
+        bin valid                                           0          1          -    ZERO                 
+        bin invalid                                         0          1          -    ZERO                 
+ TYPE /dilithium_uvm_pkg/dilithium_coverage/transport_cg 
+                                                       36.66%        100          -    Uncovered            
+    covered/total bins:                                     6         20          -                      
+    missing/total bins:                                    14         20          -                      
+    % Hit:                                             30.00%        100          -                      
+    Coverpoint cp_op                                   33.33%        100          -    Uncovered            
+        covered/total bins:                                 1          3          -                      
+        missing/total bins:                                 2          3          -                      
+        % Hit:                                         33.33%        100          -                      
+        bin operations[0]                                   6          1          -    Covered              
+        bin operations[1]                                   0          1          -    ZERO                 
+        bin operations[2]                                   0          1          -    ZERO                 
+    Coverpoint cp_input_wait                           50.00%        100          -    Uncovered            
+        covered/total bins:                                 1          2          -                      
+        missing/total bins:                                 1          2          -                      
+        % Hit:                                         50.00%        100          -                      
+        bin auto[0]                                         6          1          -    Covered              
+        bin auto[1]                                         0          1          -    ZERO                 
+    Coverpoint cp_output_wait                          50.00%        100          -    Uncovered            
+        covered/total bins:                                 1          2          -                      
+        missing/total bins:                                 1          2          -                      
+        % Hit:                                         50.00%        100          -                      
+        bin auto[0]                                         6          1          -    Covered              
+        bin auto[1]                                         0          1          -    ZERO                 
+    Coverpoint cp_done_wait                            50.00%        100          -    Uncovered            
+        covered/total bins:                                 1          2          -                      
+        missing/total bins:                                 1          2          -                      
+        % Hit:                                         50.00%        100          -                      
+        bin auto[0]                                         0          1          -    ZERO                 
+        bin auto[1]                                         6          1          -    Covered              
+    Cross op_input                                     16.66%        100          -    Uncovered            
+        covered/total bins:                                 1          6          -                      
+        missing/total bins:                                 5          6          -                      
+        % Hit:                                         16.66%        100          -                      
+        Auto, Default and User Defined Bins:
+            bin <operations[0],auto[0]>                     6          1          -    Covered              
+            bin <operations[2],*>                           0          1          2    ZERO                 
+            bin <operations[1],*>                           0          1          2    ZERO                 
+            bin <*,auto[1]>                                 0          1          3    ZERO                 
+    Cross op_output                                    20.00%        100          -    Uncovered            
+        covered/total bins:                                 1          5          -                      
+        missing/total bins:                                 4          5          -                      
+        % Hit:                                         20.00%        100          -                      
+        Auto, Default and User Defined Bins:
+            bin <operations[0],auto[0]>                     6          1          -    Covered              
+            bin <operations[2],*>                           0          1          1    ZERO                 
+            bin <operations[1],*>                           0          1          2    ZERO                 
+            bin <*,auto[1]>                                 0          1          2    ZERO                 
+        Illegal and Ignore Bins:
+            ignore_bin verify_no_encoded_output             0                     -    ZERO                 
+ Covergroup instance \/dilithium_uvm_pkg::dilithium_coverage::transport_cg  
+                                                       36.66%        100          -    Uncovered            
+    covered/total bins:                                     6         20          -                      
+    missing/total bins:                                    14         20          -                      
+    % Hit:                                             30.00%        100          -                      
+    Coverpoint cp_op                                   33.33%        100          -    Uncovered            
+        covered/total bins:                                 1          3          -                      
+        missing/total bins:                                 2          3          -                      
+        % Hit:                                         33.33%        100          -                      
+        bin operations[0]                                   6          1          -    Covered              
+        bin operations[1]                                   0          1          -    ZERO                 
+        bin operations[2]                                   0          1          -    ZERO                 
+    Coverpoint cp_input_wait                           50.00%        100          -    Uncovered            
+        covered/total bins:                                 1          2          -                      
+        missing/total bins:                                 1          2          -                      
+        % Hit:                                         50.00%        100          -                      
+        bin auto[0]                                         6          1          -    Covered              
+        bin auto[1]                                         0          1          -    ZERO                 
+    Coverpoint cp_output_wait                          50.00%        100          -    Uncovered            
+        covered/total bins:                                 1          2          -                      
+        missing/total bins:                                 1          2          -                      
+        % Hit:                                         50.00%        100          -                      
+        bin auto[0]                                         6          1          -    Covered              
+        bin auto[1]                                         0          1          -    ZERO                 
+    Coverpoint cp_done_wait                            50.00%        100          -    Uncovered            
+        covered/total bins:                                 1          2          -                      
+        missing/total bins:                                 1          2          -                      
+        % Hit:                                         50.00%        100          -                      
+        bin auto[0]                                         0          1          -    ZERO                 
+        bin auto[1]                                         6          1          -    Covered              
+    Cross op_input                                     16.66%        100          -    Uncovered            
+        covered/total bins:                                 1          6          -                      
+        missing/total bins:                                 5          6          -                      
+        % Hit:                                         16.66%        100          -                      
+        Auto, Default and User Defined Bins:
+            bin <operations[0],auto[0]>                     6          1          -    Covered              
+            bin <operations[2],*>                           0          1          2    ZERO                 
+            bin <operations[1],*>                           0          1          2    ZERO                 
+            bin <*,auto[1]>                                 0          1          3    ZERO                 
+    Cross op_output                                    20.00%        100          -    Uncovered            
+        covered/total bins:                                 1          5          -                      
+        missing/total bins:                                 4          5          -                      
+        % Hit:                                         20.00%        100          -                      
+        Auto, Default and User Defined Bins:
+            bin <operations[0],auto[0]>                     6          1          -    Covered              
+            bin <operations[2],*>                           0          1          1    ZERO                 
+            bin <operations[1],*>                           0          1          2    ZERO                 
+            bin <*,auto[1]>                                 0          1          2    ZERO                 
+        Illegal and Ignore Bins:
+            ignore_bin verify_no_encoded_output             0                     -    ZERO                 
+ TYPE /dilithium_uvm_pkg/dilithium_coverage/tail_cg 
+                                                       17.23%        100          -    Uncovered            
+    covered/total bins:                                     3         28          -                      
+    missing/total bins:                                    25         28          -                      
+    % Hit:                                             10.71%        100          -                      
+    Coverpoint cp_channel                              33.33%        100          -    Uncovered            
+        covered/total bins:                                 1          3          -                      
+        missing/total bins:                                 2          3          -                      
+        % Hit:                                         33.33%        100          -                      
+        bin input_data                                      0          1          -    ZERO                 
+        bin key                                          4336          1          -    Covered              
+        bin signature                                       0          1          -    ZERO                 
+    Coverpoint cp_bytes                                12.50%        100          -    Uncovered            
+        covered/total bins:                                 1          8          -                      
+        missing/total bins:                                 7          8          -                      
+        % Hit:                                         12.50%        100          -                      
+        bin tails[1]                                        0          1          -    ZERO                 
+        bin tails[2]                                        0          1          -    ZERO                 
+        bin tails[3]                                        0          1          -    ZERO                 
+        bin tails[4]                                        0          1          -    ZERO                 
+        bin tails[5]                                        0          1          -    ZERO                 
+        bin tails[6]                                        0          1          -    ZERO                 
+        bin tails[7]                                        0          1          -    ZERO                 
+        bin tails[8]                                     4336          1          -    Covered              
+    Cross channel_bytes                                 5.88%        100          -    Uncovered            
+        covered/total bins:                                 1         17          -                      
+        missing/total bins:                                16         17          -                      
+        % Hit:                                          5.88%        100          -                      
+        Auto, Default and User Defined Bins:
+            bin <key,tails[8]>                           4336          1          -    Covered              
+            bin <signature,*>                               0          1          8    ZERO                 
+            bin <input_data,*>                              0          1          8    ZERO                 
+            bin <*,tails[7]>                                0          1          2    ZERO                 
+            bin <*,tails[6]>                                0          1          2    ZERO                 
+            bin <*,tails[5]>                                0          1          2    ZERO                 
+            bin <*,tails[4]>                                0          1          2    ZERO                 
+            bin <*,tails[3]>                                0          1          2    ZERO                 
+            bin <*,tails[2]>                                0          1          2    ZERO                 
+            bin <*,tails[1]>                                0          1          2    ZERO                 
+        Illegal and Ignore Bins:
+            ignore_bin fixed_key_words                      0                     -    ZERO                 
+ Covergroup instance \/dilithium_uvm_pkg::dilithium_coverage::tail_cg  
+                                                       17.23%        100          -    Uncovered            
+    covered/total bins:                                     3         28          -                      
+    missing/total bins:                                    25         28          -                      
+    % Hit:                                             10.71%        100          -                      
+    Coverpoint cp_channel                              33.33%        100          -    Uncovered            
+        covered/total bins:                                 1          3          -                      
+        missing/total bins:                                 2          3          -                      
+        % Hit:                                         33.33%        100          -                      
+        bin input_data                                      0          1          -    ZERO                 
+        bin key                                          4336          1          -    Covered              
+        bin signature                                       0          1          -    ZERO                 
+    Coverpoint cp_bytes                                12.50%        100          -    Uncovered            
+        covered/total bins:                                 1          8          -                      
+        missing/total bins:                                 7          8          -                      
+        % Hit:                                         12.50%        100          -                      
+        bin tails[1]                                        0          1          -    ZERO                 
+        bin tails[2]                                        0          1          -    ZERO                 
+        bin tails[3]                                        0          1          -    ZERO                 
+        bin tails[4]                                        0          1          -    ZERO                 
+        bin tails[5]                                        0          1          -    ZERO                 
+        bin tails[6]                                        0          1          -    ZERO                 
+        bin tails[7]                                        0          1          -    ZERO                 
+        bin tails[8]                                     4336          1          -    Covered              
+    Cross channel_bytes                                 5.88%        100          -    Uncovered            
+        covered/total bins:                                 1         17          -                      
+        missing/total bins:                                16         17          -                      
+        % Hit:                                          5.88%        100          -                      
+        Auto, Default and User Defined Bins:
+            bin <key,tails[8]>                           4336          1          -    Covered              
+            bin <signature,*>                               0          1          8    ZERO                 
+            bin <input_data,*>                              0          1          8    ZERO                 
+            bin <*,tails[7]>                                0          1          2    ZERO                 
+            bin <*,tails[6]>                                0          1          2    ZERO                 
+            bin <*,tails[5]>                                0          1          2    ZERO                 
+            bin <*,tails[4]>                                0          1          2    ZERO                 
+            bin <*,tails[3]>                                0          1          2    ZERO                 
+            bin <*,tails[2]>                                0          1          2    ZERO                 
+            bin <*,tails[1]>                                0          1          2    ZERO                 
+        Illegal and Ignore Bins:
+            ignore_bin fixed_key_words                      0                     -    ZERO                 
+ TYPE /dilithium_uvm_pkg/dilithium_coverage/retry_cg 
+                                                        0.00%        100          -    ZERO                 
+    covered/total bins:                                     0         19          -                      
+    missing/total bins:                                    19         19          -                      
+    % Hit:                                              0.00%        100          -                      
+    Coverpoint cp_level                                 0.00%        100          -    ZERO                 
+        covered/total bins:                                 0          3          -                      
+        missing/total bins:                                 3          3          -                      
+        % Hit:                                          0.00%        100          -                      
+        bin levels[0]                                       0          1          -    ZERO                 
+        bin levels[1]                                       0          1          -    ZERO                 
+        bin levels[2]                                       0          1          -    ZERO                 
+    Coverpoint cp_attempts                              0.00%        100          -    ZERO                 
+        covered/total bins:                                 0          4          -                      
+        missing/total bins:                                 4          4          -                      
+        % Hit:                                          0.00%        100          -                      
+        bin first                                           0          1          -    ZERO                 
+        bin few                                             0          1          -    ZERO                 
+        bin several                                         0          1          -    ZERO                 
+        bin many                                            0          1          -    ZERO                 
+    Cross level_retry                                   0.00%        100          -    ZERO                 
+        covered/total bins:                                 0         12          -                      
+        missing/total bins:                                12         12          -                      
+        % Hit:                                          0.00%        100          -                      
+        Auto, Default and User Defined Bins:
+            bin <*,*>                                       0          1         12    ZERO                 
+ Covergroup instance \/dilithium_uvm_pkg::dilithium_coverage::retry_cg  
+                                                        0.00%        100          -    ZERO                 
+    covered/total bins:                                     0         19          -                      
+    missing/total bins:                                    19         19          -                      
+    % Hit:                                              0.00%        100          -                      
+    Coverpoint cp_level                                 0.00%        100          -    ZERO                 
+        covered/total bins:                                 0          3          -                      
+        missing/total bins:                                 3          3          -                      
+        % Hit:                                          0.00%        100          -                      
+        bin levels[0]                                       0          1          -    ZERO                 
+        bin levels[1]                                       0          1          -    ZERO                 
+        bin levels[2]                                       0          1          -    ZERO                 
+    Coverpoint cp_attempts                              0.00%        100          -    ZERO                 
+        covered/total bins:                                 0          4          -                      
+        missing/total bins:                                 4          4          -                      
+        % Hit:                                          0.00%        100          -                      
+        bin first                                           0          1          -    ZERO                 
+        bin few                                             0          1          -    ZERO                 
+        bin several                                         0          1          -    ZERO                 
+        bin many                                            0          1          -    ZERO                 
+    Cross level_retry                                   0.00%        100          -    ZERO                 
+        covered/total bins:                                 0         12          -                      
+        missing/total bins:                                12         12          -                      
+        % Hit:                                          0.00%        100          -                      
+        Auto, Default and User Defined Bins:
+            bin <*,*>                                       0          1         12    ZERO                 
+ TYPE /dilithium_uvm_pkg/dilithium_coverage/sequence_cg 
+                                                       18.75%        100          -    Uncovered            
+    covered/total bins:                                     3         24          -                      
+    missing/total bins:                                    21         24          -                      
+    % Hit:                                             12.50%        100          -                      
+    Coverpoint cp_previous                             25.00%        100          -    Uncovered            
+        covered/total bins:                                 1          4          -                      
+        missing/total bins:                                 3          4          -                      
+        % Hit:                                         25.00%        100          -                      
+        bin operations[0]                                   5          1          -    Covered              
+        bin operations[1]                                   0          1          -    ZERO                 
+        bin operations[2]                                   0          1          -    ZERO                 
+        bin operations[3]                                   0          1          -    ZERO                 
+    Coverpoint cp_current                              25.00%        100          -    Uncovered            
+        covered/total bins:                                 1          4          -                      
+        missing/total bins:                                 3          4          -                      
+        % Hit:                                         25.00%        100          -                      
+        bin operations[0]                                   5          1          -    Covered              
+        bin operations[1]                                   0          1          -    ZERO                 
+        bin operations[2]                                   0          1          -    ZERO                 
+        bin operations[3]                                   0          1          -    ZERO                 
+    Cross ordered_pair                                  6.25%        100          -    Uncovered            
+        covered/total bins:                                 1         16          -                      
+        missing/total bins:                                15         16          -                      
+        % Hit:                                          6.25%        100          -                      
+        Auto, Default and User Defined Bins:
+            bin <operations[0],operations[0]>               5          1          -    Covered              
+            bin <operations[3],*>                           0          1          4    ZERO                 
+            bin <operations[2],*>                           0          1          4    ZERO                 
+            bin <operations[1],*>                           0          1          4    ZERO                 
+            bin <*,operations[3]>                           0          1          4    ZERO                 
+            bin <*,operations[2]>                           0          1          4    ZERO                 
+            bin <*,operations[1]>                           0          1          4    ZERO                 
+ Covergroup instance \/dilithium_uvm_pkg::dilithium_coverage::sequence_cg  
+                                                       18.75%        100          -    Uncovered            
+    covered/total bins:                                     3         24          -                      
+    missing/total bins:                                    21         24          -                      
+    % Hit:                                             12.50%        100          -                      
+    Coverpoint cp_previous                             25.00%        100          -    Uncovered            
+        covered/total bins:                                 1          4          -                      
+        missing/total bins:                                 3          4          -                      
+        % Hit:                                         25.00%        100          -                      
+        bin operations[0]                                   5          1          -    Covered              
+        bin operations[1]                                   0          1          -    ZERO                 
+        bin operations[2]                                   0          1          -    ZERO                 
+        bin operations[3]                                   0          1          -    ZERO                 
+    Coverpoint cp_current                              25.00%        100          -    Uncovered            
+        covered/total bins:                                 1          4          -                      
+        missing/total bins:                                 3          4          -                      
+        % Hit:                                         25.00%        100          -                      
+        bin operations[0]                                   5          1          -    Covered              
+        bin operations[1]                                   0          1          -    ZERO                 
+        bin operations[2]                                   0          1          -    ZERO                 
+        bin operations[3]                                   0          1          -    ZERO                 
+    Cross ordered_pair                                  6.25%        100          -    Uncovered            
+        covered/total bins:                                 1         16          -                      
+        missing/total bins:                                15         16          -                      
+        % Hit:                                          6.25%        100          -                      
+        Auto, Default and User Defined Bins:
+            bin <operations[0],operations[0]>               5          1          -    Covered              
+            bin <operations[3],*>                           0          1          4    ZERO                 
+            bin <operations[2],*>                           0          1          4    ZERO                 
+            bin <operations[1],*>                           0          1          4    ZERO                 
+            bin <*,operations[3]>                           0          1          4    ZERO                 
+            bin <*,operations[2]>                           0          1          4    ZERO                 
+            bin <*,operations[1]>                           0          1          4    ZERO                 
+ TYPE /dilithium_uvm_pkg/dilithium_coverage/memory_cg 
+                                                       20.00%        100          -    Uncovered            
+    covered/total bins:                                     3         23          -                      
+    missing/total bins:                                    20         23          -                      
+    % Hit:                                             13.04%        100          -                      
+    Coverpoint cp_op                                   33.33%        100          -    Uncovered            
+        covered/total bins:                                 1          3          -                      
+        missing/total bins:                                 2          3          -                      
+        % Hit:                                         33.33%        100          -                      
+        bin operations[0]                                   6          1          -    Covered              
+        bin operations[1]                                   0          1          -    ZERO                 
+        bin operations[2]                                   0          1          -    ZERO                 
+    Coverpoint cp_peak                                 20.00%        100          -    Uncovered            
+        covered/total bins:                                 1          5          -                      
+        missing/total bins:                                 4          5          -                      
+        % Hit:                                         20.00%        100          -                      
+        bin empty                                           0          1          -    ZERO                 
+        bin one_two                                         0          1          -    ZERO                 
+        bin three_four                                      0          1          -    ZERO                 
+        bin five_six                                        6          1          -    Covered              
+        bin seven_eight                                     0          1          -    ZERO                 
+    Cross op_peak                                       6.66%        100          -    Uncovered            
+        covered/total bins:                                 1         15          -                      
+        missing/total bins:                                14         15          -                      
+        % Hit:                                          6.66%        100          -                      
+        Auto, Default and User Defined Bins:
+            bin <operations[0],five_six>                    6          1          -    Covered              
+            bin <operations[2],*>                           0          1          5    ZERO                 
+            bin <operations[1],*>                           0          1          5    ZERO                 
+            bin <*,seven_eight>                             0          1          3    ZERO                 
+            bin <*,three_four>                              0          1          3    ZERO                 
+            bin <*,one_two>                                 0          1          3    ZERO                 
+            bin <*,empty>                                   0          1          3    ZERO                 
+ Covergroup instance \/dilithium_uvm_pkg::dilithium_coverage::memory_cg  
+                                                       20.00%        100          -    Uncovered            
+    covered/total bins:                                     3         23          -                      
+    missing/total bins:                                    20         23          -                      
+    % Hit:                                             13.04%        100          -                      
+    Coverpoint cp_op                                   33.33%        100          -    Uncovered            
+        covered/total bins:                                 1          3          -                      
+        missing/total bins:                                 2          3          -                      
+        % Hit:                                         33.33%        100          -                      
+        bin operations[0]                                   6          1          -    Covered              
+        bin operations[1]                                   0          1          -    ZERO                 
+        bin operations[2]                                   0          1          -    ZERO                 
+    Coverpoint cp_peak                                 20.00%        100          -    Uncovered            
+        covered/total bins:                                 1          5          -                      
+        missing/total bins:                                 4          5          -                      
+        % Hit:                                         20.00%        100          -                      
+        bin empty                                           0          1          -    ZERO                 
+        bin one_two                                         0          1          -    ZERO                 
+        bin three_four                                      0          1          -    ZERO                 
+        bin five_six                                        6          1          -    Covered              
+        bin seven_eight                                     0          1          -    ZERO                 
+    Cross op_peak                                       6.66%        100          -    Uncovered            
+        covered/total bins:                                 1         15          -                      
+        missing/total bins:                                14         15          -                      
+        % Hit:                                          6.66%        100          -                      
+        Auto, Default and User Defined Bins:
+            bin <operations[0],five_six>                    6          1          -    Covered              
+            bin <operations[2],*>                           0          1          5    ZERO                 
+            bin <operations[1],*>                           0          1          5    ZERO                 
+            bin <*,seven_eight>                             0          1          3    ZERO                 
+            bin <*,three_four>                              0          1          3    ZERO                 
+            bin <*,one_two>                                 0          1          3    ZERO                 
+            bin <*,empty>                                   0          1          3    ZERO                 
+ TYPE /dilithium_uvm_pkg/dilithium_coverage/reset_cg 
+                                                        0.00%        100          -    ZERO                 
+    covered/total bins:                                     0         15          -                      
+    missing/total bins:                                    15         15          -                      
+    % Hit:                                              0.00%        100          -                      
+    Coverpoint cp_abort                                 0.00%        100          -    ZERO                 
+        covered/total bins:                                 0          3          -                      
+        missing/total bins:                                 3          3          -                      
+        % Hit:                                          0.00%        100          -                      
+        bin operations[0]                                   0          1          -    ZERO                 
+        bin operations[1]                                   0          1          -    ZERO                 
+        bin operations[2]                                   0          1          -    ZERO                 
+    Coverpoint cp_recovery                              0.00%        100          -    ZERO                 
+        covered/total bins:                                 0          3          -                      
+        missing/total bins:                                 3          3          -                      
+        % Hit:                                          0.00%        100          -                      
+        bin operations[0]                                   0          1          -    ZERO                 
+        bin operations[1]                                   0          1          -    ZERO                 
+        bin operations[2]                                   0          1          -    ZERO                 
+    Cross abort_recovery                                0.00%        100          -    ZERO                 
+        covered/total bins:                                 0          9          -                      
+        missing/total bins:                                 9          9          -                      
+        % Hit:                                          0.00%        100          -                      
+        Auto, Default and User Defined Bins:
+            bin <*,*>                                       0          1          9    ZERO                 
+ Covergroup instance \/dilithium_uvm_pkg::dilithium_coverage::reset_cg  
+                                                        0.00%        100          -    ZERO                 
+    covered/total bins:                                     0         15          -                      
+    missing/total bins:                                    15         15          -                      
+    % Hit:                                              0.00%        100          -                      
+    Coverpoint cp_abort                                 0.00%        100          -    ZERO                 
+        covered/total bins:                                 0          3          -                      
+        missing/total bins:                                 3          3          -                      
+        % Hit:                                          0.00%        100          -                      
+        bin operations[0]                                   0          1          -    ZERO                 
+        bin operations[1]                                   0          1          -    ZERO                 
+        bin operations[2]                                   0          1          -    ZERO                 
+    Coverpoint cp_recovery                              0.00%        100          -    ZERO                 
+        covered/total bins:                                 0          3          -                      
+        missing/total bins:                                 3          3          -                      
+        % Hit:                                          0.00%        100          -                      
+        bin operations[0]                                   0          1          -    ZERO                 
+        bin operations[1]                                   0          1          -    ZERO                 
+        bin operations[2]                                   0          1          -    ZERO                 
+    Cross abort_recovery                                0.00%        100          -    ZERO                 
+        covered/total bins:                                 0          9          -                      
+        missing/total bins:                                 9          9          -                      
+        % Hit:                                          0.00%        100          -                      
+        Auto, Default and User Defined Bins:
+            bin <*,*>                                       0          1          9    ZERO                 
+
+COVERGROUP COVERAGE:
+----------------------------------------------------------------------------------------------------------
+Covergroup                                             Metric       Goal       Bins    Status               
+                                                                                                         
+----------------------------------------------------------------------------------------------------------
+ TYPE /dilithium_uvm_pkg/dilithium_coverage/keygen_id_cg 
+                                                      100.00%        100          -    Covered              
+    covered/total bins:                                     6          6          -                      
+    missing/total bins:                                     0          6          -                      
+    % Hit:                                            100.00%        100          -                      
+    Coverpoint cp_id                                  100.00%        100          -    Covered              
+        covered/total bins:                                 6          6          -                      
+        missing/total bins:                                 0          6          -                      
+        % Hit:                                        100.00%        100          -                      
+        bin ids[0]                                          1          1          -    Covered              
+        bin ids[1]                                          1          1          -    Covered              
+        bin ids[32767]                                      1          1          -    Covered              
+        bin ids[32768]                                      1          1          -    Covered              
+        bin ids[65534]                                      1          1          -    Covered              
+        bin ids[65535]                                      1          1          -    Covered              
+ Covergroup instance \/dilithium_uvm_pkg::dilithium_coverage::keygen_id_cg  
+                                                      100.00%        100          -    Covered              
+    covered/total bins:                                     6          6          -                      
+    missing/total bins:                                     0          6          -                      
+    % Hit:                                            100.00%        100          -                      
+    Coverpoint cp_id                                  100.00%        100          -    Covered              
+        covered/total bins:                                 6          6          -                      
+        missing/total bins:                                 0          6          -                      
+        % Hit:                                        100.00%        100          -                      
+        bin ids[0]                                          1          1          -    Covered              
+        bin ids[1]                                          1          1          -    Covered              
+        bin ids[32767]                                      1          1          -    Covered              
+        bin ids[32768]                                      1          1          -    Covered              
+        bin ids[65534]                                      1          1          -    Covered              
+        bin ids[65535]                                      1          1          -    Covered              
+ TYPE /dilithium_uvm_pkg/dilithium_coverage/operation_cg 
+                                                       55.55%        100          -    Uncovered            
+    covered/total bins:                                     7         15          -                      
+    missing/total bins:                                     8         15          -                      
+    % Hit:                                             46.66%        100          -                      
+    Coverpoint cp_op                                   33.33%        100          -    Uncovered            
+        covered/total bins:                                 1          3          -                      
+        missing/total bins:                                 2          3          -                      
+        % Hit:                                         33.33%        100          -                      
+        bin keygen                                          6          1          -    Covered              
+        bin sign                                            0          1          -    ZERO                 
+        bin verify                                          0          1          -    ZERO                 
+    Coverpoint cp_level                               100.00%        100          -    Covered              
+        covered/total bins:                                 3          3          -                      
+        missing/total bins:                                 0          3          -                      
+        % Hit:                                        100.00%        100          -                      
+        bin level2                                          2          1          -    Covered              
+        bin level3                                          2          1          -    Covered              
+        bin level5                                          2          1          -    Covered              
+    Cross op_level                                     33.33%        100          -    Uncovered            
+        covered/total bins:                                 3          9          -                      
+        missing/total bins:                                 6          9          -                      
+        % Hit:                                         33.33%        100          -                      
+        Auto, Default and User Defined Bins:
+            bin <keygen,level5>                             2          1          -    Covered              
+            bin <keygen,level3>                             2          1          -    Covered              
+            bin <keygen,level2>                             2          1          -    Covered              
+            bin <verify,*>                                  0          1          3    ZERO                 
+            bin <sign,*>                                    0          1          3    ZERO                 
+ Covergroup instance \/dilithium_uvm_pkg::dilithium_coverage::operation_cg  
+                                                       55.55%        100          -    Uncovered            
+    covered/total bins:                                     7         15          -                      
+    missing/total bins:                                     8         15          -                      
+    % Hit:                                             46.66%        100          -                      
+    Coverpoint cp_op                                   33.33%        100          -    Uncovered            
+        covered/total bins:                                 1          3          -                      
+        missing/total bins:                                 2          3          -                      
+        % Hit:                                         33.33%        100          -                      
+        bin keygen                                          6          1          -    Covered              
+        bin sign                                            0          1          -    ZERO                 
+        bin verify                                          0          1          -    ZERO                 
+    Coverpoint cp_level                               100.00%        100          -    Covered              
+        covered/total bins:                                 3          3          -                      
+        missing/total bins:                                 0          3          -                      
+        % Hit:                                        100.00%        100          -                      
+        bin level2                                          2          1          -    Covered              
+        bin level3                                          2          1          -    Covered              
+        bin level5                                          2          1          -    Covered              
+    Cross op_level                                     33.33%        100          -    Uncovered            
+        covered/total bins:                                 3          9          -                      
+        missing/total bins:                                 6          9          -                      
+        % Hit:                                         33.33%        100          -                      
+        Auto, Default and User Defined Bins:
+            bin <keygen,level5>                             2          1          -    Covered              
+            bin <keygen,level3>                             2          1          -    Covered              
+            bin <keygen,level2>                             2          1          -    Covered              
+            bin <verify,*>                                  0          1          3    ZERO                 
+            bin <sign,*>                                    0          1          3    ZERO                 
+ TYPE /dilithium_uvm_pkg/dilithium_coverage/command_cg 
+                                                       46.66%        100          -    Uncovered            
+    covered/total bins:                                     5         13          -                      
+    missing/total bins:                                     8         13          -                      
+    % Hit:                                             38.46%        100          -                      
+    Coverpoint cp_id                                  100.00%        100          -    Covered              
+        covered/total bins:                                 3          3          -                      
+        missing/total bins:                                 0          3          -                      
+        % Hit:                                        100.00%        100          -                      
+        bin zero                                            1          1          -    Covered              
+        bin max                                             1          1          -    Covered              
+        bin other                                           4          1          -    Covered              
+    Coverpoint cp_context                              20.00%        100          -    Uncovered            
+        covered/total bins:                                 1          5          -                      
+        missing/total bins:                                 4          5          -                      
+        % Hit:                                         20.00%        100          -                      
+        bin empty                                           6          1          -    Covered              
+        bin one                                             0          1          -    ZERO                 
+        bin short                                           0          1          -    ZERO                 
+        bin long                                            0          1          -    ZERO                 
+        bin max                                             0          1          -    ZERO                 
+    Coverpoint cp_message                              20.00%        100          -    Uncovered            
+        covered/total bins:                                 1          5          -                      
+        missing/total bins:                                 4          5          -                      
+        % Hit:                                         20.00%        100          -                      
+        bin empty                                           6          1          -    Covered              
+        bin tail                                            0          1          -    ZERO                 
+        bin block                                           0          1          -    ZERO                 
+        bin mid_size                                        0          1          -    ZERO                 
+        bin long_message                                    0          1          -    ZERO                 
+ Covergroup instance \/dilithium_uvm_pkg::dilithium_coverage::command_cg  
+                                                       46.66%        100          -    Uncovered            
+    covered/total bins:                                     5         13          -                      
+    missing/total bins:                                     8         13          -                      
+    % Hit:                                             38.46%        100          -                      
+    Coverpoint cp_id                                  100.00%        100          -    Covered              
+        covered/total bins:                                 3          3          -                      
+        missing/total bins:                                 0          3          -                      
+        % Hit:                                        100.00%        100          -                      
+        bin zero                                            1          1          -    Covered              
+        bin max                                             1          1          -    Covered              
+        bin other                                           4          1          -    Covered              
+    Coverpoint cp_context                              20.00%        100          -    Uncovered            
+        covered/total bins:                                 1          5          -                      
+        missing/total bins:                                 4          5          -                      
+        % Hit:                                         20.00%        100          -                      
+        bin empty                                           6          1          -    Covered              
+        bin one                                             0          1          -    ZERO                 
+        bin short                                           0          1          -    ZERO                 
+        bin long                                            0          1          -    ZERO                 
+        bin max                                             0          1          -    ZERO                 
+    Coverpoint cp_message                              20.00%        100          -    Uncovered            
+        covered/total bins:                                 1          5          -                      
+        missing/total bins:                                 4          5          -                      
+        % Hit:                                         20.00%        100          -                      
+        bin empty                                           6          1          -    Covered              
+        bin tail                                            0          1          -    ZERO                 
+        bin block                                           0          1          -    ZERO                 
+        bin mid_size                                        0          1          -    ZERO                 
+        bin long_message                                    0          1          -    ZERO                 
+ TYPE /dilithium_uvm_pkg/dilithium_coverage/outcome_cg 
+                                                       13.09%        100          -    Uncovered            
+    covered/total bins:                                     2         13          -                      
+    missing/total bins:                                    11         13          -                      
+    % Hit:                                             15.38%        100          -                      
+    Coverpoint cp_op                                   25.00%        100          -    Uncovered            
+        covered/total bins:                                 1          4          -                      
+        missing/total bins:                                 3          4          -                      
+        % Hit:                                         25.00%        100          -                      
+        bin operations[0]                                   6          1          -    Covered              
+        bin operations[1]                                   0          1          -    ZERO                 
+        bin operations[2]                                   0          1          -    ZERO                 
+        bin operations[3]                                   0          1          -    ZERO                 
+    Coverpoint cp_code                                 14.28%        100          -    Uncovered            
+        covered/total bins:                                 1          7          -                      
+        missing/total bins:                                 6          7          -                      
+        % Hit:                                         14.28%        100          -                      
+        bin ok                                              6          1          -    Covered              
+        bin bad_command                                     0          1          -    ZERO                 
+        bin unsupported                                     0          1          -    ZERO                 
+        bin input_error                                     0          1          -    ZERO                 
+        bin arithmetic_error                                0          1          -    ZERO                 
+        bin equation_error                                  0          1          -    ZERO                 
+        bin publication_error                               0          1          -    ZERO                 
+    Coverpoint cp_verify                                0.00%        100          -    ZERO                 
+        covered/total bins:                                 0          2          -                      
+        missing/total bins:                                 2          2          -                      
+        % Hit:                                          0.00%        100          -                      
+        bin valid                                           0          1          -    ZERO                 
+        bin invalid                                         0          1          -    ZERO                 
+ Covergroup instance \/dilithium_uvm_pkg::dilithium_coverage::outcome_cg  
+                                                       13.09%        100          -    Uncovered            
+    covered/total bins:                                     2         13          -                      
+    missing/total bins:                                    11         13          -                      
+    % Hit:                                             15.38%        100          -                      
+    Coverpoint cp_op                                   25.00%        100          -    Uncovered            
+        covered/total bins:                                 1          4          -                      
+        missing/total bins:                                 3          4          -                      
+        % Hit:                                         25.00%        100          -                      
+        bin operations[0]                                   6          1          -    Covered              
+        bin operations[1]                                   0          1          -    ZERO                 
+        bin operations[2]                                   0          1          -    ZERO                 
+        bin operations[3]                                   0          1          -    ZERO                 
+    Coverpoint cp_code                                 14.28%        100          -    Uncovered            
+        covered/total bins:                                 1          7          -                      
+        missing/total bins:                                 6          7          -                      
+        % Hit:                                         14.28%        100          -                      
+        bin ok                                              6          1          -    Covered              
+        bin bad_command                                     0          1          -    ZERO                 
+        bin unsupported                                     0          1          -    ZERO                 
+        bin input_error                                     0          1          -    ZERO                 
+        bin arithmetic_error                                0          1          -    ZERO                 
+        bin equation_error                                  0          1          -    ZERO                 
+        bin publication_error                               0          1          -    ZERO                 
+    Coverpoint cp_verify                                0.00%        100          -    ZERO                 
+        covered/total bins:                                 0          2          -                      
+        missing/total bins:                                 2          2          -                      
+        % Hit:                                          0.00%        100          -                      
+        bin valid                                           0          1          -    ZERO                 
+        bin invalid                                         0          1          -    ZERO                 
+ TYPE /dilithium_uvm_pkg/dilithium_coverage/transport_cg 
+                                                       36.66%        100          -    Uncovered            
+    covered/total bins:                                     6         20          -                      
+    missing/total bins:                                    14         20          -                      
+    % Hit:                                             30.00%        100          -                      
+    Coverpoint cp_op                                   33.33%        100          -    Uncovered            
+        covered/total bins:                                 1          3          -                      
+        missing/total bins:                                 2          3          -                      
+        % Hit:                                         33.33%        100          -                      
+        bin operations[0]                                   6          1          -    Covered              
+        bin operations[1]                                   0          1          -    ZERO                 
+        bin operations[2]                                   0          1          -    ZERO                 
+    Coverpoint cp_input_wait                           50.00%        100          -    Uncovered            
+        covered/total bins:                                 1          2          -                      
+        missing/total bins:                                 1          2          -                      
+        % Hit:                                         50.00%        100          -                      
+        bin auto[0]                                         6          1          -    Covered              
+        bin auto[1]                                         0          1          -    ZERO                 
+    Coverpoint cp_output_wait                          50.00%        100          -    Uncovered            
+        covered/total bins:                                 1          2          -                      
+        missing/total bins:                                 1          2          -                      
+        % Hit:                                         50.00%        100          -                      
+        bin auto[0]                                         6          1          -    Covered              
+        bin auto[1]                                         0          1          -    ZERO                 
+    Coverpoint cp_done_wait                            50.00%        100          -    Uncovered            
+        covered/total bins:                                 1          2          -                      
+        missing/total bins:                                 1          2          -                      
+        % Hit:                                         50.00%        100          -                      
+        bin auto[0]                                         0          1          -    ZERO                 
+        bin auto[1]                                         6          1          -    Covered              
+    Cross op_input                                     16.66%        100          -    Uncovered            
+        covered/total bins:                                 1          6          -                      
+        missing/total bins:                                 5          6          -                      
+        % Hit:                                         16.66%        100          -                      
+        Auto, Default and User Defined Bins:
+            bin <operations[0],auto[0]>                     6          1          -    Covered              
+            bin <operations[2],*>                           0          1          2    ZERO                 
+            bin <operations[1],*>                           0          1          2    ZERO                 
+            bin <*,auto[1]>                                 0          1          3    ZERO                 
+    Cross op_output                                    20.00%        100          -    Uncovered            
+        covered/total bins:                                 1          5          -                      
+        missing/total bins:                                 4          5          -                      
+        % Hit:                                         20.00%        100          -                      
+        Auto, Default and User Defined Bins:
+            bin <operations[0],auto[0]>                     6          1          -    Covered              
+            bin <operations[2],*>                           0          1          1    ZERO                 
+            bin <operations[1],*>                           0          1          2    ZERO                 
+            bin <*,auto[1]>                                 0          1          2    ZERO                 
+        Illegal and Ignore Bins:
+            ignore_bin verify_no_encoded_output             0                     -    ZERO                 
+ Covergroup instance \/dilithium_uvm_pkg::dilithium_coverage::transport_cg  
+                                                       36.66%        100          -    Uncovered            
+    covered/total bins:                                     6         20          -                      
+    missing/total bins:                                    14         20          -                      
+    % Hit:                                             30.00%        100          -                      
+    Coverpoint cp_op                                   33.33%        100          -    Uncovered            
+        covered/total bins:                                 1          3          -                      
+        missing/total bins:                                 2          3          -                      
+        % Hit:                                         33.33%        100          -                      
+        bin operations[0]                                   6          1          -    Covered              
+        bin operations[1]                                   0          1          -    ZERO                 
+        bin operations[2]                                   0          1          -    ZERO                 
+    Coverpoint cp_input_wait                           50.00%        100          -    Uncovered            
+        covered/total bins:                                 1          2          -                      
+        missing/total bins:                                 1          2          -                      
+        % Hit:                                         50.00%        100          -                      
+        bin auto[0]                                         6          1          -    Covered              
+        bin auto[1]                                         0          1          -    ZERO                 
+    Coverpoint cp_output_wait                          50.00%        100          -    Uncovered            
+        covered/total bins:                                 1          2          -                      
+        missing/total bins:                                 1          2          -                      
+        % Hit:                                         50.00%        100          -                      
+        bin auto[0]                                         6          1          -    Covered              
+        bin auto[1]                                         0          1          -    ZERO                 
+    Coverpoint cp_done_wait                            50.00%        100          -    Uncovered            
+        covered/total bins:                                 1          2          -                      
+        missing/total bins:                                 1          2          -                      
+        % Hit:                                         50.00%        100          -                      
+        bin auto[0]                                         0          1          -    ZERO                 
+        bin auto[1]                                         6          1          -    Covered              
+    Cross op_input                                     16.66%        100          -    Uncovered            
+        covered/total bins:                                 1          6          -                      
+        missing/total bins:                                 5          6          -                      
+        % Hit:                                         16.66%        100          -                      
+        Auto, Default and User Defined Bins:
+            bin <operations[0],auto[0]>                     6          1          -    Covered              
+            bin <operations[2],*>                           0          1          2    ZERO                 
+            bin <operations[1],*>                           0          1          2    ZERO                 
+            bin <*,auto[1]>                                 0          1          3    ZERO                 
+    Cross op_output                                    20.00%        100          -    Uncovered            
+        covered/total bins:                                 1          5          -                      
+        missing/total bins:                                 4          5          -                      
+        % Hit:                                         20.00%        100          -                      
+        Auto, Default and User Defined Bins:
+            bin <operations[0],auto[0]>                     6          1          -    Covered              
+            bin <operations[2],*>                           0          1          1    ZERO                 
+            bin <operations[1],*>                           0          1          2    ZERO                 
+            bin <*,auto[1]>                                 0          1          2    ZERO                 
+        Illegal and Ignore Bins:
+            ignore_bin verify_no_encoded_output             0                     -    ZERO                 
+ TYPE /dilithium_uvm_pkg/dilithium_coverage/tail_cg 
+                                                       17.23%        100          -    Uncovered            
+    covered/total bins:                                     3         28          -                      
+    missing/total bins:                                    25         28          -                      
+    % Hit:                                             10.71%        100          -                      
+    Coverpoint cp_channel                              33.33%        100          -    Uncovered            
+        covered/total bins:                                 1          3          -                      
+        missing/total bins:                                 2          3          -                      
+        % Hit:                                         33.33%        100          -                      
+        bin input_data                                      0          1          -    ZERO                 
+        bin key                                          4336          1          -    Covered              
+        bin signature                                       0          1          -    ZERO                 
+    Coverpoint cp_bytes                                12.50%        100          -    Uncovered            
+        covered/total bins:                                 1          8          -                      
+        missing/total bins:                                 7          8          -                      
+        % Hit:                                         12.50%        100          -                      
+        bin tails[1]                                        0          1          -    ZERO                 
+        bin tails[2]                                        0          1          -    ZERO                 
+        bin tails[3]                                        0          1          -    ZERO                 
+        bin tails[4]                                        0          1          -    ZERO                 
+        bin tails[5]                                        0          1          -    ZERO                 
+        bin tails[6]                                        0          1          -    ZERO                 
+        bin tails[7]                                        0          1          -    ZERO                 
+        bin tails[8]                                     4336          1          -    Covered              
+    Cross channel_bytes                                 5.88%        100          -    Uncovered            
+        covered/total bins:                                 1         17          -                      
+        missing/total bins:                                16         17          -                      
+        % Hit:                                          5.88%        100          -                      
+        Auto, Default and User Defined Bins:
+            bin <key,tails[8]>                           4336          1          -    Covered              
+            bin <signature,*>                               0          1          8    ZERO                 
+            bin <input_data,*>                              0          1          8    ZERO                 
+            bin <*,tails[7]>                                0          1          2    ZERO                 
+            bin <*,tails[6]>                                0          1          2    ZERO                 
+            bin <*,tails[5]>                                0          1          2    ZERO                 
+            bin <*,tails[4]>                                0          1          2    ZERO                 
+            bin <*,tails[3]>                                0          1          2    ZERO                 
+            bin <*,tails[2]>                                0          1          2    ZERO                 
+            bin <*,tails[1]>                                0          1          2    ZERO                 
+        Illegal and Ignore Bins:
+            ignore_bin fixed_key_words                      0                     -    ZERO                 
+ Covergroup instance \/dilithium_uvm_pkg::dilithium_coverage::tail_cg  
+                                                       17.23%        100          -    Uncovered            
+    covered/total bins:                                     3         28          -                      
+    missing/total bins:                                    25         28          -                      
+    % Hit:                                             10.71%        100          -                      
+    Coverpoint cp_channel                              33.33%        100          -    Uncovered            
+        covered/total bins:                                 1          3          -                      
+        missing/total bins:                                 2          3          -                      
+        % Hit:                                         33.33%        100          -                      
+        bin input_data                                      0          1          -    ZERO                 
+        bin key                                          4336          1          -    Covered              
+        bin signature                                       0          1          -    ZERO                 
+    Coverpoint cp_bytes                                12.50%        100          -    Uncovered            
+        covered/total bins:                                 1          8          -                      
+        missing/total bins:                                 7          8          -                      
+        % Hit:                                         12.50%        100          -                      
+        bin tails[1]                                        0          1          -    ZERO                 
+        bin tails[2]                                        0          1          -    ZERO                 
+        bin tails[3]                                        0          1          -    ZERO                 
+        bin tails[4]                                        0          1          -    ZERO                 
+        bin tails[5]                                        0          1          -    ZERO                 
+        bin tails[6]                                        0          1          -    ZERO                 
+        bin tails[7]                                        0          1          -    ZERO                 
+        bin tails[8]                                     4336          1          -    Covered              
+    Cross channel_bytes                                 5.88%        100          -    Uncovered            
+        covered/total bins:                                 1         17          -                      
+        missing/total bins:                                16         17          -                      
+        % Hit:                                          5.88%        100          -                      
+        Auto, Default and User Defined Bins:
+            bin <key,tails[8]>                           4336          1          -    Covered              
+            bin <signature,*>                               0          1          8    ZERO                 
+            bin <input_data,*>                              0          1          8    ZERO                 
+            bin <*,tails[7]>                                0          1          2    ZERO                 
+            bin <*,tails[6]>                                0          1          2    ZERO                 
+            bin <*,tails[5]>                                0          1          2    ZERO                 
+            bin <*,tails[4]>                                0          1          2    ZERO                 
+            bin <*,tails[3]>                                0          1          2    ZERO                 
+            bin <*,tails[2]>                                0          1          2    ZERO                 
+            bin <*,tails[1]>                                0          1          2    ZERO                 
+        Illegal and Ignore Bins:
+            ignore_bin fixed_key_words                      0                     -    ZERO                 
+ TYPE /dilithium_uvm_pkg/dilithium_coverage/retry_cg 
+                                                        0.00%        100          -    ZERO                 
+    covered/total bins:                                     0         19          -                      
+    missing/total bins:                                    19         19          -                      
+    % Hit:                                              0.00%        100          -                      
+    Coverpoint cp_level                                 0.00%        100          -    ZERO                 
+        covered/total bins:                                 0          3          -                      
+        missing/total bins:                                 3          3          -                      
+        % Hit:                                          0.00%        100          -                      
+        bin levels[0]                                       0          1          -    ZERO                 
+        bin levels[1]                                       0          1          -    ZERO                 
+        bin levels[2]                                       0          1          -    ZERO                 
+    Coverpoint cp_attempts                              0.00%        100          -    ZERO                 
+        covered/total bins:                                 0          4          -                      
+        missing/total bins:                                 4          4          -                      
+        % Hit:                                          0.00%        100          -                      
+        bin first                                           0          1          -    ZERO                 
+        bin few                                             0          1          -    ZERO                 
+        bin several                                         0          1          -    ZERO                 
+        bin many                                            0          1          -    ZERO                 
+    Cross level_retry                                   0.00%        100          -    ZERO                 
+        covered/total bins:                                 0         12          -                      
+        missing/total bins:                                12         12          -                      
+        % Hit:                                          0.00%        100          -                      
+        Auto, Default and User Defined Bins:
+            bin <*,*>                                       0          1         12    ZERO                 
+ Covergroup instance \/dilithium_uvm_pkg::dilithium_coverage::retry_cg  
+                                                        0.00%        100          -    ZERO                 
+    covered/total bins:                                     0         19          -                      
+    missing/total bins:                                    19         19          -                      
+    % Hit:                                              0.00%        100          -                      
+    Coverpoint cp_level                                 0.00%        100          -    ZERO                 
+        covered/total bins:                                 0          3          -                      
+        missing/total bins:                                 3          3          -                      
+        % Hit:                                          0.00%        100          -                      
+        bin levels[0]                                       0          1          -    ZERO                 
+        bin levels[1]                                       0          1          -    ZERO                 
+        bin levels[2]                                       0          1          -    ZERO                 
+    Coverpoint cp_attempts                              0.00%        100          -    ZERO                 
+        covered/total bins:                                 0          4          -                      
+        missing/total bins:                                 4          4          -                      
+        % Hit:                                          0.00%        100          -                      
+        bin first                                           0          1          -    ZERO                 
+        bin few                                             0          1          -    ZERO                 
+        bin several                                         0          1          -    ZERO                 
+        bin many                                            0          1          -    ZERO                 
+    Cross level_retry                                   0.00%        100          -    ZERO                 
+        covered/total bins:                                 0         12          -                      
+        missing/total bins:                                12         12          -                      
+        % Hit:                                          0.00%        100          -                      
+        Auto, Default and User Defined Bins:
+            bin <*,*>                                       0          1         12    ZERO                 
+ TYPE /dilithium_uvm_pkg/dilithium_coverage/sequence_cg 
+                                                       18.75%        100          -    Uncovered            
+    covered/total bins:                                     3         24          -                      
+    missing/total bins:                                    21         24          -                      
+    % Hit:                                             12.50%        100          -                      
+    Coverpoint cp_previous                             25.00%        100          -    Uncovered            
+        covered/total bins:                                 1          4          -                      
+        missing/total bins:                                 3          4          -                      
+        % Hit:                                         25.00%        100          -                      
+        bin operations[0]                                   5          1          -    Covered              
+        bin operations[1]                                   0          1          -    ZERO                 
+        bin operations[2]                                   0          1          -    ZERO                 
+        bin operations[3]                                   0          1          -    ZERO                 
+    Coverpoint cp_current                              25.00%        100          -    Uncovered            
+        covered/total bins:                                 1          4          -                      
+        missing/total bins:                                 3          4          -                      
+        % Hit:                                         25.00%        100          -                      
+        bin operations[0]                                   5          1          -    Covered              
+        bin operations[1]                                   0          1          -    ZERO                 
+        bin operations[2]                                   0          1          -    ZERO                 
+        bin operations[3]                                   0          1          -    ZERO                 
+    Cross ordered_pair                                  6.25%        100          -    Uncovered            
+        covered/total bins:                                 1         16          -                      
+        missing/total bins:                                15         16          -                      
+        % Hit:                                          6.25%        100          -                      
+        Auto, Default and User Defined Bins:
+            bin <operations[0],operations[0]>               5          1          -    Covered              
+            bin <operations[3],*>                           0          1          4    ZERO                 
+            bin <operations[2],*>                           0          1          4    ZERO                 
+            bin <operations[1],*>                           0          1          4    ZERO                 
+            bin <*,operations[3]>                           0          1          4    ZERO                 
+            bin <*,operations[2]>                           0          1          4    ZERO                 
+            bin <*,operations[1]>                           0          1          4    ZERO                 
+ Covergroup instance \/dilithium_uvm_pkg::dilithium_coverage::sequence_cg  
+                                                       18.75%        100          -    Uncovered            
+    covered/total bins:                                     3         24          -                      
+    missing/total bins:                                    21         24          -                      
+    % Hit:                                             12.50%        100          -                      
+    Coverpoint cp_previous                             25.00%        100          -    Uncovered            
+        covered/total bins:                                 1          4          -                      
+        missing/total bins:                                 3          4          -                      
+        % Hit:                                         25.00%        100          -                      
+        bin operations[0]                                   5          1          -    Covered              
+        bin operations[1]                                   0          1          -    ZERO                 
+        bin operations[2]                                   0          1          -    ZERO                 
+        bin operations[3]                                   0          1          -    ZERO                 
+    Coverpoint cp_current                              25.00%        100          -    Uncovered            
+        covered/total bins:                                 1          4          -                      
+        missing/total bins:                                 3          4          -                      
+        % Hit:                                         25.00%        100          -                      
+        bin operations[0]                                   5          1          -    Covered              
+        bin operations[1]                                   0          1          -    ZERO                 
+        bin operations[2]                                   0          1          -    ZERO                 
+        bin operations[3]                                   0          1          -    ZERO                 
+    Cross ordered_pair                                  6.25%        100          -    Uncovered            
+        covered/total bins:                                 1         16          -                      
+        missing/total bins:                                15         16          -                      
+        % Hit:                                          6.25%        100          -                      
+        Auto, Default and User Defined Bins:
+            bin <operations[0],operations[0]>               5          1          -    Covered              
+            bin <operations[3],*>                           0          1          4    ZERO                 
+            bin <operations[2],*>                           0          1          4    ZERO                 
+            bin <operations[1],*>                           0          1          4    ZERO                 
+            bin <*,operations[3]>                           0          1          4    ZERO                 
+            bin <*,operations[2]>                           0          1          4    ZERO                 
+            bin <*,operations[1]>                           0          1          4    ZERO                 
+ TYPE /dilithium_uvm_pkg/dilithium_coverage/memory_cg 
+                                                       20.00%        100          -    Uncovered            
+    covered/total bins:                                     3         23          -                      
+    missing/total bins:                                    20         23          -                      
+    % Hit:                                             13.04%        100          -                      
+    Coverpoint cp_op                                   33.33%        100          -    Uncovered            
+        covered/total bins:                                 1          3          -                      
+        missing/total bins:                                 2          3          -                      
+        % Hit:                                         33.33%        100          -                      
+        bin operations[0]                                   6          1          -    Covered              
+        bin operations[1]                                   0          1          -    ZERO                 
+        bin operations[2]                                   0          1          -    ZERO                 
+    Coverpoint cp_peak                                 20.00%        100          -    Uncovered            
+        covered/total bins:                                 1          5          -                      
+        missing/total bins:                                 4          5          -                      
+        % Hit:                                         20.00%        100          -                      
+        bin empty                                           0          1          -    ZERO                 
+        bin one_two                                         0          1          -    ZERO                 
+        bin three_four                                      0          1          -    ZERO                 
+        bin five_six                                        6          1          -    Covered              
+        bin seven_eight                                     0          1          -    ZERO                 
+    Cross op_peak                                       6.66%        100          -    Uncovered            
+        covered/total bins:                                 1         15          -                      
+        missing/total bins:                                14         15          -                      
+        % Hit:                                          6.66%        100          -                      
+        Auto, Default and User Defined Bins:
+            bin <operations[0],five_six>                    6          1          -    Covered              
+            bin <operations[2],*>                           0          1          5    ZERO                 
+            bin <operations[1],*>                           0          1          5    ZERO                 
+            bin <*,seven_eight>                             0          1          3    ZERO                 
+            bin <*,three_four>                              0          1          3    ZERO                 
+            bin <*,one_two>                                 0          1          3    ZERO                 
+            bin <*,empty>                                   0          1          3    ZERO                 
+ Covergroup instance \/dilithium_uvm_pkg::dilithium_coverage::memory_cg  
+                                                       20.00%        100          -    Uncovered            
+    covered/total bins:                                     3         23          -                      
+    missing/total bins:                                    20         23          -                      
+    % Hit:                                             13.04%        100          -                      
+    Coverpoint cp_op                                   33.33%        100          -    Uncovered            
+        covered/total bins:                                 1          3          -                      
+        missing/total bins:                                 2          3          -                      
+        % Hit:                                         33.33%        100          -                      
+        bin operations[0]                                   6          1          -    Covered              
+        bin operations[1]                                   0          1          -    ZERO                 
+        bin operations[2]                                   0          1          -    ZERO                 
+    Coverpoint cp_peak                                 20.00%        100          -    Uncovered            
+        covered/total bins:                                 1          5          -                      
+        missing/total bins:                                 4          5          -                      
+        % Hit:                                         20.00%        100          -                      
+        bin empty                                           0          1          -    ZERO                 
+        bin one_two                                         0          1          -    ZERO                 
+        bin three_four                                      0          1          -    ZERO                 
+        bin five_six                                        6          1          -    Covered              
+        bin seven_eight                                     0          1          -    ZERO                 
+    Cross op_peak                                       6.66%        100          -    Uncovered            
+        covered/total bins:                                 1         15          -                      
+        missing/total bins:                                14         15          -                      
+        % Hit:                                          6.66%        100          -                      
+        Auto, Default and User Defined Bins:
+            bin <operations[0],five_six>                    6          1          -    Covered              
+            bin <operations[2],*>                           0          1          5    ZERO                 
+            bin <operations[1],*>                           0          1          5    ZERO                 
+            bin <*,seven_eight>                             0          1          3    ZERO                 
+            bin <*,three_four>                              0          1          3    ZERO                 
+            bin <*,one_two>                                 0          1          3    ZERO                 
+            bin <*,empty>                                   0          1          3    ZERO                 
+ TYPE /dilithium_uvm_pkg/dilithium_coverage/reset_cg 
+                                                        0.00%        100          -    ZERO                 
+    covered/total bins:                                     0         15          -                      
+    missing/total bins:                                    15         15          -                      
+    % Hit:                                              0.00%        100          -                      
+    Coverpoint cp_abort                                 0.00%        100          -    ZERO                 
+        covered/total bins:                                 0          3          -                      
+        missing/total bins:                                 3          3          -                      
+        % Hit:                                          0.00%        100          -                      
+        bin operations[0]                                   0          1          -    ZERO                 
+        bin operations[1]                                   0          1          -    ZERO                 
+        bin operations[2]                                   0          1          -    ZERO                 
+    Coverpoint cp_recovery                              0.00%        100          -    ZERO                 
+        covered/total bins:                                 0          3          -                      
+        missing/total bins:                                 3          3          -                      
+        % Hit:                                          0.00%        100          -                      
+        bin operations[0]                                   0          1          -    ZERO                 
+        bin operations[1]                                   0          1          -    ZERO                 
+        bin operations[2]                                   0          1          -    ZERO                 
+    Cross abort_recovery                                0.00%        100          -    ZERO                 
+        covered/total bins:                                 0          9          -                      
+        missing/total bins:                                 9          9          -                      
+        % Hit:                                          0.00%        100          -                      
+        Auto, Default and User Defined Bins:
+            bin <*,*>                                       0          1          9    ZERO                 
+ Covergroup instance \/dilithium_uvm_pkg::dilithium_coverage::reset_cg  
+                                                        0.00%        100          -    ZERO                 
+    covered/total bins:                                     0         15          -                      
+    missing/total bins:                                    15         15          -                      
+    % Hit:                                              0.00%        100          -                      
+    Coverpoint cp_abort                                 0.00%        100          -    ZERO                 
+        covered/total bins:                                 0          3          -                      
+        missing/total bins:                                 3          3          -                      
+        % Hit:                                          0.00%        100          -                      
+        bin operations[0]                                   0          1          -    ZERO                 
+        bin operations[1]                                   0          1          -    ZERO                 
+        bin operations[2]                                   0          1          -    ZERO                 
+    Coverpoint cp_recovery                              0.00%        100          -    ZERO                 
+        covered/total bins:                                 0          3          -                      
+        missing/total bins:                                 3          3          -                      
+        % Hit:                                          0.00%        100          -                      
+        bin operations[0]                                   0          1          -    ZERO                 
+        bin operations[1]                                   0          1          -    ZERO                 
+        bin operations[2]                                   0          1          -    ZERO                 
+    Cross abort_recovery                                0.00%        100          -    ZERO                 
+        covered/total bins:                                 0          9          -                      
+        missing/total bins:                                 9          9          -                      
+        % Hit:                                          0.00%        100          -                      
+        Auto, Default and User Defined Bins:
+            bin <*,*>                                       0          1          9    ZERO                 
+
+TOTAL COVERGROUP COVERAGE: 30.79%  COVERGROUP TYPES: 10
+
+Total Coverage By Instance (filtered view): 30.79%
+

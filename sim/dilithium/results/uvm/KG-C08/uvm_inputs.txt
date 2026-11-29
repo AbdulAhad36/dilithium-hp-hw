@@ -1,0 +1,7 @@
+280fd260e28629d5ca40c0bf1691eedd81ff56e73b1c28cdbbc746d429b75edf 3
+# KG-C08 inputs: command pins changed after the start handshake. First line: source token, case count.
+# Op 0 is KeyGen. Level codes 0, 1, 2 select levels 2, 3, 5. Read seed bytes from the right.
+# case op level_code job_id context_bytes message_bytes signature_bytes stall_profile reset_after_cycles seed randomness first_frame second_frame message
+0 0 0 0 0 0 0 0 0 d94e83db12a756f00c7a368e4b91cf2057b609e1f3528bd79234fa0a7145c36d 0000000000000000000000000000000000000000000000000000000000000000 - - -
+1 0 1 1 0 0 0 0 0 d94e83db12a756f00c7a368e4b91cf2057b609e1f3528bd79234fa0a7145c36d 0000000000000000000000000000000000000000000000000000000000000000 - - -
+2 0 2 2 0 0 0 0 0 d94e83db12a756f00c7a368e4b91cf2057b609e1f3528bd79234fa0a7145c36d 0000000000000000000000000000000000000000000000000000000000000000 - - -
