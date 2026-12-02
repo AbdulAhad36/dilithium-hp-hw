@@ -148,30 +148,30 @@ class dilithium_driver extends uvm_driver #(dilithium_transaction);
   // KG-P04 / KG-P05 / KG-P06 BEGIN: Stall three exact source slots.
   task stall_public_fork(string suite, int level);
     int words = keygen_key_words(level, 0);
+    vif.key_ready_i = 0;
+    vif.kg_block_hash = suite != "KG-P04";
     for (int word = 0; word < words; word++) begin
-      if (word inside {0, words / 2, words - 1}) begin
-        bit release_hash_first = word == 0 || (word == words - 1 && level != 1);
-        vif.key_ready_i = suite == "KG-P05";
-        vif.kg_block_hash = suite != "KG-P04";
-        if (suite == "KG-P06") begin
-          do @(posedge vif.clk); while (!vif.kg_fork_valid);
-          repeat (2) @(posedge vif.clk);
-          @(negedge vif.clk);
-          if (release_hash_first) vif.kg_block_hash = 0;
-          else vif.key_ready_i = 1;
-        end
-        if (suite == "KG-P04" || (suite == "KG-P06" && release_hash_first))
-          do @(posedge vif.clk); while (!vif.kg_fork_hash_take);
-        else
-          do @(posedge vif.clk); while (!(vif.key_valid_o && vif.key_ready_i));
-        repeat (2) @(posedge vif.clk);
+      bit selected_word = word inside {0, words / 2, words - 1};
+      bit hash_first = suite == "KG-P04" ||
+                       (suite == "KG-P06" && (word == 0 || (word == words-1 && level != 1)));
+      bit host_seen = 0, hash_seen = 0, retired = 0;
+      // Keep subsequent early words waiting until the matching fork word.
+      vif.kg_block_hash = selected_word && suite != "KG-P04";
+      while (!vif.kg_fork_valid) @(negedge vif.clk);
+      if (selected_word && suite == "KG-P06") repeat (2) @(negedge vif.clk);
+      do begin
+        vif.key_ready_i = !host_seen && (!selected_word || !hash_first || hash_seen);
+        vif.kg_block_hash = selected_word && !hash_first && !host_seen;
+        @(posedge vif.clk);
+        if (vif.key_valid_o && vif.key_ready_i) host_seen = 1;
+        if (vif.kg_fork_hash_take) hash_seen = 1;
+        retired = vif.kg_fork_retire;
         @(negedge vif.clk);
-        vif.key_ready_i = 1;
-        vif.kg_block_hash = 0;
-      end
-      do @(posedge vif.clk); while (!vif.kg_fork_retire);
-      @(negedge vif.clk);
+      end while (!retired);
+      vif.key_ready_i = 0;
     end
+    vif.key_ready_i = 1;
+    vif.kg_block_hash = 0;
   endtask
   // KG-P04 / KG-P05 / KG-P06 END
 

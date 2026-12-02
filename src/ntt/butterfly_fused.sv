@@ -1,4 +1,4 @@
-// Fused butterfly datapath for Cyclone V, based on Ni et al., Section III-D.
+// Fused butterfly datapath for Cyclone V and Xilinx 7 Series.
 // CT: x=Redc(a+b*z),y=2a-x. GS: x=a+b,y=Redc((a+q-b)*z).
 // Two native DSP stages replace multiply-then-add LUT arithmetic.
 // Seven clocks,II=1;the core retains its existing GS halving convention.
@@ -132,6 +132,47 @@ module dsp_fused_chain (
     addend_i,
     output wire [63:0] result_o
 );
+`ifdef XILINX
+  // Each partial product fits one signed 25x18 DSP48E1 multiplier. Register
+  // both before combining them so neither DSP feeds the other through PCIN.
+  logic signed [24:0] multiplicand;
+  (* use_dsp = "yes", keep = "true" *) logic signed [41:0] low_product_r;
+  (* use_dsp = "yes", keep = "true" *) logic signed [30:0] high_product_r;
+  (* use_dsp = "no" *) logic [47:0] low_product, high_product, addend_extended, result_r;
+  logic [47:0] sum_bits, carry_bits;
+  logic [22:0] addend_r;
+  logic product_valid_r;
+
+  assign multiplicand = $signed(d_i - subtract_i);
+  assign low_product = {6'd0, low_product_r};
+  assign high_product = {high_product_r, 17'd0};
+  assign addend_extended = {25'd0, addend_r};
+  assign sum_bits = low_product ^ high_product ^ addend_extended;
+  assign carry_bits = ((low_product & high_product) |
+                       (low_product & addend_extended) |
+                       (high_product & addend_extended)) << 1;
+
+  // Leave the product registers free of asynchronous reset for DSP mapping.
+  // Resetting the validity bit keeps the two-clock reset behavior.
+  always_ff @(posedge clk) begin
+    low_product_r <= multiplicand * $signed({1'b0, zeta_i[16:0]});
+    high_product_r <= multiplicand * $signed({1'b0, zeta_i[22:17]});
+  end
+
+  always_ff @(posedge clk or posedge rst) begin
+    if (rst) begin
+      product_valid_r <= 0;
+      addend_r <= 0;
+      result_r <= 0;
+    end else begin
+      product_valid_r <= 1;
+      addend_r <= addend_i;
+      result_r <= product_valid_r ? sum_bits + carry_bits : 48'd0;
+    end
+  end
+
+  assign result_o = {16'd0, result_r};
+`else
   wire  [63:0] chain;
   logic [22:0] addend_r;
   always_ff @(posedge clk or posedge rst)
@@ -157,6 +198,7 @@ module dsp_fused_chain (
       .aclr({1'b0, rst}),
       .resulta(result_o)
   );
+`endif
 
 endmodule
 

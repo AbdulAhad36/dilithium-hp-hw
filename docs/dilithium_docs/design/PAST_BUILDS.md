@@ -578,7 +578,66 @@ restored with the 125 MHz target. The trial reports, RTL and integration log
 are saved in
 `sim/dilithium/reference_build/evidence/writer_banks_96p30mhz_20261129/`.
 
+## Early KeyGen matrix reads (2 December 2026)
+
+The first prototype let the NTT read committed eight-word chunks. It hung when the prior row's Process job held a bank needed by the shared sampler writer while waiting for a bank held by the NTT. A second prototype started after the first 48 words were committed and the prior Process job was idle. It passed all 75 NIST KeyGen cases and all three KG-M02 matrix slot checks. Average savings against the public-key hash overlap build were 34.72 clocks at Level 2, 51.08 at Level 3 and zero at Level 5. One Level 2 case took three more clocks. The candidate was set aside before fitting and the hash overlap build was restored. [NIST trace](../../../sim/dilithium/work_guard/keygen_schedule/early_matrix_read/prefix48_all/questa.log) · [KG-M02 trace](../../../sim/dilithium/work_guard/keygen_schedule/early_matrix_read/prefix48_uvm.log)
+
 ## Policy for the next replacement
+
+### Challenge and signing memory schedule candidate (1 December 2026)
+
+The measured predecessor is preserved in
+`reference_build/evidence/sign_profile_before/` (source tree, bench and cycle
+profile). The candidate uses a validity map instead of serial challenge RAM
+clearing, pipelines challenge reads with collector address reservation, retains
+four decomposed high coefficients per word in a 512 x 24-bit Process cache,
+uses shorter/yielding mask write bursts, and reports the last RAM response
+without an extra empty RUN clock. Standalone defaults retain serial challenge
+initialization and normal memory retirement. A larger Process result queue did
+not save clocks and was removed. The live two-entry operand queue permits a
+simultaneous dequeue/refill only in the selected integration configuration.
+NTT row descriptors can be staged ahead of the old read's retirement; actual
+grant still obeys the existing owner/drain checks.
+
+All seven focused capture cases passed exact comparisons, including the
+existing SG-R02 all-four-rejection input run through tb_main without UVM.
+The normal 15-case KeyGen/Sign/Verify diagnostic also passed. For the same
+three-attempt external Sign cases, level 2/3/5 clocks fell from
+34,706/44,781/65,120 to 32,440/41,854/61,523. In the measured level-5 case,
+CHAL_WAIT fell 2903->1478, Y NTT READ_COMMAND 955->197, W1_HINT_FEED
+1144->0, Decompose including command 2016->1992, and row pause/read
+540->451. Shorter bursts increased some sampler/writer waiting counters and
+Y_READY rose 1065->1167; these overlapping counts are not additional operation
+clocks. The net measured improvement is 5.52--7.44% across the six matched
+three-attempt cases. Profiles and captures are in
+`sim/dilithium/work_guard/sign_schedule/`; the compatibility transcript is
+`sim/dilithium/work_guard/sign_schedule_compatibility.log`. The subsequent
+Vivado quick run used 49,954 placed LUTs, 27,067 registers and 29.5 BRAM
+tiles, with −0.179 ns setup slack and −4.104 ns setup TNS at 7.200 ns.
+The user rejected that area and timing tradeoff. The changed RTL, cycle
+capture and implementation reports are saved under
+`reference_build/evidence/sign_extra_storage/`.
+
+### Signing schedule candidate (1 December 2026; full qualification pending)
+
+The predecessor's source tree, constraints and full capture are preserved in
+`reference_build/evidence/sign_schedule_before/`. The candidate adds a public
+matrix-A block-RAM cache scoped to each signing command, independent sampler
+descriptor retirement, earlier matrix sampling, continuous NTT row commands
+with the existing Sign ring sizes, and fused subtraction/norm and
+addition/second-operand-norm passes. The retry drain guard remains: it protects
+shared-engine ownership and has not been proved unnecessary. Six selected
+three-attempt NIST signing cases passed exact signature and rejection-chain
+comparison; cycles fell by 3.67--5.12% against the same inputs in the saved full
+capture (host stall phase can differ). The complete 15-case diagnostic also
+passed, covering KeyGen, Sign and Verify. SG-R02 passed all four rejection
+reasons in order 4213, with 55,074 clocks to completion and zero UVM errors or
+fatals; its reports are in `sim/dilithium/results/uvm/SG-R02/`, with predecessor
+reports saved alongside the baseline evidence. The cache has 4096 x 92 bits
+of storage; Vivado inferred 10 RAMB36 and one RAMB18 for it. This is a candidate,
+not a newly qualified Fmax/area result: full NIST and routed timing remain
+required. Focused logs/captures are under
+`sim/dilithium/work_guard/sign_schedule/` and adjacent existing log files.
 
 When an improved design is accepted, move its predecessor's meaningful source,
 constraints, source-bound reports and captures into evidence under its build

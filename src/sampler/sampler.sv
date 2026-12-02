@@ -2,7 +2,8 @@
 // Earliest input byte occupies bits 7:0. Per-context matrix collectors serialize
 // groups of four; tags keep interleaved polynomials distinct at the output.
 module sampler #(
-    parameter bit BANK_IO = 0
+    parameter bit BANK_IO = 0,
+    parameter int INPUT_DWIDTH = 128
 ) (
     input logic clk,
     rst,
@@ -12,12 +13,14 @@ module sampler #(
     input logic [15:0] job_id_i,
     input logic [1:0] job_mode_i,
     job_param_i,
-    input logic [127:0] input_data_i,
+    input logic [INPUT_DWIDTH-1:0] input_data_i,
     input logic [4:0] input_bytes_i,
     input logic input_core_i,
     input_last_i,
     input_valid_i,
     output logic input_ready_o,
+    output logic [1:0] bridge_admit_o,
+    output logic [1:0] bridge_limit_o,
     output logic [22:0] output_data_o,
     output logic output_core_o,
     output_last_o,
@@ -40,6 +43,8 @@ module sampler #(
   import sampler_pkg::*;
   localparam int COLLECTOR_DEPTH = 32;
   localparam int OUTPUT_WIDTH = BANK_IO ? 92 : 23;
+  localparam bit NATIVE_WORD = INPUT_DWIDTH == 64;
+  localparam int INPUT_BYTES = INPUT_DWIDTH / 8;
   logic [1:0] active_r, active_n, failed_r, failed_n;
   logic [15:0] id_r[2], id_n[2];
   logic [2:0] error_r[2], error_n[2];
@@ -57,10 +62,32 @@ module sampler #(
   logic [4:0] mask_work_bits_r;
   logic mask_work_wide_r;
   logic [1:0][6:0] mask_carry_shift_r;
-  logic [1:0] mask_has_field_r;
-  logic [4:0] mask_lower_bits_r;
-  logic [18:0] mask_upper_carry_r;
-  logic [18:0] mask_lower_unfinished_r[2];
+  logic prepare_accept;
+  logic [3:0][2:0] held_secret_counts;
+  logic [4:0] held_secret_bound;
+  assign held_secret_bound =
+      (5'(held_secret_counts[0]) + 5'(held_secret_counts[1])) +
+      (5'(held_secret_counts[2]) + 5'(held_secret_counts[3]));
+
+  // Count each group on the input capture edge. Reservation uses the
+  // registered group counts, independent of the held core and lane muxes.
+  if (NATIVE_WORD && BANK_IO) begin : g_secret_credit
+    for (genvar lane = 0; lane < 4; lane++) begin : g_lane
+      wire [15:0] data_word = input_data_i[16*lane+:16];
+      wire [3:0] accepted;
+      for (genvar nib = 0; nib < 4; nib++) begin : g_nibble
+        wire [3:0] value = data_word[4*nib+:4];
+        assign accepted[nib] = input_bytes_i > 5'(2*lane + nib/2) &&
+            (eta4_flag_r[input_core_i] ? value < 4'd9 : value != 4'd15);
+      end
+      always_ff @(posedge clk)
+        if (prepare_accept)
+          held_secret_counts[lane] <= 3'(accepted[0]) + 3'(accepted[1]) +
+                                     3'(accepted[2]) + 3'(accepted[3]);
+    end
+  end else begin : g_no_secret_credit
+    assign held_secret_counts = '0;
+  end
   function automatic logic [4:0] mask_advance_bits(input logic [4:0] saved, bytes,
                                                    input logic wide);
     logic [4:0] offset;
@@ -88,6 +115,24 @@ module sampler #(
     sum = {1'b0, saved} + {1'b0, offset};
     return wide ? 5'(sum >= 20 ? sum - 6'd20 : sum) : 5'(sum >= 18 ? sum - 6'd18 : sum);
   endfunction
+
+  // Balanced 16-bit population count for Quartus/Vivado synthesis portability.
+  function automatic logic [4:0] count_valid_candidates(input logic [15:0] valid_bits);
+    logic [1:0] pair_count [0:7];
+    logic [2:0] group_count [0:3];
+    logic [3:0] half_count [0:1];
+
+    for (int pair = 0; pair < 8; pair++) begin
+      pair_count[pair] = {1'b0, valid_bits[2*pair]} + {1'b0, valid_bits[2*pair+1]};
+    end
+    for (int group = 0; group < 4; group++) begin
+      group_count[group] = {1'b0, pair_count[2*group]} + {1'b0, pair_count[2*group+1]};
+    end
+    for (int half = 0; half < 2; half++) begin
+      half_count[half] = {1'b0, group_count[2*half]} + {1'b0, group_count[2*half+1]};
+    end
+    return {1'b0, half_count[0]} + {1'b0, half_count[1]};
+  endfunction
   // Decode each half's carry shift when accepting its owning beat. For the
   // upper half, total consumed bits minus64 also removes the lower input word.
   // These metadata registers add no sampling cycle; hold_r owns their use.
@@ -104,16 +149,15 @@ module sampler #(
   logic [5:0] count_r[2], count_n[2];
   logic [4:0] head_r[2], head_n[2], tail_r[2], tail_n[2];
   logic hold_r, hold_n, hold_core_r, hold_core_n, hold_last_r, hold_last_n;
-  logic [127:0] hold_data_r, input_skid_r;
-  logic capture_pending_r, prepare_ready, prepare_accept;
+  logic [INPUT_DWIDTH-1:0] hold_data_r, input_skid_r;
+  wire [127:0] padded_hold = 128'(hold_data_r);
+  logic capture_pending_r, prepare_ready;
+  logic matrix_accept, mask_prepare_ready;
   wire [1:0][3:0][19:0] prepared_mask_fields;
   wire [1:0][3:0] prepared_mask_valid;
   wire [1:0][18:0] prepared_mask_carry;
   wire [1:0][4:0] prepared_mask_bits;
-  wire [1:0][2:0][22:0] prepared_a_fields;
-  wire [1:0][1:0] prepared_a_lanes, prepared_a_bytes;
-  wire [1:0][15:0] prepared_a_carry;
-  logic [127:0] masked_input;
+  logic [INPUT_DWIDTH-1:0] masked_input;
   logic [3:0] ball_byte_index_r;
   logic [7:0] ball_byte_r;
   wire [7:0] held_byte = ball_byte_r;
@@ -135,24 +179,15 @@ module sampler #(
     return total >= 3 ? 2'(total - 3'd3) : 2'(total);
   endfunction
   logic hold_upper_r, hold_upper_n;
-  // Stage4.7a: select after two parallel carry shifts, off the wide input mux.
-  wire [1:0][18:0] mask_half_carry;
-
-  assign mask_half_carry[0] = 19'(hold_data_r[63:0] >> mask_carry_shift_r[0]);
-  assign mask_half_carry[1] = 19'(hold_data_r[127:64] >> mask_carry_shift_r[1]);
-  wire [1:0][18:0] mask_finished_carry;
-
-  assign mask_finished_carry[0]=mask_has_field_r[0] ? mask_half_carry[0]:
-    mask_lower_unfinished_r[hold_core_r];
-  assign mask_finished_carry[1]=mask_has_field_r[1] ? mask_half_carry[1]:
-    (mask_work_r | (19'(hold_data_r[127:64])<<mask_work_bits_r));
-  wire [18:0] mask_prepared_upper=mask_has_field_r[1] ? mask_half_carry[1]:
-    (mask_half_carry[0] | (19'(hold_data_r[127:64])<<mask_lower_bits_r));
   wire [18:0] mask_next_carry = prepared_mask_carry[hold_upper_r];
-  wire [63:0] chunk_data = hold_upper_r ? hold_data_r[127:64] : hold_data_r[63:0];
+  wire [63:0] chunk_data = hold_upper_r ? padded_hold[127:64] : padded_hold[63:0];
+  logic chunk_fire;
+  // The native slot can accept a replacement while issuing an A/secret word.
+  wire replace_word = NATIVE_WORD && chunk_fire &&
+      (mode_flags_r[hold_core_r][SAMPLE_A] || mode_flags_r[hold_core_r][SAMPLE_SECRET]);
   logic [4:0] beat_bytes_r, ball_remaining_r;
-  wire [4:0] hold_bytes_r=mode_flags_r[hold_core_r][SAMPLE_BALL] ? ball_remaining_r:
-    (hold_upper_r ? beat_bytes_r-5'd8:beat_bytes_r);
+  // Stream extraction and challenge byte consumption use separate counters.
+  wire [4:0] stream_bytes = hold_upper_r ? beat_bytes_r - 5'd8 : beat_bytes_r;
   logic lock_r, lock_n, lock_core_r, lock_core_n, turn_r, turn_n;
   logic [4:0] left_r, left_n;
   logic status_turn_r, status_turn_n;
@@ -171,7 +206,6 @@ module sampler #(
   logic chosen, schosen;
   integer remaining, c, used, available, consumed;
   logic [79:0] assembled;
-  logic chunk_fire;
   logic [1:0] chunk_issue;
   logic [15:0] candidate_valid;
   logic [3:0][22:0] candidate_data;
@@ -285,7 +319,10 @@ module sampler #(
     for (int word_index = 0; word_index < COLLECTOR_DEPTH; word_index++) begin
       incoming_write_mask[core][word_index]=decode_core_r==core &&
           5'(5'(word_index)-incoming_append_base)<admit_count;
-      ball_write_mask[core][word_index] = ball_result_core == core && word_index == tail_r[core];
+      // The previous challenge result may commit on this edge. Reserve its
+      // collector position before addressing the next pipelined result.
+      ball_write_mask[core][word_index] = ball_result_core == core &&
+          word_index == 5'(tail_r[core] + 5'(ball_commit_transfer && ball_commit_core_r == core));
     end
   end
   logic [15:0][22:0] wide_aligned;
@@ -370,7 +407,7 @@ module sampler #(
   wire [22:0] ball_result;
   logic ball_read_valid, ball_read_core;
 
-  sampler_ball u_ball (
+  sampler_ball #(.CLEAR_ON_READ(BANK_IO && NATIVE_WORD)) u_ball (
       .clk(clk),
       .rst(rst),
       .start_i(job_valid_i && job_ready_o && job_mode_i == SAMPLE_BALL && job_param_i != 3),
@@ -410,7 +447,7 @@ module sampler #(
   end
 
   always_comb begin
-    chunk_bytes = hold_bytes_r > 8 ? 8 : int'(hold_bytes_r);
+    chunk_bytes = stream_bytes > 8 ? 8 : int'(stream_bytes);
     secret_nibbles = '0;
     for (int lane = 0; lane < 4; lane++) begin
       if (chunk_bytes >= 2 * lane + 2) secret_nibbles[lane] = 4;
@@ -431,30 +468,50 @@ module sampler #(
 
     end
   endgenerate
-  assign prepare_accept=input_valid_i && input_ready_o && input_bytes_i>=1 && input_bytes_i<=16;
+  // A secret word must be able to make progress before occupying the
+  // shared holding slot when the other context is sampling the matrix.
+  for (genvar k = 0; k < 2; k++) begin : g_bridge_admit
+    assign bridge_limit_o[k] = !eta4_flag_r[k] && mode_flags_r[k][SAMPLE_SECRET] &&
+        active_r[1-k] && mode_flags_r[1-k][SAMPLE_A];
+    assign bridge_admit_o[k] = !bridge_limit_o[k] ||
+        (chunk_capacity[k]);
+  end
 
+  assign prepare_accept=input_valid_i && input_ready_o && input_bytes_i>=1 &&
+                        input_bytes_i<=INPUT_BYTES;
+  assign matrix_accept = prepare_accept && mode_flags_r[input_core_i][SAMPLE_A];
+  assign prepare_ready = mode_flags_r[hold_core_r][SAMPLE_A] || mask_prepare_ready;
+
+  generate if (NATIVE_WORD) begin : g_native_prepare
+    assign mask_prepare_ready = 1'b1;
+    assign prepared_mask_fields = {80'd0, mask_fields};
+    assign prepared_mask_valid = {4'd0, mask_valid};
+    assign prepared_mask_carry = {19'd0, mask_residual};
+    assign prepared_mask_bits = {5'd0, mask_bits};
+  end else begin : g_split_prepare
   sampler_input_prepare u_prepare (
       .clk(clk),
       .rst(rst),
-      .accept_i(prepare_accept),
-      .word_i(masked_input),
+      .accept_i(prepare_accept && !matrix_accept),
+      .word_i(128'(masked_input)),
       .bytes_i(input_bytes_i),
       .mask_carry_i(mask_residual_r[input_core_i]),
       .mask_bits_i(mask_bits_r[input_core_i]),
       .wide_i(wide_flag_r[input_core_i]),
-      .mode_a_i(mode_flags_r[input_core_i][SAMPLE_A]),
-      .a_carry_i(residual_r[input_core_i]),
-      .a_bytes_i(residual_count_r[input_core_i]),
-      .ready_o(prepare_ready),
+      .mode_a_i(1'b0),
+      .a_carry_i(16'd0),
+      .a_bytes_i(2'd0),
+      .ready_o(mask_prepare_ready),
       .mask_fields_o(prepared_mask_fields),
       .mask_valid_o(prepared_mask_valid),
       .mask_carry_o(prepared_mask_carry),
       .mask_bits_o(prepared_mask_bits),
-      .a_fields_o(prepared_a_fields),
-      .a_lanes_o(prepared_a_lanes),
-      .a_carry_o(prepared_a_carry),
-      .a_bytes_o(prepared_a_bytes)
+      .a_fields_o(),
+      .a_lanes_o(),
+      .a_carry_o(),
+      .a_bytes_o()
   );
+  end endgenerate
 
   genvar issue_core;
   generate
@@ -464,12 +521,18 @@ module sampler #(
     end
   endgenerate
   assign chunk_fire = |chunk_issue;
+  // synthesis translate_off
+  always @(posedge clk)
+    if (NATIVE_WORD && BANK_IO && chunk_fire && mode_flags_r[hold_core_r][SAMPLE_SECRET])
+      assert (held_secret_bound == count_valid_candidates(candidate_valid))
+        else $fatal(1, "Captured secret reservation does not match extraction");
+  // synthesis translate_on
 
   sampler_mask_unpack u_mask_unpack (
       .word_i(chunk_data),
       .bytes_i(4'(chunk_bytes)),
       .word_lower_i(hold_data_r[63:0]),
-      .word_upper_i(hold_data_r[127:64]),
+      .word_upper_i(padded_hold[127:64]),
       .upper_i(hold_upper_r),
       .wide_i(mask_work_wide_r),
       .residual_i(mask_work_r),
@@ -485,29 +548,34 @@ module sampler #(
     candidate_valid = '0;
     candidate_secret = secret_small;
     used = chunk_bytes;
-    assembled=80'(residual_r[hold_core_r]) |
-      (80'(chunk_data) << (8*residual_count_r[hold_core_r]));
+    // A has only three possible byte alignments. Align the registered half
+    // directly while the mask path continues to use its multicycle shifter.
+    case (residual_count_r[hold_core_r])
+      0: assembled = {16'd0, chunk_data};
+      1: assembled = {8'd0, chunk_data, residual_r[hold_core_r][7:0]};
+      default: assembled = {chunk_data, residual_r[hold_core_r]};
+    endcase
     available = int'(residual_count_r[hold_core_r]) + used;
     consumed = available >= 9 ? 9 : (available >= 6 ? 6 : (available >= 3 ? 3 : 0));
-    next_residual_count = prepared_a_bytes[hold_upper_r];
+    next_residual_count = a_carry_bytes_r[hold_upper_r];
     // Discard every invalid high byte, including the unused half of a one-byte
     // carry. The next chunk uses OR alignment, so stale high bits must be zero.
     a_half_carry[0] = 16'(hold_data_r[63:0] >> (8 * a_carry_shift_r[0]));
-    a_half_carry[1] = 16'(hold_data_r[127:64] >> (8 * a_carry_shift_r[1]));
+    a_half_carry[1] = 16'(padded_hold[127:64] >> (8 * a_carry_shift_r[1]));
     for (int half = 0; half < 2; half++) begin
       a_finished_carry[half]=a_has_field_r[half] ? a_half_carry[half]:
-        (residual_r[hold_core_r] | (16'(hold_data_r[half*64+:64])<<(8*residual_count_r[hold_core_r])));
+        (residual_r[hold_core_r] | (16'(padded_hold[half*64+:64])<<(8*residual_count_r[hold_core_r])));
       case (a_carry_bytes_r[half])
         1: a_finished_carry[half] = {8'd0, a_finished_carry[half][7:0]};
         2: ;
         default: a_finished_carry[half] = 0;
       endcase
     end
-    next_residual = prepared_a_carry[hold_upper_r];
+    next_residual = a_finished_carry[hold_upper_r];
     // Payload may change in unused modes;mode/valid tags own every consumer.
     for (int j = 0; j < 3; j++)
     candidate_data[j]=mode_flags_r[hold_core_r][SAMPLE_A] ?
-      prepared_a_fields[hold_upper_r][j]:23'(prepared_mask_fields[hold_upper_r][j]);
+      assembled[24*j+:23]:23'(prepared_mask_fields[hold_upper_r][j]);
     candidate_data[3] = 23'(prepared_mask_fields[hold_upper_r][3]);
     unique case (1'b1)
       mode_flags_r[hold_core_r][SAMPLE_SECRET]: begin
@@ -521,7 +589,7 @@ module sampler #(
       end
       mode_flags_r[hold_core_r][SAMPLE_A]: begin
         for (int j = 0; j < 3; j++) begin
-          candidate_valid[j]=(j<prepared_a_lanes[hold_upper_r]) && prepared_a_fields[hold_upper_r][j]<Q;
+          candidate_valid[j] = available >= 3*(j+1) && assembled[24*j+:23] < Q;
         end
       end
       default: ;
@@ -538,7 +606,8 @@ module sampler #(
     admit_count = admit_by_context[decode_core_r];
     // The circular write pointer is independent of this clock's output pop.
     append_base = packed_base_r;
-    chunk_bound=mode_flags_r[hold_core_r][SAMPLE_SECRET] ? 5'd16 :
+    chunk_bound=mode_flags_r[hold_core_r][SAMPLE_SECRET] ?
+      (NATIVE_WORD && BANK_IO ? held_secret_bound : 5'd16) :
       (mode_flags_r[hold_core_r][SAMPLE_A] ? 5'd3:5'd4);
   end
 
@@ -555,7 +624,20 @@ module sampler #(
       end else begin
         reservation_pending_r[core] <= 5'(reservation_incoming[core]);
         reservation_pop_r[core] <= read_fill[core] ? batch_count[core] : 5'd0;
-        if (chunk_issue[core] && reservation_pending_r[core] != 0)
+        if (NATIVE_WORD && BANK_IO && mode_flags_r[core][SAMPLE_SECRET]) begin
+          // Next cycle sees the updated reservation and this cycle's issue
+          // as its pending word. Count the registered refunds and pops that
+          // enter that update. Rejected nibbles need no collector slots.
+          // Leave room for sixteen candidates in the following word.
+          chunk_capacity[core] <= slot_reservation_n[core] <=
+                                  (chunk_issue[core] ? 7'd16 - 7'(chunk_bound) : 7'd16);
+        end else if (NATIVE_WORD && BANK_IO && mode_flags_r[core][SAMPLE_A]) begin
+          // Include this clock's refunds and drain in next clock's admission.
+          // Reserve three positions for both the word issued now and the
+          // following word before granting another input chunk.
+          chunk_capacity[core] <= slot_reservation_n[core] <=
+                                  (chunk_issue[core] ? 7'd26 : 7'd29);
+        end else if (chunk_issue[core] && reservation_pending_r[core] != 0)
           chunk_capacity[core]<=!mode_flags_r[core][SAMPLE_SECRET] && slot_reservation_r[core]<=
           (mode_flags_r[core][SAMPLE_A] ? 7'd23:7'd20);
         else if (chunk_issue[core] || reservation_pending_r[core] != 0)
@@ -585,7 +667,7 @@ module sampler #(
         !(decode_valid_r && decode_core_r==k) && !(packed_valid_r && packed_core_r==k);
     end
     job_ready_o = !rst && !active_r[job_core_i];
-    input_ready_o = !rst && !hold_r && active_r[input_core_i] &&
+    input_ready_o = !rst && (!hold_r || replace_word) && active_r[input_core_i] &&
       !failed_r[input_core_i] && generated_r[input_core_i]<N &&
       !(mode_flags_r[input_core_i][SAMPLE_BALL] && (ball_done[input_core_i] || ball_exhausted[input_core_i]));
     chosen = lock_r ? lock_core_r : (eligible == 2'b11 ? turn_r : eligible[1]);
@@ -636,6 +718,7 @@ module sampler #(
     status_core_n = status_core_r;
     for (int k = 0; k < 2; k++) begin
       logic [4:0] appended;
+      logic [5:0] count_plus_append, count_after_pop;
       appended=(packed_transfer && commit_core_r==k) ? commit_count_r :
         ((ball_commit_transfer && ball_commit_core_r==k) ? 5'd1:5'd0);
       id_n[k] = id_r[k];
@@ -649,9 +732,16 @@ module sampler #(
       residual_count_n[k] = residual_count_r[k];
       mask_residual_n[k] = mask_residual_r[k];
       mask_bits_n[k] = mask_bits_r[k];
-      // One equation per fixed context replaces cascaded dynamic updates for
-      // pop, challenge append and packed append. Both appends are mode-exclusive.
-      count_n[k] = count_r[k] + 6'(appended) - (read_fill[k] ? 6'(batch_count[k]) : 6'd0);
+      // Keep the late read handshake out of the carry chain. Compute both
+      // possible occupancies for this context, then select at the register.
+      count_plus_append = count_r[k] + 6'(appended);
+      if (BANK_IO)
+        count_after_pop = mode_flags_r[k][SAMPLE_SECRET] ?
+            {count_plus_append[5:4] - 2'd1, count_plus_append[3:0]} :
+            {count_plus_append[5:2] - 4'd1, count_plus_append[1:0]};
+      else
+        count_after_pop = count_plus_append - 6'd1;
+      count_n[k] = read_fill[k] ? count_after_pop : count_plus_append;
       // Unowned counts/credits clear together one clock after retirement.
       // New descriptors initialize both earlier if the context is reused.
       if (!active_r[k]) count_n[k] = 0;
@@ -712,17 +802,6 @@ module sampler #(
         turn_n = ~chosen;
       end
     end
-    if (input_valid_i && input_ready_o) begin
-      if (input_bytes_i >= 1 && input_bytes_i <= 16) begin
-        hold_n = 1;
-        hold_core_n = input_core_i;
-        hold_upper_n = 0;
-        // Zero unused bytes once at acceptance. In particular the mask path
-        // no longer gates each byte with hold_bytes immediately before carry
-        // alignment. High-half shifting preserves this zero-padding invariant.
-        hold_last_n = input_last_i;
-      end
-    end
     if (ball_commit_transfer) begin
       tail_n[ball_commit_core_r] = tail_r[ball_commit_core_r] + 1'b1;
       generated_n[ball_commit_core_r] = generated_n[ball_commit_core_r] + 1'b1;
@@ -732,7 +811,7 @@ module sampler #(
     if (hold_r && !capture_pending_r && mode_flags_r[hold_core_r][SAMPLE_BALL]) begin
       if (ball_done[hold_core_r] || ball_exhausted[hold_core_r]) hold_n = 0;
       else if (ball_byte_ready && !failed_r[hold_core_r]) begin
-        if (hold_bytes_r == 1) hold_n = 0;
+        if (ball_remaining_r == 1) hold_n = 0;
       end
     end
     // Commit registered packed data. No candidate checks or prefix count lie
@@ -754,7 +833,7 @@ module sampler #(
         // Finish the admitted word even if its polynomial filled meanwhile.
         // Quota clips surplus candidates to zero;avoids a9-bit completion
         // comparator on half-selector and held-byte control paths.
-        if (hold_upper_r || beat_bytes_r <= 8) begin
+        if (NATIVE_WORD || hold_upper_r || beat_bytes_r <= 8) begin
           hold_n = 0;
         end else begin
           // Keep non-challenge payload stationary. Capacity only controls this
@@ -762,6 +841,12 @@ module sampler #(
           hold_upper_n = 1;
         end
       end
+    end
+    if (prepare_accept) begin
+      hold_n = 1;
+      hold_core_n = input_core_i;
+      hold_upper_n = 0;
+      hold_last_n = input_last_i;
     end
     for (int core = 0; core < 2; core++)
     if (chunk_issue[core]) begin
@@ -789,7 +874,7 @@ module sampler #(
       logic new_descriptor, bad_input, challenge_exhaustion, short_final;
       new_descriptor = job_valid_i && job_ready_o && job_core_i == core;
       bad_input=input_valid_i && input_ready_o && input_core_i==core &&
-        (input_bytes_i==0 || input_bytes_i>16);
+        (input_bytes_i==0 || input_bytes_i>INPUT_BYTES);
       challenge_exhaustion=active_r[core] && mode_flags_r[core][SAMPLE_BALL] && ball_exhausted[core];
       short_final=packed_transfer && commit_core_r==core && commit_last_r && generated_n[core]<N;
       failed_n[core]=(failed_r[core] && !new_descriptor) ||
@@ -804,32 +889,27 @@ module sampler #(
   // Payload registers need no reset: their valid bits own every use. Both
   // stages advance each clock, so a new chunk can enter while an older commits.
   always_ff @(posedge clk) begin
-    // A held beat and a newly accepted beat are mutually exclusive. Save both
-    // the persistent per-context state and this local copy on each mask chunk.
-    // No reset is needed: hold_r owns use and is reset; acceptance initializes.
-    if (input_valid_i && input_ready_o && input_bytes_i >= 1 && input_bytes_i <= 16) begin
-      logic [4:0] lower_bytes, upper_bytes, lower_total, all_total;
+    // Forward the residual byte count when a matrix word replaces the one
+    // just issued for the same polynomial. Residual data registers update
+    // on this edge, before the replacement can issue.
+    if (prepare_accept) begin
+      logic [4:0] lower_bytes, upper_bytes, lower_total;
       logic [1:0] lower_carry, upper_carry;
+      logic [1:0] saved_bytes;
+      saved_bytes = (replace_word && hold_core_r == input_core_i &&
+                     mode_flags_r[hold_core_r][SAMPLE_A]) ?
+                    next_residual_count : residual_count_r[input_core_i];
       lower_bytes = input_bytes_i > 8 ? 5'd8 : input_bytes_i;
       upper_bytes = input_bytes_i > 8 ? input_bytes_i - 5'd8 : 5'd0;
-      lower_total = 5'(residual_count_r[input_core_i]) + lower_bytes;
-      all_total   = 5'(residual_count_r[input_core_i]) + input_bytes_i;
-      lower_carry = advance_mod3(residual_count_r[input_core_i], lower_bytes);
-      upper_carry = advance_mod3(residual_count_r[input_core_i], input_bytes_i);
+      lower_total = 5'(saved_bytes) + lower_bytes;
+      lower_carry = advance_mod3(saved_bytes, lower_bytes);
+      upper_carry = advance_mod3(saved_bytes, input_bytes_i);
       a_carry_bytes_r[0] <= lower_carry;
       a_carry_bytes_r[1] <= upper_carry;
       a_carry_shift_r[0] <= 4'(lower_bytes - 5'(lower_carry));
       a_carry_shift_r[1] <= 4'(upper_bytes - 5'(upper_carry));
       a_has_field_r[0] <= lower_total >= 3;
       a_has_field_r[1] <= 5'(lower_carry) + upper_bytes >= 3;
-      mask_has_field_r[0]<=lower_bytes>=3 ||
-        (8'(mask_bits_r[input_core_i])+{lower_bytes,3'b000}>=(wide_flag_r[input_core_i] ? 20:18));
-      mask_has_field_r[1] <= upper_bytes >= 3 || (8'(mask_advance_bits(
-          mask_bits_r[input_core_i], 5'd8, wide_flag_r[input_core_i]
-      )) + {upper_bytes, 3'b000} >= (wide_flag_r[input_core_i] ? 20 : 18));
-      mask_lower_bits_r <= mask_advance_bits(
-          mask_bits_r[input_core_i], 5'd8, wide_flag_r[input_core_i]
-      );
       ball_byte_index_r <= 0;
       mask_work_r <= mask_residual_r[input_core_i];
       mask_work_bits_r <= mask_bits_r[input_core_i];
@@ -881,7 +961,7 @@ module sampler #(
     extract_data_r <= candidate_data;
     extract_secret_r <= candidate_secret;
     extract_bound_r <= chunk_bound;
-    extract_last_r <= hold_last_r && (hold_upper_r || beat_bytes_r <= 8);
+    extract_last_r <= hold_last_r && (NATIVE_WORD || hold_upper_r || beat_bytes_r <= 8);
     extract_is_mask_r <= mode_flags_r[hold_core_r][SAMPLE_MASK];
     extract_is_secret_r <= mode_flags_r[hold_core_r][SAMPLE_SECRET];
     extract_wide_r <= wide_flag_r[hold_core_r];
@@ -937,17 +1017,20 @@ module sampler #(
     end
   end
 
-  // Payload is captured whenever the holding slot is empty; acceptance only
-  // controls hold_r/tag ownership. Challenge uses a byte pointer,not128-bit shifts.
+  // Clear invalid bytes at intake. Challenge reads the held word by byte index.
   always_comb begin
     masked_input = input_data_i;
-    for (int j = 0; j < 16; j++) if (j >= input_bytes_i) masked_input[8*j+:8] = 0;
+    for (int j = 0; j < INPUT_BYTES; j++) if (j >= input_bytes_i) masked_input[8*j+:8] = 0;
   end
   always_ff @(posedge clk) begin
     input_skid_r <= masked_input;
     if (rst) capture_pending_r <= 0;
-    else capture_pending_r <= prepare_accept;
-    if (capture_pending_r) begin
+    else capture_pending_r <= !NATIVE_WORD && prepare_accept && !matrix_accept;
+    if (matrix_accept || (NATIVE_WORD && prepare_accept)) begin
+      hold_data_r <= masked_input;
+      if (NATIVE_WORD) ball_byte_r <= masked_input[7:0];
+    end
+    else if (capture_pending_r) begin
       hold_data_r <= input_skid_r;
       ball_byte_r <= input_skid_r[7:0];
     end
@@ -976,12 +1059,6 @@ module sampler #(
       end
     end
     for (int k = 0; k < 2; k++)
-    if (!hold_r)
-      mask_lower_unfinished_r[k] <= mask_residual_r[k] | (19'(masked_input) << mask_bits_r[k]);
-    // The lower half provides a full cycle to prepare upper carry. Hold the
-    // prepared result while the upper half waits for reserved collector space.
-    if (!hold_upper_r) mask_upper_carry_r <= mask_prepared_upper;
-    for (int k = 0; k < 2; k++)
     if (job_valid_i && job_ready_o && job_core_i == k) begin
       mode_flags_r[k] <= 4'b0001 << job_mode_i;
       wide_flag_r[k]  <= job_param_i != 0;
@@ -1006,7 +1083,7 @@ module sampler #(
         (packed_transfer ? 7'(commit_bound_r)-7'(commit_count_r):7'(commit_bound_r)):
         7'(ball_commit_valid_r && ball_commit_core_r==k && !ball_commit_transfer);
       reservation_incoming[k]=chunk_issue[k] ?
-        (mode_flags_r[k][SAMPLE_SECRET] ? 7'd16:(mode_flags_r[k][SAMPLE_A] ? 7'd3:7'd4)):
+        (mode_flags_r[k][SAMPLE_SECRET] ? 7'(chunk_bound):(mode_flags_r[k][SAMPLE_A] ? 7'd3:7'd4)):
         ((ball_result_valid && ball_result_core==k && active_r[k] && !failed_r[k]) ? 7'd1:7'd0);
       // Carry-save slots+incoming-refund-pop;the final bit is the carry-in.
       reservation_sum[k] = slot_reservation_r[k] ^ 7'(reservation_pending_r[k]) ^~ slot_refund_r[k];
@@ -1244,7 +1321,9 @@ module sampler #(
               count_r[k]
           );
         if (active_r[k] && reservation_pending_r[k] != 0)
-          assert(reservation_pending_r[k]==(mode_flags_r[k][SAMPLE_SECRET] ? 5'd16:
+          assert(mode_flags_r[k][SAMPLE_SECRET] && NATIVE_WORD && BANK_IO ?
+          reservation_pending_r[k] <= 16 :
+          reservation_pending_r[k]==(mode_flags_r[k][SAMPLE_SECRET] ? 5'd16:
           (mode_flags_r[k][SAMPLE_A] ? 5'd3:(mode_flags_r[k][SAMPLE_BALL] ? 5'd1:5'd4))))
           else $fatal(1, "Pending reservation lost its owning job bound");
         if (active_r[k] && !failed_r[k] && !mode_flags_r[k][SAMPLE_BALL])

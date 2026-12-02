@@ -9,6 +9,9 @@ module ntt_dma (
     output logic command_ready_o,
     input var ntt_pkg::ntt_op_e command_op_i,
     input wire logic command_accumulate_i,
+    input tri0 [3:0] command_row_terms_i,
+    input tri0 command_row_wide_ring_i,
+    input tri0 command_row_next_ready_i,
     input wire logic [1:0] command_a_bank_i,
     command_b_bank_i,
     command_c_bank_i,
@@ -21,6 +24,7 @@ module ntt_dma (
     input wire logic done_ready_i,
     output logic [1:0] done_code_o,
     output logic source_released_o,
+    output logic row_term_retired_o, row_wait_matrix_o,
     output logic [1:0] memory_command_valid_o,
     input wire logic [1:0] memory_command_ready_i,
     output logic [1:0][3:0] memory_command_mask_o,
@@ -31,6 +35,7 @@ module ntt_dma (
     output logic [1:0][3:0] memory_write_valid_o,
     input wire logic [1:0][3:0] memory_write_ready_i,
     output logic [1:0][3:0][91:0] memory_write_data_o,
+    output logic [1:0][3:0][9:0] memory_write_address_o,
     input wire logic [1:0][3:0] memory_read_valid_i,
     output logic [1:0][3:0] memory_read_ready_o,
     input wire logic [1:0][3:0][91:0] memory_read_data_i,
@@ -48,11 +53,17 @@ module ntt_dma (
     WRITE_COMMAND,
     FINISH,
     REPORT,
-    HALT
+    HALT,
+    ROW_PAUSE,
+    ROW_READ
   } state_e;
   state_e state;
   ntt_op_e op_r;
   logic mac_r;
+  logic row_r;
+  logic row_wide_ring_r;
+  logic [3:0] row_terms_left_r;
+  logic [9:0] row_words_r;
   (* preserve *) logic is_pwm_r, is_inverse_r, is_compact_r;
   logic [1:0][3:0] read_command_mask_r, write_mask_next;
   logic [1:0] bank_r[3], destination_r;
@@ -60,7 +71,7 @@ module ntt_dma (
   logic [2:0] source_port_r;
   logic [1:0][3:0] source_mask_r, write_mask_r, completed_r;
   logic [1:0] sent_r;
-  logic [6:0] inputs_r, outputs_r;
+  logic [9:0] inputs_r, outputs_r;
   logic core_start, core_done, core_busy, load_ready, pwm_ready, result_valid, result_two;
   logic [4:0] load_index;
   logic [5:0] pwm_index, result_index_a, result_index_b;
@@ -73,6 +84,9 @@ module ntt_dma (
   logic [1:0] code_r;
   logic source_released_r;
   logic read_release_r, finish_ready_r;
+  logic defer_write_r;
+  logic next_row_read, release_read;
+  logic [9:0] next_matrix_base, next_secret_base;
 
   assign source_released_o = source_released_r;
   logic [1:0][3:0] active_mask;
@@ -80,6 +94,13 @@ module ntt_dma (
   assign command_ready_o = !rst && state == IDLE;
   assign done_valid_o = !rst && (state == REPORT || state == HALT);
   assign done_code_o = code_r;
+  assign row_term_retired_o = row_r && source_pop && inputs_r[5:0] == 63;
+  assign row_wait_matrix_o = state == ROW_PAUSE && !command_row_next_ready_i;
+  assign next_matrix_base = base_r[0] == (row_wide_ring_r ? 960 : 512) ? 10'd0 : base_r[0] + 10'd64;
+  assign next_secret_base = base_r[1] + 10'd64;
+  // Different source and destination banks can acknowledge the read as soon
+  // as it completes. In-place transforms retain the registered renewal.
+  assign release_read = read_release_r || (destination_r != bank_r[0] && read_done);
   // Decode each bank independently. The first read uses port A. A second
   // read can use port B only when that port has no destination write.
   always_comb begin
@@ -98,6 +119,15 @@ module ntt_dma (
     write_mask_next = 0;
     bad_command = command_accumulate_i && !pwm;
     bad_command |= command_d_base_i[5:0] != 0;
+    // The row stream uses A for each read and keeps the accumulator B write
+    // reservation. KeyGen supplies consecutive ring slots and secret columns.
+    if (command_row_terms_i != 0)
+      bad_command |= !pwm || command_accumulate_i || command_row_terms_i > 7 ||
+                     command_a_bank_i != 3 || command_b_bank_i != 2 ||
+                     command_c_bank_i != 1 || command_d_bank_i != 1 ||
+                     command_a_base_i > (command_row_wide_ring_i ? 960 : 512) ||
+                     (command_b_base_i != 0 && command_b_base_i != 448) ||
+                     command_c_base_i != command_d_base_i;
     if (pwm) begin
       bad_command |= command_a_base_i[5:0] != 0 || command_b_base_i[5:0] != 0 ||
                      (command_accumulate_i && command_c_base_i[5:0] != 0);
@@ -143,6 +173,7 @@ module ntt_dma (
       // retired read remains complete after its lane has become a writer.
       read_done&=((memory_done_valid_i[p]|completed_r[p])&source_mask_r[p])==source_mask_r[p];
     end
+    next_row_read = state == ROW_PAUSE && read_done && command_row_next_ready_i;
     memory_command_valid_o = 0;
     memory_command_mask_o = 0;
     memory_command_write_o = 0;
@@ -151,11 +182,13 @@ module ntt_dma (
     memory_command_mode_o = 0;
     memory_write_valid_o = 0;
     memory_write_data_o = 0;
+    memory_write_address_o = 0;
     memory_read_ready_o = 0;
     memory_done_ready_o = 0;
     if (state == READ_COMMAND) begin
       memory_command_mask_o = read_command_mask_r;
-      if (is_pwm_r || destination_r != bank_r[0]) memory_command_write_o = write_mask_r;
+      if (is_pwm_r || (destination_r != bank_r[0] && !defer_write_r))
+        memory_command_write_o = write_mask_r;
       for (int s = 0; s < 3; s++)
       if (s < 2 || mac_r) begin
         memory_command_base_o[source_port_r[s]][bank_r[s]] = base_r[s];
@@ -165,8 +198,9 @@ module ntt_dma (
       end
       if (is_pwm_r) begin
         memory_command_base_o[1][destination_r]  = destination_base_r;
-        memory_command_words_o[1][destination_r] = 64;
-      end else if (destination_r != bank_r[0])
+        memory_command_words_o[1][destination_r] = row_r ? 11'(row_words_r) : 11'd64;
+        if (row_r) memory_command_mode_o[1][destination_r] = 2;
+      end else if (destination_r != bank_r[0] && !defer_write_r)
         for (int p = 0; p < 2; p++) begin
           memory_command_base_o[p][destination_r]=destination_base_r |
           (p==0?10'd0:is_inverse_r?10'd32:10'd1);
@@ -176,7 +210,22 @@ module ntt_dma (
       for (int p = 0; p < 2; p++)
       memory_command_valid_o[p] = !sent_r[p] && memory_command_mask_o[p] != 0;
     end
-    if(state==WRITE_COMMAND || (state==READ_RETIRE && read_release_r && destination_r==bank_r[0]))begin
+    if (next_row_read || state == ROW_READ) begin
+      memory_command_mask_o = source_mask_r;
+      memory_command_mask_o[0][bank_r[2]] = 1;
+      for (int s = 0; s < 3; s++) begin
+        memory_command_base_o[0][bank_r[s]] = base_r[s];
+        memory_command_words_o[0][bank_r[s]] = 64;
+      end
+      if (next_row_read) begin
+        memory_command_base_o[0][bank_r[0]] = next_matrix_base;
+        memory_command_base_o[0][bank_r[1]] = next_secret_base;
+      end
+      memory_command_valid_o[0] = next_row_read || !sent_r[0];
+    end
+    if (state == WRITE_COMMAND ||
+        (state == READ_RETIRE && read_release_r && destination_r == bank_r[0]) ||
+        (state == COMPUTE && defer_write_r && source_released_r && sent_r != 2'b11)) begin
       memory_command_mask_o  = write_mask_r;
       memory_command_write_o = write_mask_r;
       for (int p = 0; p < 2; p++) begin
@@ -189,18 +238,20 @@ module ntt_dma (
     end
     commands_accepted = 1;
     for (int p = 0; p < 2; p++)
-    commands_accepted&=sent_r[p] ||
+      commands_accepted&=(sent_r[p] && !next_row_read) ||
       (memory_command_mask_o[p]==0) || (memory_command_valid_o[p] && memory_command_ready_i[p]);
     if (source_pop)
       for (int s = 0; s < 3; s++)
       if (s < 2 || mac_r) memory_read_ready_o[source_port_r[s]][bank_r[s]] = 1;
-    if (state == READ_RETIRE && read_release_r) memory_done_ready_o = source_mask_r;
-    if ((state == COMPUTE || state == FINISH) && is_pwm_r)
+    if (state == READ_RETIRE && release_read) memory_done_ready_o = source_mask_r;
+    if ((state == COMPUTE || state == FINISH || state == ROW_PAUSE) && is_pwm_r)
       memory_done_ready_o = memory_done_valid_i & source_mask_r;
     if (state == FINISH && finish_ready_r) memory_done_ready_o = memory_done_valid_i & active_mask;
     if (result_valid) begin
       memory_write_valid_o[is_pwm_r ? 1 : 0][destination_r] = 1;
       memory_write_data_o[is_pwm_r ? 1 : 0][destination_r]  = result_a;
+      if (row_r)
+        memory_write_address_o[1][destination_r] = destination_base_r + 10'(result_index_a);
       if (result_two) begin
         memory_write_valid_o[1][destination_r] = 1;
         memory_write_data_o[1][destination_r]  = result_b;
@@ -237,13 +288,16 @@ module ntt_dma (
       .bank_load_b_i(source_data[1]),
       .bank_load_ready_o(load_ready),
       .bank_load_index_o(load_index),
-      .bank_pwm_valid_i(all_sources),
+      .bank_pwm_valid_i(all_sources && (!row_r || state == COMPUTE)),
       .bank_pwm_a_i(source_data[0]),
       .bank_pwm_b_i(source_data[1]),
       .bank_pwm_c_i(source_data[2]),
       .bank_pwm_accumulate_i(mac_r),
+      .bank_pwm_row_i(row_r),
+      .bank_pwm_continue_i(row_terms_left_r > 1),
       .bank_pwm_ready_o(pwm_ready),
       .bank_pwm_index_o(pwm_index),
+      .bank_result_block_i(defer_write_r && sent_r != 2'b11),
       .bank_result_valid_o(result_valid),
       .bank_result_two_o(result_two),
       .bank_result_a_index_o(result_index_a),
@@ -257,6 +311,10 @@ module ntt_dma (
       state <= IDLE;
       op_r <= OP_NTT;
       mac_r <= 0;
+      row_r <= 0;
+      row_wide_ring_r <= 0;
+      row_terms_left_r <= 0;
+      row_words_r <= 0;
       is_pwm_r <= 0;
       is_inverse_r <= 0;
       is_compact_r <= 0;
@@ -274,6 +332,7 @@ module ntt_dma (
       source_released_r <= 0;
       read_release_r <= 0;
       finish_ready_r <= 0;
+      defer_write_r <= 0;
       for (int s = 0; s < 3; s++) begin
         bank_r[s] <= 0;
         base_r[s] <= 0;
@@ -294,12 +353,18 @@ module ntt_dma (
         if (command_valid_i) begin
           op_r <= command_op_i;
           mac_r <= command_accumulate_i;
+          row_r <= command_row_terms_i != 0;
+          row_wide_ring_r <= command_row_wide_ring_i;
+          row_terms_left_r <= command_row_terms_i;
+          row_words_r <= {command_row_terms_i, 6'd0};
           destination_r <= command_d_bank_i;
           is_pwm_r <= command_op_i == OP_PWM;
           is_inverse_r <= command_op_i == OP_INTT;
           is_compact_r <= command_op_i == OP_PRE_NTT;
+          defer_write_r <= command_op_i == OP_INTT && command_a_bank_i != command_d_bank_i;
           read_command_mask_r<=source_mask_next |
-            (command_op_i==OP_PWM || command_d_bank_i!=command_a_bank_i?write_mask_next:8'd0);
+            (command_op_i == OP_PWM ||
+             (command_op_i != OP_INTT && command_d_bank_i != command_a_bank_i) ? write_mask_next : 8'd0);
           destination_base_r <= command_d_base_i;
           code_r <= bad_command ? 1 : 0;
           source_port_r <= source_port_next;
@@ -330,10 +395,27 @@ module ntt_dma (
         PRIME: if (all_sources) state <= COMPUTE;
         COMPUTE: begin
           if (!is_pwm_r && source_pop && inputs_r == 31) state <= READ_RETIRE;
+          if (row_term_retired_o && row_terms_left_r > 1) state <= ROW_PAUSE;
           if (core_done) state <= FINISH;
         end
+        ROW_PAUSE: if (next_row_read) begin
+          // All previous input words are consumed. New accumulator reads
+          // start at word zero while the previous term writes its tail.
+          mac_r <= 1;
+          base_r[0] <= next_matrix_base;
+          base_r[1] <= next_secret_base;
+          source_mask_r[0][bank_r[2]] <= 1;
+          row_terms_left_r <= row_terms_left_r - 1'b1;
+          completed_r <= 0;
+          sent_r <= 0;
+          state <= commands_accepted ? COMPUTE : ROW_READ;
+        end
+        ROW_READ: if (commands_accepted) begin
+          sent_r <= 0;
+          state <= COMPUTE;
+        end
         READ_RETIRE:
-        if (read_release_r && (destination_r != bank_r[0] || commands_accepted)) begin
+        if (release_read && (destination_r != bank_r[0] || commands_accepted)) begin
           state <= COMPUTE;
           sent_r <= 0;
           completed_r <= 0;
@@ -347,7 +429,8 @@ module ntt_dma (
         end
         FINISH:
         if (finish_ready_r) begin
-          if (inputs_r != (is_pwm_r ? 64 : 32) || outputs_r != (is_pwm_r ? 64 : 32)) code_r <= 2;
+          if (inputs_r != (row_r ? row_words_r : is_pwm_r ? 64 : 32) ||
+              outputs_r != (row_r ? row_words_r : is_pwm_r ? 64 : 32)) code_r <= 2;
           state <= REPORT;
         end
         REPORT: if (done_ready_i) state <= IDLE;
@@ -366,8 +449,14 @@ module ntt_dma (
     if (!rst) begin
       if(is_pwm_r!==(op_r==OP_PWM) || is_inverse_r!==(op_r==OP_INTT) || is_compact_r!==(op_r==OP_PRE_NTT))
         $fatal(1, "Cached NTT operation decode differs from binary opcode");
-      if(state==READ_COMMAND && read_command_mask_r!==(source_mask_r | (op_r==OP_PWM || destination_r!=bank_r[0]?write_mask_r:8'd0)))
-        $fatal(1, "Cached NTT read command mask differs from original equation");
+      if (defer_write_r !== (op_r == OP_INTT && destination_r != bank_r[0]))
+        $fatal(1, "Cached inverse write reservation mode differs from descriptor");
+      if (state == READ_COMMAND && read_command_mask_r !==
+          (source_mask_r | ((op_r == OP_PWM || (destination_r != bank_r[0] && !defer_write_r)) ?
+                            write_mask_r : 8'd0)))
+        $fatal(1, "Cached NTT command mask differs from source and destination reservations");
+      if (result_valid && defer_write_r && sent_r != 2'b11)
+        $fatal(1, "Inverse result reached unreserved destination ports");
       if ((|memory_command_valid_o) && destination_base_r[5:0] != 0)
         $fatal(1, "Unaligned NTT destination reached a physical command");
     end

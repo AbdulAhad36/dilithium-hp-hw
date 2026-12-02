@@ -1,5 +1,5 @@
 // Compact Verify input phase. PK then signature;no encoded-key/signature RAM.
-// Shared BitUnpkg writes shifted t1 to bank0[448..],z to bank2[0..].
+// Shared BitUnpkg writes negated, shifted t1 to bank0[448..] and z to bank2[0..].
 // Canonical hint words occupy bank1[64..]. PK hashing shares the SAME Keccak.
 // done0 qualifies all raw operands;done2 is signature invalidity,done3 framing.
 `default_nettype none
@@ -46,8 +46,6 @@ module verify_input #(
     Z_LOAD_CMD,
     Z_DATA,
     Z_WAIT,
-    NORM_CMD,
-    NORM_RUN,
     HINT_CMD,
     HINT_RUN,
     DRAIN,
@@ -162,13 +160,6 @@ module verify_input #(
     service_o.load.input_bytes = bad_frame ? 4'd0 : input_bytes_i;
     service_o.load.input_last = field_word_r + 1'b1 == (signature_r ? z_words_r : 7'd40);
     service_o.load.done_ready = load_active_r;
-    service_o.poly_process.valid = state == NORM_CMD;
-    service_o.poly_process.op = PROC_CNB;
-    service_o.poly_process.param = level_r;
-    service_o.poly_process.kind = 0;
-    service_o.poly_process.a_bank = 2;
-    service_o.poly_process.a_base = {poly_r, 6'd0};
-    service_o.poly_process.done_ready = state == NORM_RUN;
     service_o.bank.command_valid[1] = state == HINT_RUN && hint_valid && !bank_started_r;
     service_o.bank.mask[1] = 2;
     service_o.bank.write[1] = 2;
@@ -344,14 +335,9 @@ module verify_input #(
           field_word_r <= field_word_r + 1'b1;
           if (field_word_r + 1'b1 == z_words_r) state <= Z_WAIT;
         end
-        Z_WAIT: if (load_finished_r) state <= NORM_CMD;
-        NORM_CMD: if (service_i.poly_process.ready) state <= NORM_RUN;
-        NORM_RUN:
-        if (service_i.poly_process.done_valid) begin
-          if (service_i.poly_process.reject) begin
-            done_code_o <= 2;
-            state <= DRAIN;
-          end else if (poly_r + 1'b1 == l_r) state <= HINT_CMD;
+        Z_WAIT:
+        if (load_finished_r) begin
+          if (poly_r + 1'b1 == l_r) state <= HINT_CMD;
           else begin
             poly_r <= poly_r + 1'b1;
             state  <= Z_LOAD_CMD;
@@ -378,8 +364,13 @@ module verify_input #(
       endcase
       // Transport errors discard the entire context,then drain finite requests.
       // A decoder may finish before the raw-hash fork accepts that host word.
-      if((host_fire && bad_frame) || (service_o.load.done_ready && service_i.load.done_valid && service_i.load.done_code!=0))begin
+      if (host_fire && bad_frame) begin
         done_code_o <= 3;
+        state <= DRAIN;
+      end else if (service_o.load.done_ready && service_i.load.done_valid && service_i.load.done_code != 0) begin
+        // Checked z unpacking reports a norm rejection after retiring the
+        // whole polynomial. Other load errors remain transport failures.
+        done_code_o <= signature_r && service_i.load.done_code == 4 ? 3'd2 : 3'd3;
         state <= DRAIN;
       end
       if(state!=IDLE && state!=REPORT && (
@@ -388,7 +379,6 @@ module verify_input #(
           (service_i.raw.output_id!=hash_id || service_i.raw.output_core!=raw_core_r || service_i.raw.output_bytes!=16)) ||
         (service_o.raw.done_ready && service_i.raw.done_valid && (service_i.raw.done_id!=hash_id || service_i.raw.done_core!=raw_core_r)) ||
         (service_o.load.done_ready && service_i.load.done_valid && service_i.load.done_id!=load_id) ||
-        (state==NORM_RUN && service_i.poly_process.done_valid && service_i.poly_process.done_code!=0) ||
         (hint_done && (state==HINT_RUN || state==DRAIN) && hint_done_id!=id_r+16'd128) ||
         (hint_valid && hint_output_ready && (hint_id!=id_r+16'd128 || hint_row!=hint_words_sent_r[8:6] ||
           hint_word!=hint_words_sent_r[5:0] || hint_last!=(hint_word==63))) ||

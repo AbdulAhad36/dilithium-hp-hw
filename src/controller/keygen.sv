@@ -43,11 +43,7 @@ module keygen #(
     TERM_RUN,
     INV_CMD,
     INV_RUN,
-    ADD_READY,
-    ADD_CMD,
-    ADD_RUN,
-    ROUND_CMD,
-    ROUND_RUN,
+    FINAL_ROW,
     PK_MEM_CMD,
     PK_HASH_CMD,
     PK_HEADER,
@@ -65,14 +61,22 @@ module keygen #(
     P_FEED,
     P_WAIT
   } producer_e;
+  typedef enum logic [1:0] {ROW_IDLE, ROW_WAIT_S2, ROW_CMD, ROW_RUN} row_state_e;
+  typedef enum logic [2:0] {
+    PREFIX_IDLE, PREFIX_HASH_CMD, PREFIX_HEADER, PREFIX_READ_CMD,
+    PREFIX_BODY, PREFIX_DRAIN, PREFIX_DONE
+  } prefix_state_e;
   typedef struct packed {
     logic [1:0] kind;
     logic [3:0] index, row, column, slot;
   } descriptor_t;
   state_e state;
   producer_e producer;
+  row_state_e row_process;
+  logic [3:0] process_row_r;
   descriptor_t descriptor_r[2], current;
-  logic [1:0] level_r, batch_size_r, batch_done_r;
+  descriptor_t outstanding_sample_r[2];
+  logic [1:0] level_r, batch_size_r;
   logic [3:0]
       k_r,
       l_r,
@@ -83,8 +87,7 @@ module keygen #(
       a_write_r,
       a_read_r,
       transform_r,
-      row_r,
-      column_r;
+      row_r;
   logic [3:0] sample_word_r, seed_word_r, header_r, poly_r;
   logic selected_r, secret_phase_r, s1_credit_r, released_prev_r;
   logic [6:0] s1_ready_r;
@@ -101,10 +104,34 @@ module keygen #(
   logic [63:0] material_word;
   logic [3:0] raw_count_r;
   logic [2:0] tr_count_r;
-  logic hash_retired_r, bank_retired_r, host_sent_r, hash_sent_r;
+  logic hash_retired_r, bank_retired_r, hash_sent_r;
   logic [1:0] section_r;
+  logic compact_cmd, compact_stream, compact_take, compact_done, compact_bad_data, compact_bad_read;
+  logic compact_offer, compact_pop, compact_room, compact_replay, compact_append;
+  logic [5:0] compact_chunks_r;
+  logic [3:0] compact_bytes_r, compact_bytes_after_pop;
+  logic [95:0] compact_bits_r, compact_bits_after_pop;
+  logic [31:0] compact_upper_r[8];
+  logic [31:0] compact_nibbles, eta4_word, compact_payload;
+  logic [23:0] eta2_word;
+  logic [7:0] invalid_secret;
+  logic [9:0] compact_base;
+  logic compact_bank;
+  logic sk_field_done;
   logic source_valid, source_ready, source_fire;
   logic [63:0] source_data;
+  logic [9:0] pk_source_index_r;
+  prefix_state_e prefix_state;
+  logic [9:0] prefix_end_index;
+  // Bound the burst so it can drain before the final row needs Process.
+  localparam logic [10:0] PREFIX_WORDS = 96;
+  logic prefix_start, prefix_read_cmd, prefix_body, prefix_drain;
+  logic pk_header, pk_body;
+  logic [63:0] early_key_words[8];
+  logic [2:0] early_read_r, early_write_r;
+  logic [3:0] early_count_r;
+  logic early_suffix_r, early_valid, early_push, early_pop, early_capture, public_phase;
+  logic key_fire;
   logic [9:0] pk_words, sk_words;
   logic producer_enabled;
   logic [15:0] sample_id;
@@ -222,39 +249,45 @@ module keygen #(
 
   assign sample_take = service_i.sample.done_valid && service_o.sample.done_ready;
   assign sample_bad=service_i.sample.done_code!=0 || sample_match==0 || sample_match==3 ||
-    |(sample_match & batch_done_r) || (sample_event_r && |(sample_match & sample_event_mask_r));
+    (sample_event_r && |(sample_match & sample_event_mask_r));
   genvar completion_slot;
   generate
     for (
         completion_slot = 0; completion_slot < 2; completion_slot = completion_slot + 1
     ) begin : g_completion_match
       assign sample_match[completion_slot]=expected_sample_valid_r[completion_slot] &&
-      completion_slot<int'(batch_size_r) && service_i.sample.done_id==expected_sample_id_r[completion_slot];
+      service_i.sample.done_id==expected_sample_id_r[completion_slot];
     end
   endgenerate
   always_ff @(posedge clk or posedge rst) begin
     if (rst) begin
       expected_sample_id_r <= 0;
       expected_sample_valid_r <= 0;
+      outstanding_sample_r[0] <= '0;
+      outstanding_sample_r[1] <= '0;
       sample_event_r <= 0;
       sample_event_mask_r <= 0;
     end else begin
       sample_event_r <= LOCAL_CONTROL && sample_take && !sample_bad;
       if (sample_take) sample_event_mask_r <= sample_match;
-      if (producer == P_IDLE) expected_sample_valid_r <= 0;
+      if (sample_take) expected_sample_valid_r <= expected_sample_valid_r & ~sample_match;
       if (producer == P_CMD && service_i.sample.ready) begin
-        expected_sample_id_r[selected_r] <= service_o.sample.id;
-        expected_sample_valid_r[selected_r] <= 1;
+        expected_sample_id_r[service_i.sample.core] <= service_o.sample.id;
+        expected_sample_valid_r[service_i.sample.core] <= 1;
+        outstanding_sample_r[service_i.sample.core] <= current;
       end
     end
   end
   assign current = descriptor_r[selected_r];
   assign sample_id = descriptor_id(current, id_r, l_r);
   assign sample_nonce = current.kind == 2 ? 16'(l_r) + 16'(current.index) : 16'(current.index);
-  assign sample_bank = current.kind == 1 ? 3 : 0;
+  // Alternate the two-polynomial s1 batches between banks 0 and 1.
+  // Pre-NTT can then read one batch while the sampler writes the next.
+  assign sample_bank = current.kind == 1 ? 2'd3 :
+                       current.kind == 0 ? {1'b0, current.index[1]} : 2'd0;
   assign sample_base=current.kind==1?{current.slot,6'd0}:
     current.kind==2?10'd448+{current.index,6'd0}:{current.index,6'd0};
-  assign producer_enabled = state >= S1_READY && state <= ROUND_RUN;
+  assign producer_enabled = state >= S1_READY && state <= FINAL_ROW;
   assign start_ready_o = !rst && state == IDLE && !fault_o;
   assign done_valid_o = !rst && (state == REPORT || state == HALT);
   assign done_id_o = id_r;
@@ -265,21 +298,78 @@ module keygen #(
   // Preserve the reset/invalid-level lengths as well as the three valid ones.
   assign key_type_o = state == SK_HEADER || state == SK_FIELD_CMD || state == SK_FIELD_STREAM;
   assign key_last_o = key_index_o + 10'd1 == (key_type_o ? sk_words : pk_words);
-  assign source_valid = state == PK_HEADER || (state == PK_BODY && service_i.bank.read_valid[0][3]);
+  assign prefix_end_index = 10'(PREFIX_WORDS) + 10'd4;
+  // The raw hash holds the shared Keccak input until the last word. Start
+  // early only when sampling is finished and the host has taken the prefix.
+  assign prefix_start = prefix_state == PREFIX_IDLE &&
+                        state == INV_RUN && service_i.ntt.source_released &&
+                        row_r + 1'b1 == k_r && row_process == ROW_IDLE &&
+                        producer == P_IDLE && a_row_r == k_r && s2_next_r == k_r &&
+                        expected_sample_valid_r == 0 && key_index_o >= prefix_end_index;
+  assign prefix_read_cmd = prefix_state == PREFIX_READ_CMD;
+  assign prefix_body = prefix_state == PREFIX_BODY;
+  assign prefix_drain = prefix_state == PREFIX_DRAIN;
+  assign pk_header = state == PK_HEADER || prefix_state == PREFIX_HEADER;
+  assign pk_body = state == PK_BODY || prefix_body;
+  assign source_valid = pk_header || (pk_body && service_i.bank.read_valid[0][1]);
 
   always_comb begin
     material_read_word = current.kind == 1 ? sample_word_r : sample_word_r + 4'd4;
     if (state == SEED_FEED) material_read_word = seed_word_r;
-    else if (state == PK_HEADER) material_read_word = header_r;
+    else if (pk_header) material_read_word = header_r;
     else if (state == SK_HEADER)
       material_read_word=header_r<4?header_r:
       header_r<8?header_r+4'd8:header_r-4'd4;
   end
   assign material_word = material_r[64*material_read_word+:64];
   assign material_write_word=state<=SEED_WAIT?raw_count_r[2:0]:3'd2+{1'b0,tr_count_r[1:0]};
-  assign source_data = state == PK_HEADER ? material_word : service_i.bank.read_data[0][3][63:0];
-  assign source_ready = (host_sent_r || key_ready_i) && (hash_sent_r || raw_source_ready);
+  assign source_data = pk_header ? material_word : service_i.bank.read_data[0][1][63:0];
+  assign public_phase = state >= S1_READY && state <= PK_DRAIN;
+  assign early_valid = public_phase && (key_index_o < 4 || early_count_r != 0);
+  assign key_fire = key_valid_o && key_ready_i;
+  assign source_ready = (pk_source_index_r < key_index_o ||
+                        (pk_source_index_r == key_index_o && key_fire)) &&
+                        (hash_sent_r || raw_source_ready);
   assign source_fire = source_valid && source_ready;
+  // Capture a prefix of the packed public key. A slow host never blocks
+  // rounding or NTT. If the FIFO fills, replay the suffix from RAM.
+  assign early_capture = row_process == ROW_RUN && service_i.poly_process.packed_stored &&
+                         !early_suffix_r;
+  assign early_pop = early_valid && key_index_o >= 4 && key_fire;
+  assign early_push = early_capture && (early_count_r < 8 || early_pop);
+  assign compact_cmd = state == SK_FIELD_CMD && section_r != 3;
+  assign compact_stream = state == SK_FIELD_STREAM && section_r != 3;
+  assign compact_base = (section_r == 2 ? 10'd448 : 10'd0) + {poly_r, 6'd0};
+  assign compact_bank = section_r == 1 && poly_r[1];
+  assign compact_take = compact_stream && service_i.bank.read_valid[0][compact_bank] &&
+                        service_o.bank.read_ready[0][compact_bank];
+  assign compact_offer = compact_bytes_r >= 8;
+  assign compact_pop = compact_stream && compact_offer && key_ready_i;
+  assign compact_bytes_after_pop = compact_pop ? compact_bytes_r - 4'd8 : compact_bytes_r;
+  assign compact_bits_after_pop = compact_pop ? {64'd0, compact_bits_r[95:64]} : compact_bits_r;
+  assign compact_room = compact_stream && compact_chunks_r < 32 && compact_bytes_after_pop <= 8;
+  assign compact_replay = compact_room && compact_chunks_r[3];
+  assign compact_append = compact_take || compact_replay;
+  assign compact_nibbles = compact_chunks_r[3] ? compact_upper_r[compact_chunks_r[2:0]] :
+                                                 service_i.bank.read_data[0][compact_bank][31:0];
+  assign compact_payload = level_r == 1 ? eta4_word : {8'd0, eta2_word};
+  assign compact_done = compact_stream && service_i.bank.done_valid[0][compact_bank] &&
+                        compact_chunks_r == 32 && compact_bytes_r == 0;
+  assign compact_bad_data = compact_append && |invalid_secret;
+  assign compact_bad_read = compact_stream && service_i.bank.done_valid[0][compact_bank] &&
+                            service_i.bank.done_error[0][compact_bank];
+  assign sk_field_done = section_r == 3 ? service_i.poly_process.done_valid : compact_done;
+
+  // Each compact secret stores eight low halves followed by eight upper halves.
+  // Read each physical word once and replay its upper half in key order.
+  genvar compact_lane;
+  generate for (compact_lane = 0; compact_lane < 8; compact_lane = compact_lane + 1) begin : g_secret_encode
+    wire [3:0] nibble = compact_nibbles[4*compact_lane+:4];
+    assign eta2_word[3*compact_lane+:3] = 3'd2 - nibble[2:0];
+    assign eta4_word[4*compact_lane+:4] = 4'd4 - nibble;
+    assign invalid_secret[compact_lane] = level_r == 1 ?
+        (nibble > 4 && nibble < 12) : (nibble > 2 && nibble < 14);
+  end endgenerate
   assign raw_source_valid = state == SEED_FEED || (source_valid && !hash_sent_r);
   assign sample_source_valid = producer == P_FEED;
   assign raw_source_data=state==SEED_FEED?
@@ -302,68 +392,137 @@ module keygen #(
     service_o.sample.message_len = current.kind == 1 ? 34 : 66;
     service_o.sample.input_valid=PIPELINE_INPUT?(input_stage_valid_r && !input_stage_raw_r):sample_source_valid;
     service_o.sample.input_data = PIPELINE_INPUT ? input_stage_data_r : sample_source_data;
-    service_o.sample.done_ready = producer != P_IDLE;
+    service_o.sample.done_ready = producer_enabled || |expected_sample_valid_r;
     service_o.raw.mode = 1;
     service_o.raw.id = state <= SEED_WAIT ? id_r : public_hash_id_r;
     service_o.raw.message_len = state <= SEED_WAIT ? 34 : 16'(pk_words) * 16'd8;
     service_o.raw.output_len = state <= SEED_WAIT ? 128 : 64;
-    service_o.raw.valid = state == SEED_CMD || state == PK_HASH_CMD;
+    service_o.raw.valid = state == SEED_CMD || state == PK_HASH_CMD ||
+                          prefix_state == PREFIX_HASH_CMD;
     service_o.raw.input_valid=PIPELINE_INPUT?(input_stage_valid_r && input_stage_raw_r):raw_source_valid;
     service_o.raw.input_data = PIPELINE_INPUT ? input_stage_data_r : raw_source_data;
     // IDLE is not a raw-hash owner. Other operations share this response bus.
     service_o.raw.output_ready=state>=SEED_CMD && state<=SEED_WAIT?raw_count_r<8:state>=PK_HASH_CMD && state<=PK_DRAIN && tr_count_r<4;
     service_o.raw.done_ready=state==SEED_WAIT?raw_count_r==8:
       state>=PK_HEADER && state<=PK_DRAIN && tr_count_r==4 && !hash_retired_r;
-    service_o.ntt.valid = state == S1_CMD || state == TERM_CMD || state == INV_CMD;
+    service_o.ntt.valid = state == S1_CMD || state == TERM_CMD ||
+                          (state == INV_CMD && row_process == ROW_IDLE);
     service_o.ntt.op = state == S1_CMD ? 3 : state == INV_CMD ? 1 : 2;
-    service_o.ntt.accumulate = state == TERM_CMD && column_r != 0;
-    service_o.ntt.a_bank = state == S1_CMD ? 0 : state == INV_CMD ? 1 : 3;
+    if (state == TERM_CMD) service_o.ntt.row_terms = l_r;
+    service_o.ntt.row_next_ready = state == TERM_RUN && a_ready_r[a_read_r];
+    service_o.ntt.a_bank = state == S1_CMD ? {1'b0, transform_r[1]} :
+                           state == INV_CMD ? 2'd1 : 2'd3;
     service_o.ntt.a_base=state==S1_CMD?{transform_r,6'd0}:state==INV_CMD?10'd0:{a_read_r,6'd0};
     service_o.ntt.b_bank = 2;
-    service_o.ntt.b_base = {column_r, 6'd0};
+    service_o.ntt.b_base = 0;
     service_o.ntt.c_bank = 1;
     service_o.ntt.c_base = 0;
-    service_o.ntt.d_bank = state == S1_CMD ? 2 : state == INV_CMD ? 0 : 1;
-    service_o.ntt.d_base=state==S1_CMD?{transform_r,6'd0}:state==INV_CMD?10'd960:10'd0;
+    service_o.ntt.d_bank = state == S1_CMD ? 2'd2 : state == INV_CMD ? 2'd0 : 2'd1;
+    service_o.ntt.d_base = state == S1_CMD ? {transform_r,6'd0} :
+                           state == INV_CMD ? 10'd960 : 10'd0;
     service_o.ntt.done_ready = state == S1_RUN || state == TERM_RUN || state == INV_RUN;
-    service_o.poly_process.valid = state == ADD_CMD || state == ROUND_CMD || state == SK_FIELD_CMD;
-    service_o.poly_process.op=state==ADD_CMD?PROC_ADD:state==ROUND_CMD?PROC_P2R:PROC_PACK;
+    service_o.poly_process.valid = (row_process == ROW_CMD && state != HALT) ||
+                                    (state == SK_FIELD_CMD && section_r == 3);
+    service_o.poly_process.op = row_process != ROW_IDLE ? PROC_ADD_P2R : PROC_PACK;
     service_o.poly_process.param = level_r;
-    service_o.poly_process.a_bank=state==ADD_CMD?0:state==ROUND_CMD?1:section_r==3?1:0;
-    service_o.poly_process.a_base=state==ADD_CMD?10'd960:state==ROUND_CMD?10'd0:
-      section_r==1?{poly_r,6'd0}:section_r==2?10'd448+{poly_r,6'd0}:10'd64+{poly_r,6'd0};
-    service_o.poly_process.a_compact = state == SK_FIELD_CMD && section_r != 3;
-    service_o.poly_process.b_enable = state == ADD_CMD;
-    service_o.poly_process.b_compact = state == ADD_CMD;
+    service_o.poly_process.a_bank = row_process != ROW_IDLE ? 2'd0 : 2'd2;
+    service_o.poly_process.a_base = row_process != ROW_IDLE ? 10'd960 : 10'd512 + {poly_r,6'd0};
+    service_o.poly_process.b_enable = row_process != ROW_IDLE;
+    service_o.poly_process.b_compact = row_process != ROW_IDLE;
     service_o.poly_process.b_bank = 0;
-    service_o.poly_process.b_base = 10'd448 + {row_r, 6'd0};
-    service_o.poly_process.low_enable = state == ADD_CMD || state == ROUND_CMD;
-    service_o.poly_process.d_bank = 1;
-    service_o.poly_process.d_base = state == ROUND_CMD ? 10'd64 + {row_r, 6'd0} : 10'd0;
-    service_o.poly_process.pack_enable = state == ROUND_CMD || state == SK_FIELD_CMD;
-    service_o.poly_process.pack_store = state == ROUND_CMD;
-    service_o.poly_process.pack_op = section_r == 3 ? 1 : 2;
-    service_o.poly_process.h_bank = 3;
-    service_o.poly_process.h_base = 10'd576 + {1'b0, row_r, 5'b0} + {3'b0, row_r, 3'b0};
-    service_o.poly_process.done_ready=state==ADD_RUN || state==ROUND_RUN || state==SK_FIELD_STREAM;
-    service_o.poly_process.packed_ready = state == SK_FIELD_STREAM && key_ready_i;
-    service_o.bank.command_valid[0] = state == PK_MEM_CMD;
-    service_o.bank.mask[0] = 8;
-    service_o.bank.base[0][3] = 576;
-    service_o.bank.words[0][3] = {2'b0, k_r, 5'b0} + {4'b0, k_r, 3'b0};
-    service_o.bank.read_ready[0][3] = state == PK_BODY && source_ready;
-    service_o.bank.done_ready[0][3] = state == PK_DRAIN;
+    service_o.poly_process.b_base = 10'd448 + {process_row_r, 6'd0};
+    // PWM reads transformed s1 on bank 2's A port, leaving B for t0.
+    service_o.poly_process.low_enable = row_process != ROW_IDLE;
+    service_o.poly_process.d_bank = 2;
+    service_o.poly_process.d_base = 10'd512 + {process_row_r, 6'd0};
+    service_o.poly_process.pack_enable = row_process != ROW_IDLE || state == SK_FIELD_CMD;
+    service_o.poly_process.pack_store = row_process != ROW_IDLE;
+    service_o.poly_process.pack_op = 1;
+    // Store packed t1 beyond the accumulator, away from the matrix writer.
+    service_o.poly_process.h_bank = 1;
+    service_o.poly_process.h_base = 10'd576 + {1'b0, process_row_r, 5'b0} + {3'b0, process_row_r, 3'b0};
+    service_o.poly_process.done_ready = row_process == ROW_RUN ||
+                                         (state == SK_FIELD_STREAM && section_r == 3);
+    service_o.poly_process.packed_ready = state == SK_FIELD_STREAM && section_r == 3 && key_ready_i;
+    service_o.bank.command_valid[0] = state == PK_MEM_CMD || prefix_read_cmd || compact_cmd;
+    service_o.bank.mask[0] = (compact_cmd && !compact_bank) ? 4'b0001 : 4'b0010;
+    service_o.bank.base[0][0] = compact_base;
+    service_o.bank.words[0][0] = 16;
+    service_o.bank.read_ready[0][0] = !compact_bank && compact_room && !compact_chunks_r[3];
+    service_o.bank.done_ready[0][0] = !compact_bank && compact_done;
+    service_o.bank.base[0][1] = compact_cmd ? compact_base :
+        (prefix_state == PREFIX_DONE ? 10'd576 + 10'(PREFIX_WORDS) : 10'd576);
+    service_o.bank.words[0][1] = compact_cmd ? 11'd16 :
+        prefix_read_cmd ? PREFIX_WORDS :
+        prefix_state == PREFIX_DONE ? 11'(pk_words) - 11'(prefix_end_index) :
+        11'(pk_words - 10'd4);
+    service_o.bank.read_ready[0][1] = (pk_body && source_ready) ||
+                                      (compact_bank && compact_room && !compact_chunks_r[3]);
+    service_o.bank.done_ready[0][1] = state == PK_DRAIN || prefix_drain ||
+                                     (compact_bank && compact_done);
     if (source_valid) begin
-      key_valid_o = !host_sent_r;
+      key_valid_o = !prefix_body && prefix_state != PREFIX_HEADER &&
+                    pk_source_index_r == key_index_o;
       key_data_o  = source_data;
+    end
+    if (early_valid) begin
+      key_valid_o = 1;
+      key_data_o = key_index_o < 4 ? material_r[64*key_index_o[1:0]+:64] :
+                                    early_key_words[early_read_r];
     end
     if (state == SK_HEADER) begin
       key_valid_o = 1;
       key_data_o  = material_word;
     end
     if (state == SK_FIELD_STREAM) begin
-      key_valid_o = service_i.poly_process.packed_valid;
-      key_data_o  = service_i.poly_process.packed_data;
+      key_valid_o = !fault_o && (compact_stream ? compact_offer : service_i.poly_process.packed_valid);
+      key_data_o  = compact_stream ? compact_bits_r[63:0] : service_i.poly_process.packed_data;
+    end
+  end
+  always_ff @(posedge clk or posedge rst) begin
+    if (rst) begin
+      compact_chunks_r <= 0;
+      compact_bytes_r <= 0;
+      compact_bits_r <= 0;
+    end else if (compact_cmd) begin
+      compact_chunks_r <= 0;
+      compact_bytes_r <= 0;
+      compact_bits_r <= 0;
+    end else if (compact_stream) begin
+      if (compact_append) begin
+        compact_chunks_r <= compact_chunks_r + 1'b1;
+        compact_bytes_r <= compact_bytes_after_pop + (level_r == 1 ? 4'd4 : 4'd3);
+        compact_bits_r <= compact_bits_after_pop | (96'(compact_payload) << {compact_bytes_after_pop,3'b000});
+      end else if (compact_pop) begin
+        compact_bytes_r <= compact_bytes_after_pop;
+        compact_bits_r <= compact_bits_after_pop;
+      end
+    end
+  end
+
+  always_ff @(posedge clk) begin
+    if (compact_take)
+      compact_upper_r[compact_chunks_r[2:0]] <= service_i.bank.read_data[0][compact_bank][63:32];
+  end
+  always_ff @(posedge clk) begin
+    if (early_push) early_key_words[early_write_r] <= service_i.poly_process.packed_data;
+  end
+  always_ff @(posedge clk or posedge rst) begin
+    if (rst) begin
+      early_read_r <= 0;  early_write_r <= 0;
+      early_count_r <= 0;  early_suffix_r <= 0;
+    end else if (state == IDLE) begin
+      early_read_r <= 0;  early_write_r <= 0;
+      early_count_r <= 0;  early_suffix_r <= 0;
+    end else begin
+      if (early_pop) early_read_r <= early_read_r + 1'b1;
+      if (early_push) early_write_r <= early_write_r + 1'b1;
+      if (early_capture && !early_push) early_suffix_r <= 1;
+      case ({early_push, early_pop})
+        2'b10: early_count_r <= early_count_r + 1'b1;
+        2'b01: early_count_r <= early_count_r - 1'b1;
+        default: ;
+      endcase
     end
   end
   assign material_write = service_i.raw.output_valid && service_o.raw.output_ready &&
@@ -385,6 +544,8 @@ module keygen #(
     if (rst) begin
       state <= IDLE;
       producer <= P_IDLE;
+      row_process <= ROW_IDLE;
+      process_row_r <= 0;
       level_r <= 0;
       id_r <= 0;
       public_hash_id_r <= 0;
@@ -394,7 +555,7 @@ module keygen #(
       a_row_r <= 0;  a_column_r <= 0;
       a_write_r <= 0;  a_read_r <= 0;
       transform_r <= 0;
-      row_r <= 0;  column_r <= 0;
+      row_r <= 0;
       sample_word_r <= 0;
       seed_word_r <= 0;
       header_r <= 0;
@@ -407,29 +568,44 @@ module keygen #(
       a_reserved_r <= 0;
       a_ready_r <= 0;
       batch_size_r <= 0;
-      batch_done_r <= 0;
       descriptor_r[0] <= '0;
       descriptor_r[1] <= '0;
       raw_count_r <= 0;
       tr_count_r <= 0;
+      prefix_state <= PREFIX_IDLE;
       hash_retired_r <= 0;
       bank_retired_r <= 0;
-      host_sent_r <= 0;
+      pk_source_index_r <= 0;
       hash_sent_r <= 0;
       section_r <= 0;
       key_index_o <= 0;
       done_code_o <= 0;
       fault_o <= 0;
     end else begin
+      case (prefix_state)
+        PREFIX_IDLE: if (prefix_start) begin
+          prefix_state <= PREFIX_HASH_CMD;
+          header_r <= 0;
+        end
+        PREFIX_HASH_CMD: if (service_i.raw.ready) prefix_state <= PREFIX_HEADER;
+        PREFIX_HEADER: if (source_fire) begin
+          if (header_r == 3) prefix_state <= PREFIX_READ_CMD;
+          else header_r <= header_r + 1'b1;
+        end
+        PREFIX_READ_CMD: if (service_i.bank.command_ready[0]) prefix_state <= PREFIX_BODY;
+        PREFIX_BODY: if (source_fire && pk_source_index_r + 10'd1 == prefix_end_index)
+          prefix_state <= PREFIX_DRAIN;
+        PREFIX_DRAIN: if (service_i.bank.done_valid[0][1]) prefix_state <= PREFIX_DONE;
+        default: ;
+      endcase
+
       released_prev_r <= service_i.ntt.source_released;
       if (secret_phase_r && service_i.ntt.source_released && !released_prev_r) s1_credit_r <= 1;
-      if (source_fire || (!source_valid && key_valid_o && key_ready_i))
-        key_index_o <= key_index_o + 1'b1;
+      if (key_fire) key_index_o <= key_index_o + 1'b1;
       if (source_fire) begin
-        host_sent_r <= 0;
+        pk_source_index_r <= pk_source_index_r + 1'b1;
         hash_sent_r <= 0;
       end else if (source_valid) begin
-        if (key_valid_o && key_ready_i) host_sent_r <= 1;
         if (raw_source_valid && raw_source_ready) hash_sent_r <= 1;
       end
       if (service_i.raw.output_valid && service_o.raw.output_ready) begin
@@ -442,7 +618,7 @@ module keygen #(
       end
       if (service_i.raw.done_valid && service_o.raw.done_ready && state >= PK_HEADER)
         hash_retired_r <= 1;
-      if (state == PK_DRAIN && service_i.bank.done_valid[0][3]) bank_retired_r <= 1;
+      if (state == PK_DRAIN && service_i.bank.done_valid[0][1]) bank_retired_r <= 1;
       // Independent sampling producer:only two descriptors and9 A readiness
       // bits. It continues while the polynomial/Process controller runs.
       case (producer)
@@ -461,10 +637,11 @@ module keygen #(
             s1_credit_r <= 0;
             selected_r <= 0;
             sample_word_r <= 0;
-            batch_done_r <= 0;
             producer <= P_CMD;
-          end else if(!secret_phase_r || (s1_next_r==l_r &&
-            (s1_ready_r & (7'h7f>>(7-l_r)))==(7'h7f>>(7-l_r))))begin
+          // Matrix storage is independent of the secret transform banks.
+          // Once all secret commands are fed, use the next free context
+          // while their final packets and Pre-NTT work are still draining.
+          end else if (!secret_phase_r || s1_next_r == l_r) begin
             if (a_row_r < k_r && !a_reserved_r[a_write_r]) begin
               descriptor_r[0] <= matrix_descriptor(
                   int'(a_row_r), int'(a_column_r), int'(a_write_r)
@@ -474,7 +651,11 @@ module keygen #(
               if (a_column_r + 1'b1 == l_r) begin
                 a_column_r <= 0;  a_row_r <= a_row_r + 1'b1;
               end else a_column_r <= a_column_r + 1'b1;
-              if (s2_next_r < k_r) begin
+              // Prepare the matrix terms first. The row's secret addend is
+              // needed only after its final multiply and inverse transform.
+              if (s2_next_r < k_r &&
+                  (level_r == 0 ? s2_next_r <= row_r :
+                   (s2_next_r <= a_row_r && a_column_r + 1'b1 == l_r))) begin
                 descriptor_r[1] <= secret_descriptor(int'(s2_next_r), 1);
                 s2_next_r <= s2_next_r + 1'b1;
                 batch_size_r <= 2;
@@ -501,7 +682,6 @@ module keygen #(
               end
               selected_r <= 0;
               sample_word_r <= 0;
-              batch_done_r <= 0;
               producer <= P_CMD;
             end else if (s2_next_r < k_r) begin
               descriptor_r[0] <= secret_descriptor(int'(s2_next_r), 1);
@@ -509,7 +689,6 @@ module keygen #(
               batch_size_r <= 1;
               selected_r <= 0;
               sample_word_r <= 0;
-              batch_done_r <= 0;
               producer <= P_CMD;
             end
           end
@@ -529,22 +708,19 @@ module keygen #(
             end
           end else sample_word_r <= sample_word_r + 1'b1;
         end
-        P_WAIT:  if (batch_done_r == (batch_size_r == 1 ? 1 : 3)) producer <= P_IDLE;
+        P_WAIT: producer <= P_IDLE;
         default: producer <= P_IDLE;
       endcase
       if (LOCAL_CONTROL ? sample_event_r : sample_take) begin
         logic matched;
         matched = 0;
         for (int i = 0; i < 2; i++)
-        if ((LOCAL_CONTROL ? sample_event_mask_r[i] : (i < int'(batch_size_r) && descriptor_matches(
-                descriptor_r[i], id_r, service_i.sample.done_id, l_r
-            ))) && !batch_done_r[i]) begin
+        if (LOCAL_CONTROL ? sample_event_mask_r[i] : sample_match[i]) begin
           matched = 1;
-          batch_done_r[i] <= 1;
-          case (descriptor_r[i].kind)
-            0: s1_ready_r[descriptor_r[i].index] <= 1;
-            1: a_ready_r[descriptor_r[i].slot] <= 1;
-            2: s2_ready_r[descriptor_r[i].index] <= 1;
+          case (outstanding_sample_r[i].kind)
+            0: s1_ready_r[outstanding_sample_r[i].index] <= 1;
+            1: a_ready_r[outstanding_sample_r[i].slot] <= 1;
+            2: s2_ready_r[outstanding_sample_r[i].index] <= 1;
           endcase
         end
         if (!matched || (!LOCAL_CONTROL && service_i.sample.done_code != 0)) begin
@@ -557,6 +733,17 @@ module keygen #(
         fault_o <= 1;
         done_code_o <= 2;
       end
+      case (row_process)
+        ROW_IDLE: if (state == INV_RUN && service_i.ntt.done_valid) begin
+          process_row_r <= row_r;
+          row_process <= ROW_WAIT_S2;
+        end
+        ROW_WAIT_S2: if (s2_ready_r[process_row_r]) row_process <= ROW_CMD;
+        ROW_CMD: if (service_o.poly_process.valid && service_i.poly_process.ready)
+          row_process <= ROW_RUN;
+        ROW_RUN: if (service_i.poly_process.done_valid) row_process <= ROW_IDLE;
+        default: row_process <= ROW_IDLE;
+      endcase
       case (state)
         IDLE:
         if (start_valid_i) begin
@@ -572,7 +759,7 @@ module keygen #(
           a_row_r <= 0;  a_column_r <= 0;
           a_write_r <= 0;  a_read_r <= 0;
           transform_r <= 0;
-          row_r <= 0;  column_r <= 0;
+          row_r <= 0;
           s1_ready_r <= 0;  s2_ready_r <= 0;
           a_ready_r <= 0;
           a_reserved_r <= 0;
@@ -583,9 +770,10 @@ module keygen #(
           seed_word_r <= 0;
           key_index_o <= 0;
           tr_count_r <= 0;
+          prefix_state <= PREFIX_IDLE;
           hash_retired_r <= 0;
           bank_retired_r <= 0;
-          host_sent_r <= 0;
+          pk_source_index_r <= 0;
           hash_sent_r <= 0;
           section_r <= 0;
         end
@@ -610,36 +798,29 @@ module keygen #(
         end
         TERM_READY: if (a_ready_r[a_read_r]) state <= TERM_CMD;
         TERM_CMD: if (service_i.ntt.ready) state <= TERM_RUN;
-        TERM_RUN:
-        if (service_i.ntt.done_valid) begin
-          a_reserved_r[a_read_r] <= 0;
-          a_ready_r[a_read_r] <= 0;
-          a_read_r <= a_read_r == 8 ? 0 : a_read_r + 1'b1;
-          if (column_r + 1'b1 == l_r) begin
-            column_r <= 0;
-            state <= INV_CMD;
-          end else begin
-            column_r <= column_r + 1'b1;
-            state <= TERM_READY;
+        TERM_RUN: begin
+          if (service_i.ntt.row_term_retired) begin
+            a_reserved_r[a_read_r] <= 0;
+            a_ready_r[a_read_r] <= 0;
+            a_read_r <= a_read_r == 8 ? 0 : a_read_r + 1'b1;
           end
+          if (service_i.ntt.done_valid) state <= INV_CMD;
         end
-        INV_CMD: if (service_i.ntt.ready) state <= INV_RUN;
-        INV_RUN: if (service_i.ntt.done_valid) state <= ADD_READY;
-        ADD_READY: if (s2_ready_r[row_r]) state <= ADD_CMD;
-        ADD_CMD: if (service_i.poly_process.ready) state <= ADD_RUN;
-        ADD_RUN: if (service_i.poly_process.done_valid) state <= ROUND_CMD;
-        ROUND_CMD: if (service_i.poly_process.ready) state <= ROUND_RUN;
-        ROUND_RUN:
-        if (service_i.poly_process.done_valid) begin
-          if (row_r + 1'b1 == k_r) state <= PK_MEM_CMD;
+        INV_CMD: if (service_o.ntt.valid && service_i.ntt.ready) state <= INV_RUN;
+        INV_RUN:
+        if (service_i.ntt.done_valid) begin
+          if (row_r + 1'b1 == k_r) state <= FINAL_ROW;
           else begin
             row_r <= row_r + 1'b1;
             state <= TERM_READY;
           end
         end
+        FINAL_ROW:
+        if (row_process == ROW_IDLE && (prefix_state == PREFIX_IDLE || prefix_state == PREFIX_DONE))
+          state <= PK_MEM_CMD;
         PK_MEM_CMD:
         if (service_i.bank.command_ready[0]) begin
-          state <= PK_HASH_CMD;
+          state <= prefix_state == PREFIX_DONE ? PK_BODY : PK_HASH_CMD;
           header_r <= 0;
         end
         PK_HASH_CMD: if (service_i.raw.ready) state <= PK_HEADER;
@@ -648,7 +829,7 @@ module keygen #(
           if (header_r == 3) state <= PK_BODY;
           else header_r <= header_r + 1'b1;
         end
-        PK_BODY: if (source_fire && key_last_o) state <= PK_DRAIN;
+        PK_BODY: if (source_fire && pk_source_index_r + 10'd1 == pk_words) state <= PK_DRAIN;
         PK_DRAIN:
         if (hash_retired_r && bank_retired_r && !service_i.sample.active) begin
           state <= SK_HEADER;
@@ -663,9 +844,10 @@ module keygen #(
             state <= SK_FIELD_CMD;
           end else header_r <= header_r + 1'b1;
         end
-        SK_FIELD_CMD: if (service_i.poly_process.ready) state <= SK_FIELD_STREAM;
+        SK_FIELD_CMD: if (compact_cmd ? service_i.bank.command_ready[0] :
+                                        service_i.poly_process.ready) state <= SK_FIELD_STREAM;
         SK_FIELD_STREAM:
-        if (service_i.poly_process.done_valid) begin
+        if (sk_field_done) begin
           if (poly_r + 1'b1 == (section_r == 1 ? l_r : k_r)) begin
             if (section_r == 3) state <= REPORT;
             else begin
@@ -684,14 +866,25 @@ module keygen #(
       endcase
       // Real child failures require coordinated reset;fixed stale RAM words
       // are never made public after an internal protocol/arithmetic failure.
-      if(state!=IDLE && state!=REPORT && (service_i.sample.fault ||
+      // Bad secret data raises the existing fault register on the detection
+      // edge. The output is quarantined immediately, and fault_o parks the FSM.
+      if (compact_bad_data) begin
+        fault_o <= 1;
+        done_code_o <= 2;
+      end
+      if(state!=IDLE && state!=REPORT && (compact_bad_read || service_i.sample.fault ||
+        ((state == PK_DRAIN || prefix_drain) && service_i.bank.done_valid[0][1] &&
+         service_i.bank.done_error[0][1]) ||
         (service_i.ntt.done_valid && service_o.ntt.done_ready && service_i.ntt.done_code!=0) ||
         (service_i.poly_process.done_valid && service_o.poly_process.done_ready && service_i.poly_process.done_code!=0)))begin
         fault_o <= 1;
         done_code_o <= 2;
         state <= HALT;
       end
-      if (fault_o) state <= HALT;
+      if (fault_o) begin
+        state <= HALT;
+        prefix_state <= PREFIX_IDLE;
+      end
     end
   end
 endmodule

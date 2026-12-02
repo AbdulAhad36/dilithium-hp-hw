@@ -54,8 +54,9 @@ can take very different clock counts because the rejection loop is real.
    framing, encoding, sparse-hint counts/order/padding and the z bound. Malformed
    transport is distinct from a normally invalid signature.
 3. Compute mu from tr and the chosen external/internal message representation.
-   Sample c from ctilde. Transform z, shifted t1 and c as required.
-4. For each row compute Ahat*z_hat minus c_hat*t1_hat*2^d, then inverse transform.
+   Sample c from ctilde. Transform z, negated and shifted t1, and c.
+4. For each row, accumulate the matrix products, then add the challenge
+   product using the negated t1. Inverse transform the accumulated row.
 5. Use the decoded hints to reconstruct w1. Pack it and hash with mu.
 6. Compare the full challenge hash with the signature's ctilde. Return valid
    only on normal completion and agreement. Invalid signatures may terminate

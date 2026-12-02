@@ -29,6 +29,10 @@ vsim.wlf
 modelsim.ini
 
 # Quartus build artifacts
+/FPGA/Vivado/dilithium/build/
+/FPGA/Vivado/dilithium/.Xil/
+/FPGA/Vivado/dilithium/dilithium_vivado.*/
+!/FPGA/Vivado/dilithium/dilithium_vivado.xpr
 quartus/output_files/
 quartus/db/
 quartus/incremental_db/

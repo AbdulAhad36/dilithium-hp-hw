@@ -1,0 +1,1203 @@
+Copyright 1986-2018 Xilinx, Inc. All Rights Reserved.
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+| Tool Version : Vivado v.2018.2 (win64) Build 2258646 Thu Jun 14 20:03:12 MDT 2018
+| Date         : Mon Nov 30 18:31:26 2026
+| Host         : DESKTOP-NG84HF6 running 64-bit major release  (build 9200)
+| Command      : report_timing -delay_type min -max_paths 30 -sort_by slack -path_type full_clock_expanded -file D:/GitHub/dilithium-hp-hw/vivado/dilithium/results/worst_hold_paths.rpt
+| Design       : dilithium
+| Device       : 7a200t-fbg484
+| Speed File   : -3  PRODUCTION 1.22 2018-03-21
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+Timing Report
+
+Slack (MET) :             0.085ns  (arrival time - required time)
+  Source:                 datapath/hash_sampler/engine/bridge_write_r_reg/C
+                            (rising edge-triggered cell FDCE clocked by clk  {rise@0.000ns fall@4.250ns period=8.500ns})
+  Destination:            datapath/hash_sampler/engine/bridge_data_mem_reg_0_1_60_63/RAMA/WADR0
+                            (rising edge-triggered cell RAMD32 clocked by clk  {rise@0.000ns fall@4.250ns period=8.500ns})
+  Path Group:             clk
+  Path Type:              Hold (Min at Fast Process Corner)
+  Requirement:            0.000ns  (clk rise@0.000ns - clk rise@0.000ns)
+  Data Path Delay:        0.417ns  (logic 0.141ns (33.822%)  route 0.276ns (66.178%))
+  Logic Levels:           0  
+  Clock Path Skew:        0.022ns (DCD - SCD - CPR)
+    Destination Clock Delay (DCD):    0.432ns
+    Source Clock Delay      (SCD):    0.411ns
+    Clock Pessimism Removal (CPR):    -0.000ns
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock clk rise edge)        0.000     0.000 r  
+                                                      0.000     0.000 r  clk (IN)
+                         net (fo=27018, unset)        0.411     0.411    datapath/hash_sampler/engine/clk
+    SLICE_X115Y132       FDCE                                         r  datapath/hash_sampler/engine/bridge_write_r_reg/C
+  -------------------------------------------------------------------    -------------------
+    SLICE_X115Y132       FDCE (Prop_fdce_C_Q)         0.141     0.552 r  datapath/hash_sampler/engine/bridge_write_r_reg/Q
+                         net (fo=103, routed)         0.276     0.828    datapath/hash_sampler/engine/bridge_data_mem_reg_0_1_60_63/ADDRD0
+    SLICE_X112Y133       RAMD32                                       r  datapath/hash_sampler/engine/bridge_data_mem_reg_0_1_60_63/RAMA/WADR0
+  -------------------------------------------------------------------    -------------------
+
+                         (clock clk rise edge)        0.000     0.000 r  
+                                                      0.000     0.000 r  clk (IN)
+                         net (fo=27018, unset)        0.432     0.432    datapath/hash_sampler/engine/bridge_data_mem_reg_0_1_60_63/WCLK
+    SLICE_X112Y133       RAMD32                                       r  datapath/hash_sampler/engine/bridge_data_mem_reg_0_1_60_63/RAMA/CLK
+                         clock pessimism              0.000     0.432    
+    SLICE_X112Y133       RAMD32 (Hold_ramd32_CLK_WADR0)
+                                                      0.310     0.742    datapath/hash_sampler/engine/bridge_data_mem_reg_0_1_60_63/RAMA
+  -------------------------------------------------------------------
+                         required time                         -0.742    
+                         arrival time                           0.828    
+  -------------------------------------------------------------------
+                         slack                                  0.085    
+
+Slack (MET) :             0.085ns  (arrival time - required time)
+  Source:                 datapath/hash_sampler/engine/bridge_write_r_reg/C
+                            (rising edge-triggered cell FDCE clocked by clk  {rise@0.000ns fall@4.250ns period=8.500ns})
+  Destination:            datapath/hash_sampler/engine/bridge_data_mem_reg_0_1_60_63/RAMA_D1/WADR0
+                            (rising edge-triggered cell RAMD32 clocked by clk  {rise@0.000ns fall@4.250ns period=8.500ns})
+  Path Group:             clk
+  Path Type:              Hold (Min at Fast Process Corner)
+  Requirement:            0.000ns  (clk rise@0.000ns - clk rise@0.000ns)
+  Data Path Delay:        0.417ns  (logic 0.141ns (33.822%)  route 0.276ns (66.178%))
+  Logic Levels:           0  
+  Clock Path Skew:        0.022ns (DCD - SCD - CPR)
+    Destination Clock Delay (DCD):    0.432ns
+    Source Clock Delay      (SCD):    0.411ns
+    Clock Pessimism Removal (CPR):    -0.000ns
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock clk rise edge)        0.000     0.000 r  
+                                                      0.000     0.000 r  clk (IN)
+                         net (fo=27018, unset)        0.411     0.411    datapath/hash_sampler/engine/clk
+    SLICE_X115Y132       FDCE                                         r  datapath/hash_sampler/engine/bridge_write_r_reg/C
+  -------------------------------------------------------------------    -------------------
+    SLICE_X115Y132       FDCE (Prop_fdce_C_Q)         0.141     0.552 r  datapath/hash_sampler/engine/bridge_write_r_reg/Q
+                         net (fo=103, routed)         0.276     0.828    datapath/hash_sampler/engine/bridge_data_mem_reg_0_1_60_63/ADDRD0
+    SLICE_X112Y133       RAMD32                                       r  datapath/hash_sampler/engine/bridge_data_mem_reg_0_1_60_63/RAMA_D1/WADR0
+  -------------------------------------------------------------------    -------------------
+
+                         (clock clk rise edge)        0.000     0.000 r  
+                                                      0.000     0.000 r  clk (IN)
+                         net (fo=27018, unset)        0.432     0.432    datapath/hash_sampler/engine/bridge_data_mem_reg_0_1_60_63/WCLK
+    SLICE_X112Y133       RAMD32                                       r  datapath/hash_sampler/engine/bridge_data_mem_reg_0_1_60_63/RAMA_D1/CLK
+                         clock pessimism              0.000     0.432    
+    SLICE_X112Y133       RAMD32 (Hold_ramd32_CLK_WADR0)
+                                                      0.310     0.742    datapath/hash_sampler/engine/bridge_data_mem_reg_0_1_60_63/RAMA_D1
+  -------------------------------------------------------------------
+                         required time                         -0.742    
+                         arrival time                           0.828    
+  -------------------------------------------------------------------
+                         slack                                  0.085    
+
+Slack (MET) :             0.085ns  (arrival time - required time)
+  Source:                 datapath/hash_sampler/engine/bridge_write_r_reg/C
+                            (rising edge-triggered cell FDCE clocked by clk  {rise@0.000ns fall@4.250ns period=8.500ns})
+  Destination:            datapath/hash_sampler/engine/bridge_data_mem_reg_0_1_60_63/RAMB/WADR0
+                            (rising edge-triggered cell RAMD32 clocked by clk  {rise@0.000ns fall@4.250ns period=8.500ns})
+  Path Group:             clk
+  Path Type:              Hold (Min at Fast Process Corner)
+  Requirement:            0.000ns  (clk rise@0.000ns - clk rise@0.000ns)
+  Data Path Delay:        0.417ns  (logic 0.141ns (33.822%)  route 0.276ns (66.178%))
+  Logic Levels:           0  
+  Clock Path Skew:        0.022ns (DCD - SCD - CPR)
+    Destination Clock Delay (DCD):    0.432ns
+    Source Clock Delay      (SCD):    0.411ns
+    Clock Pessimism Removal (CPR):    -0.000ns
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock clk rise edge)        0.000     0.000 r  
+                                                      0.000     0.000 r  clk (IN)
+                         net (fo=27018, unset)        0.411     0.411    datapath/hash_sampler/engine/clk
+    SLICE_X115Y132       FDCE                                         r  datapath/hash_sampler/engine/bridge_write_r_reg/C
+  -------------------------------------------------------------------    -------------------
+    SLICE_X115Y132       FDCE (Prop_fdce_C_Q)         0.141     0.552 r  datapath/hash_sampler/engine/bridge_write_r_reg/Q
+                         net (fo=103, routed)         0.276     0.828    datapath/hash_sampler/engine/bridge_data_mem_reg_0_1_60_63/ADDRD0
+    SLICE_X112Y133       RAMD32                                       r  datapath/hash_sampler/engine/bridge_data_mem_reg_0_1_60_63/RAMB/WADR0
+  -------------------------------------------------------------------    -------------------
+
+                         (clock clk rise edge)        0.000     0.000 r  
+                                                      0.000     0.000 r  clk (IN)
+                         net (fo=27018, unset)        0.432     0.432    datapath/hash_sampler/engine/bridge_data_mem_reg_0_1_60_63/WCLK
+    SLICE_X112Y133       RAMD32                                       r  datapath/hash_sampler/engine/bridge_data_mem_reg_0_1_60_63/RAMB/CLK
+                         clock pessimism              0.000     0.432    
+    SLICE_X112Y133       RAMD32 (Hold_ramd32_CLK_WADR0)
+                                                      0.310     0.742    datapath/hash_sampler/engine/bridge_data_mem_reg_0_1_60_63/RAMB
+  -------------------------------------------------------------------
+                         required time                         -0.742    
+                         arrival time                           0.828    
+  -------------------------------------------------------------------
+                         slack                                  0.085    
+
+Slack (MET) :             0.085ns  (arrival time - required time)
+  Source:                 datapath/hash_sampler/engine/bridge_write_r_reg/C
+                            (rising edge-triggered cell FDCE clocked by clk  {rise@0.000ns fall@4.250ns period=8.500ns})
+  Destination:            datapath/hash_sampler/engine/bridge_data_mem_reg_0_1_60_63/RAMB_D1/WADR0
+                            (rising edge-triggered cell RAMD32 clocked by clk  {rise@0.000ns fall@4.250ns period=8.500ns})
+  Path Group:             clk
+  Path Type:              Hold (Min at Fast Process Corner)
+  Requirement:            0.000ns  (clk rise@0.000ns - clk rise@0.000ns)
+  Data Path Delay:        0.417ns  (logic 0.141ns (33.822%)  route 0.276ns (66.178%))
+  Logic Levels:           0  
+  Clock Path Skew:        0.022ns (DCD - SCD - CPR)
+    Destination Clock Delay (DCD):    0.432ns
+    Source Clock Delay      (SCD):    0.411ns
+    Clock Pessimism Removal (CPR):    -0.000ns
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock clk rise edge)        0.000     0.000 r  
+                                                      0.000     0.000 r  clk (IN)
+                         net (fo=27018, unset)        0.411     0.411    datapath/hash_sampler/engine/clk
+    SLICE_X115Y132       FDCE                                         r  datapath/hash_sampler/engine/bridge_write_r_reg/C
+  -------------------------------------------------------------------    -------------------
+    SLICE_X115Y132       FDCE (Prop_fdce_C_Q)         0.141     0.552 r  datapath/hash_sampler/engine/bridge_write_r_reg/Q
+                         net (fo=103, routed)         0.276     0.828    datapath/hash_sampler/engine/bridge_data_mem_reg_0_1_60_63/ADDRD0
+    SLICE_X112Y133       RAMD32                                       r  datapath/hash_sampler/engine/bridge_data_mem_reg_0_1_60_63/RAMB_D1/WADR0
+  -------------------------------------------------------------------    -------------------
+
+                         (clock clk rise edge)        0.000     0.000 r  
+                                                      0.000     0.000 r  clk (IN)
+                         net (fo=27018, unset)        0.432     0.432    datapath/hash_sampler/engine/bridge_data_mem_reg_0_1_60_63/WCLK
+    SLICE_X112Y133       RAMD32                                       r  datapath/hash_sampler/engine/bridge_data_mem_reg_0_1_60_63/RAMB_D1/CLK
+                         clock pessimism              0.000     0.432    
+    SLICE_X112Y133       RAMD32 (Hold_ramd32_CLK_WADR0)
+                                                      0.310     0.742    datapath/hash_sampler/engine/bridge_data_mem_reg_0_1_60_63/RAMB_D1
+  -------------------------------------------------------------------
+                         required time                         -0.742    
+                         arrival time                           0.828    
+  -------------------------------------------------------------------
+                         slack                                  0.085    
+
+Slack (MET) :             0.085ns  (arrival time - required time)
+  Source:                 datapath/hash_sampler/engine/bridge_write_r_reg/C
+                            (rising edge-triggered cell FDCE clocked by clk  {rise@0.000ns fall@4.250ns period=8.500ns})
+  Destination:            datapath/hash_sampler/engine/bridge_data_mem_reg_0_1_60_63/RAMC/WADR0
+                            (rising edge-triggered cell RAMD32 clocked by clk  {rise@0.000ns fall@4.250ns period=8.500ns})
+  Path Group:             clk
+  Path Type:              Hold (Min at Fast Process Corner)
+  Requirement:            0.000ns  (clk rise@0.000ns - clk rise@0.000ns)
+  Data Path Delay:        0.417ns  (logic 0.141ns (33.822%)  route 0.276ns (66.178%))
+  Logic Levels:           0  
+  Clock Path Skew:        0.022ns (DCD - SCD - CPR)
+    Destination Clock Delay (DCD):    0.432ns
+    Source Clock Delay      (SCD):    0.411ns
+    Clock Pessimism Removal (CPR):    -0.000ns
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock clk rise edge)        0.000     0.000 r  
+                                                      0.000     0.000 r  clk (IN)
+                         net (fo=27018, unset)        0.411     0.411    datapath/hash_sampler/engine/clk
+    SLICE_X115Y132       FDCE                                         r  datapath/hash_sampler/engine/bridge_write_r_reg/C
+  -------------------------------------------------------------------    -------------------
+    SLICE_X115Y132       FDCE (Prop_fdce_C_Q)         0.141     0.552 r  datapath/hash_sampler/engine/bridge_write_r_reg/Q
+                         net (fo=103, routed)         0.276     0.828    datapath/hash_sampler/engine/bridge_data_mem_reg_0_1_60_63/ADDRD0
+    SLICE_X112Y133       RAMD32                                       r  datapath/hash_sampler/engine/bridge_data_mem_reg_0_1_60_63/RAMC/WADR0
+  -------------------------------------------------------------------    -------------------
+
+                         (clock clk rise edge)        0.000     0.000 r  
+                                                      0.000     0.000 r  clk (IN)
+                         net (fo=27018, unset)        0.432     0.432    datapath/hash_sampler/engine/bridge_data_mem_reg_0_1_60_63/WCLK
+    SLICE_X112Y133       RAMD32                                       r  datapath/hash_sampler/engine/bridge_data_mem_reg_0_1_60_63/RAMC/CLK
+                         clock pessimism              0.000     0.432    
+    SLICE_X112Y133       RAMD32 (Hold_ramd32_CLK_WADR0)
+                                                      0.310     0.742    datapath/hash_sampler/engine/bridge_data_mem_reg_0_1_60_63/RAMC
+  -------------------------------------------------------------------
+                         required time                         -0.742    
+                         arrival time                           0.828    
+  -------------------------------------------------------------------
+                         slack                                  0.085    
+
+Slack (MET) :             0.085ns  (arrival time - required time)
+  Source:                 datapath/hash_sampler/engine/bridge_write_r_reg/C
+                            (rising edge-triggered cell FDCE clocked by clk  {rise@0.000ns fall@4.250ns period=8.500ns})
+  Destination:            datapath/hash_sampler/engine/bridge_data_mem_reg_0_1_60_63/RAMC_D1/WADR0
+                            (rising edge-triggered cell RAMD32 clocked by clk  {rise@0.000ns fall@4.250ns period=8.500ns})
+  Path Group:             clk
+  Path Type:              Hold (Min at Fast Process Corner)
+  Requirement:            0.000ns  (clk rise@0.000ns - clk rise@0.000ns)
+  Data Path Delay:        0.417ns  (logic 0.141ns (33.822%)  route 0.276ns (66.178%))
+  Logic Levels:           0  
+  Clock Path Skew:        0.022ns (DCD - SCD - CPR)
+    Destination Clock Delay (DCD):    0.432ns
+    Source Clock Delay      (SCD):    0.411ns
+    Clock Pessimism Removal (CPR):    -0.000ns
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock clk rise edge)        0.000     0.000 r  
+                                                      0.000     0.000 r  clk (IN)
+                         net (fo=27018, unset)        0.411     0.411    datapath/hash_sampler/engine/clk
+    SLICE_X115Y132       FDCE                                         r  datapath/hash_sampler/engine/bridge_write_r_reg/C
+  -------------------------------------------------------------------    -------------------
+    SLICE_X115Y132       FDCE (Prop_fdce_C_Q)         0.141     0.552 r  datapath/hash_sampler/engine/bridge_write_r_reg/Q
+                         net (fo=103, routed)         0.276     0.828    datapath/hash_sampler/engine/bridge_data_mem_reg_0_1_60_63/ADDRD0
+    SLICE_X112Y133       RAMD32                                       r  datapath/hash_sampler/engine/bridge_data_mem_reg_0_1_60_63/RAMC_D1/WADR0
+  -------------------------------------------------------------------    -------------------
+
+                         (clock clk rise edge)        0.000     0.000 r  
+                                                      0.000     0.000 r  clk (IN)
+                         net (fo=27018, unset)        0.432     0.432    datapath/hash_sampler/engine/bridge_data_mem_reg_0_1_60_63/WCLK
+    SLICE_X112Y133       RAMD32                                       r  datapath/hash_sampler/engine/bridge_data_mem_reg_0_1_60_63/RAMC_D1/CLK
+                         clock pessimism              0.000     0.432    
+    SLICE_X112Y133       RAMD32 (Hold_ramd32_CLK_WADR0)
+                                                      0.310     0.742    datapath/hash_sampler/engine/bridge_data_mem_reg_0_1_60_63/RAMC_D1
+  -------------------------------------------------------------------
+                         required time                         -0.742    
+                         arrival time                           0.828    
+  -------------------------------------------------------------------
+                         slack                                  0.085    
+
+Slack (MET) :             0.085ns  (arrival time - required time)
+  Source:                 datapath/hash_sampler/engine/bridge_write_r_reg/C
+                            (rising edge-triggered cell FDCE clocked by clk  {rise@0.000ns fall@4.250ns period=8.500ns})
+  Destination:            datapath/hash_sampler/engine/bridge_data_mem_reg_0_1_60_63/RAMD/ADR0
+                            (rising edge-triggered cell RAMS32 clocked by clk  {rise@0.000ns fall@4.250ns period=8.500ns})
+  Path Group:             clk
+  Path Type:              Hold (Min at Fast Process Corner)
+  Requirement:            0.000ns  (clk rise@0.000ns - clk rise@0.000ns)
+  Data Path Delay:        0.417ns  (logic 0.141ns (33.822%)  route 0.276ns (66.178%))
+  Logic Levels:           0  
+  Clock Path Skew:        0.022ns (DCD - SCD - CPR)
+    Destination Clock Delay (DCD):    0.432ns
+    Source Clock Delay      (SCD):    0.411ns
+    Clock Pessimism Removal (CPR):    -0.000ns
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock clk rise edge)        0.000     0.000 r  
+                                                      0.000     0.000 r  clk (IN)
+                         net (fo=27018, unset)        0.411     0.411    datapath/hash_sampler/engine/clk
+    SLICE_X115Y132       FDCE                                         r  datapath/hash_sampler/engine/bridge_write_r_reg/C
+  -------------------------------------------------------------------    -------------------
+    SLICE_X115Y132       FDCE (Prop_fdce_C_Q)         0.141     0.552 r  datapath/hash_sampler/engine/bridge_write_r_reg/Q
+                         net (fo=103, routed)         0.276     0.828    datapath/hash_sampler/engine/bridge_data_mem_reg_0_1_60_63/ADDRD0
+    SLICE_X112Y133       RAMS32                                       r  datapath/hash_sampler/engine/bridge_data_mem_reg_0_1_60_63/RAMD/ADR0
+  -------------------------------------------------------------------    -------------------
+
+                         (clock clk rise edge)        0.000     0.000 r  
+                                                      0.000     0.000 r  clk (IN)
+                         net (fo=27018, unset)        0.432     0.432    datapath/hash_sampler/engine/bridge_data_mem_reg_0_1_60_63/WCLK
+    SLICE_X112Y133       RAMS32                                       r  datapath/hash_sampler/engine/bridge_data_mem_reg_0_1_60_63/RAMD/CLK
+                         clock pessimism              0.000     0.432    
+    SLICE_X112Y133       RAMS32 (Hold_rams32_CLK_ADR0)
+                                                      0.310     0.742    datapath/hash_sampler/engine/bridge_data_mem_reg_0_1_60_63/RAMD
+  -------------------------------------------------------------------
+                         required time                         -0.742    
+                         arrival time                           0.828    
+  -------------------------------------------------------------------
+                         slack                                  0.085    
+
+Slack (MET) :             0.085ns  (arrival time - required time)
+  Source:                 datapath/hash_sampler/engine/bridge_write_r_reg/C
+                            (rising edge-triggered cell FDCE clocked by clk  {rise@0.000ns fall@4.250ns period=8.500ns})
+  Destination:            datapath/hash_sampler/engine/bridge_data_mem_reg_0_1_60_63/RAMD_D1/ADR0
+                            (rising edge-triggered cell RAMS32 clocked by clk  {rise@0.000ns fall@4.250ns period=8.500ns})
+  Path Group:             clk
+  Path Type:              Hold (Min at Fast Process Corner)
+  Requirement:            0.000ns  (clk rise@0.000ns - clk rise@0.000ns)
+  Data Path Delay:        0.417ns  (logic 0.141ns (33.822%)  route 0.276ns (66.178%))
+  Logic Levels:           0  
+  Clock Path Skew:        0.022ns (DCD - SCD - CPR)
+    Destination Clock Delay (DCD):    0.432ns
+    Source Clock Delay      (SCD):    0.411ns
+    Clock Pessimism Removal (CPR):    -0.000ns
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock clk rise edge)        0.000     0.000 r  
+                                                      0.000     0.000 r  clk (IN)
+                         net (fo=27018, unset)        0.411     0.411    datapath/hash_sampler/engine/clk
+    SLICE_X115Y132       FDCE                                         r  datapath/hash_sampler/engine/bridge_write_r_reg/C
+  -------------------------------------------------------------------    -------------------
+    SLICE_X115Y132       FDCE (Prop_fdce_C_Q)         0.141     0.552 r  datapath/hash_sampler/engine/bridge_write_r_reg/Q
+                         net (fo=103, routed)         0.276     0.828    datapath/hash_sampler/engine/bridge_data_mem_reg_0_1_60_63/ADDRD0
+    SLICE_X112Y133       RAMS32                                       r  datapath/hash_sampler/engine/bridge_data_mem_reg_0_1_60_63/RAMD_D1/ADR0
+  -------------------------------------------------------------------    -------------------
+
+                         (clock clk rise edge)        0.000     0.000 r  
+                                                      0.000     0.000 r  clk (IN)
+                         net (fo=27018, unset)        0.432     0.432    datapath/hash_sampler/engine/bridge_data_mem_reg_0_1_60_63/WCLK
+    SLICE_X112Y133       RAMS32                                       r  datapath/hash_sampler/engine/bridge_data_mem_reg_0_1_60_63/RAMD_D1/CLK
+                         clock pessimism              0.000     0.432    
+    SLICE_X112Y133       RAMS32 (Hold_rams32_CLK_ADR0)
+                                                      0.310     0.742    datapath/hash_sampler/engine/bridge_data_mem_reg_0_1_60_63/RAMD_D1
+  -------------------------------------------------------------------
+                         required time                         -0.742    
+                         arrival time                           0.828    
+  -------------------------------------------------------------------
+                         slack                                  0.085    
+
+Slack (MET) :             0.094ns  (arrival time - required time)
+  Source:                 datapath/process_path/operand_b_store_r_reg[0][83]/C
+                            (rising edge-triggered cell FDRE clocked by clk  {rise@0.000ns fall@4.250ns period=8.500ns})
+  Destination:            datapath/process_path/g_operand_stage.b_r_reg[3][14]/D
+                            (rising edge-triggered cell FDSE clocked by clk  {rise@0.000ns fall@4.250ns period=8.500ns})
+  Path Group:             clk
+  Path Type:              Hold (Min at Fast Process Corner)
+  Requirement:            0.000ns  (clk rise@0.000ns - clk rise@0.000ns)
+  Data Path Delay:        0.237ns  (logic 0.186ns (78.479%)  route 0.051ns (21.521%))
+  Logic Levels:           1  (LUT5=1)
+  Clock Path Skew:        0.022ns (DCD - SCD - CPR)
+    Destination Clock Delay (DCD):    0.432ns
+    Source Clock Delay      (SCD):    0.411ns
+    Clock Pessimism Removal (CPR):    -0.000ns
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock clk rise edge)        0.000     0.000 r  
+                                                      0.000     0.000 r  clk (IN)
+                         net (fo=27018, unset)        0.411     0.411    datapath/process_path/clk
+    SLICE_X17Y134        FDRE                                         r  datapath/process_path/operand_b_store_r_reg[0][83]/C
+  -------------------------------------------------------------------    -------------------
+    SLICE_X17Y134        FDRE (Prop_fdre_C_Q)         0.141     0.552 r  datapath/process_path/operand_b_store_r_reg[0][83]/Q
+                         net (fo=1, routed)           0.051     0.603    datapath/process_path/operand_b_store_r_reg[0]__0[83]
+    SLICE_X16Y134        LUT5 (Prop_lut5_I0_O)        0.045     0.648 r  datapath/process_path/g_operand_stage.b_r[3][14]_i_1/O
+                         net (fo=1, routed)           0.000     0.648    datapath/process_path/process_b[14]
+    SLICE_X16Y134        FDSE                                         r  datapath/process_path/g_operand_stage.b_r_reg[3][14]/D
+  -------------------------------------------------------------------    -------------------
+
+                         (clock clk rise edge)        0.000     0.000 r  
+                                                      0.000     0.000 r  clk (IN)
+                         net (fo=27018, unset)        0.432     0.432    datapath/process_path/clk
+    SLICE_X16Y134        FDSE                                         r  datapath/process_path/g_operand_stage.b_r_reg[3][14]/C
+                         clock pessimism              0.000     0.432    
+    SLICE_X16Y134        FDSE (Hold_fdse_C_D)         0.121     0.553    datapath/process_path/g_operand_stage.b_r_reg[3][14]
+  -------------------------------------------------------------------
+                         required time                         -0.553    
+                         arrival time                           0.648    
+  -------------------------------------------------------------------
+                         slack                                  0.094    
+
+Slack (MET) :             0.096ns  (arrival time - required time)
+  Source:                 datapath/polynomial/core/bf_zi_q_reg[3][22]/C
+                            (rising edge-triggered cell FDCE clocked by clk  {rise@0.000ns fall@4.250ns period=8.500ns})
+  Destination:            datapath/polynomial/core/g_bf[3].u_bf/zeta_r_reg[22]/D
+                            (rising edge-triggered cell FDCE clocked by clk  {rise@0.000ns fall@4.250ns period=8.500ns})
+  Path Group:             clk
+  Path Type:              Hold (Min at Fast Process Corner)
+  Requirement:            0.000ns  (clk rise@0.000ns - clk rise@0.000ns)
+  Data Path Delay:        0.196ns  (logic 0.141ns (71.991%)  route 0.055ns (28.009%))
+  Logic Levels:           0  
+  Clock Path Skew:        0.022ns (DCD - SCD - CPR)
+    Destination Clock Delay (DCD):    0.432ns
+    Source Clock Delay      (SCD):    0.411ns
+    Clock Pessimism Removal (CPR):    -0.000ns
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock clk rise edge)        0.000     0.000 r  
+                                                      0.000     0.000 r  clk (IN)
+                         net (fo=27018, unset)        0.411     0.411    datapath/polynomial/core/clk
+    SLICE_X47Y98         FDCE                                         r  datapath/polynomial/core/bf_zi_q_reg[3][22]/C
+  -------------------------------------------------------------------    -------------------
+    SLICE_X47Y98         FDCE (Prop_fdce_C_Q)         0.141     0.552 r  datapath/polynomial/core/bf_zi_q_reg[3][22]/Q
+                         net (fo=1, routed)           0.055     0.607    datapath/polynomial/core/g_bf[3].u_bf/bf_zi_q_reg[3][22][22]
+    SLICE_X47Y98         FDCE                                         r  datapath/polynomial/core/g_bf[3].u_bf/zeta_r_reg[22]/D
+  -------------------------------------------------------------------    -------------------
+
+                         (clock clk rise edge)        0.000     0.000 r  
+                                                      0.000     0.000 r  clk (IN)
+                         net (fo=27018, unset)        0.432     0.432    datapath/polynomial/core/g_bf[3].u_bf/clk
+    SLICE_X47Y98         FDCE                                         r  datapath/polynomial/core/g_bf[3].u_bf/zeta_r_reg[22]/C
+                         clock pessimism              0.000     0.432    
+    SLICE_X47Y98         FDCE (Hold_fdce_C_D)         0.078     0.510    datapath/polynomial/core/g_bf[3].u_bf/zeta_r_reg[22]
+  -------------------------------------------------------------------
+                         required time                         -0.510    
+                         arrival time                           0.607    
+  -------------------------------------------------------------------
+                         slack                                  0.096    
+
+Slack (MET) :             0.096ns  (arrival time - required time)
+  Source:                 datapath/process_path/operand_b_store_r_reg[0][87]/C
+                            (rising edge-triggered cell FDRE clocked by clk  {rise@0.000ns fall@4.250ns period=8.500ns})
+  Destination:            datapath/process_path/g_operand_stage.b_r_reg[3][18]/D
+                            (rising edge-triggered cell FDSE clocked by clk  {rise@0.000ns fall@4.250ns period=8.500ns})
+  Path Group:             clk
+  Path Type:              Hold (Min at Fast Process Corner)
+  Requirement:            0.000ns  (clk rise@0.000ns - clk rise@0.000ns)
+  Data Path Delay:        0.239ns  (logic 0.186ns (77.822%)  route 0.053ns (22.178%))
+  Logic Levels:           1  (LUT5=1)
+  Clock Path Skew:        0.022ns (DCD - SCD - CPR)
+    Destination Clock Delay (DCD):    0.432ns
+    Source Clock Delay      (SCD):    0.411ns
+    Clock Pessimism Removal (CPR):    -0.000ns
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock clk rise edge)        0.000     0.000 r  
+                                                      0.000     0.000 r  clk (IN)
+                         net (fo=27018, unset)        0.411     0.411    datapath/process_path/clk
+    SLICE_X19Y132        FDRE                                         r  datapath/process_path/operand_b_store_r_reg[0][87]/C
+  -------------------------------------------------------------------    -------------------
+    SLICE_X19Y132        FDRE (Prop_fdre_C_Q)         0.141     0.552 r  datapath/process_path/operand_b_store_r_reg[0][87]/Q
+                         net (fo=1, routed)           0.053     0.605    datapath/process_path/operand_b_store_r_reg[0]__0[87]
+    SLICE_X18Y132        LUT5 (Prop_lut5_I0_O)        0.045     0.650 r  datapath/process_path/g_operand_stage.b_r[3][18]_i_1/O
+                         net (fo=1, routed)           0.000     0.650    datapath/process_path/process_b[18]
+    SLICE_X18Y132        FDSE                                         r  datapath/process_path/g_operand_stage.b_r_reg[3][18]/D
+  -------------------------------------------------------------------    -------------------
+
+                         (clock clk rise edge)        0.000     0.000 r  
+                                                      0.000     0.000 r  clk (IN)
+                         net (fo=27018, unset)        0.432     0.432    datapath/process_path/clk
+    SLICE_X18Y132        FDSE                                         r  datapath/process_path/g_operand_stage.b_r_reg[3][18]/C
+                         clock pessimism              0.000     0.432    
+    SLICE_X18Y132        FDSE (Hold_fdse_C_D)         0.121     0.553    datapath/process_path/g_operand_stage.b_r_reg[3][18]
+  -------------------------------------------------------------------
+                         required time                         -0.553    
+                         arrival time                           0.650    
+  -------------------------------------------------------------------
+                         slack                                  0.096    
+
+Slack (MET) :             0.098ns  (arrival time - required time)
+  Source:                 datapath/polynomial/core/bf_zi_q_reg[3][14]/C
+                            (rising edge-triggered cell FDCE clocked by clk  {rise@0.000ns fall@4.250ns period=8.500ns})
+  Destination:            datapath/polynomial/core/g_bf[3].u_bf/zeta_r_reg[14]/D
+                            (rising edge-triggered cell FDCE clocked by clk  {rise@0.000ns fall@4.250ns period=8.500ns})
+  Path Group:             clk
+  Path Type:              Hold (Min at Fast Process Corner)
+  Requirement:            0.000ns  (clk rise@0.000ns - clk rise@0.000ns)
+  Data Path Delay:        0.196ns  (logic 0.141ns (71.991%)  route 0.055ns (28.009%))
+  Logic Levels:           0  
+  Clock Path Skew:        0.022ns (DCD - SCD - CPR)
+    Destination Clock Delay (DCD):    0.432ns
+    Source Clock Delay      (SCD):    0.411ns
+    Clock Pessimism Removal (CPR):    -0.000ns
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock clk rise edge)        0.000     0.000 r  
+                                                      0.000     0.000 r  clk (IN)
+                         net (fo=27018, unset)        0.411     0.411    datapath/polynomial/core/clk
+    SLICE_X47Y98         FDCE                                         r  datapath/polynomial/core/bf_zi_q_reg[3][14]/C
+  -------------------------------------------------------------------    -------------------
+    SLICE_X47Y98         FDCE (Prop_fdce_C_Q)         0.141     0.552 r  datapath/polynomial/core/bf_zi_q_reg[3][14]/Q
+                         net (fo=1, routed)           0.055     0.607    datapath/polynomial/core/g_bf[3].u_bf/bf_zi_q_reg[3][22][14]
+    SLICE_X47Y98         FDCE                                         r  datapath/polynomial/core/g_bf[3].u_bf/zeta_r_reg[14]/D
+  -------------------------------------------------------------------    -------------------
+
+                         (clock clk rise edge)        0.000     0.000 r  
+                                                      0.000     0.000 r  clk (IN)
+                         net (fo=27018, unset)        0.432     0.432    datapath/polynomial/core/g_bf[3].u_bf/clk
+    SLICE_X47Y98         FDCE                                         r  datapath/polynomial/core/g_bf[3].u_bf/zeta_r_reg[14]/C
+                         clock pessimism              0.000     0.432    
+    SLICE_X47Y98         FDCE (Hold_fdce_C_D)         0.076     0.508    datapath/polynomial/core/g_bf[3].u_bf/zeta_r_reg[14]
+  -------------------------------------------------------------------
+                         required time                         -0.508    
+                         arrival time                           0.607    
+  -------------------------------------------------------------------
+                         slack                                  0.098    
+
+Slack (MET) :             0.099ns  (arrival time - required time)
+  Source:                 datapath/hash_sampler/engine/sample/extract_data_r_reg[1][10]/C
+                            (rising edge-triggered cell FDRE clocked by clk  {rise@0.000ns fall@4.250ns period=8.500ns})
+  Destination:            datapath/hash_sampler/engine/sample/decode_data_r_reg[1][10]/D
+                            (rising edge-triggered cell FDRE clocked by clk  {rise@0.000ns fall@4.250ns period=8.500ns})
+  Path Group:             clk
+  Path Type:              Hold (Min at Fast Process Corner)
+  Requirement:            0.000ns  (clk rise@0.000ns - clk rise@0.000ns)
+  Data Path Delay:        0.196ns  (logic 0.141ns (71.991%)  route 0.055ns (28.009%))
+  Logic Levels:           0  
+  Clock Path Skew:        0.022ns (DCD - SCD - CPR)
+    Destination Clock Delay (DCD):    0.432ns
+    Source Clock Delay      (SCD):    0.411ns
+    Clock Pessimism Removal (CPR):    -0.000ns
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock clk rise edge)        0.000     0.000 r  
+                                                      0.000     0.000 r  clk (IN)
+                         net (fo=27018, unset)        0.411     0.411    datapath/hash_sampler/engine/sample/clk
+    SLICE_X95Y186        FDRE                                         r  datapath/hash_sampler/engine/sample/extract_data_r_reg[1][10]/C
+  -------------------------------------------------------------------    -------------------
+    SLICE_X95Y186        FDRE (Prop_fdre_C_Q)         0.141     0.552 r  datapath/hash_sampler/engine/sample/extract_data_r_reg[1][10]/Q
+                         net (fo=1, routed)           0.055     0.607    datapath/hash_sampler/engine/sample/extract_data_r_reg[1]__0[10]
+    SLICE_X95Y186        FDRE                                         r  datapath/hash_sampler/engine/sample/decode_data_r_reg[1][10]/D
+  -------------------------------------------------------------------    -------------------
+
+                         (clock clk rise edge)        0.000     0.000 r  
+                                                      0.000     0.000 r  clk (IN)
+                         net (fo=27018, unset)        0.432     0.432    datapath/hash_sampler/engine/sample/clk
+    SLICE_X95Y186        FDRE                                         r  datapath/hash_sampler/engine/sample/decode_data_r_reg[1][10]/C
+                         clock pessimism              0.000     0.432    
+    SLICE_X95Y186        FDRE (Hold_fdre_C_D)         0.075     0.507    datapath/hash_sampler/engine/sample/decode_data_r_reg[1][10]
+  -------------------------------------------------------------------
+                         required time                         -0.507    
+                         arrival time                           0.607    
+  -------------------------------------------------------------------
+                         slack                                  0.099    
+
+Slack (MET) :             0.099ns  (arrival time - required time)
+  Source:                 datapath/hash_sampler/engine/sample/extract_data_r_reg[1][14]/C
+                            (rising edge-triggered cell FDRE clocked by clk  {rise@0.000ns fall@4.250ns period=8.500ns})
+  Destination:            datapath/hash_sampler/engine/sample/decode_data_r_reg[1][14]/D
+                            (rising edge-triggered cell FDRE clocked by clk  {rise@0.000ns fall@4.250ns period=8.500ns})
+  Path Group:             clk
+  Path Type:              Hold (Min at Fast Process Corner)
+  Requirement:            0.000ns  (clk rise@0.000ns - clk rise@0.000ns)
+  Data Path Delay:        0.196ns  (logic 0.141ns (71.991%)  route 0.055ns (28.009%))
+  Logic Levels:           0  
+  Clock Path Skew:        0.022ns (DCD - SCD - CPR)
+    Destination Clock Delay (DCD):    0.432ns
+    Source Clock Delay      (SCD):    0.411ns
+    Clock Pessimism Removal (CPR):    -0.000ns
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock clk rise edge)        0.000     0.000 r  
+                                                      0.000     0.000 r  clk (IN)
+                         net (fo=27018, unset)        0.411     0.411    datapath/hash_sampler/engine/sample/clk
+    SLICE_X93Y187        FDRE                                         r  datapath/hash_sampler/engine/sample/extract_data_r_reg[1][14]/C
+  -------------------------------------------------------------------    -------------------
+    SLICE_X93Y187        FDRE (Prop_fdre_C_Q)         0.141     0.552 r  datapath/hash_sampler/engine/sample/extract_data_r_reg[1][14]/Q
+                         net (fo=1, routed)           0.055     0.607    datapath/hash_sampler/engine/sample/extract_data_r_reg[1]__0[14]
+    SLICE_X93Y187        FDRE                                         r  datapath/hash_sampler/engine/sample/decode_data_r_reg[1][14]/D
+  -------------------------------------------------------------------    -------------------
+
+                         (clock clk rise edge)        0.000     0.000 r  
+                                                      0.000     0.000 r  clk (IN)
+                         net (fo=27018, unset)        0.432     0.432    datapath/hash_sampler/engine/sample/clk
+    SLICE_X93Y187        FDRE                                         r  datapath/hash_sampler/engine/sample/decode_data_r_reg[1][14]/C
+                         clock pessimism              0.000     0.432    
+    SLICE_X93Y187        FDRE (Hold_fdre_C_D)         0.075     0.507    datapath/hash_sampler/engine/sample/decode_data_r_reg[1][14]
+  -------------------------------------------------------------------
+                         required time                         -0.507    
+                         arrival time                           0.607    
+  -------------------------------------------------------------------
+                         slack                                  0.099    
+
+Slack (MET) :             0.099ns  (arrival time - required time)
+  Source:                 datapath/hash_sampler/engine/sample/extract_data_r_reg[1][17]/C
+                            (rising edge-triggered cell FDRE clocked by clk  {rise@0.000ns fall@4.250ns period=8.500ns})
+  Destination:            datapath/hash_sampler/engine/sample/decode_data_r_reg[1][17]/D
+                            (rising edge-triggered cell FDRE clocked by clk  {rise@0.000ns fall@4.250ns period=8.500ns})
+  Path Group:             clk
+  Path Type:              Hold (Min at Fast Process Corner)
+  Requirement:            0.000ns  (clk rise@0.000ns - clk rise@0.000ns)
+  Data Path Delay:        0.196ns  (logic 0.141ns (71.991%)  route 0.055ns (28.009%))
+  Logic Levels:           0  
+  Clock Path Skew:        0.022ns (DCD - SCD - CPR)
+    Destination Clock Delay (DCD):    0.432ns
+    Source Clock Delay      (SCD):    0.411ns
+    Clock Pessimism Removal (CPR):    -0.000ns
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock clk rise edge)        0.000     0.000 r  
+                                                      0.000     0.000 r  clk (IN)
+                         net (fo=27018, unset)        0.411     0.411    datapath/hash_sampler/engine/sample/clk
+    SLICE_X87Y184        FDRE                                         r  datapath/hash_sampler/engine/sample/extract_data_r_reg[1][17]/C
+  -------------------------------------------------------------------    -------------------
+    SLICE_X87Y184        FDRE (Prop_fdre_C_Q)         0.141     0.552 r  datapath/hash_sampler/engine/sample/extract_data_r_reg[1][17]/Q
+                         net (fo=1, routed)           0.055     0.607    datapath/hash_sampler/engine/sample/extract_data_r_reg[1]__0[17]
+    SLICE_X87Y184        FDRE                                         r  datapath/hash_sampler/engine/sample/decode_data_r_reg[1][17]/D
+  -------------------------------------------------------------------    -------------------
+
+                         (clock clk rise edge)        0.000     0.000 r  
+                                                      0.000     0.000 r  clk (IN)
+                         net (fo=27018, unset)        0.432     0.432    datapath/hash_sampler/engine/sample/clk
+    SLICE_X87Y184        FDRE                                         r  datapath/hash_sampler/engine/sample/decode_data_r_reg[1][17]/C
+                         clock pessimism              0.000     0.432    
+    SLICE_X87Y184        FDRE (Hold_fdre_C_D)         0.075     0.507    datapath/hash_sampler/engine/sample/decode_data_r_reg[1][17]
+  -------------------------------------------------------------------
+                         required time                         -0.507    
+                         arrival time                           0.607    
+  -------------------------------------------------------------------
+                         slack                                  0.099    
+
+Slack (MET) :             0.099ns  (arrival time - required time)
+  Source:                 datapath/hash_sampler/engine/sample/extract_data_r_reg[1][2]/C
+                            (rising edge-triggered cell FDRE clocked by clk  {rise@0.000ns fall@4.250ns period=8.500ns})
+  Destination:            datapath/hash_sampler/engine/sample/decode_data_r_reg[1][2]/D
+                            (rising edge-triggered cell FDRE clocked by clk  {rise@0.000ns fall@4.250ns period=8.500ns})
+  Path Group:             clk
+  Path Type:              Hold (Min at Fast Process Corner)
+  Requirement:            0.000ns  (clk rise@0.000ns - clk rise@0.000ns)
+  Data Path Delay:        0.196ns  (logic 0.141ns (71.991%)  route 0.055ns (28.009%))
+  Logic Levels:           0  
+  Clock Path Skew:        0.022ns (DCD - SCD - CPR)
+    Destination Clock Delay (DCD):    0.432ns
+    Source Clock Delay      (SCD):    0.411ns
+    Clock Pessimism Removal (CPR):    -0.000ns
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock clk rise edge)        0.000     0.000 r  
+                                                      0.000     0.000 r  clk (IN)
+                         net (fo=27018, unset)        0.411     0.411    datapath/hash_sampler/engine/sample/clk
+    SLICE_X91Y184        FDRE                                         r  datapath/hash_sampler/engine/sample/extract_data_r_reg[1][2]/C
+  -------------------------------------------------------------------    -------------------
+    SLICE_X91Y184        FDRE (Prop_fdre_C_Q)         0.141     0.552 r  datapath/hash_sampler/engine/sample/extract_data_r_reg[1][2]/Q
+                         net (fo=1, routed)           0.055     0.607    datapath/hash_sampler/engine/sample/extract_data_r_reg[1]__0[2]
+    SLICE_X91Y184        FDRE                                         r  datapath/hash_sampler/engine/sample/decode_data_r_reg[1][2]/D
+  -------------------------------------------------------------------    -------------------
+
+                         (clock clk rise edge)        0.000     0.000 r  
+                                                      0.000     0.000 r  clk (IN)
+                         net (fo=27018, unset)        0.432     0.432    datapath/hash_sampler/engine/sample/clk
+    SLICE_X91Y184        FDRE                                         r  datapath/hash_sampler/engine/sample/decode_data_r_reg[1][2]/C
+                         clock pessimism              0.000     0.432    
+    SLICE_X91Y184        FDRE (Hold_fdre_C_D)         0.075     0.507    datapath/hash_sampler/engine/sample/decode_data_r_reg[1][2]
+  -------------------------------------------------------------------
+                         required time                         -0.507    
+                         arrival time                           0.607    
+  -------------------------------------------------------------------
+                         slack                                  0.099    
+
+Slack (MET) :             0.099ns  (arrival time - required time)
+  Source:                 datapath/hash_sampler/engine/sample/extract_data_r_reg[1][6]/C
+                            (rising edge-triggered cell FDRE clocked by clk  {rise@0.000ns fall@4.250ns period=8.500ns})
+  Destination:            datapath/hash_sampler/engine/sample/decode_data_r_reg[1][6]/D
+                            (rising edge-triggered cell FDRE clocked by clk  {rise@0.000ns fall@4.250ns period=8.500ns})
+  Path Group:             clk
+  Path Type:              Hold (Min at Fast Process Corner)
+  Requirement:            0.000ns  (clk rise@0.000ns - clk rise@0.000ns)
+  Data Path Delay:        0.196ns  (logic 0.141ns (71.991%)  route 0.055ns (28.009%))
+  Logic Levels:           0  
+  Clock Path Skew:        0.022ns (DCD - SCD - CPR)
+    Destination Clock Delay (DCD):    0.432ns
+    Source Clock Delay      (SCD):    0.411ns
+    Clock Pessimism Removal (CPR):    -0.000ns
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock clk rise edge)        0.000     0.000 r  
+                                                      0.000     0.000 r  clk (IN)
+                         net (fo=27018, unset)        0.411     0.411    datapath/hash_sampler/engine/sample/clk
+    SLICE_X93Y185        FDRE                                         r  datapath/hash_sampler/engine/sample/extract_data_r_reg[1][6]/C
+  -------------------------------------------------------------------    -------------------
+    SLICE_X93Y185        FDRE (Prop_fdre_C_Q)         0.141     0.552 r  datapath/hash_sampler/engine/sample/extract_data_r_reg[1][6]/Q
+                         net (fo=1, routed)           0.055     0.607    datapath/hash_sampler/engine/sample/extract_data_r_reg[1]__0[6]
+    SLICE_X93Y185        FDRE                                         r  datapath/hash_sampler/engine/sample/decode_data_r_reg[1][6]/D
+  -------------------------------------------------------------------    -------------------
+
+                         (clock clk rise edge)        0.000     0.000 r  
+                                                      0.000     0.000 r  clk (IN)
+                         net (fo=27018, unset)        0.432     0.432    datapath/hash_sampler/engine/sample/clk
+    SLICE_X93Y185        FDRE                                         r  datapath/hash_sampler/engine/sample/decode_data_r_reg[1][6]/C
+                         clock pessimism              0.000     0.432    
+    SLICE_X93Y185        FDRE (Hold_fdre_C_D)         0.075     0.507    datapath/hash_sampler/engine/sample/decode_data_r_reg[1][6]
+  -------------------------------------------------------------------
+                         required time                         -0.507    
+                         arrival time                           0.607    
+  -------------------------------------------------------------------
+                         slack                                  0.099    
+
+Slack (MET) :             0.099ns  (arrival time - required time)
+  Source:                 datapath/hash_sampler/engine/sample/extract_data_r_reg[2][8]/C
+                            (rising edge-triggered cell FDRE clocked by clk  {rise@0.000ns fall@4.250ns period=8.500ns})
+  Destination:            datapath/hash_sampler/engine/sample/decode_data_r_reg[2][8]/D
+                            (rising edge-triggered cell FDRE clocked by clk  {rise@0.000ns fall@4.250ns period=8.500ns})
+  Path Group:             clk
+  Path Type:              Hold (Min at Fast Process Corner)
+  Requirement:            0.000ns  (clk rise@0.000ns - clk rise@0.000ns)
+  Data Path Delay:        0.196ns  (logic 0.141ns (71.991%)  route 0.055ns (28.009%))
+  Logic Levels:           0  
+  Clock Path Skew:        0.022ns (DCD - SCD - CPR)
+    Destination Clock Delay (DCD):    0.432ns
+    Source Clock Delay      (SCD):    0.411ns
+    Clock Pessimism Removal (CPR):    -0.000ns
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock clk rise edge)        0.000     0.000 r  
+                                                      0.000     0.000 r  clk (IN)
+                         net (fo=27018, unset)        0.411     0.411    datapath/hash_sampler/engine/sample/clk
+    SLICE_X89Y186        FDRE                                         r  datapath/hash_sampler/engine/sample/extract_data_r_reg[2][8]/C
+  -------------------------------------------------------------------    -------------------
+    SLICE_X89Y186        FDRE (Prop_fdre_C_Q)         0.141     0.552 r  datapath/hash_sampler/engine/sample/extract_data_r_reg[2][8]/Q
+                         net (fo=1, routed)           0.055     0.607    datapath/hash_sampler/engine/sample/extract_data_r_reg[2]__0[8]
+    SLICE_X89Y186        FDRE                                         r  datapath/hash_sampler/engine/sample/decode_data_r_reg[2][8]/D
+  -------------------------------------------------------------------    -------------------
+
+                         (clock clk rise edge)        0.000     0.000 r  
+                                                      0.000     0.000 r  clk (IN)
+                         net (fo=27018, unset)        0.432     0.432    datapath/hash_sampler/engine/sample/clk
+    SLICE_X89Y186        FDRE                                         r  datapath/hash_sampler/engine/sample/decode_data_r_reg[2][8]/C
+                         clock pessimism              0.000     0.432    
+    SLICE_X89Y186        FDRE (Hold_fdre_C_D)         0.075     0.507    datapath/hash_sampler/engine/sample/decode_data_r_reg[2][8]
+  -------------------------------------------------------------------
+                         required time                         -0.507    
+                         arrival time                           0.607    
+  -------------------------------------------------------------------
+                         slack                                  0.099    
+
+Slack (MET) :             0.099ns  (arrival time - required time)
+  Source:                 datapath/polynomial/core/bf_zi_q_reg[0][0]/C
+                            (rising edge-triggered cell FDCE clocked by clk  {rise@0.000ns fall@4.250ns period=8.500ns})
+  Destination:            datapath/polynomial/core/g_bf[0].u_bf/zeta_r_reg[0]/D
+                            (rising edge-triggered cell FDCE clocked by clk  {rise@0.000ns fall@4.250ns period=8.500ns})
+  Path Group:             clk
+  Path Type:              Hold (Min at Fast Process Corner)
+  Requirement:            0.000ns  (clk rise@0.000ns - clk rise@0.000ns)
+  Data Path Delay:        0.196ns  (logic 0.141ns (71.991%)  route 0.055ns (28.009%))
+  Logic Levels:           0  
+  Clock Path Skew:        0.022ns (DCD - SCD - CPR)
+    Destination Clock Delay (DCD):    0.432ns
+    Source Clock Delay      (SCD):    0.411ns
+    Clock Pessimism Removal (CPR):    -0.000ns
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock clk rise edge)        0.000     0.000 r  
+                                                      0.000     0.000 r  clk (IN)
+                         net (fo=27018, unset)        0.411     0.411    datapath/polynomial/core/clk
+    SLICE_X65Y90         FDCE                                         r  datapath/polynomial/core/bf_zi_q_reg[0][0]/C
+  -------------------------------------------------------------------    -------------------
+    SLICE_X65Y90         FDCE (Prop_fdce_C_Q)         0.141     0.552 r  datapath/polynomial/core/bf_zi_q_reg[0][0]/Q
+                         net (fo=1, routed)           0.055     0.607    datapath/polynomial/core/g_bf[0].u_bf/bf_zi_q_reg[0][22][0]
+    SLICE_X65Y90         FDCE                                         r  datapath/polynomial/core/g_bf[0].u_bf/zeta_r_reg[0]/D
+  -------------------------------------------------------------------    -------------------
+
+                         (clock clk rise edge)        0.000     0.000 r  
+                                                      0.000     0.000 r  clk (IN)
+                         net (fo=27018, unset)        0.432     0.432    datapath/polynomial/core/g_bf[0].u_bf/clk
+    SLICE_X65Y90         FDCE                                         r  datapath/polynomial/core/g_bf[0].u_bf/zeta_r_reg[0]/C
+                         clock pessimism              0.000     0.432    
+    SLICE_X65Y90         FDCE (Hold_fdce_C_D)         0.075     0.507    datapath/polynomial/core/g_bf[0].u_bf/zeta_r_reg[0]
+  -------------------------------------------------------------------
+                         required time                         -0.507    
+                         arrival time                           0.607    
+  -------------------------------------------------------------------
+                         slack                                  0.099    
+
+Slack (MET) :             0.099ns  (arrival time - required time)
+  Source:                 datapath/polynomial/core/bf_zi_q_reg[0][5]/C
+                            (rising edge-triggered cell FDCE clocked by clk  {rise@0.000ns fall@4.250ns period=8.500ns})
+  Destination:            datapath/polynomial/core/g_bf[0].u_bf/zeta_r_reg[5]/D
+                            (rising edge-triggered cell FDCE clocked by clk  {rise@0.000ns fall@4.250ns period=8.500ns})
+  Path Group:             clk
+  Path Type:              Hold (Min at Fast Process Corner)
+  Requirement:            0.000ns  (clk rise@0.000ns - clk rise@0.000ns)
+  Data Path Delay:        0.196ns  (logic 0.141ns (71.991%)  route 0.055ns (28.009%))
+  Logic Levels:           0  
+  Clock Path Skew:        0.022ns (DCD - SCD - CPR)
+    Destination Clock Delay (DCD):    0.432ns
+    Source Clock Delay      (SCD):    0.411ns
+    Clock Pessimism Removal (CPR):    -0.000ns
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock clk rise edge)        0.000     0.000 r  
+                                                      0.000     0.000 r  clk (IN)
+                         net (fo=27018, unset)        0.411     0.411    datapath/polynomial/core/clk
+    SLICE_X61Y91         FDCE                                         r  datapath/polynomial/core/bf_zi_q_reg[0][5]/C
+  -------------------------------------------------------------------    -------------------
+    SLICE_X61Y91         FDCE (Prop_fdce_C_Q)         0.141     0.552 r  datapath/polynomial/core/bf_zi_q_reg[0][5]/Q
+                         net (fo=1, routed)           0.055     0.607    datapath/polynomial/core/g_bf[0].u_bf/bf_zi_q_reg[0][22][5]
+    SLICE_X61Y91         FDCE                                         r  datapath/polynomial/core/g_bf[0].u_bf/zeta_r_reg[5]/D
+  -------------------------------------------------------------------    -------------------
+
+                         (clock clk rise edge)        0.000     0.000 r  
+                                                      0.000     0.000 r  clk (IN)
+                         net (fo=27018, unset)        0.432     0.432    datapath/polynomial/core/g_bf[0].u_bf/clk
+    SLICE_X61Y91         FDCE                                         r  datapath/polynomial/core/g_bf[0].u_bf/zeta_r_reg[5]/C
+                         clock pessimism              0.000     0.432    
+    SLICE_X61Y91         FDCE (Hold_fdce_C_D)         0.075     0.507    datapath/polynomial/core/g_bf[0].u_bf/zeta_r_reg[5]
+  -------------------------------------------------------------------
+                         required time                         -0.507    
+                         arrival time                           0.607    
+  -------------------------------------------------------------------
+                         slack                                  0.099    
+
+Slack (MET) :             0.099ns  (arrival time - required time)
+  Source:                 datapath/polynomial/core/bf_zi_q_reg[0][6]/C
+                            (rising edge-triggered cell FDCE clocked by clk  {rise@0.000ns fall@4.250ns period=8.500ns})
+  Destination:            datapath/polynomial/core/g_bf[0].u_bf/zeta_r_reg[6]/D
+                            (rising edge-triggered cell FDCE clocked by clk  {rise@0.000ns fall@4.250ns period=8.500ns})
+  Path Group:             clk
+  Path Type:              Hold (Min at Fast Process Corner)
+  Requirement:            0.000ns  (clk rise@0.000ns - clk rise@0.000ns)
+  Data Path Delay:        0.196ns  (logic 0.141ns (71.991%)  route 0.055ns (28.009%))
+  Logic Levels:           0  
+  Clock Path Skew:        0.022ns (DCD - SCD - CPR)
+    Destination Clock Delay (DCD):    0.432ns
+    Source Clock Delay      (SCD):    0.411ns
+    Clock Pessimism Removal (CPR):    -0.000ns
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock clk rise edge)        0.000     0.000 r  
+                                                      0.000     0.000 r  clk (IN)
+                         net (fo=27018, unset)        0.411     0.411    datapath/polynomial/core/clk
+    SLICE_X65Y91         FDCE                                         r  datapath/polynomial/core/bf_zi_q_reg[0][6]/C
+  -------------------------------------------------------------------    -------------------
+    SLICE_X65Y91         FDCE (Prop_fdce_C_Q)         0.141     0.552 r  datapath/polynomial/core/bf_zi_q_reg[0][6]/Q
+                         net (fo=1, routed)           0.055     0.607    datapath/polynomial/core/g_bf[0].u_bf/bf_zi_q_reg[0][22][6]
+    SLICE_X65Y91         FDCE                                         r  datapath/polynomial/core/g_bf[0].u_bf/zeta_r_reg[6]/D
+  -------------------------------------------------------------------    -------------------
+
+                         (clock clk rise edge)        0.000     0.000 r  
+                                                      0.000     0.000 r  clk (IN)
+                         net (fo=27018, unset)        0.432     0.432    datapath/polynomial/core/g_bf[0].u_bf/clk
+    SLICE_X65Y91         FDCE                                         r  datapath/polynomial/core/g_bf[0].u_bf/zeta_r_reg[6]/C
+                         clock pessimism              0.000     0.432    
+    SLICE_X65Y91         FDCE (Hold_fdce_C_D)         0.075     0.507    datapath/polynomial/core/g_bf[0].u_bf/zeta_r_reg[6]
+  -------------------------------------------------------------------
+                         required time                         -0.507    
+                         arrival time                           0.607    
+  -------------------------------------------------------------------
+                         slack                                  0.099    
+
+Slack (MET) :             0.099ns  (arrival time - required time)
+  Source:                 datapath/polynomial/core/bf_zi_q_reg[0][9]/C
+                            (rising edge-triggered cell FDCE clocked by clk  {rise@0.000ns fall@4.250ns period=8.500ns})
+  Destination:            datapath/polynomial/core/g_bf[0].u_bf/zeta_r_reg[9]/D
+                            (rising edge-triggered cell FDCE clocked by clk  {rise@0.000ns fall@4.250ns period=8.500ns})
+  Path Group:             clk
+  Path Type:              Hold (Min at Fast Process Corner)
+  Requirement:            0.000ns  (clk rise@0.000ns - clk rise@0.000ns)
+  Data Path Delay:        0.196ns  (logic 0.141ns (71.991%)  route 0.055ns (28.009%))
+  Logic Levels:           0  
+  Clock Path Skew:        0.022ns (DCD - SCD - CPR)
+    Destination Clock Delay (DCD):    0.432ns
+    Source Clock Delay      (SCD):    0.411ns
+    Clock Pessimism Removal (CPR):    -0.000ns
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock clk rise edge)        0.000     0.000 r  
+                                                      0.000     0.000 r  clk (IN)
+                         net (fo=27018, unset)        0.411     0.411    datapath/polynomial/core/clk
+    SLICE_X61Y90         FDCE                                         r  datapath/polynomial/core/bf_zi_q_reg[0][9]/C
+  -------------------------------------------------------------------    -------------------
+    SLICE_X61Y90         FDCE (Prop_fdce_C_Q)         0.141     0.552 r  datapath/polynomial/core/bf_zi_q_reg[0][9]/Q
+                         net (fo=1, routed)           0.055     0.607    datapath/polynomial/core/g_bf[0].u_bf/bf_zi_q_reg[0][22][9]
+    SLICE_X61Y90         FDCE                                         r  datapath/polynomial/core/g_bf[0].u_bf/zeta_r_reg[9]/D
+  -------------------------------------------------------------------    -------------------
+
+                         (clock clk rise edge)        0.000     0.000 r  
+                                                      0.000     0.000 r  clk (IN)
+                         net (fo=27018, unset)        0.432     0.432    datapath/polynomial/core/g_bf[0].u_bf/clk
+    SLICE_X61Y90         FDCE                                         r  datapath/polynomial/core/g_bf[0].u_bf/zeta_r_reg[9]/C
+                         clock pessimism              0.000     0.432    
+    SLICE_X61Y90         FDCE (Hold_fdce_C_D)         0.075     0.507    datapath/polynomial/core/g_bf[0].u_bf/zeta_r_reg[9]
+  -------------------------------------------------------------------
+                         required time                         -0.507    
+                         arrival time                           0.607    
+  -------------------------------------------------------------------
+                         slack                                  0.099    
+
+Slack (MET) :             0.099ns  (arrival time - required time)
+  Source:                 datapath/polynomial/core/g_bf[2].u_bf/reducer/save_r_reg[1]/C
+                            (rising edge-triggered cell FDCE clocked by clk  {rise@0.000ns fall@4.250ns period=8.500ns})
+  Destination:            datapath/polynomial/core/g_bf[2].u_bf/reducer/fold_r_reg[1]/D
+                            (rising edge-triggered cell FDCE clocked by clk  {rise@0.000ns fall@4.250ns period=8.500ns})
+  Path Group:             clk
+  Path Type:              Hold (Min at Fast Process Corner)
+  Requirement:            0.000ns  (clk rise@0.000ns - clk rise@0.000ns)
+  Data Path Delay:        0.196ns  (logic 0.141ns (71.991%)  route 0.055ns (28.009%))
+  Logic Levels:           0  
+  Clock Path Skew:        0.022ns (DCD - SCD - CPR)
+    Destination Clock Delay (DCD):    0.432ns
+    Source Clock Delay      (SCD):    0.411ns
+    Clock Pessimism Removal (CPR):    -0.000ns
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock clk rise edge)        0.000     0.000 r  
+                                                      0.000     0.000 r  clk (IN)
+                         net (fo=27018, unset)        0.411     0.411    datapath/polynomial/core/g_bf[2].u_bf/reducer/clk
+    SLICE_X43Y90         FDCE                                         r  datapath/polynomial/core/g_bf[2].u_bf/reducer/save_r_reg[1]/C
+  -------------------------------------------------------------------    -------------------
+    SLICE_X43Y90         FDCE (Prop_fdce_C_Q)         0.141     0.552 r  datapath/polynomial/core/g_bf[2].u_bf/reducer/save_r_reg[1]/Q
+                         net (fo=1, routed)           0.055     0.607    datapath/polynomial/core/g_bf[2].u_bf/reducer/save_r[1]
+    SLICE_X43Y90         FDCE                                         r  datapath/polynomial/core/g_bf[2].u_bf/reducer/fold_r_reg[1]/D
+  -------------------------------------------------------------------    -------------------
+
+                         (clock clk rise edge)        0.000     0.000 r  
+                                                      0.000     0.000 r  clk (IN)
+                         net (fo=27018, unset)        0.432     0.432    datapath/polynomial/core/g_bf[2].u_bf/reducer/clk
+    SLICE_X43Y90         FDCE                                         r  datapath/polynomial/core/g_bf[2].u_bf/reducer/fold_r_reg[1]/C
+                         clock pessimism              0.000     0.432    
+    SLICE_X43Y90         FDCE (Hold_fdce_C_D)         0.075     0.507    datapath/polynomial/core/g_bf[2].u_bf/reducer/fold_r_reg[1]
+  -------------------------------------------------------------------
+                         required time                         -0.507    
+                         arrival time                           0.607    
+  -------------------------------------------------------------------
+                         slack                                  0.099    
+
+Slack (MET) :             0.099ns  (arrival time - required time)
+  Source:                 datapath/polynomial/core/bf_zi_q_reg[2][16]/C
+                            (rising edge-triggered cell FDCE clocked by clk  {rise@0.000ns fall@4.250ns period=8.500ns})
+  Destination:            datapath/polynomial/core/g_bf[2].u_bf/zeta_r_reg[16]/D
+                            (rising edge-triggered cell FDCE clocked by clk  {rise@0.000ns fall@4.250ns period=8.500ns})
+  Path Group:             clk
+  Path Type:              Hold (Min at Fast Process Corner)
+  Requirement:            0.000ns  (clk rise@0.000ns - clk rise@0.000ns)
+  Data Path Delay:        0.196ns  (logic 0.141ns (71.991%)  route 0.055ns (28.009%))
+  Logic Levels:           0  
+  Clock Path Skew:        0.022ns (DCD - SCD - CPR)
+    Destination Clock Delay (DCD):    0.432ns
+    Source Clock Delay      (SCD):    0.411ns
+    Clock Pessimism Removal (CPR):    -0.000ns
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock clk rise edge)        0.000     0.000 r  
+                                                      0.000     0.000 r  clk (IN)
+                         net (fo=27018, unset)        0.411     0.411    datapath/polynomial/core/clk
+    SLICE_X49Y94         FDCE                                         r  datapath/polynomial/core/bf_zi_q_reg[2][16]/C
+  -------------------------------------------------------------------    -------------------
+    SLICE_X49Y94         FDCE (Prop_fdce_C_Q)         0.141     0.552 r  datapath/polynomial/core/bf_zi_q_reg[2][16]/Q
+                         net (fo=1, routed)           0.055     0.607    datapath/polynomial/core/g_bf[2].u_bf/bf_zi_q_reg[2][22][16]
+    SLICE_X49Y94         FDCE                                         r  datapath/polynomial/core/g_bf[2].u_bf/zeta_r_reg[16]/D
+  -------------------------------------------------------------------    -------------------
+
+                         (clock clk rise edge)        0.000     0.000 r  
+                                                      0.000     0.000 r  clk (IN)
+                         net (fo=27018, unset)        0.432     0.432    datapath/polynomial/core/g_bf[2].u_bf/clk
+    SLICE_X49Y94         FDCE                                         r  datapath/polynomial/core/g_bf[2].u_bf/zeta_r_reg[16]/C
+                         clock pessimism              0.000     0.432    
+    SLICE_X49Y94         FDCE (Hold_fdce_C_D)         0.075     0.507    datapath/polynomial/core/g_bf[2].u_bf/zeta_r_reg[16]
+  -------------------------------------------------------------------
+                         required time                         -0.507    
+                         arrival time                           0.607    
+  -------------------------------------------------------------------
+                         slack                                  0.099    
+
+Slack (MET) :             0.099ns  (arrival time - required time)
+  Source:                 datapath/polynomial/core/bf_zi_q_reg[3][12]/C
+                            (rising edge-triggered cell FDCE clocked by clk  {rise@0.000ns fall@4.250ns period=8.500ns})
+  Destination:            datapath/polynomial/core/g_bf[3].u_bf/zeta_r_reg[12]/D
+                            (rising edge-triggered cell FDCE clocked by clk  {rise@0.000ns fall@4.250ns period=8.500ns})
+  Path Group:             clk
+  Path Type:              Hold (Min at Fast Process Corner)
+  Requirement:            0.000ns  (clk rise@0.000ns - clk rise@0.000ns)
+  Data Path Delay:        0.196ns  (logic 0.141ns (71.991%)  route 0.055ns (28.009%))
+  Logic Levels:           0  
+  Clock Path Skew:        0.022ns (DCD - SCD - CPR)
+    Destination Clock Delay (DCD):    0.432ns
+    Source Clock Delay      (SCD):    0.411ns
+    Clock Pessimism Removal (CPR):    -0.000ns
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock clk rise edge)        0.000     0.000 r  
+                                                      0.000     0.000 r  clk (IN)
+                         net (fo=27018, unset)        0.411     0.411    datapath/polynomial/core/clk
+    SLICE_X47Y98         FDCE                                         r  datapath/polynomial/core/bf_zi_q_reg[3][12]/C
+  -------------------------------------------------------------------    -------------------
+    SLICE_X47Y98         FDCE (Prop_fdce_C_Q)         0.141     0.552 r  datapath/polynomial/core/bf_zi_q_reg[3][12]/Q
+                         net (fo=1, routed)           0.055     0.607    datapath/polynomial/core/g_bf[3].u_bf/bf_zi_q_reg[3][22][12]
+    SLICE_X47Y98         FDCE                                         r  datapath/polynomial/core/g_bf[3].u_bf/zeta_r_reg[12]/D
+  -------------------------------------------------------------------    -------------------
+
+                         (clock clk rise edge)        0.000     0.000 r  
+                                                      0.000     0.000 r  clk (IN)
+                         net (fo=27018, unset)        0.432     0.432    datapath/polynomial/core/g_bf[3].u_bf/clk
+    SLICE_X47Y98         FDCE                                         r  datapath/polynomial/core/g_bf[3].u_bf/zeta_r_reg[12]/C
+                         clock pessimism              0.000     0.432    
+    SLICE_X47Y98         FDCE (Hold_fdce_C_D)         0.075     0.507    datapath/polynomial/core/g_bf[3].u_bf/zeta_r_reg[12]
+  -------------------------------------------------------------------
+                         required time                         -0.507    
+                         arrival time                           0.607    
+  -------------------------------------------------------------------
+                         slack                                  0.099    
+
+Slack (MET) :             0.102ns  (arrival time - required time)
+  Source:                 datapath/hash_sampler/engine/bridge_write_r_reg/C
+                            (rising edge-triggered cell FDCE clocked by clk  {rise@0.000ns fall@4.250ns period=8.500ns})
+  Destination:            datapath/hash_sampler/engine/bridge_data_mem_reg_0_1_36_41/RAMA/WADR0
+                            (rising edge-triggered cell RAMD32 clocked by clk  {rise@0.000ns fall@4.250ns period=8.500ns})
+  Path Group:             clk
+  Path Type:              Hold (Min at Fast Process Corner)
+  Requirement:            0.000ns  (clk rise@0.000ns - clk rise@0.000ns)
+  Data Path Delay:        0.434ns  (logic 0.141ns (32.508%)  route 0.293ns (67.492%))
+  Logic Levels:           0  
+  Clock Path Skew:        0.022ns (DCD - SCD - CPR)
+    Destination Clock Delay (DCD):    0.432ns
+    Source Clock Delay      (SCD):    0.411ns
+    Clock Pessimism Removal (CPR):    -0.000ns
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock clk rise edge)        0.000     0.000 r  
+                                                      0.000     0.000 r  clk (IN)
+                         net (fo=27018, unset)        0.411     0.411    datapath/hash_sampler/engine/clk
+    SLICE_X115Y132       FDCE                                         r  datapath/hash_sampler/engine/bridge_write_r_reg/C
+  -------------------------------------------------------------------    -------------------
+    SLICE_X115Y132       FDCE (Prop_fdce_C_Q)         0.141     0.552 r  datapath/hash_sampler/engine/bridge_write_r_reg/Q
+                         net (fo=103, routed)         0.293     0.844    datapath/hash_sampler/engine/bridge_data_mem_reg_0_1_36_41/ADDRD0
+    SLICE_X112Y131       RAMD32                                       r  datapath/hash_sampler/engine/bridge_data_mem_reg_0_1_36_41/RAMA/WADR0
+  -------------------------------------------------------------------    -------------------
+
+                         (clock clk rise edge)        0.000     0.000 r  
+                                                      0.000     0.000 r  clk (IN)
+                         net (fo=27018, unset)        0.432     0.432    datapath/hash_sampler/engine/bridge_data_mem_reg_0_1_36_41/WCLK
+    SLICE_X112Y131       RAMD32                                       r  datapath/hash_sampler/engine/bridge_data_mem_reg_0_1_36_41/RAMA/CLK
+                         clock pessimism              0.000     0.432    
+    SLICE_X112Y131       RAMD32 (Hold_ramd32_CLK_WADR0)
+                                                      0.310     0.742    datapath/hash_sampler/engine/bridge_data_mem_reg_0_1_36_41/RAMA
+  -------------------------------------------------------------------
+                         required time                         -0.742    
+                         arrival time                           0.844    
+  -------------------------------------------------------------------
+                         slack                                  0.102    
+
+Slack (MET) :             0.102ns  (arrival time - required time)
+  Source:                 datapath/hash_sampler/engine/bridge_write_r_reg/C
+                            (rising edge-triggered cell FDCE clocked by clk  {rise@0.000ns fall@4.250ns period=8.500ns})
+  Destination:            datapath/hash_sampler/engine/bridge_data_mem_reg_0_1_36_41/RAMA_D1/WADR0
+                            (rising edge-triggered cell RAMD32 clocked by clk  {rise@0.000ns fall@4.250ns period=8.500ns})
+  Path Group:             clk
+  Path Type:              Hold (Min at Fast Process Corner)
+  Requirement:            0.000ns  (clk rise@0.000ns - clk rise@0.000ns)
+  Data Path Delay:        0.434ns  (logic 0.141ns (32.508%)  route 0.293ns (67.492%))
+  Logic Levels:           0  
+  Clock Path Skew:        0.022ns (DCD - SCD - CPR)
+    Destination Clock Delay (DCD):    0.432ns
+    Source Clock Delay      (SCD):    0.411ns
+    Clock Pessimism Removal (CPR):    -0.000ns
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock clk rise edge)        0.000     0.000 r  
+                                                      0.000     0.000 r  clk (IN)
+                         net (fo=27018, unset)        0.411     0.411    datapath/hash_sampler/engine/clk
+    SLICE_X115Y132       FDCE                                         r  datapath/hash_sampler/engine/bridge_write_r_reg/C
+  -------------------------------------------------------------------    -------------------
+    SLICE_X115Y132       FDCE (Prop_fdce_C_Q)         0.141     0.552 r  datapath/hash_sampler/engine/bridge_write_r_reg/Q
+                         net (fo=103, routed)         0.293     0.844    datapath/hash_sampler/engine/bridge_data_mem_reg_0_1_36_41/ADDRD0
+    SLICE_X112Y131       RAMD32                                       r  datapath/hash_sampler/engine/bridge_data_mem_reg_0_1_36_41/RAMA_D1/WADR0
+  -------------------------------------------------------------------    -------------------
+
+                         (clock clk rise edge)        0.000     0.000 r  
+                                                      0.000     0.000 r  clk (IN)
+                         net (fo=27018, unset)        0.432     0.432    datapath/hash_sampler/engine/bridge_data_mem_reg_0_1_36_41/WCLK
+    SLICE_X112Y131       RAMD32                                       r  datapath/hash_sampler/engine/bridge_data_mem_reg_0_1_36_41/RAMA_D1/CLK
+                         clock pessimism              0.000     0.432    
+    SLICE_X112Y131       RAMD32 (Hold_ramd32_CLK_WADR0)
+                                                      0.310     0.742    datapath/hash_sampler/engine/bridge_data_mem_reg_0_1_36_41/RAMA_D1
+  -------------------------------------------------------------------
+                         required time                         -0.742    
+                         arrival time                           0.844    
+  -------------------------------------------------------------------
+                         slack                                  0.102    
+
+Slack (MET) :             0.102ns  (arrival time - required time)
+  Source:                 datapath/hash_sampler/engine/bridge_write_r_reg/C
+                            (rising edge-triggered cell FDCE clocked by clk  {rise@0.000ns fall@4.250ns period=8.500ns})
+  Destination:            datapath/hash_sampler/engine/bridge_data_mem_reg_0_1_36_41/RAMB/WADR0
+                            (rising edge-triggered cell RAMD32 clocked by clk  {rise@0.000ns fall@4.250ns period=8.500ns})
+  Path Group:             clk
+  Path Type:              Hold (Min at Fast Process Corner)
+  Requirement:            0.000ns  (clk rise@0.000ns - clk rise@0.000ns)
+  Data Path Delay:        0.434ns  (logic 0.141ns (32.508%)  route 0.293ns (67.492%))
+  Logic Levels:           0  
+  Clock Path Skew:        0.022ns (DCD - SCD - CPR)
+    Destination Clock Delay (DCD):    0.432ns
+    Source Clock Delay      (SCD):    0.411ns
+    Clock Pessimism Removal (CPR):    -0.000ns
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock clk rise edge)        0.000     0.000 r  
+                                                      0.000     0.000 r  clk (IN)
+                         net (fo=27018, unset)        0.411     0.411    datapath/hash_sampler/engine/clk
+    SLICE_X115Y132       FDCE                                         r  datapath/hash_sampler/engine/bridge_write_r_reg/C
+  -------------------------------------------------------------------    -------------------
+    SLICE_X115Y132       FDCE (Prop_fdce_C_Q)         0.141     0.552 r  datapath/hash_sampler/engine/bridge_write_r_reg/Q
+                         net (fo=103, routed)         0.293     0.844    datapath/hash_sampler/engine/bridge_data_mem_reg_0_1_36_41/ADDRD0
+    SLICE_X112Y131       RAMD32                                       r  datapath/hash_sampler/engine/bridge_data_mem_reg_0_1_36_41/RAMB/WADR0
+  -------------------------------------------------------------------    -------------------
+
+                         (clock clk rise edge)        0.000     0.000 r  
+                                                      0.000     0.000 r  clk (IN)
+                         net (fo=27018, unset)        0.432     0.432    datapath/hash_sampler/engine/bridge_data_mem_reg_0_1_36_41/WCLK
+    SLICE_X112Y131       RAMD32                                       r  datapath/hash_sampler/engine/bridge_data_mem_reg_0_1_36_41/RAMB/CLK
+                         clock pessimism              0.000     0.432    
+    SLICE_X112Y131       RAMD32 (Hold_ramd32_CLK_WADR0)
+                                                      0.310     0.742    datapath/hash_sampler/engine/bridge_data_mem_reg_0_1_36_41/RAMB
+  -------------------------------------------------------------------
+                         required time                         -0.742    
+                         arrival time                           0.844    
+  -------------------------------------------------------------------
+                         slack                                  0.102    
+
+Slack (MET) :             0.102ns  (arrival time - required time)
+  Source:                 datapath/hash_sampler/engine/bridge_write_r_reg/C
+                            (rising edge-triggered cell FDCE clocked by clk  {rise@0.000ns fall@4.250ns period=8.500ns})
+  Destination:            datapath/hash_sampler/engine/bridge_data_mem_reg_0_1_36_41/RAMB_D1/WADR0
+                            (rising edge-triggered cell RAMD32 clocked by clk  {rise@0.000ns fall@4.250ns period=8.500ns})
+  Path Group:             clk
+  Path Type:              Hold (Min at Fast Process Corner)
+  Requirement:            0.000ns  (clk rise@0.000ns - clk rise@0.000ns)
+  Data Path Delay:        0.434ns  (logic 0.141ns (32.508%)  route 0.293ns (67.492%))
+  Logic Levels:           0  
+  Clock Path Skew:        0.022ns (DCD - SCD - CPR)
+    Destination Clock Delay (DCD):    0.432ns
+    Source Clock Delay      (SCD):    0.411ns
+    Clock Pessimism Removal (CPR):    -0.000ns
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock clk rise edge)        0.000     0.000 r  
+                                                      0.000     0.000 r  clk (IN)
+                         net (fo=27018, unset)        0.411     0.411    datapath/hash_sampler/engine/clk
+    SLICE_X115Y132       FDCE                                         r  datapath/hash_sampler/engine/bridge_write_r_reg/C
+  -------------------------------------------------------------------    -------------------
+    SLICE_X115Y132       FDCE (Prop_fdce_C_Q)         0.141     0.552 r  datapath/hash_sampler/engine/bridge_write_r_reg/Q
+                         net (fo=103, routed)         0.293     0.844    datapath/hash_sampler/engine/bridge_data_mem_reg_0_1_36_41/ADDRD0
+    SLICE_X112Y131       RAMD32                                       r  datapath/hash_sampler/engine/bridge_data_mem_reg_0_1_36_41/RAMB_D1/WADR0
+  -------------------------------------------------------------------    -------------------
+
+                         (clock clk rise edge)        0.000     0.000 r  
+                                                      0.000     0.000 r  clk (IN)
+                         net (fo=27018, unset)        0.432     0.432    datapath/hash_sampler/engine/bridge_data_mem_reg_0_1_36_41/WCLK
+    SLICE_X112Y131       RAMD32                                       r  datapath/hash_sampler/engine/bridge_data_mem_reg_0_1_36_41/RAMB_D1/CLK
+                         clock pessimism              0.000     0.432    
+    SLICE_X112Y131       RAMD32 (Hold_ramd32_CLK_WADR0)
+                                                      0.310     0.742    datapath/hash_sampler/engine/bridge_data_mem_reg_0_1_36_41/RAMB_D1
+  -------------------------------------------------------------------
+                         required time                         -0.742    
+                         arrival time                           0.844    
+  -------------------------------------------------------------------
+                         slack                                  0.102    
+
+Slack (MET) :             0.102ns  (arrival time - required time)
+  Source:                 datapath/hash_sampler/engine/bridge_write_r_reg/C
+                            (rising edge-triggered cell FDCE clocked by clk  {rise@0.000ns fall@4.250ns period=8.500ns})
+  Destination:            datapath/hash_sampler/engine/bridge_data_mem_reg_0_1_36_41/RAMC/WADR0
+                            (rising edge-triggered cell RAMD32 clocked by clk  {rise@0.000ns fall@4.250ns period=8.500ns})
+  Path Group:             clk
+  Path Type:              Hold (Min at Fast Process Corner)
+  Requirement:            0.000ns  (clk rise@0.000ns - clk rise@0.000ns)
+  Data Path Delay:        0.434ns  (logic 0.141ns (32.508%)  route 0.293ns (67.492%))
+  Logic Levels:           0  
+  Clock Path Skew:        0.022ns (DCD - SCD - CPR)
+    Destination Clock Delay (DCD):    0.432ns
+    Source Clock Delay      (SCD):    0.411ns
+    Clock Pessimism Removal (CPR):    -0.000ns
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock clk rise edge)        0.000     0.000 r  
+                                                      0.000     0.000 r  clk (IN)
+                         net (fo=27018, unset)        0.411     0.411    datapath/hash_sampler/engine/clk
+    SLICE_X115Y132       FDCE                                         r  datapath/hash_sampler/engine/bridge_write_r_reg/C
+  -------------------------------------------------------------------    -------------------
+    SLICE_X115Y132       FDCE (Prop_fdce_C_Q)         0.141     0.552 r  datapath/hash_sampler/engine/bridge_write_r_reg/Q
+                         net (fo=103, routed)         0.293     0.844    datapath/hash_sampler/engine/bridge_data_mem_reg_0_1_36_41/ADDRD0
+    SLICE_X112Y131       RAMD32                                       r  datapath/hash_sampler/engine/bridge_data_mem_reg_0_1_36_41/RAMC/WADR0
+  -------------------------------------------------------------------    -------------------
+
+                         (clock clk rise edge)        0.000     0.000 r  
+                                                      0.000     0.000 r  clk (IN)
+                         net (fo=27018, unset)        0.432     0.432    datapath/hash_sampler/engine/bridge_data_mem_reg_0_1_36_41/WCLK
+    SLICE_X112Y131       RAMD32                                       r  datapath/hash_sampler/engine/bridge_data_mem_reg_0_1_36_41/RAMC/CLK
+                         clock pessimism              0.000     0.432    
+    SLICE_X112Y131       RAMD32 (Hold_ramd32_CLK_WADR0)
+                                                      0.310     0.742    datapath/hash_sampler/engine/bridge_data_mem_reg_0_1_36_41/RAMC
+  -------------------------------------------------------------------
+                         required time                         -0.742    
+                         arrival time                           0.844    
+  -------------------------------------------------------------------
+                         slack                                  0.102    
+
+
+
+

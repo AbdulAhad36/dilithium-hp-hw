@@ -86,8 +86,6 @@ module sign #(
     R0_INV_RUN,
     R0_SUB_CMD,
     R0_SUB_RUN,
-    R0_NORM_CMD,
-    R0_NORM_RUN,
     HINT_CMD,
     CT0_MUL_CMD,
     CT0_MUL_RUN,
@@ -117,8 +115,7 @@ module sign #(
   typedef enum logic [1:0] {
     P_IDLE,
     P_CMD,
-    P_FEED,
-    P_WAIT
+    P_FEED
   } producer_e;
   typedef struct packed {
     logic matrix;
@@ -127,13 +124,14 @@ module sign #(
   state_e state;
   producer_e producer;
   descriptor_t descriptor_r[2], current;
-  logic [1:0] level_r, section_r, batch_size_r, batch_done_r;
-  logic [3:0] k_r, l_r, poly_r, row_r, column_r, y_next_r, a_row_r, a_column_r, a_write_r, a_read_r;
+  logic [1:0] level_r, section_r;
+  logic [3:0] k_r, l_r, poly_r, row_r, y_next_r, a_row_r, a_column_r, a_write_r, a_read_r;
   logic [3:0] sample_word_r, challenge_word_r, header_word_r;
   logic selected_r, y_phase_r, y_credit_r, released_prev_r;
   logic [6:0] y_ready_r;
   logic [15:0] a_reserved_r, a_ready_r;
-  logic matrix_ready, reserve_first, reserve_second, release_slot, clear_reservations;
+  logic matrix_ready, reserve_first, release_slot, clear_reservations;
+  logic descriptor_room, free_descriptor;
   logic [3:0] next_matrix_row, next_matrix_column, next_matrix_slot;
   logic [15:0] id_r, message_r, nonce_base_r;
   logic [8:0] context_r;
@@ -229,11 +227,6 @@ module sign #(
   function automatic logic [15:0] descriptor_id(input descriptor_t d, input logic [15:0] id);
     return id + (d.matrix ? {8'd4, d.row, d.column} : {8'd1, 4'd0, d.index});
   endfunction
-  function automatic logic descriptor_matches(input descriptor_t d, input logic [15:0] id,
-                                              response_id);
-    return
-        id_add_matches(id, d.matrix ? {8'd4, d.row, d.column} : {8'd1, 4'd0, d.index}, response_id);
-  endfunction
   function automatic logic id_add_matches(input logic [15:0] base, offset, result);
     logic [15:0] carry_in, carry_out;
     // Check result==base+offset modulo2^16 without propagating a carry.
@@ -246,22 +239,25 @@ module sign #(
   endfunction
   logic [1:0][15:0] expected_sample_id_r;
   logic [1:0] expected_sample_valid_r, sample_match, sample_event_mask_r;
-  logic sample_take, sample_event_r, sample_bad;
+  logic sample_take, sample_event_r, sample_bad, sample_complete;
+  logic [1:0] completed_slots;
   logic challenge_take, challenge_event_r, challenge_consumed_r, challenge_bad;
   logic [15:0] expected_challenge_id_r;
 
   assign challenge_take=state==CHAL_WAIT && service_i.sample.done_valid && service_o.sample.done_ready;
   assign challenge_bad=service_i.sample.done_code!=0 || service_i.sample.done_id!=expected_challenge_id_r;
-  assign sample_take=producer!=P_IDLE && service_i.sample.done_valid && service_o.sample.done_ready && state!=CHAL_WAIT;
+  assign sample_take = service_i.sample.done_valid && service_o.sample.done_ready && state != CHAL_WAIT;
   assign sample_bad=service_i.sample.done_code!=0 || sample_match==0 || sample_match==3 ||
-    |(sample_match & batch_done_r) || (sample_event_r && |(sample_match & sample_event_mask_r));
+    (sample_event_r && |(sample_match & sample_event_mask_r));
+  assign sample_complete = LOCAL_CONTROL ? sample_event_r : sample_take && !sample_bad;
+  assign completed_slots = LOCAL_CONTROL ? sample_event_mask_r : sample_match;
   genvar completion_slot;
   generate
     for (
         completion_slot = 0; completion_slot < 2; completion_slot = completion_slot + 1
     ) begin : g_completion_match
       assign sample_match[completion_slot]=expected_sample_valid_r[completion_slot] &&
-      completion_slot<int'(batch_size_r) && service_i.sample.done_id==expected_sample_id_r[completion_slot];
+      service_i.sample.done_id==expected_sample_id_r[completion_slot];
     end
   endgenerate
   always_ff @(posedge clk or posedge rst) begin
@@ -282,7 +278,7 @@ module sign #(
         challenge_consumed_r <= 0;
       end
       if (sample_take) sample_event_mask_r <= sample_match;
-      if (producer == P_IDLE) expected_sample_valid_r <= 0;
+      if (sample_complete) expected_sample_valid_r <= expected_sample_valid_r & ~completed_slots;
       if (producer == P_CMD && service_i.sample.ready) begin
         expected_sample_id_r[selected_r] <= service_o.sample.id;
         expected_sample_valid_r[selected_r] <= 1;
@@ -290,6 +286,8 @@ module sign #(
     end
   end
   assign current = descriptor_r[selected_r];
+  assign descriptor_room = expected_sample_valid_r != 2'b11;
+  assign free_descriptor = expected_sample_valid_r[0];
   assign ctilde_beats = level_r == 0 ? 2 : level_r == 1 ? 3 : 4;
   assign ctilde_words = level_r == 0 ? 4 : level_r == 1 ? 6 : 8;
   assign ctilde_bytes = level_r == 0 ? 32 : level_r == 1 ? 48 : 64;
@@ -298,15 +296,14 @@ module sign #(
   assign r0_base = 10'd512 + {row_r, 6'd0};
   assign message_total=(start_internal_message_i?18'd64:18'd66+18'(start_context_len_i))+18'(start_message_len_i);
   assign producer_enabled = state >= Y_READY && state <= DECOMP_RUN;
-  assign matrix_ready = !y_phase_r ||
-    (y_next_r == l_r && (y_ready_r & (7'h7f >> (7-l_r))) == (7'h7f >> (7-l_r)));
+  // Matrix slots are in bank 3, separate from the remaining Y writes.
+  assign matrix_ready = !y_phase_r || y_next_r == l_r;
   assign next_matrix_slot = next_ring(a_write_r, level_r);
   assign next_matrix_row = a_column_r + 1'b1 == l_r ? a_row_r + 1'b1 : a_row_r;
   assign next_matrix_column = a_column_r + 1'b1 == l_r ? 4'd0 : a_column_r + 1'b1;
   assign reserve_first = producer == P_IDLE && producer_enabled && matrix_ready &&
-                         a_row_r < k_r && !a_reserved_r[a_write_r];
-  assign reserve_second = reserve_first && next_matrix_row < k_r && !a_reserved_r[next_matrix_slot];
-  assign release_slot = state == TERM_RUN && service_i.ntt.done_valid;
+                         descriptor_room && a_row_r < k_r && !a_reserved_r[a_write_r];
+  assign release_slot = state == TERM_RUN && service_i.ntt.row_term_retired;
   assign clear_reservations = state == ATTEMPT_BEGIN && next_nonce_o + 17'(l_r) <= 17'd65536;
 
   // Each slot keeps its own write enable. The producer and consumer can
@@ -318,8 +315,7 @@ module sign #(
         if (rst) a_reserved_r[matrix_slot] <= 0;
         else if (clear_reservations || (release_slot && a_read_r == 4'(matrix_slot)))
           a_reserved_r[matrix_slot] <= 0;
-        else if ((reserve_first && a_write_r == 4'(matrix_slot)) ||
-                 (reserve_second && next_matrix_slot == 4'(matrix_slot)))
+        else if (reserve_first && a_write_r == 4'(matrix_slot))
           a_reserved_r[matrix_slot] <= 1;
       end
     end
@@ -341,7 +337,7 @@ module sign #(
   assign ntt_wait=state==PREP_RUN || state==Y_NTT_RUN || state==TERM_RUN || state==INV_ROW_RUN ||
     state==CHAL_NTT_RUN || state==Z_MUL_RUN || state==Z_INV_RUN || state==R0_MUL_RUN ||
     state==R0_INV_RUN || state==CT0_MUL_RUN || state==CT0_INV_RUN;
-  assign process_wait=state==DECOMP_RUN || state==Z_NORM_RUN || state==R0_SUB_RUN || state==R0_NORM_RUN ||
+  assign process_wait=state==DECOMP_RUN || state==Z_NORM_RUN || state==R0_SUB_RUN ||
     state==CT0_NORM_RUN || state==R0_ADD_RUN || state==MHINT_RUN || state==SIG_Z_STREAM;
   assign start_ready_o=!rst && state==IDLE && !fault_o && service_i.idle && key_command_ready && format_ready && hint_command_ready;
   assign busy_o = state != IDLE;
@@ -549,7 +545,7 @@ module sign #(
     service_o.raw.output_ready = raw_service_active && raw_count_r < raw_expected;
     service_o.raw.done_ready=raw_service_active && raw_count_r==raw_expected && format_finished_r && !raw_finished_r;
     service_o.sample.valid = producer == P_CMD;
-    service_o.sample.batch_last = selected_r + 2'd1 == batch_size_r;
+    service_o.sample.batch_last = 1;
     service_o.sample.mode = current.matrix ? 0 : 2;
     service_o.sample.param = level_r;
     service_o.sample.bank = current.matrix ? 3 : 0;
@@ -560,7 +556,7 @@ module sign #(
     service_o.sample.input_data=current.matrix?
       (sample_word_r==4?{48'd0,4'd0,current.row,4'd0,current.column}:rho[64*sample_word_r+:64]):
       (sample_word_r==8?{48'd0,16'(nonce_base_r+16'(current.index))}:mask_r[64*sample_word_r+:64]);
-    service_o.sample.done_ready = producer != P_IDLE;
+    service_o.sample.done_ready = |expected_sample_valid_r;
     if (state == CHAL_CMD || state == CHAL_FEED || state == CHAL_WAIT) begin
       service_o.sample.valid = state == CHAL_CMD;
       service_o.sample.batch_last = 1;
@@ -595,11 +591,12 @@ module sign #(
       TERM_CMD: begin
         service_o.ntt.valid = 1;
         service_o.ntt.op = 2;
-        service_o.ntt.accumulate = column_r != 0;
+        service_o.ntt.row_terms = l_r;
+        service_o.ntt.row_wide_ring = level_r == 2;
         service_o.ntt.a_bank = 3;
         service_o.ntt.a_base = {a_read_r, 6'd0};
         service_o.ntt.b_bank = 2;
-        service_o.ntt.b_base = 10'd448 + {column_r, 6'd0};
+        service_o.ntt.b_base = 448;
         service_o.ntt.c_bank = 1;
         service_o.ntt.d_bank = 1;
       end
@@ -678,6 +675,7 @@ module sign #(
       default: begin
       end
     endcase
+    service_o.ntt.row_next_ready = state == TERM_RUN && a_ready_r[a_read_r];
     service_o.poly_process.param = level_r;
     service_o.poly_process.done_ready = process_wait;
     service_o.poly_process.hint_ready = state == MHINT_RUN && hint_input_ready;
@@ -705,7 +703,8 @@ module sign #(
       end
       R0_SUB_CMD: begin
         service_o.poly_process.valid = 1;
-        service_o.poly_process.op = PROC_SUB;
+        service_o.poly_process.op = PROC_SUB_CNB;
+        service_o.poly_process.kind = 1;
         service_o.poly_process.a_bank = 1;
         service_o.poly_process.a_base = w0_base;
         service_o.poly_process.b_enable = 1;
@@ -715,28 +714,17 @@ module sign #(
         service_o.poly_process.d_bank = 3;
         service_o.poly_process.d_base = r0_base;
       end
-      R0_NORM_CMD: begin
+      R0_ADD_CMD: begin
         service_o.poly_process.valid = 1;
-        service_o.poly_process.op = PROC_CNB;
-        service_o.poly_process.kind = 1;
-        service_o.poly_process.a_bank = 3;
-        service_o.poly_process.a_base = r0_base;
-      end
-      CT0_NORM_CMD: begin
-        service_o.poly_process.valid = 1;
-        service_o.poly_process.op = PROC_CNB;
+        // Put ct0 on operand A so the existing norm checker can check
+        // it in the same pass as the in-place r0 addition.
+        service_o.poly_process.op = PROC_ADD_CNB;
         service_o.poly_process.kind = 2;
         service_o.poly_process.a_bank = 0;
         service_o.poly_process.a_base = 960;
-      end
-      R0_ADD_CMD: begin
-        service_o.poly_process.valid = 1;
-        service_o.poly_process.op = PROC_ADD;
-        service_o.poly_process.a_bank = 3;
-        service_o.poly_process.a_base = r0_base;
         service_o.poly_process.b_enable = 1;
-        service_o.poly_process.b_bank = 0;
-        service_o.poly_process.b_base = 960;
+        service_o.poly_process.b_bank = 3;
+        service_o.poly_process.b_base = r0_base;
         service_o.poly_process.low_enable = 1;
         service_o.poly_process.d_bank = 3;
         service_o.poly_process.d_base = r0_base;
@@ -819,14 +807,12 @@ module sign #(
       entropy_mask_store_r <= 0;
       k_r <= 0;  l_r <= 0;
       poly_r <= 0;
-      row_r <= 0;  column_r <= 0;
+      row_r <= 0;
       y_next_r <= 0;
       a_row_r <= 0;  a_column_r <= 0;
       a_write_r <= 0;  a_read_r <= 0;
       descriptor_r[0] <= '0;
       descriptor_r[1] <= '0;
-      batch_size_r <= 0;
-      batch_done_r <= 0;
       selected_r <= 0;
       sample_word_r <= 0;
       challenge_word_r <= 0;
@@ -900,41 +886,20 @@ module sign #(
         load_finished_r <= 1;
       case (producer)
         P_IDLE:
-        if (producer_enabled) begin
-          if (y_phase_r && y_next_r < l_r && (y_next_r == 0 || y_credit_r)) begin
-            descriptor_r[0] <= y_descriptor(y_next_r);
-            if (y_next_r + 1'b1 < l_r) begin
-              descriptor_r[1] <= y_descriptor(y_next_r + 1'b1);
-              batch_size_r <= 2;
-              y_next_r <= y_next_r + 2;
-            end else begin
-              batch_size_r <= 1;
-              y_next_r <= y_next_r + 1'b1;
-            end
+        if (producer_enabled && descriptor_room) begin
+          if (y_phase_r && y_next_r < l_r && (y_next_r < 2 || y_credit_r)) begin
+            descriptor_r[free_descriptor] <= y_descriptor(y_next_r);
+            y_next_r <= y_next_r + 1'b1;
             y_credit_r <= 0;
-            selected_r <= 0;
+            selected_r <= free_descriptor;
             sample_word_r <= 0;
-            batch_done_r <= 0;
             producer <= P_CMD;
           end else if (reserve_first) begin
-            descriptor_r[0] <= matrix_descriptor(a_row_r, a_column_r, a_write_r);
-            if (reserve_second) begin
-              descriptor_r[1] <= matrix_descriptor(next_matrix_row, next_matrix_column, next_matrix_slot);
-              batch_size_r <= 2;
-              a_write_r <= next_ring(next_matrix_slot, level_r);
-              if (next_matrix_column + 1'b1 == l_r) begin
-                a_column_r <= 0;  a_row_r <= next_matrix_row + 1'b1;
-              end else begin
-                a_column_r <= next_matrix_column + 1'b1;  a_row_r <= next_matrix_row;
-              end
-            end else begin
-              batch_size_r <= 1;
-              a_write_r <= next_matrix_slot;
-              a_column_r <= next_matrix_column;  a_row_r <= next_matrix_row;
-            end
-            selected_r <= 0;
+            descriptor_r[free_descriptor] <= matrix_descriptor(a_row_r, a_column_r, a_write_r);
+            a_write_r <= next_matrix_slot;
+            a_column_r <= next_matrix_column;  a_row_r <= next_matrix_row;
+            selected_r <= free_descriptor;
             sample_word_r <= 0;
-            batch_done_r <= 0;
             producer <= P_CMD;
           end
         end
@@ -946,31 +911,16 @@ module sign #(
         P_FEED:
         if (service_i.sample.input_ready) begin
           if (sample_word_r == (current.matrix ? 4 : 8)) begin
-            if (selected_r + 2'd1 == batch_size_r) producer <= P_WAIT;
-            else begin
-              selected_r <= 1;
-              producer   <= P_CMD;
-            end
+            producer <= P_IDLE;
           end else sample_word_r <= sample_word_r + 1'b1;
         end
-        P_WAIT:  if (batch_done_r == (batch_size_r == 1 ? 1 : 3)) producer <= P_IDLE;
         default: producer <= P_IDLE;
       endcase
-      if (LOCAL_CONTROL ? sample_event_r : sample_take) begin
-        logic matched;
-        matched = 0;
+      if (sample_complete) begin
         for (int i = 0; i < 2; i++)
-        if ((LOCAL_CONTROL ? sample_event_mask_r[i] : (i < int'(batch_size_r) && descriptor_matches(
-                descriptor_r[i], id_r, service_i.sample.done_id
-            ))) && !batch_done_r[i]) begin
-          matched = 1;
-          batch_done_r[i] <= 1;
+        if (completed_slots[i]) begin
           if (descriptor_r[i].matrix) a_ready_r[descriptor_r[i].slot] <= 1;
           else y_ready_r[descriptor_r[i].index] <= 1;
-        end
-        if (!matched || (!LOCAL_CONTROL && service_i.sample.done_code != 0)) begin
-          fault_o <= 1;
-          state   <= HALT;
         end
       end
       case (state)
@@ -1059,14 +1009,12 @@ module sign #(
             y_phase_r <= 1;
             y_credit_r <= 0;
             poly_r <= 0;
-            row_r <= 0;  column_r <= 0;
+            row_r <= 0;
             a_row_r <= 0;  a_column_r <= 0;
             a_write_r <= 0;  a_read_r <= 0;
             a_ready_r <= 0;
             producer <= P_IDLE;
             selected_r <= 0;
-            batch_done_r <= 0;
-            batch_size_r <= 0;
             sample_word_r <= 0;
             state <= Y_READY;
           end
@@ -1085,17 +1033,12 @@ module sign #(
         end
         TERM_READY: if (a_ready_r[a_read_r]) state <= TERM_CMD;
         TERM_CMD: if (service_i.ntt.ready) state <= TERM_RUN;
-        TERM_RUN:
-        if (service_i.ntt.done_valid) begin
-          a_ready_r[a_read_r] <= 0;
-          a_read_r <= next_ring(a_read_r, level_r);
-          if (column_r + 1'b1 == l_r) begin
-            column_r <= 0;
-            state <= INV_ROW_CMD;
-          end else begin
-            column_r <= column_r + 1'b1;
-            state <= TERM_READY;
+        TERM_RUN: begin
+          if (service_i.ntt.row_term_retired) begin
+            a_ready_r[a_read_r] <= 0;
+            a_read_r <= next_ring(a_read_r, level_r);
           end
+          if (service_i.ntt.done_valid) state <= INV_ROW_CMD;
         end
         INV_ROW_CMD: if (service_i.ntt.ready) state <= INV_ROW_RUN;
         INV_ROW_RUN: if (service_i.ntt.done_valid) state <= DECOMP_CMD;
@@ -1163,9 +1106,7 @@ module sign #(
         R0_INV_CMD: if (service_i.ntt.ready) state <= R0_INV_RUN;
         R0_INV_RUN: if (service_i.ntt.done_valid) state <= R0_SUB_CMD;
         R0_SUB_CMD: if (service_i.poly_process.ready) state <= R0_SUB_RUN;
-        R0_SUB_RUN: if (service_i.poly_process.done_valid) state <= R0_NORM_CMD;
-        R0_NORM_CMD: if (service_i.poly_process.ready) state <= R0_NORM_RUN;
-        R0_NORM_RUN:
+        R0_SUB_RUN:
         if (service_i.poly_process.done_valid) begin
           if (service_i.poly_process.reject) begin
             rejections_o <= rejections_o + 1'b1;
@@ -1181,28 +1122,28 @@ module sign #(
         HINT_CMD: if (hint_command_ready) state <= CT0_MUL_CMD;
         CT0_MUL_CMD: if (service_i.ntt.ready) state <= CT0_MUL_RUN;
         CT0_MUL_RUN: if (service_i.ntt.done_valid) state <= CT0_INV_CMD;
-        CT0_INV_CMD: if (service_i.ntt.ready) state <= CT0_INV_RUN;
-        CT0_INV_RUN: if (service_i.ntt.done_valid) state <= CT0_NORM_CMD;
-        CT0_NORM_CMD: if (service_i.poly_process.ready) state <= CT0_NORM_RUN;
-        CT0_NORM_RUN:
-        if (service_i.poly_process.done_valid) begin
-          if (service_i.poly_process.reject) begin
-            rejections_o <= rejections_o + 1'b1;
-            state <= RETRY;
-          end else state <= R0_ADD_CMD;
-        end
-        R0_ADD_CMD: if (service_i.poly_process.ready) state <= R0_ADD_RUN;
-        R0_ADD_RUN:
-        if (service_i.poly_process.done_valid) begin
+        CT0_INV_CMD:
+        if (service_i.ntt.ready) begin
+          // The inverse uses bank 0. Unpack w1 from bank 2 into the
+          // retired accumulator slot in bank 1 while the inverse runs.
           memory_word_r <= 0;
           bank_finished_r <= 0;
           load_finished_r <= 0;
           state <= W1_HINT_READ_CMD;
         end
+        CT0_INV_RUN: if (service_i.ntt.done_valid) state <= R0_ADD_CMD;
+        R0_ADD_CMD: if (service_i.poly_process.ready) state <= R0_ADD_RUN;
+        R0_ADD_RUN:
+        if (service_i.poly_process.done_valid) begin
+          if (service_i.poly_process.reject) begin
+            rejections_o <= rejections_o + 1'b1;
+            state <= RETRY;
+          end else state <= MHINT_CMD;
+        end
         W1_HINT_READ_CMD: if (service_i.bank.command_ready[0]) state <= W1_HINT_LOAD_CMD;
         W1_HINT_LOAD_CMD: if (service_i.load.ready) state <= W1_HINT_FEED;
         W1_HINT_FEED: if (load_finished_r) state <= W1_HINT_DRAIN;
-        W1_HINT_DRAIN: if (load_finished_r && bank_finished_r) state <= MHINT_CMD;
+        W1_HINT_DRAIN: if (load_finished_r && bank_finished_r) state <= CT0_INV_RUN;
         MHINT_CMD: if (service_i.poly_process.ready) state <= MHINT_RUN;
         MHINT_RUN:
         if (service_i.poly_process.done_valid) begin
@@ -1258,7 +1199,7 @@ module sign #(
           state   <= HALT;
         end
       endcase
-      if (LOCAL_CONTROL && sample_take && sample_bad) fault_o <= 1;
+      if (sample_take && sample_bad) fault_o <= 1;
       if (LOCAL_CONTROL && challenge_take && challenge_bad) fault_o <= 1;
       if (fault_o) state <= HALT;
       if(state!=IDLE && state!=REPORT && (service_i.sample.fault ||
@@ -1266,7 +1207,9 @@ module sign #(
         (service_i.raw.done_valid && service_o.raw.done_ready &&
           (service_i.raw.done_id!=format_id || service_i.raw.done_core!=raw_core_r)) ||
         (format_finished_r && (state==MASK_RUN || state==CHASH_DRAIN) && format_code_r!=0) ||
-        (ntt_wait && service_i.ntt.done_valid && service_i.ntt.done_code!=0) ||
+        ((ntt_wait || state == W1_HINT_READ_CMD || state == W1_HINT_LOAD_CMD ||
+          state == W1_HINT_FEED || state == W1_HINT_DRAIN) &&
+          service_i.ntt.done_valid && service_i.ntt.done_code!=0) ||
         (process_wait && service_i.poly_process.done_valid && service_i.poly_process.done_code!=0) ||
         (raw_take && raw_metadata_bad) ||
         (service_i.load.done_valid && service_o.load.done_ready && state!=KEY_WAIT &&

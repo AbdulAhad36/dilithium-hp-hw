@@ -1,0 +1,981 @@
+# vmap dilithium_uvm_work sim/dilithium/work_guard/sign_schedule/work
+# QuestaSim-64 vmap 2024.1 Lib Mapping Utility 2024.02 Feb  1 2024
+# vmap dilithium_uvm_work sim/dilithium/work_guard/sign_schedule/work 
+# Modifying modelsim.ini
+#  vmap cyclonev_ver sim/dilithium/cyclonev_sim_libs/questasim64_2024_1/cyclonev_ver
+# QuestaSim-64 vmap 2024.1 Lib Mapping Utility 2024.02 Feb  1 2024
+# vmap cyclonev_ver sim/dilithium/cyclonev_sim_libs/questasim64_2024_1/cyclonev_ver 
+# Modifying modelsim.ini
+#  vlog -sv -work dilithium_uvm_work tb/tb_dilithium/tb_main.sv
+# QuestaSim-64 vlog 2024.1 Compiler 2024.02 Feb  1 2024
+# Start time: 20:56:45 on Dec 01,2026
+# vlog -sv -work dilithium_uvm_work tb/tb_dilithium/tb_main.sv 
+# -- Compiling module tb_main
+# -- Importing package dilithium_pkg
+# -- Compiling module tb_sampler_prepare_timing
+# 
+# Top level modules:
+# 	tb_main
+# 	tb_sampler_prepare_timing
+# End time: 20:56:45 on Dec 01,2026, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+#  vsim -L cyclonev_ver -gDIAGNOSTIC=1 -gPROTOCOL=0 dilithium_uvm_work.tb_main +SIGN_SCHEDULE_AUDIT +DILITHIUM_DATA_DIR=sim/dilithium/work_guard/sign_schedule/NIST_full
+# vsim -L cyclonev_ver dilithium_uvm_work.tb_main "+SIGN_SCHEDULE_AUDIT" "+DILITHIUM_DATA_DIR=sim/dilithium/work_guard/sign_schedule/NIST_full" -gDIAGNOSTIC=1 -gPROTOCOL=0 
+# Start time: 20:56:46 on Dec 01,2026
+# ** Note: (vsim-3813) Design is being optimized due to module recompilation...
+# Support of the MGLS_LICENSE_FILE and LM_LICENSE_FILE licensing environment variables will be discontinued starting with the 2025.1 release. Please update to using the SALT_LICENSE_SERVER variable.
+# Please contact Siemens EDA Customer Support (https://support.sw.siemens.com/) for assistance.
+# ** Warning: F:/altera/quartus/eda/sim_lib/mentor/cyclonev_atoms_ncrypt.v(38): (vopt-2241) Connection width does not match width of port '<protected>'.<protected>
+# ** Warning: F:/altera/quartus/eda/sim_lib/mentor/cyclonev_atoms_ncrypt.v(38): (vopt-2241) Connection width does not match width of port '<protected>'.<protected>
+# ** Warning: F:/altera/quartus/eda/sim_lib/mentor/cyclonev_atoms_ncrypt.v(38): (vopt-2241) Connection width does not match width of port '<protected>'.<protected>
+# ** Warning: F:/altera/quartus/eda/sim_lib/mentor/cyclonev_atoms_ncrypt.v(38): (vopt-2241) Connection width does not match width of port '<protected>'.<protected>
+# ** Warning: D:/GitHub/dilithium-hp-hw/src/keccak/keccak_step_unit.sv(15): (vopt-13314) Defaulting port 'state_array_i' kind to 'var' rather than 'wire' due to default compile option setting of -svinputport=relaxed.
+# ** Warning: D:/GitHub/dilithium-hp-hw/src/keccak/keccak_output_unit.sv(19): (vopt-13314) Defaulting port 'state_array_i' kind to 'var' rather than 'wire' due to default compile option setting of -svinputport=relaxed.
+# ** Warning: D:/GitHub/dilithium-hp-hw/src/sampler/sampler_compact.sv(8): (vopt-13314) Defaulting port 'data_i' kind to 'var' rather than 'wire' due to default compile option setting of -svinputport=relaxed.
+# ** Warning: D:/GitHub/dilithium-hp-hw/src/sampler/sampler_compact.sv(8): (vopt-13314) Defaulting port 'data_i' kind to 'var' rather than 'wire' due to default compile option setting of -svinputport=relaxed.
+# ** Warning: D:/GitHub/dilithium-hp-hw/src/ntt/butterfly_fused.sv(182): (vopt-2685) [TFMPC] - Too few port connections for 'product_dsp'.  Expected 22, found 7.
+# ** Warning: D:/GitHub/dilithium-hp-hw/src/ntt/butterfly_fused.sv(182): (vopt-2718) [TFMPC] - Missing connection for port 'dftout'.
+# ** Warning: D:/GitHub/dilithium-hp-hw/src/ntt/butterfly_fused.sv(182): (vopt-2718) [TFMPC] - Missing connection for port 'scanout'.
+# ** Warning: D:/GitHub/dilithium-hp-hw/src/ntt/butterfly_fused.sv(182): (vopt-2718) [TFMPC] - Missing connection for port 'resultb'.
+# ** Warning: D:/GitHub/dilithium-hp-hw/src/ntt/butterfly_fused.sv(182): (vopt-2718) [TFMPC] - Missing connection for port 'resulta'.
+# ** Warning: D:/GitHub/dilithium-hp-hw/src/ntt/butterfly_fused.sv(182): (vopt-2718) [TFMPC] - Missing connection for port 'sub'.
+# ** Warning: D:/GitHub/dilithium-hp-hw/src/ntt/butterfly_fused.sv(182): (vopt-2718) [TFMPC] - Missing connection for port 'negate'.
+# ** Warning: D:/GitHub/dilithium-hp-hw/src/ntt/butterfly_fused.sv(182): (vopt-2718) [TFMPC] - Missing connection for port 'accumulate'.
+# ** Warning: D:/GitHub/dilithium-hp-hw/src/ntt/butterfly_fused.sv(182): (vopt-2718) [TFMPC] - Missing connection for port 'loadconst'.
+# ** Warning: D:/GitHub/dilithium-hp-hw/src/ntt/butterfly_fused.sv(182): (vopt-2718) [TFMPC] - Missing connection for port 'chainin'.
+# ** Warning: D:/GitHub/dilithium-hp-hw/src/ntt/butterfly_fused.sv(182): (vopt-2718) [TFMPC] - Missing connection for port 'scanin'.
+# ** Warning: D:/GitHub/dilithium-hp-hw/src/ntt/butterfly_fused.sv(182): (vopt-2718) [TFMPC] - Missing connection for port 'coefselb'.
+# ** Warning: D:/GitHub/dilithium-hp-hw/src/ntt/butterfly_fused.sv(182): (vopt-2718) [TFMPC] - Missing connection for port 'bz'.
+# ** Warning: D:/GitHub/dilithium-hp-hw/src/ntt/butterfly_fused.sv(182): (vopt-2718) [TFMPC] - Missing connection for port 'by'.
+# ** Warning: D:/GitHub/dilithium-hp-hw/src/ntt/butterfly_fused.sv(182): (vopt-2718) [TFMPC] - Missing connection for port 'bx'.
+# ** Warning: D:/GitHub/dilithium-hp-hw/src/ntt/butterfly_fused.sv(182): (vopt-2718) [TFMPC] - Missing connection for port 'coefsela'.
+# ** Warning: D:/GitHub/dilithium-hp-hw/src/ntt/butterfly_fused.sv(192): (vopt-2685) [TFMPC] - Too few port connections for 'add_dsp'.  Expected 22, found 7.
+# ** Warning: D:/GitHub/dilithium-hp-hw/src/ntt/butterfly_fused.sv(192): (vopt-2718) [TFMPC] - Missing connection for port 'dftout'.
+# ** Warning: D:/GitHub/dilithium-hp-hw/src/ntt/butterfly_fused.sv(192): (vopt-2718) [TFMPC] - Missing connection for port 'chainout'.
+# ** Warning: D:/GitHub/dilithium-hp-hw/src/ntt/butterfly_fused.sv(192): (vopt-2718) [TFMPC] - Missing connection for port 'scanout'.
+# ** Warning: D:/GitHub/dilithium-hp-hw/src/ntt/butterfly_fused.sv(192): (vopt-2718) [TFMPC] - Missing connection for port 'resultb'.
+# ** Warning: D:/GitHub/dilithium-hp-hw/src/ntt/butterfly_fused.sv(192): (vopt-2718) [TFMPC] - Missing connection for port 'sub'.
+# ** Warning: D:/GitHub/dilithium-hp-hw/src/ntt/butterfly_fused.sv(192): (vopt-2718) [TFMPC] - Missing connection for port 'negate'.
+# ** Warning: D:/GitHub/dilithium-hp-hw/src/ntt/butterfly_fused.sv(192): (vopt-2718) [TFMPC] - Missing connection for port 'accumulate'.
+# ** Warning: D:/GitHub/dilithium-hp-hw/src/ntt/butterfly_fused.sv(192): (vopt-2718) [TFMPC] - Missing connection for port 'loadconst'.
+# ** Warning: D:/GitHub/dilithium-hp-hw/src/ntt/butterfly_fused.sv(192): (vopt-2718) [TFMPC] - Missing connection for port 'scanin'.
+# ** Warning: D:/GitHub/dilithium-hp-hw/src/ntt/butterfly_fused.sv(192): (vopt-2718) [TFMPC] - Missing connection for port 'coefselb'.
+# ** Warning: D:/GitHub/dilithium-hp-hw/src/ntt/butterfly_fused.sv(192): (vopt-2718) [TFMPC] - Missing connection for port 'bz'.
+# ** Warning: D:/GitHub/dilithium-hp-hw/src/ntt/butterfly_fused.sv(192): (vopt-2718) [TFMPC] - Missing connection for port 'by'.
+# ** Warning: D:/GitHub/dilithium-hp-hw/src/ntt/butterfly_fused.sv(192): (vopt-2718) [TFMPC] - Missing connection for port 'bx'.
+# ** Warning: D:/GitHub/dilithium-hp-hw/src/ntt/butterfly_fused.sv(192): (vopt-2718) [TFMPC] - Missing connection for port 'coefsela'.
+# ** Warning: D:/GitHub/dilithium-hp-hw/src/ntt/butterfly_fused.sv(192): (vopt-2718) [TFMPC] - Missing connection for port 'az'.
+# ** Note: (vsim-12126) Error and warning message counts have been restored: Errors=0, Warnings=40.
+# //  Questa Sim-64
+# //  Version 2024.1 win64 Feb  1 2024
+# //
+# // Unpublished work. Copyright 2024 Siemens
+# //
+# // This material contains trade secrets or otherwise confidential information
+# // owned by Siemens Industry Software Inc. or its affiliates (collectively,
+# // "SISW"), or its licensors. Access to and use of this information is strictly
+# // limited as set forth in the Customer's applicable agreements with SISW.
+# //
+# // This material may not be copied, distributed, or otherwise disclosed outside
+# // of the Customer's facilities without the express written permission of SISW,
+# // and may not be used in any way not expressly authorized by SISW.
+# //
+# Loading sv_std.std
+# Loading work.ntt_pkg(fast)
+# Loading work.twiddle_rom_sv_unit(fast)
+# Loading work.ntt_core_sv_unit(fast)
+# Loading work.sampler_pkg(fast)
+# Loading work.keccak_pkg(fast)
+# Loading work.keccak_output_unit_sv_unit(fast)
+# Loading work.keccak_absorb_unit_sv_unit(fast)
+# Loading work.iota_step_sv_unit(fast)
+# Loading work.chi_step_sv_unit(fast)
+# Loading work.pi_step_sv_unit(fast)
+# Loading work.rho_step_sv_unit(fast)
+# Loading work.theta_step_sv_unit(fast)
+# Loading work.keccak_step_unit_sv_unit(fast)
+# Loading work.keccak_param_unit_sv_unit(fast)
+# Loading work.keccak_core_sv_unit(fast)
+# Loading work.keccak_dual_interleaved_sv_unit(fast)
+# Loading work.dilithium_pkg(fast)
+# Loading work.tb_main(fast)
+#  onfinish stop
+#  run -all
+# SIGN_PROFILE case=0 label=sign_L2_tg13_tc187 level=0 cycles=34706 counted=34705 main_overhead=1 attempts=3
+# SIGN_STATE case=0 state=KEY_CMD clocks=1
+# SIGN_STATE case=0 state=KEY_WAIT clocks=948
+# SIGN_STATE case=0 state=KEY_RETIRE clocks=1
+# SIGN_STATE case=0 state=PREP_CMD clocks=12
+# SIGN_STATE case=0 state=PREP_RUN clocks=3080
+# SIGN_STATE case=0 state=MU_CMD clocks=1
+# SIGN_STATE case=0 state=MU_RUN clocks=1651
+# SIGN_STATE case=0 state=MASK_CMD clocks=1
+# SIGN_STATE case=0 state=MASK_RUN clocks=73
+# SIGN_STATE case=0 state=ATTEMPT_BEGIN clocks=3
+# SIGN_STATE case=0 state=Y_READY clocks=1008
+# SIGN_STATE case=0 state=Y_NTT_CMD clocks=12
+# SIGN_STATE case=0 state=Y_NTT_RUN clocks=3629
+# SIGN_STATE case=0 state=TERM_READY clocks=12
+# SIGN_STATE case=0 state=TERM_CMD clocks=12
+# SIGN_STATE case=0 state=TERM_RUN clocks=3552
+# SIGN_STATE case=0 state=INV_ROW_CMD clocks=12
+# SIGN_STATE case=0 state=INV_ROW_RUN clocks=3336
+# SIGN_STATE case=0 state=DECOMP_CMD clocks=12
+# SIGN_STATE case=0 state=DECOMP_RUN clocks=996
+# SIGN_STATE case=0 state=W1_READ_CMD clocks=6
+# SIGN_STATE case=0 state=CHASH_CMD clocks=3
+# SIGN_STATE case=0 state=CHASH_RUN clocks=948
+# SIGN_STATE case=0 state=CHASH_DRAIN clocks=171
+# SIGN_STATE case=0 state=CHAL_CMD clocks=3
+# SIGN_STATE case=0 state=CHAL_FEED clocks=12
+# SIGN_STATE case=0 state=CHAL_WAIT clocks=2709
+# SIGN_STATE case=0 state=CHAL_NTT_CMD clocks=3
+# SIGN_STATE case=0 state=CHAL_NTT_RUN clocks=834
+# SIGN_STATE case=0 state=Z_MUL_CMD clocks=11
+# SIGN_STATE case=0 state=Z_MUL_RUN clocks=946
+# SIGN_STATE case=0 state=Z_INV_CMD clocks=11
+# SIGN_STATE case=0 state=Z_INV_RUN clocks=3058
+# SIGN_STATE case=0 state=Z_NORM_CMD clocks=11
+# SIGN_STATE case=0 state=Z_NORM_RUN clocks=858
+# SIGN_STATE case=0 state=R0_MUL_CMD clocks=8
+# SIGN_STATE case=0 state=R0_MUL_RUN clocks=688
+# SIGN_STATE case=0 state=R0_INV_CMD clocks=8
+# SIGN_STATE case=0 state=R0_INV_RUN clocks=2224
+# SIGN_STATE case=0 state=R0_SUB_CMD clocks=8
+# SIGN_STATE case=0 state=R0_SUB_RUN clocks=648
+# SIGN_STATE case=0 state=HINT_CMD clocks=1
+# SIGN_STATE case=0 state=CT0_MUL_CMD clocks=4
+# SIGN_STATE case=0 state=CT0_MUL_RUN clocks=344
+# SIGN_STATE case=0 state=CT0_INV_CMD clocks=4
+# SIGN_STATE case=0 state=CT0_INV_RUN clocks=1112
+# SIGN_STATE case=0 state=R0_ADD_CMD clocks=4
+# SIGN_STATE case=0 state=R0_ADD_RUN clocks=324
+# SIGN_STATE case=0 state=W1_HINT_READ_CMD clocks=8
+# SIGN_STATE case=0 state=W1_HINT_LOAD_CMD clocks=4
+# SIGN_STATE case=0 state=W1_HINT_FEED clocks=572
+# SIGN_STATE case=0 state=W1_HINT_DRAIN clocks=4
+# SIGN_STATE case=0 state=MHINT_CMD clocks=4
+# SIGN_STATE case=0 state=MHINT_RUN clocks=312
+# SIGN_STATE case=0 state=HINT_RESULT clocks=1
+# SIGN_STATE case=0 state=SIG_PREFIX clocks=4
+# SIGN_STATE case=0 state=SIG_Z_CMD clocks=4
+# SIGN_STATE case=0 state=SIG_Z_STREAM clocks=458
+# SIGN_STATE case=0 state=SIG_HINT clocks=17
+# SIGN_STATE case=0 state=SIG_DRAIN clocks=2
+# SIGN_STATE case=0 state=RETRY clocks=2
+# SIGN_DMA case=0 state=IDLE clocks=11902
+# SIGN_DMA case=0 state=READ_COMMAND clocks=487
+# SIGN_DMA case=0 state=PRIME clocks=388
+# SIGN_DMA case=0 state=COMPUTE clocks=21165
+# SIGN_DMA case=0 state=READ_RETIRE clocks=170
+# SIGN_DMA case=0 state=FINISH clocks=388
+# SIGN_DMA case=0 state=REPORT clocks=97
+# SIGN_DMA case=0 state=ROW_PAUSE clocks=72
+# SIGN_DMA case=0 state=ROW_READ clocks=36
+# SIGN_PHASE_DMA case=0 phase=PREP_RUN state=READ_COMMAND clocks=24
+# SIGN_PHASE_DMA case=0 phase=PREP_RUN state=PRIME clocks=48
+# SIGN_PHASE_DMA case=0 phase=PREP_RUN state=COMPUTE clocks=2908
+# SIGN_PHASE_DMA case=0 phase=PREP_RUN state=READ_RETIRE clocks=40
+# SIGN_PHASE_DMA case=0 phase=PREP_RUN state=FINISH clocks=48
+# SIGN_PHASE_DMA case=0 phase=PREP_RUN state=REPORT clocks=12
+# SIGN_PHASE_DMA case=0 phase=Y_NTT_RUN state=READ_COMMAND clocks=317
+# SIGN_PHASE_DMA case=0 phase=Y_NTT_RUN state=PRIME clocks=48
+# SIGN_PHASE_DMA case=0 phase=Y_NTT_RUN state=COMPUTE clocks=3180
+# SIGN_PHASE_DMA case=0 phase=Y_NTT_RUN state=READ_RETIRE clocks=24
+# SIGN_PHASE_DMA case=0 phase=Y_NTT_RUN state=FINISH clocks=48
+# SIGN_PHASE_DMA case=0 phase=Y_NTT_RUN state=REPORT clocks=12
+# SIGN_PHASE_DMA case=0 phase=TERM_RUN state=READ_COMMAND clocks=24
+# SIGN_PHASE_DMA case=0 phase=TERM_RUN state=PRIME clocks=48
+# SIGN_PHASE_DMA case=0 phase=TERM_RUN state=COMPUTE clocks=3312
+# SIGN_PHASE_DMA case=0 phase=TERM_RUN state=FINISH clocks=48
+# SIGN_PHASE_DMA case=0 phase=TERM_RUN state=REPORT clocks=12
+# SIGN_PHASE_DMA case=0 phase=TERM_RUN state=ROW_PAUSE clocks=72
+# SIGN_PHASE_DMA case=0 phase=TERM_RUN state=ROW_READ clocks=36
+# SIGN_PHASE_DMA case=0 phase=INV_ROW_RUN state=READ_COMMAND clocks=24
+# SIGN_PHASE_DMA case=0 phase=INV_ROW_RUN state=PRIME clocks=48
+# SIGN_PHASE_DMA case=0 phase=INV_ROW_RUN state=COMPUTE clocks=3180
+# SIGN_PHASE_DMA case=0 phase=INV_ROW_RUN state=READ_RETIRE clocks=24
+# SIGN_PHASE_DMA case=0 phase=INV_ROW_RUN state=FINISH clocks=48
+# SIGN_PHASE_DMA case=0 phase=INV_ROW_RUN state=REPORT clocks=12
+# SIGN_PHASE_DMA case=0 phase=CHAL_NTT_RUN state=READ_COMMAND clocks=6
+# SIGN_PHASE_DMA case=0 phase=CHAL_NTT_RUN state=PRIME clocks=12
+# SIGN_PHASE_DMA case=0 phase=CHAL_NTT_RUN state=COMPUTE clocks=795
+# SIGN_PHASE_DMA case=0 phase=CHAL_NTT_RUN state=READ_RETIRE clocks=6
+# SIGN_PHASE_DMA case=0 phase=CHAL_NTT_RUN state=FINISH clocks=12
+# SIGN_PHASE_DMA case=0 phase=CHAL_NTT_RUN state=REPORT clocks=3
+# SIGN_PHASE_DMA case=0 phase=Z_MUL_RUN state=READ_COMMAND clocks=22
+# SIGN_PHASE_DMA case=0 phase=Z_MUL_RUN state=PRIME clocks=44
+# SIGN_PHASE_DMA case=0 phase=Z_MUL_RUN state=COMPUTE clocks=825
+# SIGN_PHASE_DMA case=0 phase=Z_MUL_RUN state=FINISH clocks=44
+# SIGN_PHASE_DMA case=0 phase=Z_MUL_RUN state=REPORT clocks=11
+# SIGN_PHASE_DMA case=0 phase=Z_INV_RUN state=READ_COMMAND clocks=22
+# SIGN_PHASE_DMA case=0 phase=Z_INV_RUN state=PRIME clocks=44
+# SIGN_PHASE_DMA case=0 phase=Z_INV_RUN state=COMPUTE clocks=2893
+# SIGN_PHASE_DMA case=0 phase=Z_INV_RUN state=READ_RETIRE clocks=44
+# SIGN_PHASE_DMA case=0 phase=Z_INV_RUN state=FINISH clocks=44
+# SIGN_PHASE_DMA case=0 phase=Z_INV_RUN state=REPORT clocks=11
+# SIGN_PHASE_DMA case=0 phase=R0_MUL_RUN state=READ_COMMAND clocks=16
+# SIGN_PHASE_DMA case=0 phase=R0_MUL_RUN state=PRIME clocks=32
+# SIGN_PHASE_DMA case=0 phase=R0_MUL_RUN state=COMPUTE clocks=600
+# SIGN_PHASE_DMA case=0 phase=R0_MUL_RUN state=FINISH clocks=32
+# SIGN_PHASE_DMA case=0 phase=R0_MUL_RUN state=REPORT clocks=8
+# SIGN_PHASE_DMA case=0 phase=R0_INV_RUN state=READ_COMMAND clocks=16
+# SIGN_PHASE_DMA case=0 phase=R0_INV_RUN state=PRIME clocks=32
+# SIGN_PHASE_DMA case=0 phase=R0_INV_RUN state=COMPUTE clocks=2120
+# SIGN_PHASE_DMA case=0 phase=R0_INV_RUN state=READ_RETIRE clocks=16
+# SIGN_PHASE_DMA case=0 phase=R0_INV_RUN state=FINISH clocks=32
+# SIGN_PHASE_DMA case=0 phase=R0_INV_RUN state=REPORT clocks=8
+# SIGN_PHASE_DMA case=0 phase=CT0_MUL_RUN state=READ_COMMAND clocks=8
+# SIGN_PHASE_DMA case=0 phase=CT0_MUL_RUN state=PRIME clocks=16
+# SIGN_PHASE_DMA case=0 phase=CT0_MUL_RUN state=COMPUTE clocks=300
+# SIGN_PHASE_DMA case=0 phase=CT0_MUL_RUN state=FINISH clocks=16
+# SIGN_PHASE_DMA case=0 phase=CT0_MUL_RUN state=REPORT clocks=4
+# SIGN_PHASE_DMA case=0 phase=CT0_INV_RUN state=READ_COMMAND clocks=8
+# SIGN_PHASE_DMA case=0 phase=CT0_INV_RUN state=PRIME clocks=16
+# SIGN_PHASE_DMA case=0 phase=CT0_INV_RUN state=COMPUTE clocks=1052
+# SIGN_PHASE_DMA case=0 phase=CT0_INV_RUN state=READ_RETIRE clocks=16
+# SIGN_PHASE_DMA case=0 phase=CT0_INV_RUN state=FINISH clocks=16
+# SIGN_PHASE_DMA case=0 phase=CT0_INV_RUN state=REPORT clocks=4
+# SIGN_BALL case=0 state=IDLE clocks=945
+# SIGN_BALL case=0 state=CLEAR clocks=762
+# SIGN_BALL case=0 state=COPY clocks=117
+# SIGN_BALL case=0 state=SIGN clocks=117
+# SIGN_BALL case=0 state=READ_OUT clocks=768
+# SIGN_RESOURCES case=0 ntt_busy=21443 process_stream=3467 cores_idle=25936 core0=3752 core1=2193 cores_both=2824 forward=19 inverse=35 multiply=35 pre_ntt=8
+# SIGN_STALLS case=0 row_matrix_wait=0 row_read_drain=36 ntt_memory_admission=469 sampler_capacity=25 writer_packet=478 hash_output=1890 input_gap=103 host_output=108
+# SIGN_CACHE case=0 hits=32 misses=16 replay_clocks=3200
+# COMPACT_MAIN_CASE_PASS:case0 op1 level0 cycles34706
+# SIGN_PROFILE case=1 label=sign_L2_tg20_tc299 level=0 cycles=30310 counted=30309 main_overhead=1 attempts=3
+# SIGN_STATE case=1 state=KEY_CMD clocks=1
+# SIGN_STATE case=1 state=KEY_WAIT clocks=948
+# SIGN_STATE case=1 state=KEY_RETIRE clocks=1
+# SIGN_STATE case=1 state=PREP_CMD clocks=12
+# SIGN_STATE case=1 state=PREP_RUN clocks=3080
+# SIGN_STATE case=1 state=MU_CMD clocks=1
+# SIGN_STATE case=1 state=MU_RUN clocks=376
+# SIGN_STATE case=1 state=MASK_CMD clocks=1
+# SIGN_STATE case=1 state=MASK_RUN clocks=73
+# SIGN_STATE case=1 state=ATTEMPT_BEGIN clocks=3
+# SIGN_STATE case=1 state=Y_READY clocks=1008
+# SIGN_STATE case=1 state=Y_NTT_CMD clocks=12
+# SIGN_STATE case=1 state=Y_NTT_RUN clocks=3629
+# SIGN_STATE case=1 state=TERM_READY clocks=12
+# SIGN_STATE case=1 state=TERM_CMD clocks=12
+# SIGN_STATE case=1 state=TERM_RUN clocks=3552
+# SIGN_STATE case=1 state=INV_ROW_CMD clocks=12
+# SIGN_STATE case=1 state=INV_ROW_RUN clocks=3336
+# SIGN_STATE case=1 state=DECOMP_CMD clocks=12
+# SIGN_STATE case=1 state=DECOMP_RUN clocks=996
+# SIGN_STATE case=1 state=W1_READ_CMD clocks=6
+# SIGN_STATE case=1 state=CHASH_CMD clocks=3
+# SIGN_STATE case=1 state=CHASH_RUN clocks=948
+# SIGN_STATE case=1 state=CHASH_DRAIN clocks=171
+# SIGN_STATE case=1 state=CHAL_CMD clocks=3
+# SIGN_STATE case=1 state=CHAL_FEED clocks=12
+# SIGN_STATE case=1 state=CHAL_WAIT clocks=2710
+# SIGN_STATE case=1 state=CHAL_NTT_CMD clocks=3
+# SIGN_STATE case=1 state=CHAL_NTT_RUN clocks=834
+# SIGN_STATE case=1 state=Z_MUL_CMD clocks=8
+# SIGN_STATE case=1 state=Z_MUL_RUN clocks=688
+# SIGN_STATE case=1 state=Z_INV_CMD clocks=8
+# SIGN_STATE case=1 state=Z_INV_RUN clocks=2224
+# SIGN_STATE case=1 state=Z_NORM_CMD clocks=8
+# SIGN_STATE case=1 state=Z_NORM_RUN clocks=624
+# SIGN_STATE case=1 state=R0_MUL_CMD clocks=4
+# SIGN_STATE case=1 state=R0_MUL_RUN clocks=344
+# SIGN_STATE case=1 state=R0_INV_CMD clocks=4
+# SIGN_STATE case=1 state=R0_INV_RUN clocks=1112
+# SIGN_STATE case=1 state=R0_SUB_CMD clocks=4
+# SIGN_STATE case=1 state=R0_SUB_RUN clocks=324
+# SIGN_STATE case=1 state=HINT_CMD clocks=1
+# SIGN_STATE case=1 state=CT0_MUL_CMD clocks=4
+# SIGN_STATE case=1 state=CT0_MUL_RUN clocks=344
+# SIGN_STATE case=1 state=CT0_INV_CMD clocks=4
+# SIGN_STATE case=1 state=CT0_INV_RUN clocks=1112
+# SIGN_STATE case=1 state=R0_ADD_CMD clocks=4
+# SIGN_STATE case=1 state=R0_ADD_RUN clocks=324
+# SIGN_STATE case=1 state=W1_HINT_READ_CMD clocks=8
+# SIGN_STATE case=1 state=W1_HINT_LOAD_CMD clocks=4
+# SIGN_STATE case=1 state=W1_HINT_FEED clocks=572
+# SIGN_STATE case=1 state=W1_HINT_DRAIN clocks=4
+# SIGN_STATE case=1 state=MHINT_CMD clocks=4
+# SIGN_STATE case=1 state=MHINT_RUN clocks=312
+# SIGN_STATE case=1 state=HINT_RESULT clocks=1
+# SIGN_STATE case=1 state=SIG_PREFIX clocks=6
+# SIGN_STATE case=1 state=SIG_Z_CMD clocks=4
+# SIGN_STATE case=1 state=SIG_Z_STREAM clocks=461
+# SIGN_STATE case=1 state=SIG_HINT clocks=17
+# SIGN_STATE case=1 state=SIG_DRAIN clocks=2
+# SIGN_STATE case=1 state=RETRY clocks=2
+# SIGN_DMA case=1 state=IDLE clocks=10054
+# SIGN_DMA case=1 state=READ_COMMAND clocks=459
+# SIGN_DMA case=1 state=PRIME clocks=332
+# SIGN_DMA case=1 state=COMPUTE clocks=18791
+# SIGN_DMA case=1 state=READ_RETIRE clocks=150
+# SIGN_DMA case=1 state=FINISH clocks=332
+# SIGN_DMA case=1 state=REPORT clocks=83
+# SIGN_DMA case=1 state=ROW_PAUSE clocks=72
+# SIGN_DMA case=1 state=ROW_READ clocks=36
+# SIGN_PHASE_DMA case=1 phase=PREP_RUN state=READ_COMMAND clocks=24
+# SIGN_PHASE_DMA case=1 phase=PREP_RUN state=PRIME clocks=48
+# SIGN_PHASE_DMA case=1 phase=PREP_RUN state=COMPUTE clocks=2908
+# SIGN_PHASE_DMA case=1 phase=PREP_RUN state=READ_RETIRE clocks=40
+# SIGN_PHASE_DMA case=1 phase=PREP_RUN state=FINISH clocks=48
+# SIGN_PHASE_DMA case=1 phase=PREP_RUN state=REPORT clocks=12
+# SIGN_PHASE_DMA case=1 phase=Y_NTT_RUN state=READ_COMMAND clocks=317
+# SIGN_PHASE_DMA case=1 phase=Y_NTT_RUN state=PRIME clocks=48
+# SIGN_PHASE_DMA case=1 phase=Y_NTT_RUN state=COMPUTE clocks=3180
+# SIGN_PHASE_DMA case=1 phase=Y_NTT_RUN state=READ_RETIRE clocks=24
+# SIGN_PHASE_DMA case=1 phase=Y_NTT_RUN state=FINISH clocks=48
+# SIGN_PHASE_DMA case=1 phase=Y_NTT_RUN state=REPORT clocks=12
+# SIGN_PHASE_DMA case=1 phase=TERM_RUN state=READ_COMMAND clocks=24
+# SIGN_PHASE_DMA case=1 phase=TERM_RUN state=PRIME clocks=48
+# SIGN_PHASE_DMA case=1 phase=TERM_RUN state=COMPUTE clocks=3312
+# SIGN_PHASE_DMA case=1 phase=TERM_RUN state=FINISH clocks=48
+# SIGN_PHASE_DMA case=1 phase=TERM_RUN state=REPORT clocks=12
+# SIGN_PHASE_DMA case=1 phase=TERM_RUN state=ROW_PAUSE clocks=72
+# SIGN_PHASE_DMA case=1 phase=TERM_RUN state=ROW_READ clocks=36
+# SIGN_PHASE_DMA case=1 phase=INV_ROW_RUN state=READ_COMMAND clocks=24
+# SIGN_PHASE_DMA case=1 phase=INV_ROW_RUN state=PRIME clocks=48
+# SIGN_PHASE_DMA case=1 phase=INV_ROW_RUN state=COMPUTE clocks=3180
+# SIGN_PHASE_DMA case=1 phase=INV_ROW_RUN state=READ_RETIRE clocks=24
+# SIGN_PHASE_DMA case=1 phase=INV_ROW_RUN state=FINISH clocks=48
+# SIGN_PHASE_DMA case=1 phase=INV_ROW_RUN state=REPORT clocks=12
+# SIGN_PHASE_DMA case=1 phase=CHAL_NTT_RUN state=READ_COMMAND clocks=6
+# SIGN_PHASE_DMA case=1 phase=CHAL_NTT_RUN state=PRIME clocks=12
+# SIGN_PHASE_DMA case=1 phase=CHAL_NTT_RUN state=COMPUTE clocks=795
+# SIGN_PHASE_DMA case=1 phase=CHAL_NTT_RUN state=READ_RETIRE clocks=6
+# SIGN_PHASE_DMA case=1 phase=CHAL_NTT_RUN state=FINISH clocks=12
+# SIGN_PHASE_DMA case=1 phase=CHAL_NTT_RUN state=REPORT clocks=3
+# SIGN_PHASE_DMA case=1 phase=Z_MUL_RUN state=READ_COMMAND clocks=16
+# SIGN_PHASE_DMA case=1 phase=Z_MUL_RUN state=PRIME clocks=32
+# SIGN_PHASE_DMA case=1 phase=Z_MUL_RUN state=COMPUTE clocks=600
+# SIGN_PHASE_DMA case=1 phase=Z_MUL_RUN state=FINISH clocks=32
+# SIGN_PHASE_DMA case=1 phase=Z_MUL_RUN state=REPORT clocks=8
+# SIGN_PHASE_DMA case=1 phase=Z_INV_RUN state=READ_COMMAND clocks=16
+# SIGN_PHASE_DMA case=1 phase=Z_INV_RUN state=PRIME clocks=32
+# SIGN_PHASE_DMA case=1 phase=Z_INV_RUN state=COMPUTE clocks=2104
+# SIGN_PHASE_DMA case=1 phase=Z_INV_RUN state=READ_RETIRE clocks=32
+# SIGN_PHASE_DMA case=1 phase=Z_INV_RUN state=FINISH clocks=32
+# SIGN_PHASE_DMA case=1 phase=Z_INV_RUN state=REPORT clocks=8
+# SIGN_PHASE_DMA case=1 phase=R0_MUL_RUN state=READ_COMMAND clocks=8
+# SIGN_PHASE_DMA case=1 phase=R0_MUL_RUN state=PRIME clocks=16
+# SIGN_PHASE_DMA case=1 phase=R0_MUL_RUN state=COMPUTE clocks=300
+# SIGN_PHASE_DMA case=1 phase=R0_MUL_RUN state=FINISH clocks=16
+# SIGN_PHASE_DMA case=1 phase=R0_MUL_RUN state=REPORT clocks=4
+# SIGN_PHASE_DMA case=1 phase=R0_INV_RUN state=READ_COMMAND clocks=8
+# SIGN_PHASE_DMA case=1 phase=R0_INV_RUN state=PRIME clocks=16
+# SIGN_PHASE_DMA case=1 phase=R0_INV_RUN state=COMPUTE clocks=1060
+# SIGN_PHASE_DMA case=1 phase=R0_INV_RUN state=READ_RETIRE clocks=8
+# SIGN_PHASE_DMA case=1 phase=R0_INV_RUN state=FINISH clocks=16
+# SIGN_PHASE_DMA case=1 phase=R0_INV_RUN state=REPORT clocks=4
+# SIGN_PHASE_DMA case=1 phase=CT0_MUL_RUN state=READ_COMMAND clocks=8
+# SIGN_PHASE_DMA case=1 phase=CT0_MUL_RUN state=PRIME clocks=16
+# SIGN_PHASE_DMA case=1 phase=CT0_MUL_RUN state=COMPUTE clocks=300
+# SIGN_PHASE_DMA case=1 phase=CT0_MUL_RUN state=FINISH clocks=16
+# SIGN_PHASE_DMA case=1 phase=CT0_MUL_RUN state=REPORT clocks=4
+# SIGN_PHASE_DMA case=1 phase=CT0_INV_RUN state=READ_COMMAND clocks=8
+# SIGN_PHASE_DMA case=1 phase=CT0_INV_RUN state=PRIME clocks=16
+# SIGN_PHASE_DMA case=1 phase=CT0_INV_RUN state=COMPUTE clocks=1052
+# SIGN_PHASE_DMA case=1 phase=CT0_INV_RUN state=READ_RETIRE clocks=16
+# SIGN_PHASE_DMA case=1 phase=CT0_INV_RUN state=FINISH clocks=16
+# SIGN_PHASE_DMA case=1 phase=CT0_INV_RUN state=REPORT clocks=4
+# SIGN_BALL case=1 state=IDLE clocks=946
+# SIGN_BALL case=1 state=CLEAR clocks=762
+# SIGN_BALL case=1 state=COPY clocks=117
+# SIGN_BALL case=1 state=SIGN clocks=117
+# SIGN_BALL case=1 state=READ_OUT clocks=768
+# SIGN_RESOURCES case=1 ntt_busy=19049 process_stream=2933 cores_idle=22818 core0=2475 core1=2197 cores_both=2819 forward=19 inverse=28 multiply=28 pre_ntt=8
+# SIGN_STALLS case=1 row_matrix_wait=0 row_read_drain=36 ntt_memory_admission=448 sampler_capacity=24 writer_packet=483 hash_output=1890 input_gap=103 host_output=113
+# SIGN_CACHE case=1 hits=32 misses=16 replay_clocks=3200
+# COMPACT_MAIN_CASE_PASS:case1 op1 level0 cycles30310
+# SIGN_PROFILE case=2 label=sign_L3_tg3_tc35 level=1 cycles=44781 counted=44780 main_overhead=1 attempts=3
+# SIGN_STATE case=2 state=KEY_CMD clocks=1
+# SIGN_STATE case=2 state=KEY_WAIT clocks=1363
+# SIGN_STATE case=2 state=KEY_RETIRE clocks=1
+# SIGN_STATE case=2 state=PREP_CMD clocks=17
+# SIGN_STATE case=2 state=PREP_RUN clocks=4374
+# SIGN_STATE case=2 state=MU_CMD clocks=1
+# SIGN_STATE case=2 state=MU_RUN clocks=217
+# SIGN_STATE case=2 state=MASK_CMD clocks=1
+# SIGN_STATE case=2 state=MASK_RUN clocks=73
+# SIGN_STATE case=2 state=ATTEMPT_BEGIN clocks=3
+# SIGN_STATE case=2 state=Y_READY clocks=1059
+# SIGN_STATE case=2 state=Y_NTT_CMD clocks=15
+# SIGN_STATE case=2 state=Y_NTT_RUN clocks=4735
+# SIGN_STATE case=2 state=TERM_READY clocks=18
+# SIGN_STATE case=2 state=TERM_CMD clocks=18
+# SIGN_STATE case=2 state=TERM_RUN clocks=6588
+# SIGN_STATE case=2 state=INV_ROW_CMD clocks=18
+# SIGN_STATE case=2 state=INV_ROW_RUN clocks=5004
+# SIGN_STATE case=2 state=DECOMP_CMD clocks=18
+# SIGN_STATE case=2 state=DECOMP_RUN clocks=1494
+# SIGN_STATE case=2 state=W1_READ_CMD clocks=6
+# SIGN_STATE case=2 state=CHASH_CMD clocks=3
+# SIGN_STATE case=2 state=CHASH_RUN clocks=948
+# SIGN_STATE case=2 state=CHASH_DRAIN clocks=177
+# SIGN_STATE case=2 state=CHAL_CMD clocks=3
+# SIGN_STATE case=2 state=CHAL_FEED clocks=18
+# SIGN_STATE case=2 state=CHAL_WAIT clocks=2811
+# SIGN_STATE case=2 state=CHAL_NTT_CMD clocks=3
+# SIGN_STATE case=2 state=CHAL_NTT_RUN clocks=834
+# SIGN_STATE case=2 state=Z_MUL_CMD clocks=14
+# SIGN_STATE case=2 state=Z_MUL_RUN clocks=1204
+# SIGN_STATE case=2 state=Z_INV_CMD clocks=14
+# SIGN_STATE case=2 state=Z_INV_RUN clocks=3892
+# SIGN_STATE case=2 state=Z_NORM_CMD clocks=14
+# SIGN_STATE case=2 state=Z_NORM_RUN clocks=1092
+# SIGN_STATE case=2 state=R0_MUL_CMD clocks=9
+# SIGN_STATE case=2 state=R0_MUL_RUN clocks=774
+# SIGN_STATE case=2 state=R0_INV_CMD clocks=9
+# SIGN_STATE case=2 state=R0_INV_RUN clocks=2502
+# SIGN_STATE case=2 state=R0_SUB_CMD clocks=9
+# SIGN_STATE case=2 state=R0_SUB_RUN clocks=729
+# SIGN_STATE case=2 state=HINT_CMD clocks=1
+# SIGN_STATE case=2 state=CT0_MUL_CMD clocks=6
+# SIGN_STATE case=2 state=CT0_MUL_RUN clocks=516
+# SIGN_STATE case=2 state=CT0_INV_CMD clocks=6
+# SIGN_STATE case=2 state=CT0_INV_RUN clocks=1668
+# SIGN_STATE case=2 state=R0_ADD_CMD clocks=6
+# SIGN_STATE case=2 state=R0_ADD_RUN clocks=486
+# SIGN_STATE case=2 state=W1_HINT_READ_CMD clocks=12
+# SIGN_STATE case=2 state=W1_HINT_LOAD_CMD clocks=6
+# SIGN_STATE case=2 state=W1_HINT_FEED clocks=858
+# SIGN_STATE case=2 state=W1_HINT_DRAIN clocks=6
+# SIGN_STATE case=2 state=MHINT_CMD clocks=6
+# SIGN_STATE case=2 state=MHINT_RUN clocks=468
+# SIGN_STATE case=2 state=HINT_RESULT clocks=1
+# SIGN_STATE case=2 state=SIG_PREFIX clocks=7
+# SIGN_STATE case=2 state=SIG_Z_CMD clocks=5
+# SIGN_STATE case=2 state=SIG_Z_STREAM clocks=627
+# SIGN_STATE case=2 state=SIG_HINT clocks=8
+# SIGN_STATE case=2 state=SIG_DRAIN clocks=2
+# SIGN_STATE case=2 state=RETRY clocks=2
+# SIGN_DMA case=2 state=IDLE clocks=12689
+# SIGN_DMA case=2 state=READ_COMMAND clocks=823
+# SIGN_DMA case=2 state=PRIME clocks=516
+# SIGN_DMA case=2 state=COMPUTE clocks=29663
+# SIGN_DMA case=2 state=READ_RETIRE clocks=228
+# SIGN_DMA case=2 state=FINISH clocks=516
+# SIGN_DMA case=2 state=REPORT clocks=129
+# SIGN_DMA case=2 state=ROW_PAUSE clocks=144
+# SIGN_DMA case=2 state=ROW_READ clocks=72
+# SIGN_PHASE_DMA case=2 phase=PREP_RUN state=READ_COMMAND clocks=34
+# SIGN_PHASE_DMA case=2 phase=PREP_RUN state=PRIME clocks=68
+# SIGN_PHASE_DMA case=2 phase=PREP_RUN state=COMPUTE clocks=4129
+# SIGN_PHASE_DMA case=2 phase=PREP_RUN state=READ_RETIRE clocks=58
+# SIGN_PHASE_DMA case=2 phase=PREP_RUN state=FINISH clocks=68
+# SIGN_PHASE_DMA case=2 phase=PREP_RUN state=REPORT clocks=17
+# SIGN_PHASE_DMA case=2 phase=Y_NTT_RUN state=READ_COMMAND clocks=595
+# SIGN_PHASE_DMA case=2 phase=Y_NTT_RUN state=PRIME clocks=60
+# SIGN_PHASE_DMA case=2 phase=Y_NTT_RUN state=COMPUTE clocks=3975
+# SIGN_PHASE_DMA case=2 phase=Y_NTT_RUN state=READ_RETIRE clocks=30
+# SIGN_PHASE_DMA case=2 phase=Y_NTT_RUN state=FINISH clocks=60
+# SIGN_PHASE_DMA case=2 phase=Y_NTT_RUN state=REPORT clocks=15
+# SIGN_PHASE_DMA case=2 phase=TERM_RUN state=READ_COMMAND clocks=36
+# SIGN_PHASE_DMA case=2 phase=TERM_RUN state=PRIME clocks=72
+# SIGN_PHASE_DMA case=2 phase=TERM_RUN state=COMPUTE clocks=6174
+# SIGN_PHASE_DMA case=2 phase=TERM_RUN state=FINISH clocks=72
+# SIGN_PHASE_DMA case=2 phase=TERM_RUN state=REPORT clocks=18
+# SIGN_PHASE_DMA case=2 phase=TERM_RUN state=ROW_PAUSE clocks=144
+# SIGN_PHASE_DMA case=2 phase=TERM_RUN state=ROW_READ clocks=72
+# SIGN_PHASE_DMA case=2 phase=INV_ROW_RUN state=READ_COMMAND clocks=36
+# SIGN_PHASE_DMA case=2 phase=INV_ROW_RUN state=PRIME clocks=72
+# SIGN_PHASE_DMA case=2 phase=INV_ROW_RUN state=COMPUTE clocks=4770
+# SIGN_PHASE_DMA case=2 phase=INV_ROW_RUN state=READ_RETIRE clocks=36
+# SIGN_PHASE_DMA case=2 phase=INV_ROW_RUN state=FINISH clocks=72
+# SIGN_PHASE_DMA case=2 phase=INV_ROW_RUN state=REPORT clocks=18
+# SIGN_PHASE_DMA case=2 phase=CHAL_NTT_RUN state=READ_COMMAND clocks=6
+# SIGN_PHASE_DMA case=2 phase=CHAL_NTT_RUN state=PRIME clocks=12
+# SIGN_PHASE_DMA case=2 phase=CHAL_NTT_RUN state=COMPUTE clocks=795
+# SIGN_PHASE_DMA case=2 phase=CHAL_NTT_RUN state=READ_RETIRE clocks=6
+# SIGN_PHASE_DMA case=2 phase=CHAL_NTT_RUN state=FINISH clocks=12
+# SIGN_PHASE_DMA case=2 phase=CHAL_NTT_RUN state=REPORT clocks=3
+# SIGN_PHASE_DMA case=2 phase=Z_MUL_RUN state=READ_COMMAND clocks=28
+# SIGN_PHASE_DMA case=2 phase=Z_MUL_RUN state=PRIME clocks=56
+# SIGN_PHASE_DMA case=2 phase=Z_MUL_RUN state=COMPUTE clocks=1050
+# SIGN_PHASE_DMA case=2 phase=Z_MUL_RUN state=FINISH clocks=56
+# SIGN_PHASE_DMA case=2 phase=Z_MUL_RUN state=REPORT clocks=14
+# SIGN_PHASE_DMA case=2 phase=Z_INV_RUN state=READ_COMMAND clocks=28
+# SIGN_PHASE_DMA case=2 phase=Z_INV_RUN state=PRIME clocks=56
+# SIGN_PHASE_DMA case=2 phase=Z_INV_RUN state=COMPUTE clocks=3682
+# SIGN_PHASE_DMA case=2 phase=Z_INV_RUN state=READ_RETIRE clocks=56
+# SIGN_PHASE_DMA case=2 phase=Z_INV_RUN state=FINISH clocks=56
+# SIGN_PHASE_DMA case=2 phase=Z_INV_RUN state=REPORT clocks=14
+# SIGN_PHASE_DMA case=2 phase=R0_MUL_RUN state=READ_COMMAND clocks=18
+# SIGN_PHASE_DMA case=2 phase=R0_MUL_RUN state=PRIME clocks=36
+# SIGN_PHASE_DMA case=2 phase=R0_MUL_RUN state=COMPUTE clocks=675
+# SIGN_PHASE_DMA case=2 phase=R0_MUL_RUN state=FINISH clocks=36
+# SIGN_PHASE_DMA case=2 phase=R0_MUL_RUN state=REPORT clocks=9
+# SIGN_PHASE_DMA case=2 phase=R0_INV_RUN state=READ_COMMAND clocks=18
+# SIGN_PHASE_DMA case=2 phase=R0_INV_RUN state=PRIME clocks=36
+# SIGN_PHASE_DMA case=2 phase=R0_INV_RUN state=COMPUTE clocks=2385
+# SIGN_PHASE_DMA case=2 phase=R0_INV_RUN state=READ_RETIRE clocks=18
+# SIGN_PHASE_DMA case=2 phase=R0_INV_RUN state=FINISH clocks=36
+# SIGN_PHASE_DMA case=2 phase=R0_INV_RUN state=REPORT clocks=9
+# SIGN_PHASE_DMA case=2 phase=CT0_MUL_RUN state=READ_COMMAND clocks=12
+# SIGN_PHASE_DMA case=2 phase=CT0_MUL_RUN state=PRIME clocks=24
+# SIGN_PHASE_DMA case=2 phase=CT0_MUL_RUN state=COMPUTE clocks=450
+# SIGN_PHASE_DMA case=2 phase=CT0_MUL_RUN state=FINISH clocks=24
+# SIGN_PHASE_DMA case=2 phase=CT0_MUL_RUN state=REPORT clocks=6
+# SIGN_PHASE_DMA case=2 phase=CT0_INV_RUN state=READ_COMMAND clocks=12
+# SIGN_PHASE_DMA case=2 phase=CT0_INV_RUN state=PRIME clocks=24
+# SIGN_PHASE_DMA case=2 phase=CT0_INV_RUN state=COMPUTE clocks=1578
+# SIGN_PHASE_DMA case=2 phase=CT0_INV_RUN state=READ_RETIRE clocks=24
+# SIGN_PHASE_DMA case=2 phase=CT0_INV_RUN state=FINISH clocks=24
+# SIGN_PHASE_DMA case=2 phase=CT0_INV_RUN state=REPORT clocks=6
+# SIGN_BALL case=2 state=IDLE clocks=993
+# SIGN_BALL case=2 state=CLEAR clocks=756
+# SIGN_BALL case=2 state=COPY clocks=147
+# SIGN_BALL case=2 state=SIGN clocks=147
+# SIGN_BALL case=2 state=READ_OUT clocks=768
+# SIGN_RESOURCES case=2 ntt_busy=30107 process_stream=4722 cores_idle=34561 core0=3115 core1=2661 cores_both=4443 forward=24 inverse=47 multiply=47 pre_ntt=11
+# SIGN_STALLS case=2 row_matrix_wait=0 row_read_drain=72 ntt_memory_admission=825 sampler_capacity=43 writer_packet=754 hash_output=2309 input_gap=228 host_output=143
+# SIGN_CACHE case=2 hits=60 misses=30 replay_clocks=6000
+# COMPACT_MAIN_CASE_PASS:case2 op1 level1 cycles44781
+# SIGN_PROFILE case=3 label=sign_L3_tg10_tc147 level=1 cycles=42828 counted=42827 main_overhead=1 attempts=3
+# SIGN_STATE case=3 state=KEY_CMD clocks=1
+# SIGN_STATE case=3 state=KEY_WAIT clocks=1363
+# SIGN_STATE case=3 state=KEY_RETIRE clocks=1
+# SIGN_STATE case=3 state=PREP_CMD clocks=17
+# SIGN_STATE case=3 state=PREP_RUN clocks=4374
+# SIGN_STATE case=3 state=MU_CMD clocks=1
+# SIGN_STATE case=3 state=MU_RUN clocks=59
+# SIGN_STATE case=3 state=MASK_CMD clocks=1
+# SIGN_STATE case=3 state=MASK_RUN clocks=73
+# SIGN_STATE case=3 state=ATTEMPT_BEGIN clocks=3
+# SIGN_STATE case=3 state=Y_READY clocks=1059
+# SIGN_STATE case=3 state=Y_NTT_CMD clocks=15
+# SIGN_STATE case=3 state=Y_NTT_RUN clocks=4735
+# SIGN_STATE case=3 state=TERM_READY clocks=18
+# SIGN_STATE case=3 state=TERM_CMD clocks=18
+# SIGN_STATE case=3 state=TERM_RUN clocks=6588
+# SIGN_STATE case=3 state=INV_ROW_CMD clocks=18
+# SIGN_STATE case=3 state=INV_ROW_RUN clocks=5004
+# SIGN_STATE case=3 state=DECOMP_CMD clocks=18
+# SIGN_STATE case=3 state=DECOMP_RUN clocks=1494
+# SIGN_STATE case=3 state=W1_READ_CMD clocks=6
+# SIGN_STATE case=3 state=CHASH_CMD clocks=3
+# SIGN_STATE case=3 state=CHASH_RUN clocks=948
+# SIGN_STATE case=3 state=CHASH_DRAIN clocks=177
+# SIGN_STATE case=3 state=CHAL_CMD clocks=3
+# SIGN_STATE case=3 state=CHAL_FEED clocks=18
+# SIGN_STATE case=3 state=CHAL_WAIT clocks=2805
+# SIGN_STATE case=3 state=CHAL_NTT_CMD clocks=3
+# SIGN_STATE case=3 state=CHAL_NTT_RUN clocks=834
+# SIGN_STATE case=3 state=Z_MUL_CMD clocks=13
+# SIGN_STATE case=3 state=Z_MUL_RUN clocks=1118
+# SIGN_STATE case=3 state=Z_INV_CMD clocks=13
+# SIGN_STATE case=3 state=Z_INV_RUN clocks=3614
+# SIGN_STATE case=3 state=Z_NORM_CMD clocks=13
+# SIGN_STATE case=3 state=Z_NORM_RUN clocks=1014
+# SIGN_STATE case=3 state=R0_MUL_CMD clocks=6
+# SIGN_STATE case=3 state=R0_MUL_RUN clocks=516
+# SIGN_STATE case=3 state=R0_INV_CMD clocks=6
+# SIGN_STATE case=3 state=R0_INV_RUN clocks=1668
+# SIGN_STATE case=3 state=R0_SUB_CMD clocks=6
+# SIGN_STATE case=3 state=R0_SUB_RUN clocks=486
+# SIGN_STATE case=3 state=HINT_CMD clocks=1
+# SIGN_STATE case=3 state=CT0_MUL_CMD clocks=6
+# SIGN_STATE case=3 state=CT0_MUL_RUN clocks=516
+# SIGN_STATE case=3 state=CT0_INV_CMD clocks=6
+# SIGN_STATE case=3 state=CT0_INV_RUN clocks=1668
+# SIGN_STATE case=3 state=R0_ADD_CMD clocks=6
+# SIGN_STATE case=3 state=R0_ADD_RUN clocks=486
+# SIGN_STATE case=3 state=W1_HINT_READ_CMD clocks=12
+# SIGN_STATE case=3 state=W1_HINT_LOAD_CMD clocks=6
+# SIGN_STATE case=3 state=W1_HINT_FEED clocks=858
+# SIGN_STATE case=3 state=W1_HINT_DRAIN clocks=6
+# SIGN_STATE case=3 state=MHINT_CMD clocks=6
+# SIGN_STATE case=3 state=MHINT_RUN clocks=468
+# SIGN_STATE case=3 state=HINT_RESULT clocks=1
+# SIGN_STATE case=3 state=SIG_PREFIX clocks=7
+# SIGN_STATE case=3 state=SIG_Z_CMD clocks=5
+# SIGN_STATE case=3 state=SIG_Z_STREAM clocks=627
+# SIGN_STATE case=3 state=SIG_HINT clocks=8
+# SIGN_STATE case=3 state=SIG_DRAIN clocks=2
+# SIGN_STATE case=3 state=RETRY clocks=2
+# SIGN_DMA case=3 state=IDLE clocks=12192
+# SIGN_DMA case=3 state=READ_COMMAND clocks=807
+# SIGN_DMA case=3 state=PRIME clocks=484
+# SIGN_DMA case=3 state=COMPUTE clocks=28305
+# SIGN_DMA case=3 state=READ_RETIRE clocks=218
+# SIGN_DMA case=3 state=FINISH clocks=484
+# SIGN_DMA case=3 state=REPORT clocks=121
+# SIGN_DMA case=3 state=ROW_PAUSE clocks=144
+# SIGN_DMA case=3 state=ROW_READ clocks=72
+# SIGN_PHASE_DMA case=3 phase=PREP_RUN state=READ_COMMAND clocks=34
+# SIGN_PHASE_DMA case=3 phase=PREP_RUN state=PRIME clocks=68
+# SIGN_PHASE_DMA case=3 phase=PREP_RUN state=COMPUTE clocks=4129
+# SIGN_PHASE_DMA case=3 phase=PREP_RUN state=READ_RETIRE clocks=58
+# SIGN_PHASE_DMA case=3 phase=PREP_RUN state=FINISH clocks=68
+# SIGN_PHASE_DMA case=3 phase=PREP_RUN state=REPORT clocks=17
+# SIGN_PHASE_DMA case=3 phase=Y_NTT_RUN state=READ_COMMAND clocks=595
+# SIGN_PHASE_DMA case=3 phase=Y_NTT_RUN state=PRIME clocks=60
+# SIGN_PHASE_DMA case=3 phase=Y_NTT_RUN state=COMPUTE clocks=3975
+# SIGN_PHASE_DMA case=3 phase=Y_NTT_RUN state=READ_RETIRE clocks=30
+# SIGN_PHASE_DMA case=3 phase=Y_NTT_RUN state=FINISH clocks=60
+# SIGN_PHASE_DMA case=3 phase=Y_NTT_RUN state=REPORT clocks=15
+# SIGN_PHASE_DMA case=3 phase=TERM_RUN state=READ_COMMAND clocks=36
+# SIGN_PHASE_DMA case=3 phase=TERM_RUN state=PRIME clocks=72
+# SIGN_PHASE_DMA case=3 phase=TERM_RUN state=COMPUTE clocks=6174
+# SIGN_PHASE_DMA case=3 phase=TERM_RUN state=FINISH clocks=72
+# SIGN_PHASE_DMA case=3 phase=TERM_RUN state=REPORT clocks=18
+# SIGN_PHASE_DMA case=3 phase=TERM_RUN state=ROW_PAUSE clocks=144
+# SIGN_PHASE_DMA case=3 phase=TERM_RUN state=ROW_READ clocks=72
+# SIGN_PHASE_DMA case=3 phase=INV_ROW_RUN state=READ_COMMAND clocks=36
+# SIGN_PHASE_DMA case=3 phase=INV_ROW_RUN state=PRIME clocks=72
+# SIGN_PHASE_DMA case=3 phase=INV_ROW_RUN state=COMPUTE clocks=4770
+# SIGN_PHASE_DMA case=3 phase=INV_ROW_RUN state=READ_RETIRE clocks=36
+# SIGN_PHASE_DMA case=3 phase=INV_ROW_RUN state=FINISH clocks=72
+# SIGN_PHASE_DMA case=3 phase=INV_ROW_RUN state=REPORT clocks=18
+# SIGN_PHASE_DMA case=3 phase=CHAL_NTT_RUN state=READ_COMMAND clocks=6
+# SIGN_PHASE_DMA case=3 phase=CHAL_NTT_RUN state=PRIME clocks=12
+# SIGN_PHASE_DMA case=3 phase=CHAL_NTT_RUN state=COMPUTE clocks=795
+# SIGN_PHASE_DMA case=3 phase=CHAL_NTT_RUN state=READ_RETIRE clocks=6
+# SIGN_PHASE_DMA case=3 phase=CHAL_NTT_RUN state=FINISH clocks=12
+# SIGN_PHASE_DMA case=3 phase=CHAL_NTT_RUN state=REPORT clocks=3
+# SIGN_PHASE_DMA case=3 phase=Z_MUL_RUN state=READ_COMMAND clocks=26
+# SIGN_PHASE_DMA case=3 phase=Z_MUL_RUN state=PRIME clocks=52
+# SIGN_PHASE_DMA case=3 phase=Z_MUL_RUN state=COMPUTE clocks=975
+# SIGN_PHASE_DMA case=3 phase=Z_MUL_RUN state=FINISH clocks=52
+# SIGN_PHASE_DMA case=3 phase=Z_MUL_RUN state=REPORT clocks=13
+# SIGN_PHASE_DMA case=3 phase=Z_INV_RUN state=READ_COMMAND clocks=26
+# SIGN_PHASE_DMA case=3 phase=Z_INV_RUN state=PRIME clocks=52
+# SIGN_PHASE_DMA case=3 phase=Z_INV_RUN state=COMPUTE clocks=3419
+# SIGN_PHASE_DMA case=3 phase=Z_INV_RUN state=READ_RETIRE clocks=52
+# SIGN_PHASE_DMA case=3 phase=Z_INV_RUN state=FINISH clocks=52
+# SIGN_PHASE_DMA case=3 phase=Z_INV_RUN state=REPORT clocks=13
+# SIGN_PHASE_DMA case=3 phase=R0_MUL_RUN state=READ_COMMAND clocks=12
+# SIGN_PHASE_DMA case=3 phase=R0_MUL_RUN state=PRIME clocks=24
+# SIGN_PHASE_DMA case=3 phase=R0_MUL_RUN state=COMPUTE clocks=450
+# SIGN_PHASE_DMA case=3 phase=R0_MUL_RUN state=FINISH clocks=24
+# SIGN_PHASE_DMA case=3 phase=R0_MUL_RUN state=REPORT clocks=6
+# SIGN_PHASE_DMA case=3 phase=R0_INV_RUN state=READ_COMMAND clocks=12
+# SIGN_PHASE_DMA case=3 phase=R0_INV_RUN state=PRIME clocks=24
+# SIGN_PHASE_DMA case=3 phase=R0_INV_RUN state=COMPUTE clocks=1590
+# SIGN_PHASE_DMA case=3 phase=R0_INV_RUN state=READ_RETIRE clocks=12
+# SIGN_PHASE_DMA case=3 phase=R0_INV_RUN state=FINISH clocks=24
+# SIGN_PHASE_DMA case=3 phase=R0_INV_RUN state=REPORT clocks=6
+# SIGN_PHASE_DMA case=3 phase=CT0_MUL_RUN state=READ_COMMAND clocks=12
+# SIGN_PHASE_DMA case=3 phase=CT0_MUL_RUN state=PRIME clocks=24
+# SIGN_PHASE_DMA case=3 phase=CT0_MUL_RUN state=COMPUTE clocks=450
+# SIGN_PHASE_DMA case=3 phase=CT0_MUL_RUN state=FINISH clocks=24
+# SIGN_PHASE_DMA case=3 phase=CT0_MUL_RUN state=REPORT clocks=6
+# SIGN_PHASE_DMA case=3 phase=CT0_INV_RUN state=READ_COMMAND clocks=12
+# SIGN_PHASE_DMA case=3 phase=CT0_INV_RUN state=PRIME clocks=24
+# SIGN_PHASE_DMA case=3 phase=CT0_INV_RUN state=COMPUTE clocks=1578
+# SIGN_PHASE_DMA case=3 phase=CT0_INV_RUN state=READ_RETIRE clocks=24
+# SIGN_PHASE_DMA case=3 phase=CT0_INV_RUN state=FINISH clocks=24
+# SIGN_PHASE_DMA case=3 phase=CT0_INV_RUN state=REPORT clocks=6
+# SIGN_BALL case=3 state=IDLE clocks=987
+# SIGN_BALL case=3 state=CLEAR clocks=756
+# SIGN_BALL case=3 state=COPY clocks=147
+# SIGN_BALL case=3 state=SIGN clocks=147
+# SIGN_BALL case=3 state=READ_OUT clocks=768
+# SIGN_RESOURCES case=3 ntt_busy=28739 process_stream=4413 cores_idle=32771 core0=2656 core1=2954 cores_both=4446 forward=24 inverse=43 multiply=43 pre_ntt=11
+# SIGN_STALLS case=3 row_matrix_wait=0 row_read_drain=72 ntt_memory_admission=813 sampler_capacity=44 writer_packet=754 hash_output=2305 input_gap=228 host_output=143
+# SIGN_CACHE case=3 hits=60 misses=30 replay_clocks=6000
+# COMPACT_MAIN_CASE_PASS:case3 op1 level1 cycles42828
+# SIGN_PROFILE case=4 label=sign_L5_tg5_tc62 level=2 cycles=65120 counted=65119 main_overhead=1 attempts=3
+# SIGN_STATE case=4 state=KEY_CMD clocks=1
+# SIGN_STATE case=4 state=KEY_WAIT clocks=1821
+# SIGN_STATE case=4 state=KEY_RETIRE clocks=1
+# SIGN_STATE case=4 state=PREP_CMD clocks=23
+# SIGN_STATE case=4 state=PREP_RUN clocks=5914
+# SIGN_STATE case=4 state=MU_CMD clocks=1
+# SIGN_STATE case=4 state=MU_RUN clocks=1277
+# SIGN_STATE case=4 state=MASK_CMD clocks=1
+# SIGN_STATE case=4 state=MASK_RUN clocks=73
+# SIGN_STATE case=4 state=ATTEMPT_BEGIN clocks=3
+# SIGN_STATE case=4 state=Y_READY clocks=1065
+# SIGN_STATE case=4 state=Y_NTT_CMD clocks=21
+# SIGN_STATE case=4 state=Y_NTT_RUN clocks=6751
+# SIGN_STATE case=4 state=TERM_READY clocks=24
+# SIGN_STATE case=4 state=TERM_CMD clocks=24
+# SIGN_STATE case=4 state=TERM_RUN clocks=12252
+# SIGN_STATE case=4 state=INV_ROW_CMD clocks=24
+# SIGN_STATE case=4 state=INV_ROW_RUN clocks=6672
+# SIGN_STATE case=4 state=DECOMP_CMD clocks=24
+# SIGN_STATE case=4 state=DECOMP_RUN clocks=1992
+# SIGN_STATE case=4 state=W1_READ_CMD clocks=6
+# SIGN_STATE case=4 state=CHASH_CMD clocks=3
+# SIGN_STATE case=4 state=CHASH_RUN clocks=1266
+# SIGN_STATE case=4 state=CHASH_DRAIN clocks=189
+# SIGN_STATE case=4 state=CHAL_CMD clocks=3
+# SIGN_STATE case=4 state=CHAL_FEED clocks=24
+# SIGN_STATE case=4 state=CHAL_WAIT clocks=2903
+# SIGN_STATE case=4 state=CHAL_NTT_CMD clocks=3
+# SIGN_STATE case=4 state=CHAL_NTT_RUN clocks=834
+# SIGN_STATE case=4 state=Z_MUL_CMD clocks=21
+# SIGN_STATE case=4 state=Z_MUL_RUN clocks=1806
+# SIGN_STATE case=4 state=Z_INV_CMD clocks=21
+# SIGN_STATE case=4 state=Z_INV_RUN clocks=5838
+# SIGN_STATE case=4 state=Z_NORM_CMD clocks=21
+# SIGN_STATE case=4 state=Z_NORM_RUN clocks=1638
+# SIGN_STATE case=4 state=R0_MUL_CMD clocks=14
+# SIGN_STATE case=4 state=R0_MUL_RUN clocks=1204
+# SIGN_STATE case=4 state=R0_INV_CMD clocks=14
+# SIGN_STATE case=4 state=R0_INV_RUN clocks=3892
+# SIGN_STATE case=4 state=R0_SUB_CMD clocks=14
+# SIGN_STATE case=4 state=R0_SUB_RUN clocks=1134
+# SIGN_STATE case=4 state=HINT_CMD clocks=1
+# SIGN_STATE case=4 state=CT0_MUL_CMD clocks=8
+# SIGN_STATE case=4 state=CT0_MUL_RUN clocks=688
+# SIGN_STATE case=4 state=CT0_INV_CMD clocks=8
+# SIGN_STATE case=4 state=CT0_INV_RUN clocks=2224
+# SIGN_STATE case=4 state=R0_ADD_CMD clocks=8
+# SIGN_STATE case=4 state=R0_ADD_RUN clocks=648
+# SIGN_STATE case=4 state=W1_HINT_READ_CMD clocks=16
+# SIGN_STATE case=4 state=W1_HINT_LOAD_CMD clocks=8
+# SIGN_STATE case=4 state=W1_HINT_FEED clocks=1144
+# SIGN_STATE case=4 state=W1_HINT_DRAIN clocks=8
+# SIGN_STATE case=4 state=MHINT_CMD clocks=8
+# SIGN_STATE case=4 state=MHINT_RUN clocks=624
+# SIGN_STATE case=4 state=HINT_RESULT clocks=1
+# SIGN_STATE case=4 state=SIG_PREFIX clocks=11
+# SIGN_STATE case=4 state=SIG_Z_CMD clocks=7
+# SIGN_STATE case=4 state=SIG_Z_STREAM clocks=877
+# SIGN_STATE case=4 state=SIG_HINT clocks=14
+# SIGN_STATE case=4 state=SIG_DRAIN clocks=2
+# SIGN_STATE case=4 state=RETRY clocks=2
+# SIGN_DMA case=4 state=IDLE clocks=17044
+# SIGN_DMA case=4 state=READ_COMMAND clocks=1275
+# SIGN_DMA case=4 state=PRIME clocks=724
+# SIGN_DMA case=4 state=COMPUTE clocks=44313
+# SIGN_DMA case=4 state=READ_RETIRE clocks=318
+# SIGN_DMA case=4 state=FINISH clocks=724
+# SIGN_DMA case=4 state=REPORT clocks=181
+# SIGN_DMA case=4 state=ROW_PAUSE clocks=396
+# SIGN_DMA case=4 state=ROW_READ clocks=144
+# SIGN_PHASE_DMA case=4 phase=PREP_RUN state=READ_COMMAND clocks=46
+# SIGN_PHASE_DMA case=4 phase=PREP_RUN state=PRIME clocks=92
+# SIGN_PHASE_DMA case=4 phase=PREP_RUN state=COMPUTE clocks=5583
+# SIGN_PHASE_DMA case=4 phase=PREP_RUN state=READ_RETIRE clocks=78
+# SIGN_PHASE_DMA case=4 phase=PREP_RUN state=FINISH clocks=92
+# SIGN_PHASE_DMA case=4 phase=PREP_RUN state=REPORT clocks=23
+# SIGN_PHASE_DMA case=4 phase=Y_NTT_RUN state=READ_COMMAND clocks=955
+# SIGN_PHASE_DMA case=4 phase=Y_NTT_RUN state=PRIME clocks=84
+# SIGN_PHASE_DMA case=4 phase=Y_NTT_RUN state=COMPUTE clocks=5565
+# SIGN_PHASE_DMA case=4 phase=Y_NTT_RUN state=READ_RETIRE clocks=42
+# SIGN_PHASE_DMA case=4 phase=Y_NTT_RUN state=FINISH clocks=84
+# SIGN_PHASE_DMA case=4 phase=Y_NTT_RUN state=REPORT clocks=21
+# SIGN_PHASE_DMA case=4 phase=TERM_RUN state=READ_COMMAND clocks=48
+# SIGN_PHASE_DMA case=4 phase=TERM_RUN state=PRIME clocks=96
+# SIGN_PHASE_DMA case=4 phase=TERM_RUN state=COMPUTE clocks=11448
+# SIGN_PHASE_DMA case=4 phase=TERM_RUN state=FINISH clocks=96
+# SIGN_PHASE_DMA case=4 phase=TERM_RUN state=REPORT clocks=24
+# SIGN_PHASE_DMA case=4 phase=TERM_RUN state=ROW_PAUSE clocks=396
+# SIGN_PHASE_DMA case=4 phase=TERM_RUN state=ROW_READ clocks=144
+# SIGN_PHASE_DMA case=4 phase=INV_ROW_RUN state=READ_COMMAND clocks=48
+# SIGN_PHASE_DMA case=4 phase=INV_ROW_RUN state=PRIME clocks=96
+# SIGN_PHASE_DMA case=4 phase=INV_ROW_RUN state=COMPUTE clocks=6360
+# SIGN_PHASE_DMA case=4 phase=INV_ROW_RUN state=READ_RETIRE clocks=48
+# SIGN_PHASE_DMA case=4 phase=INV_ROW_RUN state=FINISH clocks=96
+# SIGN_PHASE_DMA case=4 phase=INV_ROW_RUN state=REPORT clocks=24
+# SIGN_PHASE_DMA case=4 phase=CHAL_NTT_RUN state=READ_COMMAND clocks=6
+# SIGN_PHASE_DMA case=4 phase=CHAL_NTT_RUN state=PRIME clocks=12
+# SIGN_PHASE_DMA case=4 phase=CHAL_NTT_RUN state=COMPUTE clocks=795
+# SIGN_PHASE_DMA case=4 phase=CHAL_NTT_RUN state=READ_RETIRE clocks=6
+# SIGN_PHASE_DMA case=4 phase=CHAL_NTT_RUN state=FINISH clocks=12
+# SIGN_PHASE_DMA case=4 phase=CHAL_NTT_RUN state=REPORT clocks=3
+# SIGN_PHASE_DMA case=4 phase=Z_MUL_RUN state=READ_COMMAND clocks=42
+# SIGN_PHASE_DMA case=4 phase=Z_MUL_RUN state=PRIME clocks=84
+# SIGN_PHASE_DMA case=4 phase=Z_MUL_RUN state=COMPUTE clocks=1575
+# SIGN_PHASE_DMA case=4 phase=Z_MUL_RUN state=FINISH clocks=84
+# SIGN_PHASE_DMA case=4 phase=Z_MUL_RUN state=REPORT clocks=21
+# SIGN_PHASE_DMA case=4 phase=Z_INV_RUN state=READ_COMMAND clocks=42
+# SIGN_PHASE_DMA case=4 phase=Z_INV_RUN state=PRIME clocks=84
+# SIGN_PHASE_DMA case=4 phase=Z_INV_RUN state=COMPUTE clocks=5523
+# SIGN_PHASE_DMA case=4 phase=Z_INV_RUN state=READ_RETIRE clocks=84
+# SIGN_PHASE_DMA case=4 phase=Z_INV_RUN state=FINISH clocks=84
+# SIGN_PHASE_DMA case=4 phase=Z_INV_RUN state=REPORT clocks=21
+# SIGN_PHASE_DMA case=4 phase=R0_MUL_RUN state=READ_COMMAND clocks=28
+# SIGN_PHASE_DMA case=4 phase=R0_MUL_RUN state=PRIME clocks=56
+# SIGN_PHASE_DMA case=4 phase=R0_MUL_RUN state=COMPUTE clocks=1050
+# SIGN_PHASE_DMA case=4 phase=R0_MUL_RUN state=FINISH clocks=56
+# SIGN_PHASE_DMA case=4 phase=R0_MUL_RUN state=REPORT clocks=14
+# SIGN_PHASE_DMA case=4 phase=R0_INV_RUN state=READ_COMMAND clocks=28
+# SIGN_PHASE_DMA case=4 phase=R0_INV_RUN state=PRIME clocks=56
+# SIGN_PHASE_DMA case=4 phase=R0_INV_RUN state=COMPUTE clocks=3710
+# SIGN_PHASE_DMA case=4 phase=R0_INV_RUN state=READ_RETIRE clocks=28
+# SIGN_PHASE_DMA case=4 phase=R0_INV_RUN state=FINISH clocks=56
+# SIGN_PHASE_DMA case=4 phase=R0_INV_RUN state=REPORT clocks=14
+# SIGN_PHASE_DMA case=4 phase=CT0_MUL_RUN state=READ_COMMAND clocks=16
+# SIGN_PHASE_DMA case=4 phase=CT0_MUL_RUN state=PRIME clocks=32
+# SIGN_PHASE_DMA case=4 phase=CT0_MUL_RUN state=COMPUTE clocks=600
+# SIGN_PHASE_DMA case=4 phase=CT0_MUL_RUN state=FINISH clocks=32
+# SIGN_PHASE_DMA case=4 phase=CT0_MUL_RUN state=REPORT clocks=8
+# SIGN_PHASE_DMA case=4 phase=CT0_INV_RUN state=READ_COMMAND clocks=16
+# SIGN_PHASE_DMA case=4 phase=CT0_INV_RUN state=PRIME clocks=32
+# SIGN_PHASE_DMA case=4 phase=CT0_INV_RUN state=COMPUTE clocks=2104
+# SIGN_PHASE_DMA case=4 phase=CT0_INV_RUN state=READ_RETIRE clocks=32
+# SIGN_PHASE_DMA case=4 phase=CT0_INV_RUN state=FINISH clocks=32
+# SIGN_PHASE_DMA case=4 phase=CT0_INV_RUN state=REPORT clocks=8
+# SIGN_BALL case=4 state=IDLE clocks=1025
+# SIGN_BALL case=4 state=CLEAR clocks=750
+# SIGN_BALL case=4 state=COPY clocks=180
+# SIGN_BALL case=4 state=SIGN clocks=180
+# SIGN_BALL case=4 state=READ_OUT clocks=768
+# SIGN_RESOURCES case=4 ntt_busy=45171 process_stream=6667 cores_idle=48377 core0=5391 core1=3946 cores_both=7405 forward=32 inverse=67 multiply=67 pre_ntt=15
+# SIGN_STALLS case=4 row_matrix_wait=112 row_read_drain=140 ntt_memory_admission=1321 sampler_capacity=55 writer_packet=1313 hash_output=2829 input_gap=184 host_output=204
+# SIGN_CACHE case=4 hits=112 misses=56 replay_clocks=11204
+# COMPACT_MAIN_CASE_PASS:case4 op1 level2 cycles65120
+# SIGN_PROFILE case=5 label=sign_L5_tg24_tc348 level=2 cycles=59162 counted=59161 main_overhead=1 attempts=3
+# SIGN_STATE case=5 state=KEY_CMD clocks=1
+# SIGN_STATE case=5 state=KEY_WAIT clocks=1821
+# SIGN_STATE case=5 state=KEY_RETIRE clocks=1
+# SIGN_STATE case=5 state=PREP_CMD clocks=23
+# SIGN_STATE case=5 state=PREP_RUN clocks=5914
+# SIGN_STATE case=5 state=MU_CMD clocks=1
+# SIGN_STATE case=5 state=MU_RUN clocks=218
+# SIGN_STATE case=5 state=MASK_CMD clocks=1
+# SIGN_STATE case=5 state=MASK_RUN clocks=73
+# SIGN_STATE case=5 state=ATTEMPT_BEGIN clocks=3
+# SIGN_STATE case=5 state=Y_READY clocks=1065
+# SIGN_STATE case=5 state=Y_NTT_CMD clocks=21
+# SIGN_STATE case=5 state=Y_NTT_RUN clocks=6751
+# SIGN_STATE case=5 state=TERM_READY clocks=24
+# SIGN_STATE case=5 state=TERM_CMD clocks=24
+# SIGN_STATE case=5 state=TERM_RUN clocks=12252
+# SIGN_STATE case=5 state=INV_ROW_CMD clocks=24
+# SIGN_STATE case=5 state=INV_ROW_RUN clocks=6672
+# SIGN_STATE case=5 state=DECOMP_CMD clocks=24
+# SIGN_STATE case=5 state=DECOMP_RUN clocks=1992
+# SIGN_STATE case=5 state=W1_READ_CMD clocks=6
+# SIGN_STATE case=5 state=CHASH_CMD clocks=3
+# SIGN_STATE case=5 state=CHASH_RUN clocks=1266
+# SIGN_STATE case=5 state=CHASH_DRAIN clocks=189
+# SIGN_STATE case=5 state=CHAL_CMD clocks=3
+# SIGN_STATE case=5 state=CHAL_FEED clocks=24
+# SIGN_STATE case=5 state=CHAL_WAIT clocks=2908
+# SIGN_STATE case=5 state=CHAL_NTT_CMD clocks=3
+# SIGN_STATE case=5 state=CHAL_NTT_RUN clocks=834
+# SIGN_STATE case=5 state=Z_MUL_CMD clocks=16
+# SIGN_STATE case=5 state=Z_MUL_RUN clocks=1376
+# SIGN_STATE case=5 state=Z_INV_CMD clocks=16
+# SIGN_STATE case=5 state=Z_INV_RUN clocks=4448
+# SIGN_STATE case=5 state=Z_NORM_CMD clocks=16
+# SIGN_STATE case=5 state=Z_NORM_RUN clocks=1248
+# SIGN_STATE case=5 state=R0_MUL_CMD clocks=8
+# SIGN_STATE case=5 state=R0_MUL_RUN clocks=688
+# SIGN_STATE case=5 state=R0_INV_CMD clocks=8
+# SIGN_STATE case=5 state=R0_INV_RUN clocks=2224
+# SIGN_STATE case=5 state=R0_SUB_CMD clocks=8
+# SIGN_STATE case=5 state=R0_SUB_RUN clocks=648
+# SIGN_STATE case=5 state=HINT_CMD clocks=1
+# SIGN_STATE case=5 state=CT0_MUL_CMD clocks=8
+# SIGN_STATE case=5 state=CT0_MUL_RUN clocks=688
+# SIGN_STATE case=5 state=CT0_INV_CMD clocks=8
+# SIGN_STATE case=5 state=CT0_INV_RUN clocks=2224
+# SIGN_STATE case=5 state=R0_ADD_CMD clocks=8
+# SIGN_STATE case=5 state=R0_ADD_RUN clocks=648
+# SIGN_STATE case=5 state=W1_HINT_READ_CMD clocks=16
+# SIGN_STATE case=5 state=W1_HINT_LOAD_CMD clocks=8
+# SIGN_STATE case=5 state=W1_HINT_FEED clocks=1144
+# SIGN_STATE case=5 state=W1_HINT_DRAIN clocks=8
+# SIGN_STATE case=5 state=MHINT_CMD clocks=8
+# SIGN_STATE case=5 state=MHINT_RUN clocks=624
+# SIGN_STATE case=5 state=HINT_RESULT clocks=1
+# SIGN_STATE case=5 state=SIG_PREFIX clocks=11
+# SIGN_STATE case=5 state=SIG_Z_CMD clocks=7
+# SIGN_STATE case=5 state=SIG_Z_STREAM clocks=883
+# SIGN_STATE case=5 state=SIG_HINT clocks=17
+# SIGN_STATE case=5 state=SIG_DRAIN clocks=2
+# SIGN_STATE case=5 state=RETRY clocks=2
+# SIGN_DMA case=5 state=IDLE clocks=15090
+# SIGN_DMA case=5 state=READ_COMMAND clocks=1231
+# SIGN_DMA case=5 state=PRIME clocks=636
+# SIGN_DMA case=5 state=COMPUTE clocks=40583
+# SIGN_DMA case=5 state=READ_RETIRE clocks=286
+# SIGN_DMA case=5 state=FINISH clocks=636
+# SIGN_DMA case=5 state=REPORT clocks=159
+# SIGN_DMA case=5 state=ROW_PAUSE clocks=396
+# SIGN_DMA case=5 state=ROW_READ clocks=144
+# SIGN_PHASE_DMA case=5 phase=PREP_RUN state=READ_COMMAND clocks=46
+# SIGN_PHASE_DMA case=5 phase=PREP_RUN state=PRIME clocks=92
+# SIGN_PHASE_DMA case=5 phase=PREP_RUN state=COMPUTE clocks=5583
+# SIGN_PHASE_DMA case=5 phase=PREP_RUN state=READ_RETIRE clocks=78
+# SIGN_PHASE_DMA case=5 phase=PREP_RUN state=FINISH clocks=92
+# SIGN_PHASE_DMA case=5 phase=PREP_RUN state=REPORT clocks=23
+# SIGN_PHASE_DMA case=5 phase=Y_NTT_RUN state=READ_COMMAND clocks=955
+# SIGN_PHASE_DMA case=5 phase=Y_NTT_RUN state=PRIME clocks=84
+# SIGN_PHASE_DMA case=5 phase=Y_NTT_RUN state=COMPUTE clocks=5565
+# SIGN_PHASE_DMA case=5 phase=Y_NTT_RUN state=READ_RETIRE clocks=42
+# SIGN_PHASE_DMA case=5 phase=Y_NTT_RUN state=FINISH clocks=84
+# SIGN_PHASE_DMA case=5 phase=Y_NTT_RUN state=REPORT clocks=21
+# SIGN_PHASE_DMA case=5 phase=TERM_RUN state=READ_COMMAND clocks=48
+# SIGN_PHASE_DMA case=5 phase=TERM_RUN state=PRIME clocks=96
+# SIGN_PHASE_DMA case=5 phase=TERM_RUN state=COMPUTE clocks=11448
+# SIGN_PHASE_DMA case=5 phase=TERM_RUN state=FINISH clocks=96
+# SIGN_PHASE_DMA case=5 phase=TERM_RUN state=REPORT clocks=24
+# SIGN_PHASE_DMA case=5 phase=TERM_RUN state=ROW_PAUSE clocks=396
+# SIGN_PHASE_DMA case=5 phase=TERM_RUN state=ROW_READ clocks=144
+# SIGN_PHASE_DMA case=5 phase=INV_ROW_RUN state=READ_COMMAND clocks=48
+# SIGN_PHASE_DMA case=5 phase=INV_ROW_RUN state=PRIME clocks=96
+# SIGN_PHASE_DMA case=5 phase=INV_ROW_RUN state=COMPUTE clocks=6360
+# SIGN_PHASE_DMA case=5 phase=INV_ROW_RUN state=READ_RETIRE clocks=48
+# SIGN_PHASE_DMA case=5 phase=INV_ROW_RUN state=FINISH clocks=96
+# SIGN_PHASE_DMA case=5 phase=INV_ROW_RUN state=REPORT clocks=24
+# SIGN_PHASE_DMA case=5 phase=CHAL_NTT_RUN state=READ_COMMAND clocks=6
+# SIGN_PHASE_DMA case=5 phase=CHAL_NTT_RUN state=PRIME clocks=12
+# SIGN_PHASE_DMA case=5 phase=CHAL_NTT_RUN state=COMPUTE clocks=795
+# SIGN_PHASE_DMA case=5 phase=CHAL_NTT_RUN state=READ_RETIRE clocks=6
+# SIGN_PHASE_DMA case=5 phase=CHAL_NTT_RUN state=FINISH clocks=12
+# SIGN_PHASE_DMA case=5 phase=CHAL_NTT_RUN state=REPORT clocks=3
+# SIGN_PHASE_DMA case=5 phase=Z_MUL_RUN state=READ_COMMAND clocks=32
+# SIGN_PHASE_DMA case=5 phase=Z_MUL_RUN state=PRIME clocks=64
+# SIGN_PHASE_DMA case=5 phase=Z_MUL_RUN state=COMPUTE clocks=1200
+# SIGN_PHASE_DMA case=5 phase=Z_MUL_RUN state=FINISH clocks=64
+# SIGN_PHASE_DMA case=5 phase=Z_MUL_RUN state=REPORT clocks=16
+# SIGN_PHASE_DMA case=5 phase=Z_INV_RUN state=READ_COMMAND clocks=32
+# SIGN_PHASE_DMA case=5 phase=Z_INV_RUN state=PRIME clocks=64
+# SIGN_PHASE_DMA case=5 phase=Z_INV_RUN state=COMPUTE clocks=4208
+# SIGN_PHASE_DMA case=5 phase=Z_INV_RUN state=READ_RETIRE clocks=64
+# SIGN_PHASE_DMA case=5 phase=Z_INV_RUN state=FINISH clocks=64
+# SIGN_PHASE_DMA case=5 phase=Z_INV_RUN state=REPORT clocks=16
+# SIGN_PHASE_DMA case=5 phase=R0_MUL_RUN state=READ_COMMAND clocks=16
+# SIGN_PHASE_DMA case=5 phase=R0_MUL_RUN state=PRIME clocks=32
+# SIGN_PHASE_DMA case=5 phase=R0_MUL_RUN state=COMPUTE clocks=600
+# SIGN_PHASE_DMA case=5 phase=R0_MUL_RUN state=FINISH clocks=32
+# SIGN_PHASE_DMA case=5 phase=R0_MUL_RUN state=REPORT clocks=8
+# SIGN_PHASE_DMA case=5 phase=R0_INV_RUN state=READ_COMMAND clocks=16
+# SIGN_PHASE_DMA case=5 phase=R0_INV_RUN state=PRIME clocks=32
+# SIGN_PHASE_DMA case=5 phase=R0_INV_RUN state=COMPUTE clocks=2120
+# SIGN_PHASE_DMA case=5 phase=R0_INV_RUN state=READ_RETIRE clocks=16
+# SIGN_PHASE_DMA case=5 phase=R0_INV_RUN state=FINISH clocks=32
+# SIGN_PHASE_DMA case=5 phase=R0_INV_RUN state=REPORT clocks=8
+# SIGN_PHASE_DMA case=5 phase=CT0_MUL_RUN state=READ_COMMAND clocks=16
+# SIGN_PHASE_DMA case=5 phase=CT0_MUL_RUN state=PRIME clocks=32
+# SIGN_PHASE_DMA case=5 phase=CT0_MUL_RUN state=COMPUTE clocks=600
+# SIGN_PHASE_DMA case=5 phase=CT0_MUL_RUN state=FINISH clocks=32
+# SIGN_PHASE_DMA case=5 phase=CT0_MUL_RUN state=REPORT clocks=8
+# SIGN_PHASE_DMA case=5 phase=CT0_INV_RUN state=READ_COMMAND clocks=16
+# SIGN_PHASE_DMA case=5 phase=CT0_INV_RUN state=PRIME clocks=32
+# SIGN_PHASE_DMA case=5 phase=CT0_INV_RUN state=COMPUTE clocks=2104
+# SIGN_PHASE_DMA case=5 phase=CT0_INV_RUN state=READ_RETIRE clocks=32
+# SIGN_PHASE_DMA case=5 phase=CT0_INV_RUN state=FINISH clocks=32
+# SIGN_PHASE_DMA case=5 phase=CT0_INV_RUN state=REPORT clocks=8
+# SIGN_BALL case=5 state=IDLE clocks=1030
+# SIGN_BALL case=5 state=CLEAR clocks=750
+# SIGN_BALL case=5 state=COPY clocks=180
+# SIGN_BALL case=5 state=SIGN clocks=180
+# SIGN_BALL case=5 state=READ_OUT clocks=768
+# SIGN_RESOURCES case=5 ntt_busy=41409 process_stream=5830 cores_idle=43473 core0=3944 core1=4340 cores_both=7404 forward=32 inverse=56 multiply=56 pre_ntt=15
+# SIGN_STALLS case=5 row_matrix_wait=112 row_read_drain=140 ntt_memory_admission=1288 sampler_capacity=56 writer_packet=1319 hash_output=2835 input_gap=184 host_output=213
+# SIGN_CACHE case=5 hits=112 misses=56 replay_clocks=11204
+# COMPACT_MAIN_CASE_PASS:case5 op1 level2 cycles59162
+# Hardware capture complete: 6 cases, 3935 input words, 0 key words, 2592 signature words. Final comparison follows.
+# ** Note: $finish    : tb/tb_dilithium/tb_main.sv(964)
+#    Time: 2769460 ns  Iteration: 1  Instance: /tb_main
+# Break at tb/tb_dilithium/tb_main.sv line 964
+# Stopped at tb/tb_dilithium/tb_main.sv line 964
+#  echo [exec python sim/dilithium/compare_nist_outputs.py --capture-dir sim/dilithium/work_guard/sign_schedule/NIST_full --suite diagnostic]
+# NIST comparison PASSED: 6/6 cases matched.
+#   KeyGen: 0 passed | Sign: 6 passed | Verify: 0 passed
+#   20,712 key and signature bytes matched the published NIST values.
+#   Verify: 0 valid, 0 invalid, 0 digests matched.
+#   Source token: d66c44715626fca6acf4ccfba6ebf1e788deb329fd75ad8e1a7aedaedcfc2c57
+#  quit -f
+# End time: 20:57:04 on Dec 01,2026, Elapsed time: 0:00:18
+# Errors: 0, Warnings: 40

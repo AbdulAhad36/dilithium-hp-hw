@@ -35,7 +35,8 @@ class dilithium_monitor extends uvm_monitor;
   int kg_fork_words, kg_host_first, kg_hash_first, kg_double_stalls;
   bit kg_host_seen, kg_hash_seen, kg_fork_held, kg_both_this_word, kg_both_last;
   logic [63:0] kg_fork_snapshot;
-  int kg_memory_words[4][2], kg_process_steps, kg_secret_jobs;
+  int kg_memory_words[4][2], kg_process_steps, kg_secret_jobs, kg_compact_reads;
+  int kg_pk_read_words;
   int kg_sign_offers, kg_verify_offers;
   int kg_raw_commands, kg_raw_completions;
   logic [15:0] kg_live_raw_id;
@@ -66,27 +67,26 @@ class dilithium_monitor extends uvm_monitor;
   function void check_keygen_ntt();
     int term, column;
     dilithium_pkg::ntt_request_t cmd = vif.kg_ntt;
-    if (kg_ntt_steps >= kg_columns + kg_rows * (kg_columns + 1))
+    if (kg_ntt_steps >= kg_columns + 2*kg_rows)
       `uvm_fatal("KG-A12", "Extra NTT command")
     if (kg_ntt_steps < kg_columns) begin
       if ({cmd.op, cmd.accumulate, cmd.a_bank, cmd.d_bank, cmd.a_base, cmd.d_base} !==
-          {2'd3, 1'b0, 2'd0, 2'd2, 10'(64*kg_ntt_steps), 10'(64*kg_ntt_steps)})
+          {2'd3, 1'b0, 2'(kg_ntt_steps[1]), 2'd2, 10'(64*kg_ntt_steps), 10'(64*kg_ntt_steps)})
         `uvm_fatal("KG-A12", "Incorrect Pre-NTT command before row multiplication")
     end else begin
       term = kg_ntt_steps - kg_columns;
-      column = term % (kg_columns + 1);
-      if (column == kg_columns) begin
+      column = term % 2;
+      if (column == 1) begin
         if ({cmd.op, cmd.accumulate, cmd.a_bank, cmd.d_bank, cmd.a_base, cmd.d_base} !==
             {2'd1, 1'b0, 2'd1, 2'd0, 10'd0, 10'd960})
           `uvm_fatal("KG-A12", "Expected inverse NTT after the final term")
       end else begin
-        int matrix_slot = (term / (kg_columns + 1) * kg_columns + column) % 9;
-        if ({cmd.op, cmd.accumulate, cmd.a_bank, cmd.b_bank, cmd.c_bank, cmd.d_bank,
+        int matrix_slot = (term / 2 * kg_columns) % 9;
+        if ({cmd.op, cmd.accumulate, cmd.row_terms, cmd.a_bank, cmd.b_bank, cmd.c_bank, cmd.d_bank,
              cmd.a_base, cmd.b_base, cmd.c_base, cmd.d_base} !==
-            {2'd2, (column != 0), 2'd3, 2'd2, 2'd1, 2'd1,
-             10'(matrix_slot*64), 10'(column*64), 10'd0, 10'd0})
-          `uvm_fatal("KG-A12", $sformatf("Wrong multiply-add command for row %0d column %0d",
-                     term / (kg_columns + 1), column))
+            {2'd2, 1'b0, 4'(kg_columns), 2'd3, 2'd2, 2'd1, 2'd1,
+             10'(matrix_slot*64), 10'd0, 10'd0, 10'd0})
+          `uvm_fatal("KG-A12", $sformatf("Wrong multiply-add command for row %0d", term / 2))
       end
     end
     kg_ntt_steps++;
@@ -176,10 +176,10 @@ class dilithium_monitor extends uvm_monitor;
         kg_slots[slot] = SLOT_READY;
       end
     end
-    if (vif.kg_ntt_take && vif.kg_ntt.op == 2) begin
+    if (vif.kg_a_read_start) begin
       int slot = kg_a_completed % 9;
       if (kg_a_active || kg_slots[slot] != SLOT_READY ||
-          {vif.kg_ntt.a_bank, vif.kg_ntt.a_base} !== {2'd3, 10'(64*slot)})
+          vif.kg_a_read_base !== 10'(64*slot))
         `uvm_fatal("KG-M02", "NTT used a wrong or unready matrix slot")
       kg_a_active = 1;
       kg_slots[slot] = SLOT_READ;
@@ -197,7 +197,7 @@ class dilithium_monitor extends uvm_monitor;
         kg_a_read_words[word] = 1;
       end
     end
-    if (kg_a_active && vif.kg_ntt_done) begin
+    if (kg_a_active && vif.kg_a_read_done) begin
       if (kg_a_read_words != '1)
         `uvm_fatal("KG-M02", "Matrix slot released before all 64 words were read")
       kg_slots[kg_a_completed % 9] = SLOT_FREE;
@@ -213,7 +213,7 @@ class dilithium_monitor extends uvm_monitor;
       `uvm_fatal(active_test, "Public-key source changed before both receivers took the word")
     if (vif.kg_fork_valid) begin
       bit host_fire = vif.key_valid_o && vif.key_ready_i;
-      if (int'(vif.key_index_o) != kg_fork_words ||
+      if (int'(vif.key_index_o) != kg_fork_words + int'(kg_host_seen) ||
           kg_fork_words >= keygen_key_words(int'(accepted_pins.level), 0))
         `uvm_fatal(active_test, "Public-key source skipped or repeated a slot")
       if (host_fire) begin
@@ -277,45 +277,65 @@ class dilithium_monitor extends uvm_monitor;
             endcase
             if (high_address >= 1024)
               `uvm_fatal("KG-M01", "Physical descriptor exceeds bank bounds")
-            case (bank)
+            if (bank <= 1 && mode == 2 && !wr) begin
+              int index = base / 64;
+              if (words != 32 || index >= kg_columns || bank != int'(index[1]) ||
+                  base % 64 != 8*port)
+                `uvm_fatal("KG-M01", "Wrong Pre-NTT source span or alternating bank")
+            end else if (bank <= 1 && mode == 0 && !wr && words == 16) begin
+              int compact_base = kg_compact_reads < kg_columns ? 64*kg_compact_reads :
+                                 448+64*(kg_compact_reads-kg_columns);
+              int compact_bank = kg_compact_reads < kg_columns ? int'(kg_compact_reads[1]) : 0;
+              if (port != 0 || bank != compact_bank || base != compact_base ||
+                  kg_compact_reads >= kg_columns+kg_rows)
+                `uvm_fatal("KG-M01", "Wrong direct compact secret read")
+              kg_compact_reads++;
+            end else case (bank)
               0: begin
                 if (mode == 2 && wr) begin
                   if (base != 0 || !(words inside {16,32}))
                     `uvm_fatal("KG-M01", "Wrong compact secret write span")
-                end else if (mode == 2 && !wr) begin
-                  if (words != 32 || base >= 64*kg_columns || !(base % 64 inside {0,8}))
-                    `uvm_fatal("KG-M01", "Wrong Pre-NTT source span")
                 end else if (mode == 3 && !wr) begin
-                  if (words != 64 || base % 64 != 0 ||
-                      !(base < 64*kg_columns || (base >= 448 && base < 448+64*kg_rows)))
-                    `uvm_fatal("KG-M01", "Wrong compact secret read span")
+                  if (words != 64 || base % 64 != 0 || base < 448 || base >= 448+64*kg_rows)
+                    `uvm_fatal("KG-M01", "Wrong compact s2 input to row rounding")
                 end else if (mode != 0 || (wr ? (!(base inside {960,992}) || words != 32) :
                                                         (base != 960 || words != 64)))
                   `uvm_fatal("KG-M01", "Wrong inverse scratch span")
               end
               1: begin
-                if (mode == 1 && !wr) begin
+                if (base >= 576) begin
+                  if (mode != 0 || port != 0 ||
+                      (wr ? ((base-576) % 40 != 0 || base >= 576+40*kg_rows || words != 40) :
+                            (base != 576 + kg_pk_read_words || kg_pk_read_words + words > 40*kg_rows)))
+                    `uvm_fatal("KG-M01", "Wrong packed t1 span or port")
+                  if (!wr) kg_pk_read_words += words;
+                end else if (mode == 2 && wr) begin
+                  if (base != 0 || port != 1 || !(words inside {16,32,64*kg_columns}))
+                    `uvm_fatal("KG-M01", "Wrong row accumulator reservation")
+                end else if (mode == 1 && !wr) begin
                   if (!(base inside {0,1}) || words != 32)
                     `uvm_fatal("KG-M01", "Wrong inverse source stride")
-                end else if (mode != 0 || base % 64 != 0 || base > 64*kg_rows || words != 64)
-                  `uvm_fatal("KG-M01", "Wrong accumulator or t0 span")
+                end else if (mode != 0 || base != 0 || words != 64)
+                  `uvm_fatal("KG-M01", "Wrong accumulator span")
               end
               2: begin
-                if (base >= 64*kg_columns ||
+                if (base >= 512) begin
+                  if (mode != 0 || words != 64 || base % 64 != 0 ||
+                      base >= 512+64*kg_rows || port != (wr ? 1 : 0))
+                    `uvm_fatal("KG-M01", "Wrong t0 span or port")
+                end else if (base >= 64*kg_columns ||
                     (wr ? (mode != 1 || words != 32 || !(base % 64 inside {0,1})) :
                           (mode != 0 || words != 64 || base % 64 != 0)))
                   `uvm_fatal("KG-M01", "Wrong transformed-secret span")
               end
               3: begin
                 if (mode == 2 && wr) begin
-                  if (base != 0 || !(words inside {64,128}))
+                  // Rolling matrix writes reserve sixteen addressed words.
+                  // Total word accounting below still requires every word.
+                  if (base != 0 || words != 16)
                     `uvm_fatal("KG-M01", "Wrong matrix write span")
-                end else if (mode != 0 ||
-                    (wr ? (base < 576 || (base-576) % 40 != 0 ||
-                           base >= 576+40*kg_rows || words != 40) :
-                          (!(base < 576 && base % 64 == 0 && words == 64) &&
-                           !(base == 576 && words == 40*kg_rows))))
-                  `uvm_fatal("KG-M01", "Wrong matrix read or packed t1 span")
+                end else if (mode != 0 || wr || base >= 576 || base % 64 != 0 || words != 64)
+                  `uvm_fatal("KG-M01", "Wrong matrix read span")
               end
             endcase
             kg_memory_words[bank][wr] += words;
@@ -326,35 +346,30 @@ class dilithium_monitor extends uvm_monitor;
     if (vif.kg_sample_take && vif.kg_sample.mode == 1) begin
       int slot = ((int'(vif.kg_sample.id) - int'(accepted_pins.id)) & 'hffff) - 16;
       int base = slot < kg_columns ? 64*slot : 448+64*(slot-kg_columns);
-      if (slot < 0 || slot >= kg_columns + kg_rows || vif.kg_sample.bank != 0 ||
+      int bank = slot < kg_columns ? int'(slot[1]) : 0;
+      if (slot < 0 || slot >= kg_columns + kg_rows || int'(vif.kg_sample.bank) != bank ||
           vif.kg_sample.base != base)
         `uvm_fatal("KG-M01", "Wrong s1/s2 sampler address")
       kg_secret_jobs++;
     end
     if (vif.kg_process_take) begin
       dilithium_pkg::process_request_t cmd = vif.kg_process;
-      int row_index = kg_process_steps / 2;
-      int pack_index = kg_process_steps - 2*kg_rows;
+      int row_index = kg_process_steps;
+      int pack_index = kg_process_steps - kg_rows;
       if (pack_index < 0) begin
-        if (kg_process_steps % 2 == 0) begin
-          if ({cmd.op, cmd.a_bank, cmd.a_base, cmd.b_enable, cmd.b_compact, cmd.b_bank, cmd.b_base,
-               cmd.low_enable, cmd.d_bank, cmd.d_base} !==
-              {dilithium_pkg::PROC_ADD, 2'd0, 10'd960, 1'b1, 1'b1, 2'd0,
-               10'(448+64*row_index), 1'b1, 2'd1, 10'd0})
-            `uvm_fatal("KG-M01", "Wrong s2 add bank roles")
-        end else if ({cmd.op, cmd.a_bank, cmd.a_base, cmd.low_enable, cmd.d_bank, cmd.d_base,
-                      cmd.pack_enable, cmd.pack_store, cmd.h_bank, cmd.h_base} !==
-                     {dilithium_pkg::PROC_P2R, 2'd1, 10'd0, 1'b1, 2'd1, 10'(64+64*row_index),
-                      1'b1, 1'b1, 2'd3, 10'(576+40*row_index)})
-          `uvm_fatal("KG-M01", "Wrong Power2Round source or t1/t0 destinations")
+        if ({cmd.op, cmd.a_bank, cmd.a_base, cmd.b_enable, cmd.b_compact, cmd.b_bank, cmd.b_base,
+             cmd.low_enable, cmd.d_bank, cmd.d_base, cmd.pack_enable, cmd.pack_store,
+             cmd.h_bank, cmd.h_base} !==
+            {dilithium_pkg::PROC_ADD_P2R, 2'd0, 10'd960, 1'b1, 1'b1, 2'd0,
+             10'(448+64*row_index), 1'b1, 2'd2, 10'(512+64*row_index), 1'b1, 1'b1,
+             2'd1, 10'(576+40*row_index)})
+          `uvm_fatal("KG-M01", "Wrong fused row operands or t1/t0 destinations")
       end else begin
-        bit t0 = pack_index >= kg_columns+kg_rows;
-        int base = pack_index < kg_columns ? 64*pack_index :
-            t0 ? 64+64*(pack_index-kg_columns-kg_rows) : 448+64*(pack_index-kg_columns);
-        if (pack_index >= kg_columns+2*kg_rows ||
+        int base = 512+64*pack_index;
+        if (pack_index >= kg_rows ||
             {cmd.op, cmd.a_bank, cmd.a_base, cmd.a_compact, cmd.pack_enable, cmd.pack_store} !==
-            {dilithium_pkg::PROC_PACK, (t0 ? 2'd1 : 2'd0), 10'(base), !t0, 1'b1, 1'b0})
-          `uvm_fatal("KG-M01", "Wrong secret-key pack source")
+            {dilithium_pkg::PROC_PACK, 2'd2, 10'(base), 1'b0, 1'b1, 1'b0})
+          `uvm_fatal("KG-M01", "Wrong t0 pack source")
       end
       kg_process_steps++;
     end
@@ -650,7 +665,9 @@ class dilithium_monitor extends uvm_monitor;
         kg_both_last = 0;
         kg_process_steps = 0;
         kg_secret_jobs = 0;
+        kg_compact_reads = 0;
         foreach (kg_memory_words[bank, wr]) kg_memory_words[bank][wr] = 0;
+        kg_pk_read_words = 0;
         accepted_pins = command_pins();
         kg_rows = cfg.cases[serial].p == 0 ? 4 : cfg.cases[serial].p == 1 ? 6 : 8;
         kg_columns = cfg.cases[serial].p == 0 ? 4 : cfg.cases[serial].p == 1 ? 5 : 7;
@@ -718,7 +735,7 @@ class dilithium_monitor extends uvm_monitor;
           if (vif.kg_ntt_take && (kg_pre_commands < kg_columns || vif.kg_ntt.op == 3)) begin
             if (kg_pre_pending || kg_pre_commands >= kg_columns ||
                 {vif.kg_ntt.op, vif.kg_ntt.a_bank, vif.kg_ntt.d_bank, vif.kg_ntt.a_base,
-                 vif.kg_ntt.d_base} !== {2'd3, 2'd0, 2'd2, 10'(64*kg_pre_commands),
+                 vif.kg_ntt.d_base} !== {2'd3, 2'(kg_pre_commands[1]), 2'd2, 10'(64*kg_pre_commands),
                                          10'(64*kg_pre_commands)})
               `uvm_fatal("KG-A09", "Expected one Pre-NTT per s1 polynomial")
             kg_pre_commands++;
@@ -880,7 +897,7 @@ class dilithium_monitor extends uvm_monitor;
             ))
           `uvm_fatal("PROTOCOL", "Unknown completion")
         if (active_test inside {"KG-A12", "KG-M01"} &&
-            kg_ntt_steps != kg_columns + kg_rows * (kg_columns + 1))
+            kg_ntt_steps != kg_columns + 2*kg_rows)
           `uvm_fatal(active_test, "Missing NTT commands before completion")
         if (active_test == "KG-C06" &&
             (kg_sample_pending.num() != 0 || kg_raw_completions != 2 ||
@@ -903,9 +920,12 @@ class dilithium_monitor extends uvm_monitor;
         if (active_test == "KG-M01") begin
           int k = kg_rows;
           int l = kg_columns;
-          int expected_reads[4] = '{64*(2*l+3*k), 64*k*(l+2), 64*k*l, 64*k*l+40*k};
-          int expected_writes[4] = '{16*(l+k)+64*k, 64*k*(l+2), 64*l, 64*k*l+40*k};
-          if (kg_process_steps != 4*k+l || kg_secret_jobs != k+l)
+          int bank1_s1 = 2*(l/4) + int'(l%4 == 3);
+          int expected_reads[4] = '{64*(l+2*k)+16*(l+k)-80*bank1_s1,
+                                    64*k*l+40*k+80*bank1_s1, 64*k*(l+1), 64*k*l};
+          int expected_writes[4] = '{16*(l+k)+64*k-16*bank1_s1,
+                                     64*k*l+40*k+16*bank1_s1, 64*(l+k), 64*k*l};
+          if (kg_process_steps != 2*k || kg_secret_jobs != k+l || kg_compact_reads != k+l)
             `uvm_fatal("KG-M01", "Missing secret sampler or Process roles")
           for (int bank = 0; bank < 4; bank++)
             if (kg_memory_words[bank][0] != expected_reads[bank] ||

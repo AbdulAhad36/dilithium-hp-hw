@@ -245,6 +245,7 @@ module tb_main;
       schedule_packets;
   int schedule_ntt_busy, schedule_overlap, schedule_hash_stall, schedule_sample_cmds;
   int schedule_producer_wait, schedule_one_core_wait, schedule_no_engines;
+  int schedule_row_process, schedule_row_ntt_overlap;
   initial schedule_audit = $test$plusargs("SCHEDULE_AUDIT");
   always @(posedge clk)
     if (schedule_audit) begin
@@ -265,11 +266,17 @@ module tb_main;
         schedule_producer_wait = 0;
         schedule_one_core_wait = 0;
         schedule_no_engines = 0;
+        schedule_row_process = 0;
+        schedule_row_ntt_overlap = 0;
       end else if (busy_o && !done_valid_o && start_op_i == 0) begin
         schedule_states[int'(dut.keygen_controller.state)]++;
         schedule_ntt_states[int'(dut.datapath.polynomial.state)]++;
         schedule_core_busy[int'(dut.datapath.hash_sampler.engine.hash_busy)]++;
         if (dut.datapath.polynomial.core_busy) schedule_ntt_busy++;
+        if (dut.keygen_controller.row_process == dut.keygen_controller.ROW_RUN) begin
+          schedule_row_process++;
+          if (dut.datapath.polynomial.core_busy) schedule_row_ntt_overlap++;
+        end
         if (dut.datapath.polynomial.core_busy && |dut.datapath.hash_sampler.engine.hash_busy)
           schedule_overlap++;
         if(dut.datapath.hash_sampler.engine.hash_valid && !dut.datapath.hash_sampler.engine.hash_ready)
@@ -306,12 +313,117 @@ module tb_main;
           "SCHEDULE_SAMPLER beats=%0d chunks=%0d prepare_wait=%0d capacity_wait=%0d writer_stall=%0d packets=%0d",
           schedule_input_beats, schedule_chunks, schedule_prepare_wait, schedule_capacity_wait,
           schedule_writer_stall, schedule_packets);
+      $display("SCHEDULE_ROW_PROCESS active=%0d ntt_overlap=%0d",
+               schedule_row_process, schedule_row_ntt_overlap);
       foreach (schedule_states[i])
       if (schedule_states[i])
         $display("SCHEDULE_KEYGEN_STATE state=%0d clocks=%0d", i, schedule_states[i]);
       foreach (schedule_ntt_states[i])
       if (schedule_ntt_states[i])
         $display("SCHEDULE_NTT_DMA_STATE state=%0d clocks=%0d", i, schedule_ntt_states[i]);
+    end
+  endtask
+
+  // Optional Sign cycle accounting. State counts are disjoint; resource and
+  // stall counts overlap them and must not be added to the operation total.
+  // Enable with +SIGN_SCHEDULE_AUDIT on this same capture bench.
+  bit sign_schedule_audit;
+  int sign_state_clocks[128], sign_dma_clocks[16], sign_ntt_commands[4];
+  int sign_dma_by_phase[128][16], sign_core_by_phase[128], sign_ball_clocks[8];
+  string sign_ball_names[8];
+  string sign_state_names[128], sign_dma_names[16];
+  int sign_core_clocks[4], sign_ntt_work, sign_process_work;
+  int sign_matrix_wait, sign_read_drain, sign_memory_admission;
+  int sign_sample_capacity, sign_packet_stall, sign_hash_stall;
+  int sign_input_gaps, sign_output_stalls;
+  initial sign_schedule_audit = $test$plusargs("SIGN_SCHEDULE_AUDIT");
+
+  always @(posedge clk) begin
+    if (sign_schedule_audit) begin
+      if (rst || (start_valid_i && start_ready_o)) begin
+        foreach (sign_state_clocks[i]) sign_state_clocks[i] = 0;
+        foreach (sign_dma_clocks[i]) sign_dma_clocks[i] = 0;
+        foreach (sign_ntt_commands[i]) sign_ntt_commands[i] = 0;
+        foreach (sign_dma_by_phase[i,j]) sign_dma_by_phase[i][j] = 0;
+        foreach (sign_core_by_phase[i]) sign_core_by_phase[i] = 0;
+        foreach (sign_ball_clocks[i]) sign_ball_clocks[i] = 0;
+        foreach (sign_core_clocks[i]) sign_core_clocks[i] = 0;
+        sign_ntt_work = 0;
+        sign_process_work = 0;
+        sign_matrix_wait = 0;
+        sign_read_drain = 0;
+        sign_memory_admission = 0;
+        sign_sample_capacity = 0;
+        sign_packet_stall = 0;
+        sign_hash_stall = 0;
+        sign_input_gaps = 0;
+        sign_output_stalls = 0;
+      end else if (busy_o && !done_valid_o && op == 1) begin
+        sign_state_clocks[int'(dut.sign_controller.state)]++;
+        sign_state_names[int'(dut.sign_controller.state)] = dut.sign_controller.state.name();
+        sign_dma_clocks[int'(dut.datapath.polynomial.state)]++;
+        sign_dma_by_phase[int'(dut.sign_controller.state)][int'(dut.datapath.polynomial.state)]++;
+        sign_dma_names[int'(dut.datapath.polynomial.state)] = dut.datapath.polynomial.state.name();
+        sign_core_clocks[int'(dut.datapath.hash_sampler.engine.hash_busy)]++;
+        if (dut.datapath.polynomial.core_busy) begin
+          sign_ntt_work++;
+          sign_core_by_phase[int'(dut.sign_controller.state)]++;
+        end
+        if (dut.sign_controller.state == dut.sign_controller.CHAL_WAIT) begin
+          sign_ball_clocks[int'(dut.datapath.hash_sampler.engine.sample.u_ball.state)]++;
+          sign_ball_names[int'(dut.datapath.hash_sampler.engine.sample.u_ball.state)] =
+              dut.datapath.hash_sampler.engine.sample.u_ball.state.name();
+        end
+        if (dut.datapath.process_path.state == dut.datapath.process_path.STREAM) sign_process_work++;
+        if (dut.request.ntt.valid && dut.response.ntt.ready)
+          sign_ntt_commands[dut.request.ntt.op]++;
+        if (dut.datapath.polynomial.state == dut.datapath.polynomial.ROW_PAUSE) begin
+          if (!dut.datapath.polynomial.command_row_next_ready_i) sign_matrix_wait++;
+          else if (!dut.datapath.polynomial.read_done) sign_read_drain++;
+        end
+        if ((|(dut.datapath.polynomial.memory_command_valid_o &
+               ~dut.datapath.polynomial.memory_command_ready_i))) sign_memory_admission++;
+        if (dut.datapath.hash_sampler.engine.sample.hold_r &&
+            dut.datapath.hash_sampler.engine.sample.prepare_ready &&
+            !dut.datapath.hash_sampler.engine.sample.chunk_capacity[
+              dut.datapath.hash_sampler.engine.sample.hold_core_r]) sign_sample_capacity++;
+        if (dut.datapath.hash_sampler.packet_valid && !dut.datapath.hash_sampler.packet_ready)
+          sign_packet_stall++;
+        if (dut.datapath.hash_sampler.engine.hash_valid && !dut.datapath.hash_sampler.engine.hash_ready)
+          sign_hash_stall++;
+        if (sign_input_ready_o && !sign_input_valid_i) sign_input_gaps++;
+        if (signature_valid_o && !signature_ready_i) sign_output_stalls++;
+      end
+    end
+  end
+
+  task automatic report_sign_schedule;
+    int accounted;
+    if (sign_schedule_audit && op == 1) begin
+      accounted = 0;
+      foreach (sign_state_clocks[i]) accounted += sign_state_clocks[i];
+      $display("SIGN_PROFILE case=%0d label=%s level=%0d cycles=%0d counted=%0d main_overhead=%0d attempts=%0d",
+               serial, case_label, level, case_cycles, accounted, case_cycles-accounted, sign_attempts_o);
+      foreach (sign_state_clocks[i])
+        if (sign_state_clocks[i])
+          $display("SIGN_STATE case=%0d state=%s clocks=%0d", serial, sign_state_names[i], sign_state_clocks[i]);
+      foreach (sign_dma_clocks[i])
+        if (sign_dma_clocks[i])
+          $display("SIGN_DMA case=%0d state=%s clocks=%0d", serial, sign_dma_names[i], sign_dma_clocks[i]);
+      foreach (sign_dma_by_phase[i,j])
+        if (sign_dma_by_phase[i][j] && sign_core_by_phase[i])
+          $display("SIGN_PHASE_DMA case=%0d phase=%s state=%s clocks=%0d", serial,
+                   sign_state_names[i], sign_dma_names[j], sign_dma_by_phase[i][j]);
+      foreach (sign_ball_clocks[i])
+        if (sign_ball_clocks[i])
+          $display("SIGN_BALL case=%0d state=%s clocks=%0d", serial, sign_ball_names[i], sign_ball_clocks[i]);
+      $display("SIGN_RESOURCES case=%0d ntt_busy=%0d process_stream=%0d cores_idle=%0d core0=%0d core1=%0d cores_both=%0d forward=%0d inverse=%0d multiply=%0d pre_ntt=%0d",
+               serial, sign_ntt_work, sign_process_work, sign_core_clocks[0], sign_core_clocks[1],
+               sign_core_clocks[2], sign_core_clocks[3], sign_ntt_commands[0], sign_ntt_commands[1],
+               sign_ntt_commands[2], sign_ntt_commands[3]);
+      $display("SIGN_STALLS case=%0d row_matrix_wait=%0d row_read_drain=%0d ntt_memory_admission=%0d sampler_capacity=%0d writer_packet=%0d hash_output=%0d input_gap=%0d host_output=%0d",
+               serial, sign_matrix_wait, sign_read_drain, sign_memory_admission, sign_sample_capacity,
+               sign_packet_stall, sign_hash_stall, sign_input_gaps, sign_output_stalls);
     end
   endtask
 
@@ -325,7 +437,7 @@ module tb_main;
       1:
       return dut.keygen_controller.state==dut.keygen_controller.S1_RUN && dut.datapath.polynomial.core_busy;
       2:
-      return dut.keygen_controller.state==dut.keygen_controller.ROUND_RUN && dut.datapath.process_path.produced_r>4;
+      return dut.keygen_controller.row_process==dut.keygen_controller.ROW_RUN && dut.datapath.process_path.produced_r>4;
       3: return key_valid_o && key_type_o == 0 && key_index_o >= 20 && !key_ready_i;
       4:
       return dut.sign_controller.state==dut.sign_controller.KEY_WAIT && dut.datapath.hash_sampler.decoder.committed_r>=32 && dut.datapath.hash_sampler.decoder.committed_r<256;
@@ -420,9 +532,10 @@ module tb_main;
         if(dut.s_request.poly_process.done_ready && dut.response.poly_process.done_valid && dut.response.poly_process.reject)begin
           if (dut.sign_controller.state == dut.sign_controller.Z_NORM_RUN)
             $fdisplay(output_file, "R %0d 1 %0d", sign_attempts_o, dut.sign_controller.poly_r);
-          if (dut.sign_controller.state == dut.sign_controller.R0_NORM_RUN)
+          if (dut.sign_controller.state == dut.sign_controller.R0_SUB_RUN)
             $fdisplay(output_file, "R %0d 2 %0d", sign_attempts_o, dut.sign_controller.row_r);
-          if (dut.sign_controller.state == dut.sign_controller.CT0_NORM_RUN)
+          if (dut.sign_controller.state == dut.sign_controller.CT0_NORM_RUN ||
+              dut.sign_controller.state == dut.sign_controller.R0_ADD_RUN)
             $fdisplay(output_file, "R %0d 3 %0d", sign_attempts_o, dut.sign_controller.row_r);
         end
         if((dut.sign_controller.state==dut.sign_controller.MHINT_RUN && dut.response.poly_process.done_valid && dut.sign_controller.hint_reject) ||
@@ -669,7 +782,7 @@ module tb_main;
               2:
               wait(dut.keygen_controller.state==dut.keygen_controller.S1_RUN && dut.datapath.polynomial.core_busy);
               3:
-              wait(dut.keygen_controller.state==dut.keygen_controller.ROUND_RUN && dut.datapath.process_path.produced_r>4);
+              wait(dut.keygen_controller.row_process==dut.keygen_controller.ROW_RUN && dut.datapath.process_path.produced_r>4);
               4:
               wait(dut.keygen_controller.input_stage_valid_r && !dut.keygen_controller.input_stage_pop);
               5:
@@ -762,6 +875,7 @@ module tb_main;
       if (done_id_o != start_id_i || !dut.response.idle || start_ready_o || !busy_o)
         $fatal(1, "Main completion owner/retirement gate");
       case_cycles = cycles - start_cycle;
+      report_sign_schedule();
       $fdisplay(output_file, "D %0d %0d %0d %0d %0d %0d %0d %0d", done_code_o, done_stage_o,
                 done_detail_o, verify_accept_o, sign_attempts_o, sign_rejections_o,
                 sign_next_nonce_o, case_cycles);

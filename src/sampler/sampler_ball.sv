@@ -1,8 +1,8 @@
 // Shared sequential SampleInBall engine. The paper specifies distributed RAM,
 // but not its cycle schedule. This single-port schedule is our reconstruction.
-// Compact entries: 00=zero, 01=+1, 10=-1. RAM is cleared serially per new job;
-// it has no bulk reset. Copy and sign writes are separate, including j==i.
-module sampler_ball (
+// Compact entries: 00=zero, 01=+1, 10=-1. Copy and sign writes remain
+// separate, including j==i. Ordered consumers may clear RAM during readout.
+module sampler_ball #(parameter bit CLEAR_ON_READ = 0) (
     input logic clk,
     rst,
     input logic start_i,
@@ -45,9 +45,12 @@ module sampler_ball (
   logic selected, clear_core;
   logic [7:0] clear_index, saved_j;
   logic saved_last;
+  logic [1:0] clean_r;
   wire  idle = state == IDLE && pending == 0;
+  wire taking_read = read_valid_i && read_ready_o;
 
-  assign read_ready_o = !rst && idle && done_o[read_core_i] && !abort_i[read_core_i];
+  assign read_ready_o = !rst && (idle || (CLEAR_ON_READ && state == READ_OUT && pending == 0)) &&
+                        done_o[read_core_i] && !abort_i[read_core_i];
   assign byte_ready_o=!rst && idle && !read_valid_i && initialized[byte_core_i] &&
     !done_o[byte_core_i] && !exhausted_o[byte_core_i] && !abort_i[byte_core_i];
   assign result_valid_o = !rst && state == READ_OUT && !abort_i[selected];
@@ -55,9 +58,9 @@ module sampler_ball (
   assign result_o = read_value == 2'b10 ? 23'(Q - 1) : (read_value == 2'b01 ? 23'd1 : 23'd0);
 
   // One synchronous RAM port, isolated from the resettable controller. The
-  // serial CLEAR state initializes a context before any of its reads. Neither
-  // the array nor its read register needs a reset. Read-during-write data is
-  // unused: IDLE reads return in COPY or READ_OUT on the following cycle.
+  // The read gets the old value on the same edge that writes zero. The
+  // integrated consumer reads each coefficient once, in order from 0 to 255.
+  // A context is reusable without CLEAR only after that entire drain.
   always_comb begin
     memory_address = 0;
     memory_write_data = 0;
@@ -84,8 +87,11 @@ module sampler_ball (
         memory_write_data = signs[selected][0] ? 2'b10 : 2'b01;
         memory_write = !rst && !abort_i[selected];
       end
+      READ_OUT: if (CLEAR_ON_READ && read_valid_i)
+        memory_address = {read_core_i, read_index_i};
       default: ;
     endcase
+    if (CLEAR_ON_READ && taking_read) memory_write = 1'b1;
   end
   always_ff @(posedge clk) begin
     if (memory_write) memory[memory_address] <= memory_write_data;
@@ -97,6 +103,7 @@ module sampler_ball (
       state <= IDLE;
       pending <= 0;
       initialized <= 0;
+      clean_r <= 0;
       done_o <= 0;
       exhausted_o <= 0;
       selected <= 0;
@@ -154,9 +161,15 @@ module sampler_ball (
           end
           state <= IDLE;
         end
-        READ_OUT: state <= IDLE;
+        READ_OUT:
+        if (CLEAR_ON_READ && taking_read) begin
+          selected <= read_core_i;
+          state <= READ_OUT;
+        end else state <= IDLE;
         default:  state <= IDLE;
       endcase
+      if (CLEAR_ON_READ && taking_read && read_index_i == 8'hff)
+        clean_r[read_core_i] <= 1'b1;
       // Stage4.9b: preload only the NEXT,unowned sign byte while idle. Earlier
       // accepted bytes are untouched;after all8 bytes no preload is permitted.
       // Each actual byte handshake overwrites its own slot with the valid byte
@@ -173,6 +186,7 @@ module sampler_ball (
       if (abort_i[k]) begin
         pending[k] <= 0;
         initialized[k] <= 0;
+        clean_r[k] <= 0;
         done_o[k] <= 0;
         exhausted_o[k] <= 0;
         if((state==CLEAR && clear_core==k) ||
@@ -180,8 +194,9 @@ module sampler_ball (
           state <= IDLE;
       end
       if (start_i) begin
-        pending[start_core_i] <= 1;
-        initialized[start_core_i] <= 0;
+        pending[start_core_i] <= !(CLEAR_ON_READ && clean_r[start_core_i] && !abort_i[start_core_i]);
+        initialized[start_core_i] <= CLEAR_ON_READ && clean_r[start_core_i] && !abort_i[start_core_i];
+        clean_r[start_core_i] <= 0;
         done_o[start_core_i] <= 0;
         exhausted_o[start_core_i] <= 0;
         signs[start_core_i] <= 0;

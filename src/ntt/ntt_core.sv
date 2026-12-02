@@ -36,8 +36,11 @@ module ntt_core #(
     bank_pwm_b_i,
     bank_pwm_c_i,
     input logic bank_pwm_accumulate_i,
+    input tri0 bank_pwm_row_i,
+    input tri0 bank_pwm_continue_i,
     output logic bank_pwm_ready_o,
     output logic [5:0] bank_pwm_index_o,
+    input tri0 bank_result_block_i,
     // Final-stage results go directly to reserved ports. PWM emits one word;
     // transforms emit two. No post-compute scalar drain/copy is required.
     output logic bank_result_valid_o,
@@ -83,11 +86,11 @@ module ntt_core #(
   logic [1:0] dest_a, dest_b;
   logic [4:0] issue;
   logic [2:0] stage, p;
-  logic run_issue, pwm_issue;
+  logic run_issue, pwm_issue, hold_final_stage;
   logic route_middle, route_swap, dest_to3;
   logic [W-1:0] b_q;
   logic [W-1:0] bank_pwm_a_q, bank_pwm_c_q, bank_first_a_q, bank_first_b_q;
-  logic bank_accumulate_r;
+  logic bank_accumulate_r, bank_pwm_add_q;
   logic bank_final, bank_first;
 
   typedef struct packed {
@@ -276,8 +279,12 @@ module ntt_core #(
     stage = tick[7:5];
     issue = tick[4:0];
     p = (op_r == OP_INTT) ? stage : (3'd7 - stage);
-    run_issue = (state == RUN && op_r != OP_PWM);
-    pwm_issue = (state == RUN && op_r == OP_PWM);
+    // Earlier returns continue to fill the FIFOs while the final stage
+    // waits for the destination reservation.
+    hold_final_stage = BANK_IO && bank_result_block_i && stage == 3'd7;
+    run_issue = state == RUN && op_r != OP_PWM && !hold_final_stage;
+    pwm_issue = state == RUN && op_r == OP_PWM &&
+                (!bank_pwm_row_i || bank_pwm_valid_i);
     bank_first = BANK_IO && run_issue && stage == (op_r == OP_PRE_NTT ? 3'd1 : 3'd0);
     // Direct bit decoding implements the group formulas without a variable
     // shifter. Middle stages alternate (F1,F3) and (F2,F1); edge stages use
@@ -469,7 +476,7 @@ module ntt_core #(
       bf_ai[lane]   = bu_select(operand_a_sel_q[lane], 0, 2'(lane), {fifo_q3, fifo_q2, fifo_q1});
       bf_bi[lane]   = bu_select(operand_b_sel_q[lane], 1, 2'(lane), {fifo_q3, fifo_q2, fifo_q1});
       if (BANK_IO && tag[0].pwm) begin
-        bf_ai[lane] = bank_accumulate_r ? bank_pwm_c_q[lane*COEFF_W+:COEFF_W] : '0;
+        bf_ai[lane] = bank_pwm_add_q ? bank_pwm_c_q[lane*COEFF_W+:COEFF_W] : '0;
         bf_bi[lane] = bank_pwm_a_q[lane*COEFF_W+:COEFF_W];
       end
       if (BANK_IO && tag[0].bank_first) begin
@@ -756,6 +763,7 @@ module ntt_core #(
         b_q <= bank_pwm_b_i;
         bank_pwm_a_q <= bank_pwm_a_i;
         bank_pwm_c_q <= bank_pwm_c_i;
+        bank_pwm_add_q <= bank_pwm_row_i ? bank_pwm_accumulate_i : bank_accumulate_r;
       end else b_q <= b_words[tick[5:0]];
     end
   end
@@ -846,7 +854,14 @@ module ntt_core #(
         end
         PRE_DRAIN: state <= RUN;
         RUN:
-        if ((op_r == OP_PWM && tick == 8'd63) || (op_r != OP_PWM && tick == 8'd255)) begin
+        if (op_r != OP_PWM && hold_final_stage) begin
+          // Do not consume final-stage operands before the output ports exist.
+        end else if (bank_pwm_row_i && op_r == OP_PWM && !pwm_issue) begin
+          // The next term waits for matrix and accumulator reads.
+        end else if (bank_pwm_row_i && op_r == OP_PWM && tick == 8'd63 &&
+                     bank_pwm_continue_i) begin
+          tick <= 0;
+        end else if ((op_r == OP_PWM && tick == 8'd63) || (op_r != OP_PWM && tick == 8'd255)) begin
           tick  <= tick + 1'b1;
           drain <= 0;
           state <= DRAIN;

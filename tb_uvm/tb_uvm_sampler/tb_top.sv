@@ -39,7 +39,7 @@ module tb_top;
   assign vif.perf_hold_bytes = dut.hold_bytes_r;
   assign vif.perf_chunk = dut.chunk_fire;
   assign vif.probe_decode_valid = dut.decode_valid_r;
-  assign vif.probe_prepare_phase = dut.u_prepare.phase_r;
+  assign vif.probe_prepare_phase = dut.g_split_prepare.u_prepare.phase_r;
   assign vif.probe_packed_valid = dut.packed_valid_r;
   assign vif.probe_decode_core = dut.decode_core_r;
   assign vif.probe_packed_core = dut.packed_core_r;

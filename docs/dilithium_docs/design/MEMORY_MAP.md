@@ -39,7 +39,7 @@ different phases own them at different times.
 | Bank | Word addresses | Role |
 |---|---|---|
 | 0 | 0..447 | y, or raw compact s1 during the relevant phase |
-| 0 | 448..959 | s2; Verify shifted t1 and its transform |
+| 0 | 448..959 | s2, or Verify's negated and shifted t1 and its transform |
 | 0 | 960..1023 | Row coefficients / challenge and product scratch |
 | 1 | 0..63 | Row accumulator; reusable final w0 slot after accumulator retirement |
 | 1 | 64..575 | t0; Verify decoded hint polynomial storage |

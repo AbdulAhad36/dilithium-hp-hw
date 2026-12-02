@@ -63,6 +63,13 @@ module keccak_output_unit #(
     if (ALIGNED_COUNTER && OUTPUT_BYTES > 1 &&
                  (OUTPUT_BYTES & (OUTPUT_BYTES-1)) == 0 &&
                  OUTPUT_BYTE_SHIFT < BYTE_ABSORB_WIDTH) begin:aligned_count
+      localparam int WORD_INDEX_WIDTH = BYTE_ABSORB_WIDTH - OUTPUT_BYTE_SHIFT;
+      wire [WORD_INDEX_WIDTH-1:0] rate_words = rate_bytes[BYTE_ABSORB_WIDTH-1:OUTPUT_BYTE_SHIFT];
+      wire [WORD_INDEX_WIDTH-1:0] squeezed_words =
+          bytes_squeezed_i[BYTE_ABSORB_WIDTH-1:OUTPUT_BYTE_SHIFT];
+      wire [WORD_INDEX_WIDTH-1:0] penultimate_index = rate_words - 1'b1;
+      assign squeeze_perm_needed_o = squeezed_words == rate_words ||
+          (squeezed_words == penultimate_index && rate_bytes[OUTPUT_BYTE_SHIFT-1:0] == 0);
       // Low counter bits are zero. Therefore the wrapped rate difference
       // is below one beat iff its HIGH fields are equal; no subtract/borrow
       // chain is needed on the valid-byte path. Keep the generic X behavior.
@@ -74,6 +81,7 @@ module keccak_output_unit #(
           rate_limited_bytes = OUTPUT_BYTE_COUNT_WIDTH'(rate_bytes[OUTPUT_BYTE_SHIFT-1:0]);
       end
     end else begin : generic_count
+      assign squeeze_perm_needed_o = (rate_bytes_remaining <= BYTE_ABSORB_WIDTH'(OUTPUT_BYTES));
       always_comb begin
         rate_limited_bytes = FULL_BEAT_BYTES;
         if (rate_bytes_remaining < BYTE_ABSORB_WIDTH'(OUTPUT_BYTES))
@@ -94,7 +102,6 @@ module keccak_output_unit #(
   // this path independent from output_bytes_this_cycle avoids feeding the
   // XOF comparator/adder chain into the core counter reset enables. The
   // core gives final_o priority, so a short final beat never re-permutes.
-  assign squeeze_perm_needed_o = (rate_bytes_remaining <= BYTE_ABSORB_WIDTH'(OUTPUT_BYTES));
   assign final_o = is_xof_fixed_len_i && (xof_len_i <= XOF_LEN_WIDTH'(output_bytes_this_cycle));
 endmodule
 

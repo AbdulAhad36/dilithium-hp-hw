@@ -72,7 +72,7 @@ module tb_keygen;
       1:return controller.state==controller.S1_RUN && datapath.polynomial.inputs_r>4;
       2:return controller.state==controller.TERM_RUN && datapath.polynomial.inputs_r>8;
       3:return controller.state==controller.INV_RUN && datapath.polynomial.core_busy;
-      4:return controller.state==controller.ROUND_RUN && datapath.process_path.produced_r>4;
+      4:return controller.row_process==controller.ROW_RUN && datapath.process_path.produced_r>4;
       5:return controller.state==controller.PK_HEADER;
       6:return controller.state==controller.PK_BODY && key_index_o>=20 && key_valid_o;
       7:return controller.state==controller.SK_FIELD_STREAM && key_valid_o;

@@ -91,6 +91,8 @@ interface dilithium_if (
   logic [91:0] kg_t1_read_data;
   // KG-A14: Inverse retirement and accepted Process operands/results.
   logic kg_ntt_done, kg_add_command, kg_add_input, kg_add_result;
+  logic kg_a_read_start, kg_a_read_done;
+  logic [9:0] kg_a_read_base;
   logic [5:0] kg_add_input_tag, kg_add_result_tag;
   logic [91:0] kg_add_a, kg_add_b, kg_add_data;
   // KG-M02 / KG-A09: Accepted data at the bank, with addresses and ownership.

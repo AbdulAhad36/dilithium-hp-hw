@@ -168,7 +168,7 @@ module tb_sign;
       controller.CHAL_CMD,controller.CHAL_FEED,controller.CHAL_WAIT,controller.CHAL_NTT_CMD,controller.CHAL_NTT_RUN:return 9;
       controller.Z_MUL_CMD,controller.Z_MUL_RUN,controller.Z_INV_CMD,controller.Z_INV_RUN,controller.Z_NORM_CMD,controller.Z_NORM_RUN:return 10;
       controller.R0_MUL_CMD,controller.R0_MUL_RUN,controller.R0_INV_CMD,controller.R0_INV_RUN,controller.R0_SUB_CMD,
-        controller.R0_SUB_RUN,controller.R0_NORM_CMD,controller.R0_NORM_RUN:return 11;
+        controller.R0_SUB_RUN:return 11;
       controller.HINT_CMD,controller.CT0_MUL_CMD,controller.CT0_MUL_RUN,controller.CT0_INV_CMD,controller.CT0_INV_RUN,
         controller.CT0_NORM_CMD,controller.CT0_NORM_RUN,controller.R0_ADD_CMD,controller.R0_ADD_RUN:return 12;
       controller.W1_HINT_READ_CMD,controller.W1_HINT_LOAD_CMD,controller.W1_HINT_FEED,controller.W1_HINT_DRAIN,
@@ -196,8 +196,10 @@ module tb_sign;
       $fdisplay(output_file,"C %0d %0d %0d %0128h",attempts_o,controller.nonce_base_r,controller.ctilde_bytes,controller.ctilde_r);
     if(service_i.poly_process.done_valid && service_o.poly_process.done_ready && service_i.poly_process.reject)begin
       if(controller.state==controller.Z_NORM_RUN)$fdisplay(output_file,"R %0d 1 %0d",attempts_o,controller.poly_r);
-      if(controller.state==controller.R0_NORM_RUN)$fdisplay(output_file,"R %0d 2 %0d",attempts_o,controller.row_r);
-      if(controller.state==controller.CT0_NORM_RUN)$fdisplay(output_file,"R %0d 3 %0d",attempts_o,controller.row_r);
+      if(controller.state==controller.R0_SUB_RUN)
+        $fdisplay(output_file,"R %0d 2 %0d",attempts_o,controller.row_r);
+      if(controller.state==controller.CT0_NORM_RUN || controller.state==controller.R0_ADD_RUN)
+        $fdisplay(output_file,"R %0d 3 %0d",attempts_o,controller.row_r);
     end
     if(controller.state==controller.MHINT_RUN && service_i.poly_process.done_valid && controller.hint_reject)
       $fdisplay(output_file,"R %0d 4 %0d",attempts_o,controller.row_r);

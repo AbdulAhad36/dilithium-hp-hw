@@ -295,7 +295,10 @@ endmodule
 // No whole encoded key/signature buffer. Operation5 is t1 shifted by13 for
 // Verify;operation0 retains unshifted t1. Format validation precedes credit.
 `default_nettype none
-module bitunpkg (
+module bitunpkg #(
+    parameter bit CHECK_Z_NORM = 0,
+    parameter bit NEGATE_T1 = 0
+) (
     input wire logic clk,
     rst,
     command_valid_i,
@@ -344,6 +347,9 @@ module bitunpkg (
   logic check_eta2_r, check_eta4_r, check_w1_r;
   logic [15:0] invalid_eta2, invalid_eta4;
   logic [3:0] invalid_w1;
+  logic [3:0] invalid_z;
+  logic [7:0] z_beta_r;
+  logic z_reject_r, z_group_reject;
   logic [7:0] count_after_group, count_with_word, count_group_with_word;
   logic [15:0][19:0] field;
   logic [ 3:0][22:0] decoded;
@@ -432,7 +438,21 @@ module bitunpkg (
       assign invalid_w1[wide_lane] = bits_r[6*wide_lane+5] &&
           (bits_r[6*wide_lane+4] || (bits_r[6*wide_lane+3] && bits_r[6*wide_lane+2]));
     end
+    if (CHECK_Z_NORM) begin : g_z_norm
+      for (genvar lane = 0; lane < 4; lane++) begin : g_lane
+        wire [7:0] low = width_r == 18 ? bits_r[18*lane+:8] : bits_r[20*lane+:8];
+        wire high_zero = width_r == 18 ? !(|bits_r[18*lane+8+:10]) : !(|bits_r[20*lane+8+:12]);
+        wire high_ones = width_r == 18 ? &bits_r[18*lane+8+:10] : &bits_r[20*lane+8+:12];
+        // z = gamma1 - encoded. Reject encoded <= beta or
+        // encoded >= 2*gamma1 - beta, including both equality cases.
+        assign invalid_z[lane] = (high_zero && low <= z_beta_r) ||
+                                 (high_ones && (~low) < z_beta_r);
+      end
+    end else begin : g_no_z_norm
+      assign invalid_z = 0;
+    end
   endgenerate
+  assign z_group_reject = CHECK_Z_NORM && op_r == 4 && |invalid_z;
   assign bad_value = (check_eta2_r && |invalid_eta2) ||
                      (check_eta4_r && |invalid_eta4) ||
                      (check_w1_r && |invalid_w1);
@@ -460,7 +480,14 @@ module bitunpkg (
     for (int lane = 0; lane < 4; lane++)
     case (op_r)
       0: decoded[lane] = 23'(field[lane]);
-      5: decoded[lane] = {field[lane][9:0], 13'd0};
+      5: begin
+        // q = (1023 << 13) + 1. For nonzero t1 this gives
+        // q - (t1 << 13) by complementing the ten-bit field.
+        if (NEGATE_T1)
+          decoded[lane] = field[lane][9:0] == 0 ? 23'd0 : {~field[lane][9:0], 13'd1};
+        else
+          decoded[lane] = {field[lane][9:0], 13'd0};
+      end
       3: decoded[lane] = 23'(field[lane]);
       1, 4: decoded[lane] = decode_centered(field[lane], width_r);
       default: decoded[lane] = 0;
@@ -488,6 +515,8 @@ module bitunpkg (
       check_eta2_r <= 0;
       check_eta4_r <= 0;
       check_w1_r <= 0;
+      z_beta_r <= 0;
+      z_reject_r <= 0;
       eta_r <= 0;
       penultimate_word_r <= 0;
       word_r <= 0;
@@ -512,6 +541,9 @@ module bitunpkg (
           check_eta2_r <= command_op_i == 2 && command_param_i != 1;
           check_eta4_r <= command_op_i == 2 && command_param_i == 1;
           check_w1_r <= command_op_i == 3 && command_param_i == 0;
+          z_beta_r <= command_param_i == 0 ? 8'd78 :
+                      command_param_i == 1 ? 8'd196 : 8'd120;
+          z_reject_r <= 0;
           penultimate_word_r <= {width, 2'b0} - 7'd2;
           group_bits <= command_op_i == 2 ? (8'(width) << 4) : (8'(width) << 2);
           refill_limit_r <= 8'd80 + (command_op_i == 2 ? (8'(width) << 4) : (8'(width) << 2));
@@ -533,6 +565,7 @@ module bitunpkg (
           if (count_consume || push) count_r <= count_next;
           if (push && !bad_frame) write_slot_r <= write_slot_r == 2 ? 2'd0 : write_slot_r + 2'd1;
           if (pop) begin
+            if (z_group_reject) z_reject_r <= 1;
             bit_offset_r <= head_advance[5:0];
             case (head_advance[7:6])
               1: read_slot_r <= read_slot_r == 2 ? 2'd0 : read_slot_r + 2'd1;
@@ -543,6 +576,8 @@ module bitunpkg (
             coefficients_r <= coefficients_r + 9'(output_count_o);
             if (output_last_o) begin
               if (!ended_r || count_next != 0) done_code_o <= 3;
+              // Report the norm only after accepting the entire polynomial.
+              else if (z_reject_r || z_group_reject) done_code_o <= 4;
               state <= REPORT;
             end
           end

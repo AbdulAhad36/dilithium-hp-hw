@@ -53,8 +53,6 @@ module verify #(
     TERM_RUN,
     CT1_CMD,
     CT1_RUN,
-    SUB_CMD,
-    SUB_RUN,
     INV_CMD,
     INV_RUN,
     PACK_CMD,
@@ -89,7 +87,6 @@ module verify #(
       l_r,
       poly_r,
       row_r,
-      column_r,
       a_row_r,
       a_column_r,
       a_write_r,
@@ -196,7 +193,7 @@ module verify #(
   assign raw_phase = state == MU_RUN || state == CHASH_RUN || state == CHASH_DRAIN;
   assign producer_enabled = state >= PREP_CMD && state <= PACK_RUN;
   assign ntt_wait=state==CHAL_NTT_RUN || state==PREP_RUN || state==TERM_RUN || state==CT1_RUN || state==INV_RUN;
-  assign process_wait = state == SUB_RUN || state == PACK_RUN;
+  assign process_wait = state == PACK_RUN;
   // Phase overlay: Mu is read only through the CHASH prefix; afterwards this
   // same512-bit bank holds the computed challenge. The debug alias is valid
   // as a digest after hashing,not a second independently retained value.
@@ -329,23 +326,26 @@ module verify #(
       TERM_CMD: begin
         service_o.ntt.valid = 1;
         service_o.ntt.op = 2;
-        service_o.ntt.accumulate = column_r != 0;
+        service_o.ntt.row_terms = l_r;
+        service_o.ntt.row_wide_ring = level_r == 2;
         service_o.ntt.a_bank = 3;
         service_o.ntt.a_base = {a_read_r, 6'd0};
         service_o.ntt.b_bank = 2;
-        service_o.ntt.b_base = {column_r, 6'd0};
         service_o.ntt.c_bank = 1;
         service_o.ntt.d_bank = 1;
       end
       CT1_CMD: begin
+        // Verify's loader stores -(t1 << 13). Accumulate its product
+        // with c directly into the matrix row in bank 1.
         service_o.ntt.valid = 1;
         service_o.ntt.op = 2;
+        service_o.ntt.accumulate = 1;
         service_o.ntt.a_bank = 2;
         service_o.ntt.a_base = 896;
         service_o.ntt.b_bank = 0;
         service_o.ntt.b_base = 10'd448 + {row_r, 6'd0};
-        service_o.ntt.d_bank = 0;
-        service_o.ntt.d_base = 960;
+        service_o.ntt.c_bank = 1;
+        service_o.ntt.d_bank = 1;
       end
       INV_CMD: begin
         service_o.ntt.valid = 1;
@@ -357,18 +357,9 @@ module verify #(
       default: begin
       end
     endcase
+    service_o.ntt.row_next_ready = state == TERM_RUN && a_ready_r[a_read_r];
     service_o.poly_process.param = level_r;
     service_o.poly_process.done_ready = process_wait;
-    if (state == SUB_CMD) begin
-      service_o.poly_process.valid = 1;
-      service_o.poly_process.op = PROC_SUB;
-      service_o.poly_process.a_bank = 1;
-      service_o.poly_process.b_enable = 1;
-      service_o.poly_process.b_bank = 0;
-      service_o.poly_process.b_base = 960;
-      service_o.poly_process.low_enable = 1;
-      service_o.poly_process.d_bank = 1;
-    end
     if (state == PACK_CMD) begin
       service_o.poly_process.valid = 1;
       service_o.poly_process.op = PROC_USEHINT;
@@ -413,7 +404,7 @@ module verify #(
       internal_message_r <= 0;
       k_r <= 0;  l_r <= 0;
       poly_r <= 0;
-      row_r <= 0;  column_r <= 0;
+      row_r <= 0;
       section_r <= 0;
       accept_r <= 0;
       input_bad_r <= 0;
@@ -535,7 +526,7 @@ module verify #(
           input_bad_r <= 0;
           section_r <= 0;
           poly_r <= 0;
-          row_r <= 0;  column_r <= 0;
+          row_r <= 0;
           challenge_word_r <= 0;
           a_row_r <= 0;  a_column_r <= 0;
           a_write_r <= 0;  a_read_r <= 0;
@@ -607,23 +598,18 @@ module verify #(
         end
         TERM_READY: if (a_ready_r[a_read_r]) state <= TERM_CMD;
         TERM_CMD: if (service_i.ntt.ready) state <= TERM_RUN;
-        TERM_RUN:
-        if (service_i.ntt.done_valid) begin
-          a_ready_r[a_read_r] <= 0;
-          a_reserved_r[a_read_r] <= 0;
-          a_read_r <= next_ring(a_read_r, level_r);
-          if (column_r + 1'b1 == l_r) begin
-            column_r <= 0;
-            state <= CT1_CMD;
-          end else begin
-            column_r <= column_r + 1'b1;
-            state <= TERM_READY;
+        TERM_RUN: begin
+          // The DMA keeps the row accumulator until all columns finish.
+          // Release each matrix slot after its last word enters the NTT.
+          if (service_i.ntt.row_term_retired) begin
+            a_ready_r[a_read_r] <= 0;
+            a_reserved_r[a_read_r] <= 0;
+            a_read_r <= next_ring(a_read_r, level_r);
           end
+          if (service_i.ntt.done_valid) state <= CT1_CMD;
         end
         CT1_CMD: if (service_i.ntt.ready) state <= CT1_RUN;
-        CT1_RUN: if (service_i.ntt.done_valid) state <= SUB_CMD;
-        SUB_CMD: if (service_i.poly_process.ready) state <= SUB_RUN;
-        SUB_RUN: if (service_i.poly_process.done_valid) state <= INV_CMD;
+        CT1_RUN: if (service_i.ntt.done_valid) state <= INV_CMD;
         INV_CMD: if (service_i.ntt.ready) state <= INV_RUN;
         INV_RUN: if (service_i.ntt.done_valid) state <= PACK_CMD;
         PACK_CMD: if (service_i.poly_process.ready) state <= PACK_RUN;

@@ -103,6 +103,10 @@ module tb_top;
   // KG-A12 / KG-C06 BEGIN: Sample the selected requests on the shared bus.
   assign vif.kg_ntt = dut.request.ntt;
   assign vif.kg_ntt_take = dut.request.ntt.valid && dut.response.ntt.ready;
+  assign vif.kg_a_read_start = dut.datapath.client_command_valid_i[0][0] &&
+      dut.datapath.client_command_ready_o[0][0] && dut.datapath.client_command_mask_i[0][0][3];
+  assign vif.kg_a_read_base = dut.datapath.client_command_base_i[0][0][3];
+  assign vif.kg_a_read_done = dut.response.ntt.row_term_retired;
   assign vif.kg_sample_take = dut.request.sample.valid && dut.response.sample.ready;
   assign vif.kg_sample_done = dut.response.sample.done_valid && dut.request.sample.done_ready;
   assign vif.kg_sample_core = dut.response.sample.core;
@@ -117,32 +121,33 @@ module tb_top;
 
   // KG-M03 BEGIN: Observe Process-owned commits and public-key readback.
   for (genvar port = 0; port < 2; port++) begin : g_t1_write
-    assign vif.kg_t1_write[port] = vif.bank_owners[port][3] == 2 &&
-        dut.datapath.memory.storage.banks.bank[3].queued_valid[port] &&
-        dut.datapath.memory.storage.banks.bank[3].queued_ready[port] &&
-        dut.datapath.memory.storage.banks.bank[3].queued_write[port];
+    assign vif.kg_t1_write[port] = vif.bank_owners[port][1] == 2 &&
+        dut.datapath.memory.storage.banks.bank[1].queued_valid[port] &&
+        dut.datapath.memory.storage.banks.bank[1].queued_ready[port] &&
+        dut.datapath.memory.storage.banks.bank[1].queued_write[port];
     assign vif.kg_t1_write_address[port] =
-        dut.datapath.memory.storage.banks.bank[3].queued_address[port];
-    assign vif.kg_t1_write_data[port] = dut.datapath.memory.storage.banks.bank[3].queued_data[port];
+        dut.datapath.memory.storage.banks.bank[1].queued_address[port];
+    assign vif.kg_t1_write_data[port] = dut.datapath.memory.storage.banks.bank[1].queued_data[port];
   end
-  assign vif.kg_t1_read = dut.response.bank.read_valid[0][3] && dut.request.bank.read_ready[0][3];
-  assign vif.kg_t1_read_address = dut.response.bank.read_address[0][3];
-  assign vif.kg_t1_read_data = dut.response.bank.read_data[0][3];
+  assign vif.kg_t1_read = dut.response.bank.read_valid[0][1] && dut.request.bank.read_ready[0][1];
+  assign vif.kg_t1_read_address = dut.response.bank.read_address[0][1];
+  assign vif.kg_t1_read_data = dut.response.bank.read_data[0][1];
   // KG-M03 END
 
-  // KG-A14 BEGIN: Sample actual accepted work, including the low-result write.
+  // KG-A14 BEGIN: Observe the fused operation's operands and corrected sum.
   assign vif.kg_ntt_done = dut.response.ntt.done_valid && dut.request.ntt.done_ready;
-  assign vif.kg_add_command = dut.request.poly_process.op == dilithium_pkg::PROC_ADD &&
+  assign vif.kg_add_command = dut.request.poly_process.op == dilithium_pkg::PROC_ADD_P2R &&
       dut.request.poly_process.valid && dut.response.poly_process.ready;
-  assign vif.kg_add_input = dut.datapath.process_path.op_r == dilithium_pkg::PROC_ADD &&
+  assign vif.kg_add_input = dut.datapath.process_path.op_r == dilithium_pkg::PROC_ADD_P2R &&
       dut.datapath.process_path.process_valid && dut.datapath.process_path.process_ready;
-  assign vif.kg_add_result = dut.datapath.process_path.op_r == dilithium_pkg::PROC_ADD &&
-      dut.datapath.process_path.low_fire;
+  assign vif.kg_add_result = dut.datapath.process_path.process_unit.advance &&
+      dut.datapath.process_path.process_unit.valid_r[0] &&
+      dut.datapath.process_path.process_unit.stage1_value.op == dilithium_pkg::PROC_ADD_P2R;
   assign vif.kg_add_input_tag = dut.datapath.process_path.operand_feed_tag;
-  assign vif.kg_add_result_tag = dut.datapath.process_path.result_tag[5:0];
+  assign vif.kg_add_result_tag = dut.datapath.process_path.process_unit.stage1_value.tag[5:0];
   assign vif.kg_add_a = dut.datapath.process_path.operand_feed_a;
   assign vif.kg_add_b = dut.datapath.process_path.operand_feed_b;
-  assign vif.kg_add_data = dut.datapath.process_path.result_data;
+  assign vif.kg_add_data = dut.datapath.process_path.process_unit.stage1_value.data;
   // KG-A14 END
 
   // KG-M02 / KG-A09 BEGIN: Observe writes committed to RAM and A reads by NTT.
@@ -218,8 +223,9 @@ module tb_top;
           dut.response.poly_process.reject) begin
         case (dut.sign_controller.state)
           dut.sign_controller.Z_NORM_RUN:   vif.sign_rejection_reason = 1;
-          dut.sign_controller.R0_NORM_RUN:  vif.sign_rejection_reason = 2;
-          dut.sign_controller.CT0_NORM_RUN: vif.sign_rejection_reason = 3;
+          dut.sign_controller.R0_SUB_RUN:  vif.sign_rejection_reason = 2;
+          dut.sign_controller.CT0_NORM_RUN,
+          dut.sign_controller.R0_ADD_RUN: vif.sign_rejection_reason = 3;
           default: ;
         endcase
       end

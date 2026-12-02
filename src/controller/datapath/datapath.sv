@@ -71,7 +71,7 @@ module datapath (
       .*
   );
 
-  hash_sampler #(.PIPELINE_INPUT(1), .PIPELINE_LOAD_FRAME(1)) hash_sampler (
+  hash_sampler #(.PIPELINE_INPUT(1), .PIPELINE_LOAD_FRAME(1), .SHORT_MASK_BURSTS(1)) hash_sampler (
       .clk(clk),
       .rst(rst),
       .job_valid_i(service_i.sample.valid),  .job_ready_o(service_o.sample.ready),
@@ -80,6 +80,7 @@ module datapath (
       .job_mode_i(service_i.sample.mode),
       .job_param_i(service_i.sample.param),
       .job_bank_i(service_i.sample.bank),
+      .writer_yield_banks_i(client_command_mask_i[0][1] & {4{client_command_valid_i[0][1]}}),
       .job_base_i(service_i.sample.base),
       .job_id_i(service_i.sample.id),
       .message_len_i(service_i.sample.message_len),
@@ -139,14 +140,15 @@ module datapath (
   );
 
   assign client_read_ready_i[1] = 0;
-  assign client_write_address_i[0] = 0;
-
   ntt_dma polynomial (
       .clk(clk),
       .rst(rst),
       .command_valid_i(service_i.ntt.valid),  .command_ready_o(service_o.ntt.ready),
       .command_op_i(ntt_pkg::ntt_op_e'(service_i.ntt.op)),
       .command_accumulate_i(service_i.ntt.accumulate),
+      .command_row_terms_i(service_i.ntt.row_terms),
+      .command_row_wide_ring_i(service_i.ntt.row_wide_ring),
+      .command_row_next_ready_i(service_i.ntt.row_next_ready),
       .command_a_bank_i(service_i.ntt.a_bank),
       .command_b_bank_i(service_i.ntt.b_bank),
       .command_c_bank_i(service_i.ntt.c_bank),
@@ -158,6 +160,8 @@ module datapath (
       .done_valid_o(service_o.ntt.done_valid),  .done_ready_i(service_i.ntt.done_ready),
       .done_code_o(service_o.ntt.done_code),
       .source_released_o(service_o.ntt.source_released),
+      .row_term_retired_o(service_o.ntt.row_term_retired),
+      .row_wait_matrix_o(service_o.ntt.row_wait_matrix),
       .memory_command_valid_o(client_command_valid_i[0]),  .memory_command_ready_i(client_command_ready_o[0]),
       .memory_command_mask_o(client_command_mask_i[0]),
       .memory_command_write_o(client_command_write_i[0]),
@@ -166,6 +170,7 @@ module datapath (
       .memory_command_mode_o(client_command_mode_i[0]),
       .memory_write_valid_o(client_write_valid_i[0]),  .memory_write_ready_i(client_write_ready_o[0]),
       .memory_write_data_o(client_write_data_i[0]),
+      .memory_write_address_o(client_write_address_i[0]),
       .memory_read_valid_i(client_read_valid_o[0]),  .memory_read_ready_o(client_read_ready_i[0]),
       .memory_read_data_i(client_read_data_o[0]),
       .memory_done_valid_i(client_done_valid_o[0]),
@@ -201,6 +206,7 @@ module datapath (
       .done_reject_o(service_o.poly_process.reject),
       .done_hint_weight_o(service_o.poly_process.hint_weight),
       .packed_valid_o(service_o.poly_process.packed_valid),  .packed_ready_i(service_i.poly_process.packed_ready),
+      .packed_stored_o(service_o.poly_process.packed_stored),
       .packed_data_o(service_o.poly_process.packed_data),
       .packed_index_o(service_o.poly_process.packed_index),
       .packed_last_o(service_o.poly_process.packed_last),

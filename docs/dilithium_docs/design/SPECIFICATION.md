@@ -80,29 +80,36 @@ Fatal physical/control faults suppress publication and new commands until reset.
 
 ## Physical and acceptance constraints
 
-The baseline was fitted on Cyclone V 5CGXFC7C7F23C8 with seed 1 and a
-**100 MHz (10.000 ns)** clock constraint. It passed setup and hold across
-all four analyzed corners.
+The current design was fitted on Cyclone V 5CGXFC7C7F23C8 with seed 1. The
+fitted SDC requests **8.500 ns (117.65 MHz)**. Place and route completed, but
+the design does **not** meet that setup target. Hold passes at all four
+analyzed corners.
 
 | Fitted metric | Result |
 | --- | ---: |
-| Worst-corner Fmax | 100.23 MHz |
-| Worst setup slack | +0.023 ns |
-| Setup TNS | 0 ns |
-| Worst hold slack | +0.121 ns |
+| Worst-corner Fmax (Slow 1100 mV, 85 °C) | 97.14 MHz |
+| Other Slow-corner Fmax (0 °C) | 97.67 MHz |
+| Worst setup slack (Slow 1100 mV, 85 °C) | −1.794 ns |
+| Setup TNS (Slow 1100 mV, 85 °C) | −3,954.794 ns |
+| Other Slow-corner setup slack / TNS (0 °C) | −1.739 ns / −2,304.554 ns |
+| Worst hold slack (Fast 1100 mV, 0 °C) | +0.088 ns |
 | Hold TNS | 0 ns |
-| ALMs used in final placement | 33,251 |
-| M10K blocks | 59 |
+| ALMs used in final placement | 34,004 |
+| Quartus logic utilization after packing estimate | 31,315 ALMs (55%) |
+| Registers | 28,191 |
+| M10K blocks | 61 |
+| Block memory bits | 409,958 |
 | DSP blocks | 8 |
+| Virtual pins | 1,027 |
 
-The saved [TimeQuest report](../../../sim/dilithium/reference_build/evidence/paired_datapath_100p23mhz_20261129/dilithium_full.sta.rpt#L366)
-and [Fitter report](../../../sim/dilithium/reference_build/evidence/paired_datapath_100p23mhz_20261129/dilithium_full.fit.rpt#L5268)
-record these results for the 100 MHz baseline. The RTL is identified by
-commit `b96c4eb`.
+“ALMs used in final placement” is the placed count. Quartus separately reports
+31,315 as logic utilization after its dense-packing estimate; that is not the
+placed count. The [TimeQuest report](../../../quartus/dilithium/output_full/dilithium_full.sta.rpt)
+and [Fitter report](../../../quartus/dilithium/output_full/dilithium_full.fit.rpt)
+contain the full results.
 
-The live SDC uses the same **100 MHz (10.000 ns)** clock constraint.
-Production nonclock
-ports are virtual, and board pin assignments and I/O timing still need
-board-level validation.
+The active SDC has an 8.500 ns clock and excludes reset, nonclock input, and
+output paths from timing analysis. Production nonclock ports are virtual, and
+board pin assignments and I/O timing still need board-level validation.
 See [PIN_CONFIG.md](PIN_CONFIG.md), [THROUGHPUT.md](THROUGHPUT.md), and
 [REFERENCE_VERIFICATION.md](../verification/REFERENCE_VERIFICATION.md).

@@ -4,7 +4,8 @@
 `default_nettype none
 module hash_sampler #(
     parameter bit PIPELINE_INPUT = 0,
-    parameter bit PIPELINE_LOAD_FRAME = 0
+    parameter bit PIPELINE_LOAD_FRAME = 0,
+    parameter bit SHORT_MASK_BURSTS = 0
 ) (
     input wire logic clk,
     rst,
@@ -16,6 +17,7 @@ module hash_sampler #(
     job_param_i,
     job_bank_i,
     input wire logic [9:0] job_base_i,
+    input tri0 [3:0] writer_yield_banks_i,
     input wire logic [15:0] job_id_i,
     message_len_i,
     input wire logic [63:0] input_data_i,
@@ -125,7 +127,9 @@ module hash_sampler #(
   assign writer_done_ready=load_owned_r?manual_done_ready:!completion_valid_r && !bad_pending_r;
   assign status_ready = !load_owned_r && writer_status_ready;
 
-  keccak_sampler #(.RAW_SERVICE(1), .BANK_IO(1), .PIPELINE_INPUT(PIPELINE_INPUT)) engine (
+  keccak_sampler #(
+      .RAW_SERVICE(1), .BANK_IO(1), .PIPELINE_INPUT(PIPELINE_INPUT), .CANCEL_UNUSED_OUTPUT(1)
+  ) engine (
       .clk(clk),
       .rst(rst),
       .job_valid_i(hash_job_valid),  .job_ready_o(hash_job_ready),
@@ -171,9 +175,10 @@ module hash_sampler #(
       .raw_done_ready_i(raw_done_ready_i)
   );
 
-  sampler_writer writer (
+  sampler_writer #(.SHORT_MASK_BURSTS(SHORT_MASK_BURSTS)) writer (
       .clk(clk),
       .rst(rst),
+      .yield_banks_i(writer_yield_banks_i),
       .job_valid_i(load_owned_r ? manual_job_valid : hash_job_valid && hash_job_ready),  .job_ready_o(writer_job_ready),
       .job_core_i(load_owned_r ? manual_job_core : job_core_o),
       .job_batch_last_i(load_owned_r ? manual_job_last : job_batch_last_i),
@@ -214,7 +219,7 @@ module hash_sampler #(
       .memory_done_ready_o(memory_done_ready_o)
   );
 
-  load_decode #(.PIPELINE_FRAME(PIPELINE_LOAD_FRAME)) decoder (
+  load_decode #(.PIPELINE_FRAME(PIPELINE_LOAD_FRAME), .CHECK_Z_NORM(1), .NEGATE_T1(1)) decoder (
       .clk(clk),
       .rst(rst),
       .command_valid_i(load_valid_i && load_ready_o),  .command_ready_o(decoder_ready),

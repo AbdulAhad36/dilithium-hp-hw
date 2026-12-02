@@ -1,0 +1,1235 @@
+Copyright 1986-2018 Xilinx, Inc. All Rights Reserved.
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+| Tool Version : Vivado v.2018.2 (win64) Build 2258646 Thu Jun 14 20:03:12 MDT 2018
+| Date         : Wed Dec  2 05:01:32 2026
+| Host         : DESKTOP-NG84HF6 running 64-bit major release  (build 9200)
+| Command      : report_timing_summary -max_paths 10 -file dilithium_timing_summary_routed.rpt -pb dilithium_timing_summary_routed.pb -rpx dilithium_timing_summary_routed.rpx -warn_on_violation
+| Design       : dilithium
+| Device       : 7a200t-fbg484
+| Speed File   : -3  PRODUCTION 1.22 2018-03-21
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+Timing Summary Report
+
+------------------------------------------------------------------------------------------------
+| Timer Settings
+| --------------
+------------------------------------------------------------------------------------------------
+
+  Enable Multi Corner Analysis               :  Yes
+  Enable Pessimism Removal                   :  Yes
+  Pessimism Removal Resolution               :  Nearest Common Node
+  Enable Input Delay Default Clock           :  No
+  Enable Preset / Clear Arcs                 :  No
+  Disable Flight Delays                      :  No
+  Ignore I/O Paths                           :  No
+  Timing Early Launch at Borrowing Latches   :  false
+
+  Corner  Analyze    Analyze    
+  Name    Max Paths  Min Paths  
+  ------  ---------  ---------  
+  Slow    Yes        Yes        
+  Fast    Yes        Yes        
+
+
+
+check_timing report
+
+Table of Contents
+-----------------
+1. checking no_clock
+2. checking constant_clock
+3. checking pulse_width_clock
+4. checking unconstrained_internal_endpoints
+5. checking no_input_delay
+6. checking no_output_delay
+7. checking multiple_clock
+8. checking generated_clocks
+9. checking loops
+10. checking partial_input_delay
+11. checking partial_output_delay
+12. checking latch_loops
+
+1. checking no_clock
+--------------------
+ There are 0 register/latch pins with no clock.
+
+
+2. checking constant_clock
+--------------------------
+ There are 0 register/latch pins with constant_clock.
+
+
+3. checking pulse_width_clock
+-----------------------------
+ There are 0 register/latch pins which need pulse_width check
+
+
+4. checking unconstrained_internal_endpoints
+--------------------------------------------
+ There are 0 pins that are not constrained for maximum delay.
+
+ There are 0 pins that are not constrained for maximum delay due to constant clock.
+
+
+5. checking no_input_delay
+--------------------------
+ There are 0 input ports with no input delay specified.
+
+ There are 751 input ports with no input delay but user has a false path constraint. (MEDIUM)
+
+
+6. checking no_output_delay
+---------------------------
+ There are 0 ports with no output delay specified.
+
+ There are 271 ports with no output delay but user has a false path constraint (MEDIUM)
+
+ There are 0 ports with no output delay but with a timing clock defined on it or propagating through it
+
+
+7. checking multiple_clock
+--------------------------
+ There are 0 register/latch pins with multiple clocks.
+
+
+8. checking generated_clocks
+----------------------------
+ There are 0 generated clocks that are not connected to a clock source.
+
+
+9. checking loops
+-----------------
+ There are 0 combinational loops in the design.
+
+
+10. checking partial_input_delay
+--------------------------------
+ There are 0 input ports with partial input delay specified.
+
+
+11. checking partial_output_delay
+---------------------------------
+ There are 0 ports with partial output delay specified.
+
+
+12. checking latch_loops
+------------------------
+ There are 0 combinational latch loops in the design through latch input
+
+
+
+------------------------------------------------------------------------------------------------
+| Design Timing Summary
+| ---------------------
+------------------------------------------------------------------------------------------------
+
+    WNS(ns)      TNS(ns)  TNS Failing Endpoints  TNS Total Endpoints      WHS(ns)      THS(ns)  THS Failing Endpoints  THS Total Endpoints     WPWS(ns)     TPWS(ns)  TPWS Failing Endpoints  TPWS Total Endpoints  
+    -------      -------  ---------------------  -------------------      -------      -------  ---------------------  -------------------     --------     --------  ----------------------  --------------------  
+     -0.535       -1.185                      5                57465        0.088        0.000                      0                57465        2.450        0.000                       0                 26941  
+
+
+Timing constraints are not met.
+
+
+------------------------------------------------------------------------------------------------
+| Clock Summary
+| -------------
+------------------------------------------------------------------------------------------------
+
+Clock  Waveform(ns)         Period(ns)      Frequency(MHz)
+-----  ------------         ----------      --------------
+clk    {0.000 3.500}        7.000           142.857         
+
+
+------------------------------------------------------------------------------------------------
+| Intra Clock Table
+| -----------------
+------------------------------------------------------------------------------------------------
+
+Clock             WNS(ns)      TNS(ns)  TNS Failing Endpoints  TNS Total Endpoints      WHS(ns)      THS(ns)  THS Failing Endpoints  THS Total Endpoints     WPWS(ns)     TPWS(ns)  TPWS Failing Endpoints  TPWS Total Endpoints  
+-----             -------      -------  ---------------------  -------------------      -------      -------  ---------------------  -------------------     --------     --------  ----------------------  --------------------  
+clk                -0.535       -1.185                      5                57465        0.088        0.000                      0                57465        2.450        0.000                       0                 26941  
+
+
+------------------------------------------------------------------------------------------------
+| Inter Clock Table
+| -----------------
+------------------------------------------------------------------------------------------------
+
+From Clock    To Clock          WNS(ns)      TNS(ns)  TNS Failing Endpoints  TNS Total Endpoints      WHS(ns)      THS(ns)  THS Failing Endpoints  THS Total Endpoints  
+----------    --------          -------      -------  ---------------------  -------------------      -------      -------  ---------------------  -------------------  
+
+
+------------------------------------------------------------------------------------------------
+| Other Path Groups Table
+| -----------------------
+------------------------------------------------------------------------------------------------
+
+Path Group    From Clock    To Clock          WNS(ns)      TNS(ns)  TNS Failing Endpoints  TNS Total Endpoints      WHS(ns)      THS(ns)  THS Failing Endpoints  THS Total Endpoints  
+----------    ----------    --------          -------      -------  ---------------------  -------------------      -------      -------  ---------------------  -------------------  
+
+
+------------------------------------------------------------------------------------------------
+| Timing Details
+| --------------
+------------------------------------------------------------------------------------------------
+
+
+---------------------------------------------------------------------------------------------------
+From Clock:  clk
+  To Clock:  clk
+
+Setup :            5  Failing Endpoints,  Worst Slack       -0.535ns,  Total Violation       -1.185ns
+Hold  :            0  Failing Endpoints,  Worst Slack        0.088ns,  Total Violation        0.000ns
+PW    :            0  Failing Endpoints,  Worst Slack        2.450ns,  Total Violation        0.000ns
+---------------------------------------------------------------------------------------------------
+
+
+Max Delay Paths
+--------------------------------------------------------------------------------------
+Slack (VIOLATED) :        -0.535ns  (required time - arrival time)
+  Source:                 datapath/hash_sampler/engine/sample/ball_remaining_r_reg[3]/C
+                            (rising edge-triggered cell FDRE clocked by clk  {rise@0.000ns fall@3.500ns period=7.000ns})
+  Destination:            datapath/hash_sampler/engine/sample/chunk_capacity_reg[1]/D
+                            (rising edge-triggered cell FDRE clocked by clk  {rise@0.000ns fall@3.500ns period=7.000ns})
+  Path Group:             clk
+  Path Type:              Setup (Max at Slow Process Corner)
+  Requirement:            7.000ns  (clk rise@7.000ns - clk rise@0.000ns)
+  Data Path Delay:        7.494ns  (logic 1.996ns (26.634%)  route 5.498ns (73.366%))
+  Logic Levels:           11  (CARRY4=1 LUT2=1 LUT4=1 LUT5=1 LUT6=7)
+  Clock Path Skew:        -0.035ns (DCD - SCD + CPR)
+    Destination Clock Delay (DCD):    0.669ns = ( 7.669 - 7.000 ) 
+    Source Clock Delay      (SCD):    0.704ns
+    Clock Pessimism Removal (CPR):    0.000ns
+  Clock Uncertainty:      0.035ns  ((TSJ^2 + TIJ^2)^1/2 + DJ) / 2 + PE
+    Total System Jitter     (TSJ):    0.071ns
+    Total Input Jitter      (TIJ):    0.000ns
+    Discrete Jitter          (DJ):    0.000ns
+    Phase Error              (PE):    0.000ns
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock clk rise edge)        0.000     0.000 r  
+                                                      0.000     0.000 r  clk (IN)
+                         net (fo=26940, unset)        0.704     0.704    datapath/hash_sampler/engine/sample/clk
+    SLICE_X71Y185        FDRE                                         r  datapath/hash_sampler/engine/sample/ball_remaining_r_reg[3]/C
+  -------------------------------------------------------------------    -------------------
+    SLICE_X71Y185        FDRE (Prop_fdre_C_Q)         0.341     1.045 r  datapath/hash_sampler/engine/sample/ball_remaining_r_reg[3]/Q
+                         net (fo=8, routed)           0.858     1.903    datapath/hash_sampler/engine/sample/ball_remaining_r[3]
+    SLICE_X75Y185        LUT6 (Prop_lut6_I2_O)        0.097     2.000 r  datapath/hash_sampler/engine/sample/extract_secret_r[14][3]_i_2/O
+                         net (fo=34, routed)          0.582     2.582    datapath/hash_sampler/engine/sample/extract_secret_r[14][3]_i_2_n_0
+    SLICE_X73Y187        LUT6 (Prop_lut6_I0_O)        0.097     2.679 r  datapath/hash_sampler/engine/sample/extract_secret_r[10][3]_i_2/O
+                         net (fo=10, routed)          0.346     3.025    datapath/hash_sampler/engine/sample/extract_secret_r[10][3]_i_2_n_0
+    SLICE_X76Y187        LUT6 (Prop_lut6_I2_O)        0.097     3.122 r  datapath/hash_sampler/engine/sample/extract_mask_r[11]_i_2/O
+                         net (fo=2, routed)           0.285     3.407    datapath/hash_sampler/engine/sample/secret_valid[2]_382[3]
+    SLICE_X76Y187        LUT4 (Prop_lut4_I0_O)        0.102     3.509 r  datapath/hash_sampler/engine/sample/extract_mask_r[11]_i_1/O
+                         net (fo=4, routed)           0.627     4.136    datapath/hash_sampler/engine/sample/p_0_in4_in
+    SLICE_X74Y188        LUT5 (Prop_lut5_I1_O)        0.234     4.370 r  datapath/hash_sampler/engine/sample/reservation_pending_r[0][0]_i_4/O
+                         net (fo=3, routed)           0.487     4.857    datapath/hash_sampler/engine/sample/reservation_pending_r[0][0]_i_4_n_0
+    SLICE_X76Y189        LUT2 (Prop_lut2_I1_O)        0.113     4.970 r  datapath/hash_sampler/engine/sample/packed_bound_r_reg[3]_srl3_i_5/O
+                         net (fo=1, routed)           0.350     5.320    datapath/hash_sampler/engine/sample/packed_bound_r_reg[3]_srl3_i_5_n_0
+    SLICE_X77Y189        LUT6 (Prop_lut6_I2_O)        0.250     5.570 f  datapath/hash_sampler/engine/sample/packed_bound_r_reg[3]_srl3_i_3/O
+                         net (fo=3, routed)           0.629     6.199    datapath/hash_sampler/engine/sample/packed_bound_r_reg[3]_srl3_i_3_n_0
+    SLICE_X75Y190        LUT6 (Prop_lut6_I3_O)        0.097     6.296 r  datapath/hash_sampler/engine/sample/packed_bound_r_reg[3]_srl3_i_1/O
+                         net (fo=11, routed)          0.513     6.809    datapath/hash_sampler/engine/sample/chunk_bound[3]
+    SLICE_X75Y191        LUT6 (Prop_lut6_I2_O)        0.097     6.906 r  datapath/hash_sampler/engine/sample/chunk_capacity[1]_i_6/O
+                         net (fo=1, routed)           0.217     7.123    datapath/hash_sampler/engine/sample/chunk_capacity[1]_i_6_n_0
+    SLICE_X75Y192        CARRY4 (Prop_carry4_DI[1]_CO[3])
+                                                      0.374     7.497 r  datapath/hash_sampler/engine/sample/chunk_capacity_reg[1]_i_2/CO[3]
+                         net (fo=1, routed)           0.604     8.101    datapath/hash_sampler/engine/sample/chunk_capacity_reg[1]_i_2_n_0
+    SLICE_X75Y193        LUT6 (Prop_lut6_I0_O)        0.097     8.198 r  datapath/hash_sampler/engine/sample/chunk_capacity[1]_i_1/O
+                         net (fo=1, routed)           0.000     8.198    datapath/hash_sampler/engine/sample/chunk_capacity[1]_i_1_n_0
+    SLICE_X75Y193        FDRE                                         r  datapath/hash_sampler/engine/sample/chunk_capacity_reg[1]/D
+  -------------------------------------------------------------------    -------------------
+
+                         (clock clk rise edge)        7.000     7.000 r  
+                                                      0.000     7.000 r  clk (IN)
+                         net (fo=26940, unset)        0.669     7.669    datapath/hash_sampler/engine/sample/clk
+    SLICE_X75Y193        FDRE                                         r  datapath/hash_sampler/engine/sample/chunk_capacity_reg[1]/C
+                         clock pessimism              0.000     7.669    
+                         clock uncertainty           -0.035     7.633    
+    SLICE_X75Y193        FDRE (Setup_fdre_C_D)        0.030     7.663    datapath/hash_sampler/engine/sample/chunk_capacity_reg[1]
+  -------------------------------------------------------------------
+                         required time                          7.663    
+                         arrival time                          -8.198    
+  -------------------------------------------------------------------
+                         slack                                 -0.535    
+
+Slack (VIOLATED) :        -0.534ns  (required time - arrival time)
+  Source:                 datapath/hash_sampler/engine/sample/ball_remaining_r_reg[3]/C
+                            (rising edge-triggered cell FDRE clocked by clk  {rise@0.000ns fall@3.500ns period=7.000ns})
+  Destination:            datapath/hash_sampler/engine/sample/chunk_capacity_reg[0]/D
+                            (rising edge-triggered cell FDRE clocked by clk  {rise@0.000ns fall@3.500ns period=7.000ns})
+  Path Group:             clk
+  Path Type:              Setup (Max at Slow Process Corner)
+  Requirement:            7.000ns  (clk rise@7.000ns - clk rise@0.000ns)
+  Data Path Delay:        7.533ns  (logic 2.008ns (26.657%)  route 5.525ns (73.343%))
+  Logic Levels:           11  (CARRY4=1 LUT2=1 LUT4=1 LUT5=1 LUT6=7)
+  Clock Path Skew:        -0.035ns (DCD - SCD + CPR)
+    Destination Clock Delay (DCD):    0.669ns = ( 7.669 - 7.000 ) 
+    Source Clock Delay      (SCD):    0.704ns
+    Clock Pessimism Removal (CPR):    0.000ns
+  Clock Uncertainty:      0.035ns  ((TSJ^2 + TIJ^2)^1/2 + DJ) / 2 + PE
+    Total System Jitter     (TSJ):    0.071ns
+    Total Input Jitter      (TIJ):    0.000ns
+    Discrete Jitter          (DJ):    0.000ns
+    Phase Error              (PE):    0.000ns
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock clk rise edge)        0.000     0.000 r  
+                                                      0.000     0.000 r  clk (IN)
+                         net (fo=26940, unset)        0.704     0.704    datapath/hash_sampler/engine/sample/clk
+    SLICE_X71Y185        FDRE                                         r  datapath/hash_sampler/engine/sample/ball_remaining_r_reg[3]/C
+  -------------------------------------------------------------------    -------------------
+    SLICE_X71Y185        FDRE (Prop_fdre_C_Q)         0.341     1.045 r  datapath/hash_sampler/engine/sample/ball_remaining_r_reg[3]/Q
+                         net (fo=8, routed)           0.858     1.903    datapath/hash_sampler/engine/sample/ball_remaining_r[3]
+    SLICE_X75Y185        LUT6 (Prop_lut6_I2_O)        0.097     2.000 r  datapath/hash_sampler/engine/sample/extract_secret_r[14][3]_i_2/O
+                         net (fo=34, routed)          0.582     2.582    datapath/hash_sampler/engine/sample/extract_secret_r[14][3]_i_2_n_0
+    SLICE_X73Y187        LUT6 (Prop_lut6_I0_O)        0.097     2.679 r  datapath/hash_sampler/engine/sample/extract_secret_r[10][3]_i_2/O
+                         net (fo=10, routed)          0.346     3.025    datapath/hash_sampler/engine/sample/extract_secret_r[10][3]_i_2_n_0
+    SLICE_X76Y187        LUT6 (Prop_lut6_I2_O)        0.097     3.122 r  datapath/hash_sampler/engine/sample/extract_mask_r[11]_i_2/O
+                         net (fo=2, routed)           0.285     3.407    datapath/hash_sampler/engine/sample/secret_valid[2]_382[3]
+    SLICE_X76Y187        LUT4 (Prop_lut4_I0_O)        0.102     3.509 r  datapath/hash_sampler/engine/sample/extract_mask_r[11]_i_1/O
+                         net (fo=4, routed)           0.627     4.136    datapath/hash_sampler/engine/sample/p_0_in4_in
+    SLICE_X74Y188        LUT5 (Prop_lut5_I1_O)        0.234     4.370 r  datapath/hash_sampler/engine/sample/reservation_pending_r[0][0]_i_4/O
+                         net (fo=3, routed)           0.487     4.857    datapath/hash_sampler/engine/sample/reservation_pending_r[0][0]_i_4_n_0
+    SLICE_X76Y189        LUT2 (Prop_lut2_I1_O)        0.113     4.970 r  datapath/hash_sampler/engine/sample/packed_bound_r_reg[3]_srl3_i_5/O
+                         net (fo=1, routed)           0.350     5.320    datapath/hash_sampler/engine/sample/packed_bound_r_reg[3]_srl3_i_5_n_0
+    SLICE_X77Y189        LUT6 (Prop_lut6_I2_O)        0.250     5.570 f  datapath/hash_sampler/engine/sample/packed_bound_r_reg[3]_srl3_i_3/O
+                         net (fo=3, routed)           0.629     6.199    datapath/hash_sampler/engine/sample/packed_bound_r_reg[3]_srl3_i_3_n_0
+    SLICE_X75Y190        LUT6 (Prop_lut6_I3_O)        0.097     6.296 r  datapath/hash_sampler/engine/sample/packed_bound_r_reg[3]_srl3_i_1/O
+                         net (fo=11, routed)          0.509     6.805    datapath/hash_sampler/engine/sample/chunk_bound[3]
+    SLICE_X76Y191        LUT6 (Prop_lut6_I1_O)        0.097     6.902 r  datapath/hash_sampler/engine/sample/chunk_capacity[0]_i_8/O
+                         net (fo=1, routed)           0.235     7.137    datapath/hash_sampler/engine/sample/chunk_capacity[0]_i_8_n_0
+    SLICE_X74Y191        CARRY4 (Prop_carry4_DI[1]_CO[3])
+                                                      0.386     7.523 r  datapath/hash_sampler/engine/sample/chunk_capacity_reg[0]_i_3/CO[3]
+                         net (fo=1, routed)           0.616     8.140    datapath/hash_sampler/engine/sample/chunk_capacity_reg[0]_i_3_n_0
+    SLICE_X74Y190        LUT6 (Prop_lut6_I1_O)        0.097     8.237 r  datapath/hash_sampler/engine/sample/chunk_capacity[0]_i_1/O
+                         net (fo=1, routed)           0.000     8.237    datapath/hash_sampler/engine/sample/chunk_capacity[0]_i_1_n_0
+    SLICE_X74Y190        FDRE                                         r  datapath/hash_sampler/engine/sample/chunk_capacity_reg[0]/D
+  -------------------------------------------------------------------    -------------------
+
+                         (clock clk rise edge)        7.000     7.000 r  
+                                                      0.000     7.000 r  clk (IN)
+                         net (fo=26940, unset)        0.669     7.669    datapath/hash_sampler/engine/sample/clk
+    SLICE_X74Y190        FDRE                                         r  datapath/hash_sampler/engine/sample/chunk_capacity_reg[0]/C
+                         clock pessimism              0.000     7.669    
+                         clock uncertainty           -0.035     7.633    
+    SLICE_X74Y190        FDRE (Setup_fdre_C_D)        0.069     7.702    datapath/hash_sampler/engine/sample/chunk_capacity_reg[0]
+  -------------------------------------------------------------------
+                         required time                          7.702    
+                         arrival time                          -8.237    
+  -------------------------------------------------------------------
+                         slack                                 -0.534    
+
+Slack (VIOLATED) :        -0.062ns  (required time - arrival time)
+  Source:                 datapath/memory/storage/banks/bank[0].storage/words_r_reg_0/CLKARDCLK
+                            (rising edge-triggered cell RAMB36E1 clocked by clk  {rise@0.000ns fall@3.500ns period=7.000ns})
+  Destination:            keygen_controller/state_reg[0]/CE
+                            (rising edge-triggered cell FDCE clocked by clk  {rise@0.000ns fall@3.500ns period=7.000ns})
+  Path Group:             clk
+  Path Type:              Setup (Max at Slow Process Corner)
+  Requirement:            7.000ns  (clk rise@7.000ns - clk rise@0.000ns)
+  Data Path Delay:        6.872ns  (logic 2.525ns (36.741%)  route 4.347ns (63.259%))
+  Logic Levels:           7  (LUT2=1 LUT3=1 LUT6=5)
+  Clock Path Skew:        -0.035ns (DCD - SCD + CPR)
+    Destination Clock Delay (DCD):    0.669ns = ( 7.669 - 7.000 ) 
+    Source Clock Delay      (SCD):    0.704ns
+    Clock Pessimism Removal (CPR):    0.000ns
+  Clock Uncertainty:      0.035ns  ((TSJ^2 + TIJ^2)^1/2 + DJ) / 2 + PE
+    Total System Jitter     (TSJ):    0.071ns
+    Total Input Jitter      (TIJ):    0.000ns
+    Discrete Jitter          (DJ):    0.000ns
+    Phase Error              (PE):    0.000ns
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock clk rise edge)        0.000     0.000 r  
+                                                      0.000     0.000 r  clk (IN)
+                         net (fo=26940, unset)        0.704     0.704    datapath/memory/storage/banks/bank[0].storage/clk
+    RAMB36_X4Y29         RAMB36E1                                     r  datapath/memory/storage/banks/bank[0].storage/words_r_reg_0/CLKARDCLK
+  -------------------------------------------------------------------    -------------------
+    RAMB36_X4Y29         RAMB36E1 (Prop_ramb36e1_CLKARDCLK_DOADO[16])
+                                                      1.846     2.550 r  datapath/memory/storage/banks/bank[0].storage/words_r_reg_0/DOADO[16]
+                         net (fo=2, routed)           0.611     3.161    datapath/memory/storage/banks/bank[0].storage/a_ram_data[16]
+    SLICE_X81Y144        LUT3 (Prop_lut3_I2_O)        0.097     3.258 r  datapath/memory/storage/banks/bank[0].storage/bank_first_a_q[16]_i_4/O
+                         net (fo=6, routed)           0.738     3.996    keygen_controller/a_skid_data_reg[24]_0[5]
+    SLICE_X92Y144        LUT6 (Prop_lut6_I4_O)        0.097     4.093 r  keygen_controller/compact_bits_r[61]_i_9/O
+                         net (fo=7, routed)           0.366     4.460    keygen_controller/compact_bits_r[61]_i_9_n_0
+    SLICE_X93Y144        LUT2 (Prop_lut2_I1_O)        0.097     4.557 f  keygen_controller/compact_bits_r[59]_i_10/O
+                         net (fo=3, routed)           0.575     5.132    datapath/memory/storage/banks/bank[1].storage/process_owner_r_reg_rep_2
+    SLICE_X95Y147        LUT6 (Prop_lut6_I4_O)        0.097     5.229 r  datapath/memory/storage/banks/bank[1].storage/state[4]_i_48/O
+                         net (fo=1, routed)           0.742     5.970    datapath/memory/storage/banks/bank[1].storage/state[4]_i_48_n_0
+    SLICE_X97Y152        LUT6 (Prop_lut6_I5_O)        0.097     6.067 f  datapath/memory/storage/banks/bank[1].storage/state[4]_i_26__0/O
+                         net (fo=1, routed)           0.398     6.465    keygen_controller/process_owner_r_reg_rep_0
+    SLICE_X97Y152        LUT6 (Prop_lut6_I4_O)        0.097     6.562 r  keygen_controller/state[4]_i_7__1/O
+                         net (fo=8, routed)           0.513     7.076    keygen_controller/state[4]_i_7__1_n_0
+    SLICE_X103Y158       LUT6 (Prop_lut6_I5_O)        0.097     7.173 r  keygen_controller/state[4]_i_1__0/O
+                         net (fo=5, routed)           0.404     7.576    keygen_controller/state[4]_i_1__0_n_0
+    SLICE_X104Y159       FDCE                                         r  keygen_controller/state_reg[0]/CE
+  -------------------------------------------------------------------    -------------------
+
+                         (clock clk rise edge)        7.000     7.000 r  
+                                                      0.000     7.000 r  clk (IN)
+                         net (fo=26940, unset)        0.669     7.669    keygen_controller/clk
+    SLICE_X104Y159       FDCE                                         r  keygen_controller/state_reg[0]/C
+                         clock pessimism              0.000     7.669    
+                         clock uncertainty           -0.035     7.633    
+    SLICE_X104Y159       FDCE (Setup_fdce_C_CE)      -0.119     7.514    keygen_controller/state_reg[0]
+  -------------------------------------------------------------------
+                         required time                          7.514    
+                         arrival time                          -7.576    
+  -------------------------------------------------------------------
+                         slack                                 -0.062    
+
+Slack (VIOLATED) :        -0.047ns  (required time - arrival time)
+  Source:                 datapath/memory/storage/banks/bank[0].storage/words_r_reg_0/CLKARDCLK
+                            (rising edge-triggered cell RAMB36E1 clocked by clk  {rise@0.000ns fall@3.500ns period=7.000ns})
+  Destination:            keygen_controller/state_reg[1]/D
+                            (rising edge-triggered cell FDCE clocked by clk  {rise@0.000ns fall@3.500ns period=7.000ns})
+  Path Group:             clk
+  Path Type:              Setup (Max at Slow Process Corner)
+  Requirement:            7.000ns  (clk rise@7.000ns - clk rise@0.000ns)
+  Data Path Delay:        6.927ns  (logic 2.525ns (36.450%)  route 4.402ns (63.550%))
+  Logic Levels:           7  (LUT2=1 LUT3=1 LUT6=5)
+  Clock Path Skew:        -0.035ns (DCD - SCD + CPR)
+    Destination Clock Delay (DCD):    0.669ns = ( 7.669 - 7.000 ) 
+    Source Clock Delay      (SCD):    0.704ns
+    Clock Pessimism Removal (CPR):    0.000ns
+  Clock Uncertainty:      0.035ns  ((TSJ^2 + TIJ^2)^1/2 + DJ) / 2 + PE
+    Total System Jitter     (TSJ):    0.071ns
+    Total Input Jitter      (TIJ):    0.000ns
+    Discrete Jitter          (DJ):    0.000ns
+    Phase Error              (PE):    0.000ns
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock clk rise edge)        0.000     0.000 r  
+                                                      0.000     0.000 r  clk (IN)
+                         net (fo=26940, unset)        0.704     0.704    datapath/memory/storage/banks/bank[0].storage/clk
+    RAMB36_X4Y29         RAMB36E1                                     r  datapath/memory/storage/banks/bank[0].storage/words_r_reg_0/CLKARDCLK
+  -------------------------------------------------------------------    -------------------
+    RAMB36_X4Y29         RAMB36E1 (Prop_ramb36e1_CLKARDCLK_DOADO[16])
+                                                      1.846     2.550 r  datapath/memory/storage/banks/bank[0].storage/words_r_reg_0/DOADO[16]
+                         net (fo=2, routed)           0.611     3.161    datapath/memory/storage/banks/bank[0].storage/a_ram_data[16]
+    SLICE_X81Y144        LUT3 (Prop_lut3_I2_O)        0.097     3.258 r  datapath/memory/storage/banks/bank[0].storage/bank_first_a_q[16]_i_4/O
+                         net (fo=6, routed)           0.738     3.996    keygen_controller/a_skid_data_reg[24]_0[5]
+    SLICE_X92Y144        LUT6 (Prop_lut6_I4_O)        0.097     4.093 r  keygen_controller/compact_bits_r[61]_i_9/O
+                         net (fo=7, routed)           0.366     4.460    keygen_controller/compact_bits_r[61]_i_9_n_0
+    SLICE_X93Y144        LUT2 (Prop_lut2_I1_O)        0.097     4.557 f  keygen_controller/compact_bits_r[59]_i_10/O
+                         net (fo=3, routed)           0.575     5.132    datapath/memory/storage/banks/bank[1].storage/process_owner_r_reg_rep_2
+    SLICE_X95Y147        LUT6 (Prop_lut6_I4_O)        0.097     5.229 r  datapath/memory/storage/banks/bank[1].storage/state[4]_i_48/O
+                         net (fo=1, routed)           0.742     5.970    datapath/memory/storage/banks/bank[1].storage/state[4]_i_48_n_0
+    SLICE_X97Y152        LUT6 (Prop_lut6_I5_O)        0.097     6.067 f  datapath/memory/storage/banks/bank[1].storage/state[4]_i_26__0/O
+                         net (fo=1, routed)           0.398     6.465    keygen_controller/process_owner_r_reg_rep_0
+    SLICE_X97Y152        LUT6 (Prop_lut6_I4_O)        0.097     6.562 r  keygen_controller/state[4]_i_7__1/O
+                         net (fo=8, routed)           0.731     7.294    keygen_controller/state[4]_i_7__1_n_0
+    SLICE_X102Y158       LUT6 (Prop_lut6_I0_O)        0.097     7.391 r  keygen_controller/state[1]_i_1__1/O
+                         net (fo=1, routed)           0.241     7.631    keygen_controller/state[1]_i_1__1_n_0
+    SLICE_X103Y158       FDCE                                         r  keygen_controller/state_reg[1]/D
+  -------------------------------------------------------------------    -------------------
+
+                         (clock clk rise edge)        7.000     7.000 r  
+                                                      0.000     7.000 r  clk (IN)
+                         net (fo=26940, unset)        0.669     7.669    keygen_controller/clk
+    SLICE_X103Y158       FDCE                                         r  keygen_controller/state_reg[1]/C
+                         clock pessimism              0.000     7.669    
+                         clock uncertainty           -0.035     7.633    
+    SLICE_X103Y158       FDCE (Setup_fdce_C_D)       -0.049     7.584    keygen_controller/state_reg[1]
+  -------------------------------------------------------------------
+                         required time                          7.584    
+                         arrival time                          -7.631    
+  -------------------------------------------------------------------
+                         slack                                 -0.047    
+
+Slack (VIOLATED) :        -0.007ns  (required time - arrival time)
+  Source:                 datapath/hash_sampler/writer/completion_fault_r_reg/C
+                            (rising edge-triggered cell FDCE clocked by clk  {rise@0.000ns fall@3.500ns period=7.000ns})
+  Destination:            datapath/hash_sampler/engine/sample/count_r_reg[1][5]/D
+                            (rising edge-triggered cell FDRE clocked by clk  {rise@0.000ns fall@3.500ns period=7.000ns})
+  Path Group:             clk
+  Path Type:              Setup (Max at Slow Process Corner)
+  Requirement:            7.000ns  (clk rise@7.000ns - clk rise@0.000ns)
+  Data Path Delay:        6.968ns  (logic 2.117ns (30.381%)  route 4.851ns (69.619%))
+  Logic Levels:           13  (CARRY4=2 LUT2=1 LUT3=1 LUT4=2 LUT5=4 LUT6=3)
+  Clock Path Skew:        -0.035ns (DCD - SCD + CPR)
+    Destination Clock Delay (DCD):    0.669ns = ( 7.669 - 7.000 ) 
+    Source Clock Delay      (SCD):    0.704ns
+    Clock Pessimism Removal (CPR):    0.000ns
+  Clock Uncertainty:      0.035ns  ((TSJ^2 + TIJ^2)^1/2 + DJ) / 2 + PE
+    Total System Jitter     (TSJ):    0.071ns
+    Total Input Jitter      (TIJ):    0.000ns
+    Discrete Jitter          (DJ):    0.000ns
+    Phase Error              (PE):    0.000ns
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock clk rise edge)        0.000     0.000 r  
+                                                      0.000     0.000 r  clk (IN)
+                         net (fo=26940, unset)        0.704     0.704    datapath/hash_sampler/writer/clk
+    SLICE_X72Y174        FDCE                                         r  datapath/hash_sampler/writer/completion_fault_r_reg/C
+  -------------------------------------------------------------------    -------------------
+    SLICE_X72Y174        FDCE (Prop_fdce_C_Q)         0.393     1.097 f  datapath/hash_sampler/writer/completion_fault_r_reg/Q
+                         net (fo=4, routed)           0.570     1.667    datapath/hash_sampler/writer/regroup/completion_fault_r_reg_0
+    SLICE_X72Y172        LUT5 (Prop_lut5_I1_O)        0.097     1.764 r  datapath/hash_sampler/writer/regroup/admit_mask_r[3]_i_6/O
+                         net (fo=40, routed)          0.486     2.251    datapath/hash_sampler/writer/regroup/coefficients_r_reg[0][0]
+    SLICE_X70Y171        LUT5 (Prop_lut5_I0_O)        0.097     2.348 r  datapath/hash_sampler/writer/regroup/held_normal_r[3]_i_4/O
+                         net (fo=20, routed)          0.532     2.880    datapath/hash_sampler/writer/regroup/normal_offer
+    SLICE_X71Y174        LUT6 (Prop_lut6_I3_O)        0.097     2.977 f  datapath/hash_sampler/writer/regroup/pending_r[1]_i_16/O
+                         net (fo=2, routed)           0.536     3.513    datapath/hash_sampler/writer/regroup/regroup_take_2
+    SLICE_X69Y175        LUT4 (Prop_lut4_I3_O)        0.097     3.610 f  datapath/hash_sampler/writer/regroup/pending_r[0]_i_3/O
+                         net (fo=20, routed)          0.413     4.023    datapath/hash_sampler/writer/regroup/pending_r_reg[0]_rep_0
+    SLICE_X67Y175        LUT6 (Prop_lut6_I3_O)        0.097     4.120 f  datapath/hash_sampler/writer/regroup/pending_r[1]_i_15/O
+                         net (fo=4, routed)           0.241     4.361    datapath/hash_sampler/writer/regroup/pending_r[1]_i_15_n_0
+    SLICE_X65Y175        LUT6 (Prop_lut6_I1_O)        0.097     4.458 f  datapath/hash_sampler/writer/regroup/read_valid_r[0]_i_3/O
+                         net (fo=25, routed)          0.574     5.032    datapath/hash_sampler/writer/regroup/output_ready_i0
+    SLICE_X59Y180        LUT3 (Prop_lut3_I1_O)        0.097     5.129 f  datapath/hash_sampler/writer/regroup/out_count_r[4]_i_1/O
+                         net (fo=121, routed)         0.451     5.579    datapath/hash_sampler/engine/sample/out_valid_r_reg_3
+    SLICE_X54Y185        LUT5 (Prop_lut5_I0_O)        0.097     5.676 f  datapath/hash_sampler/engine/sample/read_valid_r[1]_i_2/O
+                         net (fo=9, routed)           0.326     6.002    datapath/hash_sampler/engine/sample/read_valid_r0421_out
+    SLICE_X55Y186        LUT4 (Prop_lut4_I3_O)        0.097     6.099 r  datapath/hash_sampler/engine/sample/count_r[1][5]_i_10/O
+                         net (fo=2, routed)           0.500     6.599    datapath/hash_sampler/engine/sample/count_r[1][5]_i_10_n_0
+    SLICE_X51Y186        LUT5 (Prop_lut5_I1_O)        0.097     6.696 r  datapath/hash_sampler/engine/sample/count_r[1][3]_i_7/O
+                         net (fo=1, routed)           0.000     6.696    datapath/hash_sampler/engine/sample/count_r[1][3]_i_7_n_0
+    SLICE_X51Y186        CARRY4 (Prop_carry4_S[3]_CO[3])
+                                                      0.299     6.995 r  datapath/hash_sampler/engine/sample/count_r_reg[1][3]_i_2/CO[3]
+                         net (fo=1, routed)           0.000     6.995    datapath/hash_sampler/engine/sample/count_r_reg[1][3]_i_2_n_0
+    SLICE_X51Y187        CARRY4 (Prop_carry4_CI_O[1])
+                                                      0.230     7.225 r  datapath/hash_sampler/engine/sample/count_r_reg[1][5]_i_3/O[1]
+                         net (fo=1, routed)           0.222     7.447    datapath/hash_sampler/engine/sample/count_r_reg[1][5]_i_3_n_6
+    SLICE_X50Y187        LUT2 (Prop_lut2_I1_O)        0.225     7.672 r  datapath/hash_sampler/engine/sample/count_r[1][5]_i_2/O
+                         net (fo=1, routed)           0.000     7.672    datapath/hash_sampler/engine/sample/count_r[1][5]_i_2_n_0
+    SLICE_X50Y187        FDRE                                         r  datapath/hash_sampler/engine/sample/count_r_reg[1][5]/D
+  -------------------------------------------------------------------    -------------------
+
+                         (clock clk rise edge)        7.000     7.000 r  
+                                                      0.000     7.000 r  clk (IN)
+                         net (fo=26940, unset)        0.669     7.669    datapath/hash_sampler/engine/sample/clk
+    SLICE_X50Y187        FDRE                                         r  datapath/hash_sampler/engine/sample/count_r_reg[1][5]/C
+                         clock pessimism              0.000     7.669    
+                         clock uncertainty           -0.035     7.633    
+    SLICE_X50Y187        FDRE (Setup_fdre_C_D)        0.032     7.665    datapath/hash_sampler/engine/sample/count_r_reg[1][5]
+  -------------------------------------------------------------------
+                         required time                          7.665    
+                         arrival time                          -7.672    
+  -------------------------------------------------------------------
+                         slack                                 -0.007    
+
+Slack (MET) :             0.013ns  (required time - arrival time)
+  Source:                 datapath/memory/storage/banks/bank[0].storage/words_r_reg_0/CLKARDCLK
+                            (rising edge-triggered cell RAMB36E1 clocked by clk  {rise@0.000ns fall@3.500ns period=7.000ns})
+  Destination:            keygen_controller/state_reg[2]/D
+                            (rising edge-triggered cell FDCE clocked by clk  {rise@0.000ns fall@3.500ns period=7.000ns})
+  Path Group:             clk
+  Path Type:              Setup (Max at Slow Process Corner)
+  Requirement:            7.000ns  (clk rise@7.000ns - clk rise@0.000ns)
+  Data Path Delay:        6.887ns  (logic 2.525ns (36.665%)  route 4.362ns (63.335%))
+  Logic Levels:           7  (LUT2=1 LUT3=1 LUT6=5)
+  Clock Path Skew:        -0.035ns (DCD - SCD + CPR)
+    Destination Clock Delay (DCD):    0.669ns = ( 7.669 - 7.000 ) 
+    Source Clock Delay      (SCD):    0.704ns
+    Clock Pessimism Removal (CPR):    0.000ns
+  Clock Uncertainty:      0.035ns  ((TSJ^2 + TIJ^2)^1/2 + DJ) / 2 + PE
+    Total System Jitter     (TSJ):    0.071ns
+    Total Input Jitter      (TIJ):    0.000ns
+    Discrete Jitter          (DJ):    0.000ns
+    Phase Error              (PE):    0.000ns
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock clk rise edge)        0.000     0.000 r  
+                                                      0.000     0.000 r  clk (IN)
+                         net (fo=26940, unset)        0.704     0.704    datapath/memory/storage/banks/bank[0].storage/clk
+    RAMB36_X4Y29         RAMB36E1                                     r  datapath/memory/storage/banks/bank[0].storage/words_r_reg_0/CLKARDCLK
+  -------------------------------------------------------------------    -------------------
+    RAMB36_X4Y29         RAMB36E1 (Prop_ramb36e1_CLKARDCLK_DOADO[16])
+                                                      1.846     2.550 r  datapath/memory/storage/banks/bank[0].storage/words_r_reg_0/DOADO[16]
+                         net (fo=2, routed)           0.611     3.161    datapath/memory/storage/banks/bank[0].storage/a_ram_data[16]
+    SLICE_X81Y144        LUT3 (Prop_lut3_I2_O)        0.097     3.258 r  datapath/memory/storage/banks/bank[0].storage/bank_first_a_q[16]_i_4/O
+                         net (fo=6, routed)           0.738     3.996    keygen_controller/a_skid_data_reg[24]_0[5]
+    SLICE_X92Y144        LUT6 (Prop_lut6_I4_O)        0.097     4.093 r  keygen_controller/compact_bits_r[61]_i_9/O
+                         net (fo=7, routed)           0.366     4.460    keygen_controller/compact_bits_r[61]_i_9_n_0
+    SLICE_X93Y144        LUT2 (Prop_lut2_I1_O)        0.097     4.557 f  keygen_controller/compact_bits_r[59]_i_10/O
+                         net (fo=3, routed)           0.575     5.132    datapath/memory/storage/banks/bank[1].storage/process_owner_r_reg_rep_2
+    SLICE_X95Y147        LUT6 (Prop_lut6_I4_O)        0.097     5.229 r  datapath/memory/storage/banks/bank[1].storage/state[4]_i_48/O
+                         net (fo=1, routed)           0.742     5.970    datapath/memory/storage/banks/bank[1].storage/state[4]_i_48_n_0
+    SLICE_X97Y152        LUT6 (Prop_lut6_I5_O)        0.097     6.067 f  datapath/memory/storage/banks/bank[1].storage/state[4]_i_26__0/O
+                         net (fo=1, routed)           0.398     6.465    keygen_controller/process_owner_r_reg_rep_0
+    SLICE_X97Y152        LUT6 (Prop_lut6_I4_O)        0.097     6.562 r  keygen_controller/state[4]_i_7__1/O
+                         net (fo=8, routed)           0.715     7.278    keygen_controller/state[4]_i_7__1_n_0
+    SLICE_X103Y158       LUT6 (Prop_lut6_I0_O)        0.097     7.375 r  keygen_controller/state[2]_i_1__1/O
+                         net (fo=1, routed)           0.216     7.591    keygen_controller/state[2]_i_1__1_n_0
+    SLICE_X103Y158       FDCE                                         r  keygen_controller/state_reg[2]/D
+  -------------------------------------------------------------------    -------------------
+
+                         (clock clk rise edge)        7.000     7.000 r  
+                                                      0.000     7.000 r  clk (IN)
+                         net (fo=26940, unset)        0.669     7.669    keygen_controller/clk
+    SLICE_X103Y158       FDCE                                         r  keygen_controller/state_reg[2]/C
+                         clock pessimism              0.000     7.669    
+                         clock uncertainty           -0.035     7.633    
+    SLICE_X103Y158       FDCE (Setup_fdce_C_D)       -0.030     7.603    keygen_controller/state_reg[2]
+  -------------------------------------------------------------------
+                         required time                          7.603    
+                         arrival time                          -7.591    
+  -------------------------------------------------------------------
+                         slack                                  0.013    
+
+Slack (MET) :             0.032ns  (required time - arrival time)
+  Source:                 datapath/hash_sampler/engine/hash/g_core[1].u_core/FSM_onehot_state_reg[2]/C
+                            (rising edge-triggered cell FDCE clocked by clk  {rise@0.000ns fall@3.500ns period=7.000ns})
+  Destination:            datapath/hash_sampler/engine/hash/g_core[1].u_core/state_array_reg[1][2][54]/D
+                            (rising edge-triggered cell FDRE clocked by clk  {rise@0.000ns fall@3.500ns period=7.000ns})
+  Path Group:             clk
+  Path Type:              Setup (Max at Slow Process Corner)
+  Requirement:            7.000ns  (clk rise@7.000ns - clk rise@0.000ns)
+  Data Path Delay:        6.928ns  (logic 0.528ns (7.622%)  route 6.400ns (92.378%))
+  Logic Levels:           1  (LUT6=1)
+  Clock Path Skew:        -0.035ns (DCD - SCD + CPR)
+    Destination Clock Delay (DCD):    0.669ns = ( 7.669 - 7.000 ) 
+    Source Clock Delay      (SCD):    0.704ns
+    Clock Pessimism Removal (CPR):    0.000ns
+  Clock Uncertainty:      0.035ns  ((TSJ^2 + TIJ^2)^1/2 + DJ) / 2 + PE
+    Total System Jitter     (TSJ):    0.071ns
+    Total Input Jitter      (TIJ):    0.000ns
+    Discrete Jitter          (DJ):    0.000ns
+    Phase Error              (PE):    0.000ns
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock clk rise edge)        0.000     0.000 r  
+                                                      0.000     0.000 r  clk (IN)
+                         net (fo=26940, unset)        0.704     0.704    datapath/hash_sampler/engine/hash/g_core[1].u_core/clk
+    SLICE_X101Y126       FDCE                                         r  datapath/hash_sampler/engine/hash/g_core[1].u_core/FSM_onehot_state_reg[2]/C
+  -------------------------------------------------------------------    -------------------
+    SLICE_X101Y126       FDCE (Prop_fdce_C_Q)         0.313     1.017 r  datapath/hash_sampler/engine/hash/g_core[1].u_core/FSM_onehot_state_reg[2]/Q
+                         net (fo=1613, routed)        6.400     7.417    datapath/hash_sampler/engine/hash/g_core[1].u_core/KSU/u_theta/out[0]
+    SLICE_X117Y73        LUT6 (Prop_lut6_I3_O)        0.215     7.632 r  datapath/hash_sampler/engine/hash/g_core[1].u_core/KSU/u_theta/state_array[1][2][54]_i_1__0/O
+                         net (fo=1, routed)           0.000     7.632    datapath/hash_sampler/engine/hash/g_core[1].u_core/KSU_n_841
+    SLICE_X117Y73        FDRE                                         r  datapath/hash_sampler/engine/hash/g_core[1].u_core/state_array_reg[1][2][54]/D
+  -------------------------------------------------------------------    -------------------
+
+                         (clock clk rise edge)        7.000     7.000 r  
+                                                      0.000     7.000 r  clk (IN)
+                         net (fo=26940, unset)        0.669     7.669    datapath/hash_sampler/engine/hash/g_core[1].u_core/clk
+    SLICE_X117Y73        FDRE                                         r  datapath/hash_sampler/engine/hash/g_core[1].u_core/state_array_reg[1][2][54]/C
+                         clock pessimism              0.000     7.669    
+                         clock uncertainty           -0.035     7.633    
+    SLICE_X117Y73        FDRE (Setup_fdre_C_D)        0.030     7.663    datapath/hash_sampler/engine/hash/g_core[1].u_core/state_array_reg[1][2][54]
+  -------------------------------------------------------------------
+                         required time                          7.663    
+                         arrival time                          -7.632    
+  -------------------------------------------------------------------
+                         slack                                  0.032    
+
+Slack (MET) :             0.042ns  (required time - arrival time)
+  Source:                 datapath/memory/storage/banks/bank[0].storage/words_r_reg_0/CLKARDCLK
+                            (rising edge-triggered cell RAMB36E1 clocked by clk  {rise@0.000ns fall@3.500ns period=7.000ns})
+  Destination:            keygen_controller/state_reg[0]/D
+                            (rising edge-triggered cell FDCE clocked by clk  {rise@0.000ns fall@3.500ns period=7.000ns})
+  Path Group:             clk
+  Path Type:              Setup (Max at Slow Process Corner)
+  Requirement:            7.000ns  (clk rise@7.000ns - clk rise@0.000ns)
+  Data Path Delay:        6.878ns  (logic 2.525ns (36.714%)  route 4.353ns (63.286%))
+  Logic Levels:           7  (LUT2=1 LUT3=1 LUT6=5)
+  Clock Path Skew:        -0.035ns (DCD - SCD + CPR)
+    Destination Clock Delay (DCD):    0.669ns = ( 7.669 - 7.000 ) 
+    Source Clock Delay      (SCD):    0.704ns
+    Clock Pessimism Removal (CPR):    0.000ns
+  Clock Uncertainty:      0.035ns  ((TSJ^2 + TIJ^2)^1/2 + DJ) / 2 + PE
+    Total System Jitter     (TSJ):    0.071ns
+    Total Input Jitter      (TIJ):    0.000ns
+    Discrete Jitter          (DJ):    0.000ns
+    Phase Error              (PE):    0.000ns
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock clk rise edge)        0.000     0.000 r  
+                                                      0.000     0.000 r  clk (IN)
+                         net (fo=26940, unset)        0.704     0.704    datapath/memory/storage/banks/bank[0].storage/clk
+    RAMB36_X4Y29         RAMB36E1                                     r  datapath/memory/storage/banks/bank[0].storage/words_r_reg_0/CLKARDCLK
+  -------------------------------------------------------------------    -------------------
+    RAMB36_X4Y29         RAMB36E1 (Prop_ramb36e1_CLKARDCLK_DOADO[16])
+                                                      1.846     2.550 f  datapath/memory/storage/banks/bank[0].storage/words_r_reg_0/DOADO[16]
+                         net (fo=2, routed)           0.611     3.161    datapath/memory/storage/banks/bank[0].storage/a_ram_data[16]
+    SLICE_X81Y144        LUT3 (Prop_lut3_I2_O)        0.097     3.258 f  datapath/memory/storage/banks/bank[0].storage/bank_first_a_q[16]_i_4/O
+                         net (fo=6, routed)           0.738     3.996    keygen_controller/a_skid_data_reg[24]_0[5]
+    SLICE_X92Y144        LUT6 (Prop_lut6_I4_O)        0.097     4.093 f  keygen_controller/compact_bits_r[61]_i_9/O
+                         net (fo=7, routed)           0.366     4.460    keygen_controller/compact_bits_r[61]_i_9_n_0
+    SLICE_X93Y144        LUT2 (Prop_lut2_I1_O)        0.097     4.557 r  keygen_controller/compact_bits_r[59]_i_10/O
+                         net (fo=3, routed)           0.575     5.132    datapath/memory/storage/banks/bank[1].storage/process_owner_r_reg_rep_2
+    SLICE_X95Y147        LUT6 (Prop_lut6_I4_O)        0.097     5.229 f  datapath/memory/storage/banks/bank[1].storage/state[4]_i_48/O
+                         net (fo=1, routed)           0.742     5.970    datapath/memory/storage/banks/bank[1].storage/state[4]_i_48_n_0
+    SLICE_X97Y152        LUT6 (Prop_lut6_I5_O)        0.097     6.067 r  datapath/memory/storage/banks/bank[1].storage/state[4]_i_26__0/O
+                         net (fo=1, routed)           0.398     6.465    keygen_controller/process_owner_r_reg_rep_0
+    SLICE_X97Y152        LUT6 (Prop_lut6_I4_O)        0.097     6.562 f  keygen_controller/state[4]_i_7__1/O
+                         net (fo=8, routed)           0.702     7.264    keygen_controller/state[4]_i_7__1_n_0
+    SLICE_X104Y159       LUT6 (Prop_lut6_I0_O)        0.097     7.361 r  keygen_controller/state[0]_i_1__1/O
+                         net (fo=1, routed)           0.221     7.582    keygen_controller/state[0]_i_1__1_n_0
+    SLICE_X104Y159       FDCE                                         r  keygen_controller/state_reg[0]/D
+  -------------------------------------------------------------------    -------------------
+
+                         (clock clk rise edge)        7.000     7.000 r  
+                                                      0.000     7.000 r  clk (IN)
+                         net (fo=26940, unset)        0.669     7.669    keygen_controller/clk
+    SLICE_X104Y159       FDCE                                         r  keygen_controller/state_reg[0]/C
+                         clock pessimism              0.000     7.669    
+                         clock uncertainty           -0.035     7.633    
+    SLICE_X104Y159       FDCE (Setup_fdce_C_D)       -0.010     7.623    keygen_controller/state_reg[0]
+  -------------------------------------------------------------------
+                         required time                          7.623    
+                         arrival time                          -7.582    
+  -------------------------------------------------------------------
+                         slack                                  0.042    
+
+Slack (MET) :             0.051ns  (required time - arrival time)
+  Source:                 datapath/hash_sampler/engine/hash/g_core[1].u_core/FSM_onehot_state_reg[2]/C
+                            (rising edge-triggered cell FDCE clocked by clk  {rise@0.000ns fall@3.500ns period=7.000ns})
+  Destination:            datapath/hash_sampler/engine/hash/g_core[1].u_core/state_array_reg[4][3][54]/D
+                            (rising edge-triggered cell FDRE clocked by clk  {rise@0.000ns fall@3.500ns period=7.000ns})
+  Path Group:             clk
+  Path Type:              Setup (Max at Slow Process Corner)
+  Requirement:            7.000ns  (clk rise@7.000ns - clk rise@0.000ns)
+  Data Path Delay:        6.911ns  (logic 0.528ns (7.640%)  route 6.383ns (92.360%))
+  Logic Levels:           1  (LUT6=1)
+  Clock Path Skew:        -0.035ns (DCD - SCD + CPR)
+    Destination Clock Delay (DCD):    0.669ns = ( 7.669 - 7.000 ) 
+    Source Clock Delay      (SCD):    0.704ns
+    Clock Pessimism Removal (CPR):    0.000ns
+  Clock Uncertainty:      0.035ns  ((TSJ^2 + TIJ^2)^1/2 + DJ) / 2 + PE
+    Total System Jitter     (TSJ):    0.071ns
+    Total Input Jitter      (TIJ):    0.000ns
+    Discrete Jitter          (DJ):    0.000ns
+    Phase Error              (PE):    0.000ns
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock clk rise edge)        0.000     0.000 r  
+                                                      0.000     0.000 r  clk (IN)
+                         net (fo=26940, unset)        0.704     0.704    datapath/hash_sampler/engine/hash/g_core[1].u_core/clk
+    SLICE_X101Y126       FDCE                                         r  datapath/hash_sampler/engine/hash/g_core[1].u_core/FSM_onehot_state_reg[2]/C
+  -------------------------------------------------------------------    -------------------
+    SLICE_X101Y126       FDCE (Prop_fdce_C_Q)         0.313     1.017 r  datapath/hash_sampler/engine/hash/g_core[1].u_core/FSM_onehot_state_reg[2]/Q
+                         net (fo=1613, routed)        6.383     7.400    datapath/hash_sampler/engine/hash/g_core[1].u_core/KSU/u_theta/out[0]
+    SLICE_X122Y76        LUT6 (Prop_lut6_I3_O)        0.215     7.615 r  datapath/hash_sampler/engine/hash/g_core[1].u_core/KSU/u_theta/state_array[4][3][54]_i_1__0/O
+                         net (fo=1, routed)           0.000     7.615    datapath/hash_sampler/engine/hash/g_core[1].u_core/KSU_n_329
+    SLICE_X122Y76        FDRE                                         r  datapath/hash_sampler/engine/hash/g_core[1].u_core/state_array_reg[4][3][54]/D
+  -------------------------------------------------------------------    -------------------
+
+                         (clock clk rise edge)        7.000     7.000 r  
+                                                      0.000     7.000 r  clk (IN)
+                         net (fo=26940, unset)        0.669     7.669    datapath/hash_sampler/engine/hash/g_core[1].u_core/clk
+    SLICE_X122Y76        FDRE                                         r  datapath/hash_sampler/engine/hash/g_core[1].u_core/state_array_reg[4][3][54]/C
+                         clock pessimism              0.000     7.669    
+                         clock uncertainty           -0.035     7.633    
+    SLICE_X122Y76        FDRE (Setup_fdre_C_D)        0.032     7.665    datapath/hash_sampler/engine/hash/g_core[1].u_core/state_array_reg[4][3][54]
+  -------------------------------------------------------------------
+                         required time                          7.665    
+                         arrival time                          -7.615    
+  -------------------------------------------------------------------
+                         slack                                  0.051    
+
+Slack (MET) :             0.060ns  (required time - arrival time)
+  Source:                 datapath/hash_sampler/engine/hash/g_core[1].u_core/FSM_onehot_state_reg[2]/C
+                            (rising edge-triggered cell FDCE clocked by clk  {rise@0.000ns fall@3.500ns period=7.000ns})
+  Destination:            datapath/hash_sampler/engine/hash/g_core[1].u_core/state_array_reg[4][0][29]/D
+                            (rising edge-triggered cell FDRE clocked by clk  {rise@0.000ns fall@3.500ns period=7.000ns})
+  Path Group:             clk
+  Path Type:              Setup (Max at Slow Process Corner)
+  Requirement:            7.000ns  (clk rise@7.000ns - clk rise@0.000ns)
+  Data Path Delay:        6.901ns  (logic 0.528ns (7.651%)  route 6.373ns (92.349%))
+  Logic Levels:           1  (LUT6=1)
+  Clock Path Skew:        -0.035ns (DCD - SCD + CPR)
+    Destination Clock Delay (DCD):    0.669ns = ( 7.669 - 7.000 ) 
+    Source Clock Delay      (SCD):    0.704ns
+    Clock Pessimism Removal (CPR):    0.000ns
+  Clock Uncertainty:      0.035ns  ((TSJ^2 + TIJ^2)^1/2 + DJ) / 2 + PE
+    Total System Jitter     (TSJ):    0.071ns
+    Total Input Jitter      (TIJ):    0.000ns
+    Discrete Jitter          (DJ):    0.000ns
+    Phase Error              (PE):    0.000ns
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock clk rise edge)        0.000     0.000 r  
+                                                      0.000     0.000 r  clk (IN)
+                         net (fo=26940, unset)        0.704     0.704    datapath/hash_sampler/engine/hash/g_core[1].u_core/clk
+    SLICE_X101Y126       FDCE                                         r  datapath/hash_sampler/engine/hash/g_core[1].u_core/FSM_onehot_state_reg[2]/C
+  -------------------------------------------------------------------    -------------------
+    SLICE_X101Y126       FDCE (Prop_fdce_C_Q)         0.313     1.017 r  datapath/hash_sampler/engine/hash/g_core[1].u_core/FSM_onehot_state_reg[2]/Q
+                         net (fo=1613, routed)        6.373     7.390    datapath/hash_sampler/engine/hash/g_core[1].u_core/KSU/u_theta/out[0]
+    SLICE_X105Y68        LUT6 (Prop_lut6_I3_O)        0.215     7.605 r  datapath/hash_sampler/engine/hash/g_core[1].u_core/KSU/u_theta/state_array[4][0][29]_i_1__0/O
+                         net (fo=1, routed)           0.000     7.605    datapath/hash_sampler/engine/hash/g_core[1].u_core/KSU_n_1314
+    SLICE_X105Y68        FDRE                                         r  datapath/hash_sampler/engine/hash/g_core[1].u_core/state_array_reg[4][0][29]/D
+  -------------------------------------------------------------------    -------------------
+
+                         (clock clk rise edge)        7.000     7.000 r  
+                                                      0.000     7.000 r  clk (IN)
+                         net (fo=26940, unset)        0.669     7.669    datapath/hash_sampler/engine/hash/g_core[1].u_core/clk
+    SLICE_X105Y68        FDRE                                         r  datapath/hash_sampler/engine/hash/g_core[1].u_core/state_array_reg[4][0][29]/C
+                         clock pessimism              0.000     7.669    
+                         clock uncertainty           -0.035     7.633    
+    SLICE_X105Y68        FDRE (Setup_fdre_C_D)        0.032     7.665    datapath/hash_sampler/engine/hash/g_core[1].u_core/state_array_reg[4][0][29]
+  -------------------------------------------------------------------
+                         required time                          7.665    
+                         arrival time                          -7.605    
+  -------------------------------------------------------------------
+                         slack                                  0.060    
+
+
+
+
+
+Min Delay Paths
+--------------------------------------------------------------------------------------
+Slack (MET) :             0.088ns  (arrival time - required time)
+  Source:                 datapath/memory/storage/banks/bank[3].request_pipe/port_fields[0].entries_r_reg[0][0][59]/C
+                            (rising edge-triggered cell FDRE clocked by clk  {rise@0.000ns fall@3.500ns period=7.000ns})
+  Destination:            datapath/memory/storage/banks/bank[3].storage/words_r_reg_1/DIADI[23]
+                            (rising edge-triggered cell RAMB36E1 clocked by clk  {rise@0.000ns fall@3.500ns period=7.000ns})
+  Path Group:             clk
+  Path Type:              Hold (Min at Fast Process Corner)
+  Requirement:            0.000ns  (clk rise@0.000ns - clk rise@0.000ns)
+  Data Path Delay:        0.406ns  (logic 0.186ns (45.803%)  route 0.220ns (54.197%))
+  Logic Levels:           1  (LUT3=1)
+  Clock Path Skew:        0.022ns (DCD - SCD - CPR)
+    Destination Clock Delay (DCD):    0.432ns
+    Source Clock Delay      (SCD):    0.411ns
+    Clock Pessimism Removal (CPR):    -0.000ns
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock clk rise edge)        0.000     0.000 r  
+                                                      0.000     0.000 r  clk (IN)
+                         net (fo=26940, unset)        0.411     0.411    datapath/memory/storage/banks/bank[3].request_pipe/clk
+    SLICE_X63Y148        FDRE                                         r  datapath/memory/storage/banks/bank[3].request_pipe/port_fields[0].entries_r_reg[0][0][59]/C
+  -------------------------------------------------------------------    -------------------
+    SLICE_X63Y148        FDRE (Prop_fdre_C_Q)         0.141     0.552 r  datapath/memory/storage/banks/bank[3].request_pipe/port_fields[0].entries_r_reg[0][0][59]/Q
+                         net (fo=1, routed)           0.121     0.673    datapath/memory/storage/banks/bank[3].request_pipe/port_fields[0].entries_r_reg_n_0_[0][0][59]
+    SLICE_X62Y148        LUT3 (Prop_lut3_I1_O)        0.045     0.718 r  datapath/memory/storage/banks/bank[3].request_pipe/words_r_reg_1_i_9__2/O
+                         net (fo=1, routed)           0.099     0.817    datapath/memory/storage/banks/bank[3].storage/a_data_i[59]
+    RAMB36_X3Y29         RAMB36E1                                     r  datapath/memory/storage/banks/bank[3].storage/words_r_reg_1/DIADI[23]
+  -------------------------------------------------------------------    -------------------
+
+                         (clock clk rise edge)        0.000     0.000 r  
+                                                      0.000     0.000 r  clk (IN)
+                         net (fo=26940, unset)        0.432     0.432    datapath/memory/storage/banks/bank[3].storage/clk
+    RAMB36_X3Y29         RAMB36E1                                     r  datapath/memory/storage/banks/bank[3].storage/words_r_reg_1/CLKARDCLK
+                         clock pessimism              0.000     0.432    
+    RAMB36_X3Y29         RAMB36E1 (Hold_ramb36e1_CLKARDCLK_DIADI[23])
+                                                      0.296     0.728    datapath/memory/storage/banks/bank[3].storage/words_r_reg_1
+  -------------------------------------------------------------------
+                         required time                         -0.728    
+                         arrival time                           0.817    
+  -------------------------------------------------------------------
+                         slack                                  0.088    
+
+Slack (MET) :             0.099ns  (arrival time - required time)
+  Source:                 datapath/hash_sampler/engine/sample/extract_data_r_reg[2][14]/C
+                            (rising edge-triggered cell FDRE clocked by clk  {rise@0.000ns fall@3.500ns period=7.000ns})
+  Destination:            datapath/hash_sampler/engine/sample/decode_data_r_reg[2][14]/D
+                            (rising edge-triggered cell FDRE clocked by clk  {rise@0.000ns fall@3.500ns period=7.000ns})
+  Path Group:             clk
+  Path Type:              Hold (Min at Fast Process Corner)
+  Requirement:            0.000ns  (clk rise@0.000ns - clk rise@0.000ns)
+  Data Path Delay:        0.196ns  (logic 0.141ns (71.991%)  route 0.055ns (28.009%))
+  Logic Levels:           0  
+  Clock Path Skew:        0.022ns (DCD - SCD - CPR)
+    Destination Clock Delay (DCD):    0.432ns
+    Source Clock Delay      (SCD):    0.411ns
+    Clock Pessimism Removal (CPR):    -0.000ns
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock clk rise edge)        0.000     0.000 r  
+                                                      0.000     0.000 r  clk (IN)
+                         net (fo=26940, unset)        0.411     0.411    datapath/hash_sampler/engine/sample/clk
+    SLICE_X45Y199        FDRE                                         r  datapath/hash_sampler/engine/sample/extract_data_r_reg[2][14]/C
+  -------------------------------------------------------------------    -------------------
+    SLICE_X45Y199        FDRE (Prop_fdre_C_Q)         0.141     0.552 r  datapath/hash_sampler/engine/sample/extract_data_r_reg[2][14]/Q
+                         net (fo=1, routed)           0.055     0.607    datapath/hash_sampler/engine/sample/extract_data_r_reg[2]__0[14]
+    SLICE_X45Y199        FDRE                                         r  datapath/hash_sampler/engine/sample/decode_data_r_reg[2][14]/D
+  -------------------------------------------------------------------    -------------------
+
+                         (clock clk rise edge)        0.000     0.000 r  
+                                                      0.000     0.000 r  clk (IN)
+                         net (fo=26940, unset)        0.432     0.432    datapath/hash_sampler/engine/sample/clk
+    SLICE_X45Y199        FDRE                                         r  datapath/hash_sampler/engine/sample/decode_data_r_reg[2][14]/C
+                         clock pessimism              0.000     0.432    
+    SLICE_X45Y199        FDRE (Hold_fdre_C_D)         0.075     0.507    datapath/hash_sampler/engine/sample/decode_data_r_reg[2][14]
+  -------------------------------------------------------------------
+                         required time                         -0.507    
+                         arrival time                           0.607    
+  -------------------------------------------------------------------
+                         slack                                  0.099    
+
+Slack (MET) :             0.099ns  (arrival time - required time)
+  Source:                 datapath/process_path/shared_hint.codec/decode_scan.word_r_reg[20]/C
+                            (rising edge-triggered cell FDRE clocked by clk  {rise@0.000ns fall@3.500ns period=7.000ns})
+  Destination:            datapath/process_path/shared_hint.codec/decode_scan.word_r_reg[12]/D
+                            (rising edge-triggered cell FDRE clocked by clk  {rise@0.000ns fall@3.500ns period=7.000ns})
+  Path Group:             clk
+  Path Type:              Hold (Min at Fast Process Corner)
+  Requirement:            0.000ns  (clk rise@0.000ns - clk rise@0.000ns)
+  Data Path Delay:        0.241ns  (logic 0.186ns (77.176%)  route 0.055ns (22.824%))
+  Logic Levels:           1  (LUT5=1)
+  Clock Path Skew:        0.022ns (DCD - SCD - CPR)
+    Destination Clock Delay (DCD):    0.432ns
+    Source Clock Delay      (SCD):    0.411ns
+    Clock Pessimism Removal (CPR):    -0.000ns
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock clk rise edge)        0.000     0.000 r  
+                                                      0.000     0.000 r  clk (IN)
+                         net (fo=26940, unset)        0.411     0.411    datapath/process_path/shared_hint.codec/clk
+    SLICE_X117Y201       FDRE                                         r  datapath/process_path/shared_hint.codec/decode_scan.word_r_reg[20]/C
+  -------------------------------------------------------------------    -------------------
+    SLICE_X117Y201       FDRE (Prop_fdre_C_Q)         0.141     0.552 r  datapath/process_path/shared_hint.codec/decode_scan.word_r_reg[20]/Q
+                         net (fo=1, routed)           0.055     0.607    datapath/process_path/shared_hint.codec/decode_scan.word_r_reg_n_0_[20]
+    SLICE_X116Y201       LUT5 (Prop_lut5_I2_O)        0.045     0.652 r  datapath/process_path/shared_hint.codec/decode_scan.word_r[12]_i_1/O
+                         net (fo=1, routed)           0.000     0.652    datapath/process_path/shared_hint.codec/decode_scan.word_r[12]_i_1_n_0
+    SLICE_X116Y201       FDRE                                         r  datapath/process_path/shared_hint.codec/decode_scan.word_r_reg[12]/D
+  -------------------------------------------------------------------    -------------------
+
+                         (clock clk rise edge)        0.000     0.000 r  
+                                                      0.000     0.000 r  clk (IN)
+                         net (fo=26940, unset)        0.432     0.432    datapath/process_path/shared_hint.codec/clk
+    SLICE_X116Y201       FDRE                                         r  datapath/process_path/shared_hint.codec/decode_scan.word_r_reg[12]/C
+                         clock pessimism              0.000     0.432    
+    SLICE_X116Y201       FDRE (Hold_fdre_C_D)         0.120     0.552    datapath/process_path/shared_hint.codec/decode_scan.word_r_reg[12]
+  -------------------------------------------------------------------
+                         required time                         -0.552    
+                         arrival time                           0.652    
+  -------------------------------------------------------------------
+                         slack                                  0.099    
+
+Slack (MET) :             0.100ns  (arrival time - required time)
+  Source:                 datapath/memory/storage/banks/bank[2].request_pipe/port_fields[0].entries_r_reg[0][0][53]/C
+                            (rising edge-triggered cell FDRE clocked by clk  {rise@0.000ns fall@3.500ns period=7.000ns})
+  Destination:            datapath/memory/storage/banks/bank[2].storage/words_r_reg_1/DIADI[17]
+                            (rising edge-triggered cell RAMB36E1 clocked by clk  {rise@0.000ns fall@3.500ns period=7.000ns})
+  Path Group:             clk
+  Path Type:              Hold (Min at Fast Process Corner)
+  Requirement:            0.000ns  (clk rise@0.000ns - clk rise@0.000ns)
+  Data Path Delay:        0.418ns  (logic 0.209ns (50.039%)  route 0.209ns (49.961%))
+  Logic Levels:           1  (LUT3=1)
+  Clock Path Skew:        0.022ns (DCD - SCD - CPR)
+    Destination Clock Delay (DCD):    0.432ns
+    Source Clock Delay      (SCD):    0.411ns
+    Clock Pessimism Removal (CPR):    -0.000ns
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock clk rise edge)        0.000     0.000 r  
+                                                      0.000     0.000 r  clk (IN)
+                         net (fo=26940, unset)        0.411     0.411    datapath/memory/storage/banks/bank[2].request_pipe/clk
+    SLICE_X64Y158        FDRE                                         r  datapath/memory/storage/banks/bank[2].request_pipe/port_fields[0].entries_r_reg[0][0][53]/C
+  -------------------------------------------------------------------    -------------------
+    SLICE_X64Y158        FDRE (Prop_fdre_C_Q)         0.164     0.575 r  datapath/memory/storage/banks/bank[2].request_pipe/port_fields[0].entries_r_reg[0][0][53]/Q
+                         net (fo=1, routed)           0.111     0.686    datapath/memory/storage/banks/bank[2].request_pipe/port_fields[0].entries_r_reg_n_0_[0][0][53]
+    SLICE_X63Y158        LUT3 (Prop_lut3_I1_O)        0.045     0.731 r  datapath/memory/storage/banks/bank[2].request_pipe/words_r_reg_1_i_15__1/O
+                         net (fo=1, routed)           0.098     0.828    datapath/memory/storage/banks/bank[2].storage/a_data_i[53]
+    RAMB36_X3Y31         RAMB36E1                                     r  datapath/memory/storage/banks/bank[2].storage/words_r_reg_1/DIADI[17]
+  -------------------------------------------------------------------    -------------------
+
+                         (clock clk rise edge)        0.000     0.000 r  
+                                                      0.000     0.000 r  clk (IN)
+                         net (fo=26940, unset)        0.432     0.432    datapath/memory/storage/banks/bank[2].storage/clk
+    RAMB36_X3Y31         RAMB36E1                                     r  datapath/memory/storage/banks/bank[2].storage/words_r_reg_1/CLKARDCLK
+                         clock pessimism              0.000     0.432    
+    RAMB36_X3Y31         RAMB36E1 (Hold_ramb36e1_CLKARDCLK_DIADI[17])
+                                                      0.296     0.728    datapath/memory/storage/banks/bank[2].storage/words_r_reg_1
+  -------------------------------------------------------------------
+                         required time                         -0.728    
+                         arrival time                           0.828    
+  -------------------------------------------------------------------
+                         slack                                  0.100    
+
+Slack (MET) :             0.102ns  (arrival time - required time)
+  Source:                 keygen_controller/early_write_r_reg[0]/C
+                            (rising edge-triggered cell FDCE clocked by clk  {rise@0.000ns fall@3.500ns period=7.000ns})
+  Destination:            keygen_controller/early_key_words_reg_0_7_54_59/RAMA/WADR0
+                            (rising edge-triggered cell RAMD32 clocked by clk  {rise@0.000ns fall@3.500ns period=7.000ns})
+  Path Group:             clk
+  Path Type:              Hold (Min at Fast Process Corner)
+  Requirement:            0.000ns  (clk rise@0.000ns - clk rise@0.000ns)
+  Data Path Delay:        0.434ns  (logic 0.141ns (32.522%)  route 0.293ns (67.478%))
+  Logic Levels:           0  
+  Clock Path Skew:        0.022ns (DCD - SCD - CPR)
+    Destination Clock Delay (DCD):    0.432ns
+    Source Clock Delay      (SCD):    0.411ns
+    Clock Pessimism Removal (CPR):    -0.000ns
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock clk rise edge)        0.000     0.000 r  
+                                                      0.000     0.000 r  clk (IN)
+                         net (fo=26940, unset)        0.411     0.411    keygen_controller/clk
+    SLICE_X117Y150       FDCE                                         r  keygen_controller/early_write_r_reg[0]/C
+  -------------------------------------------------------------------    -------------------
+    SLICE_X117Y150       FDCE (Prop_fdce_C_Q)         0.141     0.552 r  keygen_controller/early_write_r_reg[0]/Q
+                         net (fo=91, routed)          0.293     0.844    keygen_controller/early_key_words_reg_0_7_54_59/ADDRD0
+    SLICE_X116Y148       RAMD32                                       r  keygen_controller/early_key_words_reg_0_7_54_59/RAMA/WADR0
+  -------------------------------------------------------------------    -------------------
+
+                         (clock clk rise edge)        0.000     0.000 r  
+                                                      0.000     0.000 r  clk (IN)
+                         net (fo=26940, unset)        0.432     0.432    keygen_controller/early_key_words_reg_0_7_54_59/WCLK
+    SLICE_X116Y148       RAMD32                                       r  keygen_controller/early_key_words_reg_0_7_54_59/RAMA/CLK
+                         clock pessimism              0.000     0.432    
+    SLICE_X116Y148       RAMD32 (Hold_ramd32_CLK_WADR0)
+                                                      0.310     0.742    keygen_controller/early_key_words_reg_0_7_54_59/RAMA
+  -------------------------------------------------------------------
+                         required time                         -0.742    
+                         arrival time                           0.844    
+  -------------------------------------------------------------------
+                         slack                                  0.102    
+
+Slack (MET) :             0.102ns  (arrival time - required time)
+  Source:                 keygen_controller/early_write_r_reg[0]/C
+                            (rising edge-triggered cell FDCE clocked by clk  {rise@0.000ns fall@3.500ns period=7.000ns})
+  Destination:            keygen_controller/early_key_words_reg_0_7_54_59/RAMA_D1/WADR0
+                            (rising edge-triggered cell RAMD32 clocked by clk  {rise@0.000ns fall@3.500ns period=7.000ns})
+  Path Group:             clk
+  Path Type:              Hold (Min at Fast Process Corner)
+  Requirement:            0.000ns  (clk rise@0.000ns - clk rise@0.000ns)
+  Data Path Delay:        0.434ns  (logic 0.141ns (32.522%)  route 0.293ns (67.478%))
+  Logic Levels:           0  
+  Clock Path Skew:        0.022ns (DCD - SCD - CPR)
+    Destination Clock Delay (DCD):    0.432ns
+    Source Clock Delay      (SCD):    0.411ns
+    Clock Pessimism Removal (CPR):    -0.000ns
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock clk rise edge)        0.000     0.000 r  
+                                                      0.000     0.000 r  clk (IN)
+                         net (fo=26940, unset)        0.411     0.411    keygen_controller/clk
+    SLICE_X117Y150       FDCE                                         r  keygen_controller/early_write_r_reg[0]/C
+  -------------------------------------------------------------------    -------------------
+    SLICE_X117Y150       FDCE (Prop_fdce_C_Q)         0.141     0.552 r  keygen_controller/early_write_r_reg[0]/Q
+                         net (fo=91, routed)          0.293     0.844    keygen_controller/early_key_words_reg_0_7_54_59/ADDRD0
+    SLICE_X116Y148       RAMD32                                       r  keygen_controller/early_key_words_reg_0_7_54_59/RAMA_D1/WADR0
+  -------------------------------------------------------------------    -------------------
+
+                         (clock clk rise edge)        0.000     0.000 r  
+                                                      0.000     0.000 r  clk (IN)
+                         net (fo=26940, unset)        0.432     0.432    keygen_controller/early_key_words_reg_0_7_54_59/WCLK
+    SLICE_X116Y148       RAMD32                                       r  keygen_controller/early_key_words_reg_0_7_54_59/RAMA_D1/CLK
+                         clock pessimism              0.000     0.432    
+    SLICE_X116Y148       RAMD32 (Hold_ramd32_CLK_WADR0)
+                                                      0.310     0.742    keygen_controller/early_key_words_reg_0_7_54_59/RAMA_D1
+  -------------------------------------------------------------------
+                         required time                         -0.742    
+                         arrival time                           0.844    
+  -------------------------------------------------------------------
+                         slack                                  0.102    
+
+Slack (MET) :             0.102ns  (arrival time - required time)
+  Source:                 keygen_controller/early_write_r_reg[0]/C
+                            (rising edge-triggered cell FDCE clocked by clk  {rise@0.000ns fall@3.500ns period=7.000ns})
+  Destination:            keygen_controller/early_key_words_reg_0_7_54_59/RAMB/WADR0
+                            (rising edge-triggered cell RAMD32 clocked by clk  {rise@0.000ns fall@3.500ns period=7.000ns})
+  Path Group:             clk
+  Path Type:              Hold (Min at Fast Process Corner)
+  Requirement:            0.000ns  (clk rise@0.000ns - clk rise@0.000ns)
+  Data Path Delay:        0.434ns  (logic 0.141ns (32.522%)  route 0.293ns (67.478%))
+  Logic Levels:           0  
+  Clock Path Skew:        0.022ns (DCD - SCD - CPR)
+    Destination Clock Delay (DCD):    0.432ns
+    Source Clock Delay      (SCD):    0.411ns
+    Clock Pessimism Removal (CPR):    -0.000ns
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock clk rise edge)        0.000     0.000 r  
+                                                      0.000     0.000 r  clk (IN)
+                         net (fo=26940, unset)        0.411     0.411    keygen_controller/clk
+    SLICE_X117Y150       FDCE                                         r  keygen_controller/early_write_r_reg[0]/C
+  -------------------------------------------------------------------    -------------------
+    SLICE_X117Y150       FDCE (Prop_fdce_C_Q)         0.141     0.552 r  keygen_controller/early_write_r_reg[0]/Q
+                         net (fo=91, routed)          0.293     0.844    keygen_controller/early_key_words_reg_0_7_54_59/ADDRD0
+    SLICE_X116Y148       RAMD32                                       r  keygen_controller/early_key_words_reg_0_7_54_59/RAMB/WADR0
+  -------------------------------------------------------------------    -------------------
+
+                         (clock clk rise edge)        0.000     0.000 r  
+                                                      0.000     0.000 r  clk (IN)
+                         net (fo=26940, unset)        0.432     0.432    keygen_controller/early_key_words_reg_0_7_54_59/WCLK
+    SLICE_X116Y148       RAMD32                                       r  keygen_controller/early_key_words_reg_0_7_54_59/RAMB/CLK
+                         clock pessimism              0.000     0.432    
+    SLICE_X116Y148       RAMD32 (Hold_ramd32_CLK_WADR0)
+                                                      0.310     0.742    keygen_controller/early_key_words_reg_0_7_54_59/RAMB
+  -------------------------------------------------------------------
+                         required time                         -0.742    
+                         arrival time                           0.844    
+  -------------------------------------------------------------------
+                         slack                                  0.102    
+
+Slack (MET) :             0.102ns  (arrival time - required time)
+  Source:                 keygen_controller/early_write_r_reg[0]/C
+                            (rising edge-triggered cell FDCE clocked by clk  {rise@0.000ns fall@3.500ns period=7.000ns})
+  Destination:            keygen_controller/early_key_words_reg_0_7_54_59/RAMB_D1/WADR0
+                            (rising edge-triggered cell RAMD32 clocked by clk  {rise@0.000ns fall@3.500ns period=7.000ns})
+  Path Group:             clk
+  Path Type:              Hold (Min at Fast Process Corner)
+  Requirement:            0.000ns  (clk rise@0.000ns - clk rise@0.000ns)
+  Data Path Delay:        0.434ns  (logic 0.141ns (32.522%)  route 0.293ns (67.478%))
+  Logic Levels:           0  
+  Clock Path Skew:        0.022ns (DCD - SCD - CPR)
+    Destination Clock Delay (DCD):    0.432ns
+    Source Clock Delay      (SCD):    0.411ns
+    Clock Pessimism Removal (CPR):    -0.000ns
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock clk rise edge)        0.000     0.000 r  
+                                                      0.000     0.000 r  clk (IN)
+                         net (fo=26940, unset)        0.411     0.411    keygen_controller/clk
+    SLICE_X117Y150       FDCE                                         r  keygen_controller/early_write_r_reg[0]/C
+  -------------------------------------------------------------------    -------------------
+    SLICE_X117Y150       FDCE (Prop_fdce_C_Q)         0.141     0.552 r  keygen_controller/early_write_r_reg[0]/Q
+                         net (fo=91, routed)          0.293     0.844    keygen_controller/early_key_words_reg_0_7_54_59/ADDRD0
+    SLICE_X116Y148       RAMD32                                       r  keygen_controller/early_key_words_reg_0_7_54_59/RAMB_D1/WADR0
+  -------------------------------------------------------------------    -------------------
+
+                         (clock clk rise edge)        0.000     0.000 r  
+                                                      0.000     0.000 r  clk (IN)
+                         net (fo=26940, unset)        0.432     0.432    keygen_controller/early_key_words_reg_0_7_54_59/WCLK
+    SLICE_X116Y148       RAMD32                                       r  keygen_controller/early_key_words_reg_0_7_54_59/RAMB_D1/CLK
+                         clock pessimism              0.000     0.432    
+    SLICE_X116Y148       RAMD32 (Hold_ramd32_CLK_WADR0)
+                                                      0.310     0.742    keygen_controller/early_key_words_reg_0_7_54_59/RAMB_D1
+  -------------------------------------------------------------------
+                         required time                         -0.742    
+                         arrival time                           0.844    
+  -------------------------------------------------------------------
+                         slack                                  0.102    
+
+Slack (MET) :             0.102ns  (arrival time - required time)
+  Source:                 keygen_controller/early_write_r_reg[0]/C
+                            (rising edge-triggered cell FDCE clocked by clk  {rise@0.000ns fall@3.500ns period=7.000ns})
+  Destination:            keygen_controller/early_key_words_reg_0_7_54_59/RAMC/WADR0
+                            (rising edge-triggered cell RAMD32 clocked by clk  {rise@0.000ns fall@3.500ns period=7.000ns})
+  Path Group:             clk
+  Path Type:              Hold (Min at Fast Process Corner)
+  Requirement:            0.000ns  (clk rise@0.000ns - clk rise@0.000ns)
+  Data Path Delay:        0.434ns  (logic 0.141ns (32.522%)  route 0.293ns (67.478%))
+  Logic Levels:           0  
+  Clock Path Skew:        0.022ns (DCD - SCD - CPR)
+    Destination Clock Delay (DCD):    0.432ns
+    Source Clock Delay      (SCD):    0.411ns
+    Clock Pessimism Removal (CPR):    -0.000ns
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock clk rise edge)        0.000     0.000 r  
+                                                      0.000     0.000 r  clk (IN)
+                         net (fo=26940, unset)        0.411     0.411    keygen_controller/clk
+    SLICE_X117Y150       FDCE                                         r  keygen_controller/early_write_r_reg[0]/C
+  -------------------------------------------------------------------    -------------------
+    SLICE_X117Y150       FDCE (Prop_fdce_C_Q)         0.141     0.552 r  keygen_controller/early_write_r_reg[0]/Q
+                         net (fo=91, routed)          0.293     0.844    keygen_controller/early_key_words_reg_0_7_54_59/ADDRD0
+    SLICE_X116Y148       RAMD32                                       r  keygen_controller/early_key_words_reg_0_7_54_59/RAMC/WADR0
+  -------------------------------------------------------------------    -------------------
+
+                         (clock clk rise edge)        0.000     0.000 r  
+                                                      0.000     0.000 r  clk (IN)
+                         net (fo=26940, unset)        0.432     0.432    keygen_controller/early_key_words_reg_0_7_54_59/WCLK
+    SLICE_X116Y148       RAMD32                                       r  keygen_controller/early_key_words_reg_0_7_54_59/RAMC/CLK
+                         clock pessimism              0.000     0.432    
+    SLICE_X116Y148       RAMD32 (Hold_ramd32_CLK_WADR0)
+                                                      0.310     0.742    keygen_controller/early_key_words_reg_0_7_54_59/RAMC
+  -------------------------------------------------------------------
+                         required time                         -0.742    
+                         arrival time                           0.844    
+  -------------------------------------------------------------------
+                         slack                                  0.102    
+
+Slack (MET) :             0.102ns  (arrival time - required time)
+  Source:                 keygen_controller/early_write_r_reg[0]/C
+                            (rising edge-triggered cell FDCE clocked by clk  {rise@0.000ns fall@3.500ns period=7.000ns})
+  Destination:            keygen_controller/early_key_words_reg_0_7_54_59/RAMC_D1/WADR0
+                            (rising edge-triggered cell RAMD32 clocked by clk  {rise@0.000ns fall@3.500ns period=7.000ns})
+  Path Group:             clk
+  Path Type:              Hold (Min at Fast Process Corner)
+  Requirement:            0.000ns  (clk rise@0.000ns - clk rise@0.000ns)
+  Data Path Delay:        0.434ns  (logic 0.141ns (32.522%)  route 0.293ns (67.478%))
+  Logic Levels:           0  
+  Clock Path Skew:        0.022ns (DCD - SCD - CPR)
+    Destination Clock Delay (DCD):    0.432ns
+    Source Clock Delay      (SCD):    0.411ns
+    Clock Pessimism Removal (CPR):    -0.000ns
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock clk rise edge)        0.000     0.000 r  
+                                                      0.000     0.000 r  clk (IN)
+                         net (fo=26940, unset)        0.411     0.411    keygen_controller/clk
+    SLICE_X117Y150       FDCE                                         r  keygen_controller/early_write_r_reg[0]/C
+  -------------------------------------------------------------------    -------------------
+    SLICE_X117Y150       FDCE (Prop_fdce_C_Q)         0.141     0.552 r  keygen_controller/early_write_r_reg[0]/Q
+                         net (fo=91, routed)          0.293     0.844    keygen_controller/early_key_words_reg_0_7_54_59/ADDRD0
+    SLICE_X116Y148       RAMD32                                       r  keygen_controller/early_key_words_reg_0_7_54_59/RAMC_D1/WADR0
+  -------------------------------------------------------------------    -------------------
+
+                         (clock clk rise edge)        0.000     0.000 r  
+                                                      0.000     0.000 r  clk (IN)
+                         net (fo=26940, unset)        0.432     0.432    keygen_controller/early_key_words_reg_0_7_54_59/WCLK
+    SLICE_X116Y148       RAMD32                                       r  keygen_controller/early_key_words_reg_0_7_54_59/RAMC_D1/CLK
+                         clock pessimism              0.000     0.432    
+    SLICE_X116Y148       RAMD32 (Hold_ramd32_CLK_WADR0)
+                                                      0.310     0.742    keygen_controller/early_key_words_reg_0_7_54_59/RAMC_D1
+  -------------------------------------------------------------------
+                         required time                         -0.742    
+                         arrival time                           0.844    
+  -------------------------------------------------------------------
+                         slack                                  0.102    
+
+
+
+
+
+Pulse Width Checks
+--------------------------------------------------------------------------------------
+Clock Name:         clk
+Waveform(ns):       { 0.000 3.500 }
+Period(ns):         7.000
+Sources:            { clk }
+
+Check Type        Corner  Lib Pin             Reference Pin  Required(ns)  Actual(ns)  Slack(ns)  Location       Pin
+Min Period        n/a     RAMB36E1/CLKARDCLK  n/a            2.234         7.000       4.766      RAMB36_X3Y24   datapath/polynomial/core/fifo1_reg_0/CLKARDCLK
+Min Period        n/a     RAMB36E1/CLKBWRCLK  n/a            2.234         7.000       4.766      RAMB36_X3Y24   datapath/polynomial/core/fifo1_reg_0/CLKBWRCLK
+Min Period        n/a     RAMB18E1/CLKARDCLK  n/a            2.234         7.000       4.766      RAMB18_X2Y48   datapath/polynomial/core/fifo1_reg_1/CLKARDCLK
+Min Period        n/a     RAMB18E1/CLKBWRCLK  n/a            2.234         7.000       4.766      RAMB18_X2Y48   datapath/polynomial/core/fifo1_reg_1/CLKBWRCLK
+Min Period        n/a     RAMB36E1/CLKARDCLK  n/a            2.234         7.000       4.766      RAMB36_X3Y23   datapath/polynomial/core/fifo2_reg_0/CLKARDCLK
+Min Period        n/a     RAMB36E1/CLKBWRCLK  n/a            2.234         7.000       4.766      RAMB36_X3Y23   datapath/polynomial/core/fifo2_reg_0/CLKBWRCLK
+Min Period        n/a     RAMB18E1/CLKARDCLK  n/a            2.234         7.000       4.766      RAMB18_X2Y49   datapath/polynomial/core/fifo2_reg_1/CLKARDCLK
+Min Period        n/a     RAMB18E1/CLKBWRCLK  n/a            2.234         7.000       4.766      RAMB18_X2Y49   datapath/polynomial/core/fifo2_reg_1/CLKBWRCLK
+Min Period        n/a     RAMB36E1/CLKARDCLK  n/a            2.234         7.000       4.766      RAMB36_X2Y23   datapath/polynomial/core/fifo3_reg_0/CLKARDCLK
+Min Period        n/a     RAMB36E1/CLKBWRCLK  n/a            2.234         7.000       4.766      RAMB36_X2Y23   datapath/polynomial/core/fifo3_reg_0/CLKBWRCLK
+Low Pulse Width   Slow    RAMD32/CLK          n/a            1.050         3.500       2.450      SLICE_X98Y138  datapath/hash_sampler/engine/bridge_bytes_mem_reg_0_1_0_3/RAMA/CLK
+Low Pulse Width   Fast    RAMD32/CLK          n/a            1.050         3.500       2.450      SLICE_X98Y138  datapath/hash_sampler/engine/bridge_bytes_mem_reg_0_1_0_3/RAMA/CLK
+Low Pulse Width   Slow    RAMD32/CLK          n/a            1.050         3.500       2.450      SLICE_X98Y138  datapath/hash_sampler/engine/bridge_bytes_mem_reg_0_1_0_3/RAMA_D1/CLK
+Low Pulse Width   Fast    RAMD32/CLK          n/a            1.050         3.500       2.450      SLICE_X98Y138  datapath/hash_sampler/engine/bridge_bytes_mem_reg_0_1_0_3/RAMA_D1/CLK
+Low Pulse Width   Slow    RAMD32/CLK          n/a            1.050         3.500       2.450      SLICE_X98Y138  datapath/hash_sampler/engine/bridge_bytes_mem_reg_0_1_0_3/RAMB/CLK
+Low Pulse Width   Fast    RAMD32/CLK          n/a            1.050         3.500       2.450      SLICE_X98Y138  datapath/hash_sampler/engine/bridge_bytes_mem_reg_0_1_0_3/RAMB/CLK
+Low Pulse Width   Slow    RAMD32/CLK          n/a            1.050         3.500       2.450      SLICE_X98Y138  datapath/hash_sampler/engine/bridge_bytes_mem_reg_0_1_0_3/RAMB_D1/CLK
+Low Pulse Width   Fast    RAMD32/CLK          n/a            1.050         3.500       2.450      SLICE_X98Y138  datapath/hash_sampler/engine/bridge_bytes_mem_reg_0_1_0_3/RAMB_D1/CLK
+Low Pulse Width   Slow    RAMD32/CLK          n/a            1.050         3.500       2.450      SLICE_X98Y138  datapath/hash_sampler/engine/bridge_bytes_mem_reg_0_1_0_3/RAMC/CLK
+Low Pulse Width   Fast    RAMD32/CLK          n/a            1.050         3.500       2.450      SLICE_X98Y138  datapath/hash_sampler/engine/bridge_bytes_mem_reg_0_1_0_3/RAMC/CLK
+High Pulse Width  Slow    RAMD32/CLK          n/a            1.050         3.500       2.450      SLICE_X98Y138  datapath/hash_sampler/engine/bridge_bytes_mem_reg_0_1_0_3/RAMA/CLK
+High Pulse Width  Slow    RAMD32/CLK          n/a            1.050         3.500       2.450      SLICE_X98Y138  datapath/hash_sampler/engine/bridge_bytes_mem_reg_0_1_0_3/RAMA_D1/CLK
+High Pulse Width  Slow    RAMD32/CLK          n/a            1.050         3.500       2.450      SLICE_X98Y138  datapath/hash_sampler/engine/bridge_bytes_mem_reg_0_1_0_3/RAMB/CLK
+High Pulse Width  Slow    RAMD32/CLK          n/a            1.050         3.500       2.450      SLICE_X98Y138  datapath/hash_sampler/engine/bridge_bytes_mem_reg_0_1_0_3/RAMB_D1/CLK
+High Pulse Width  Slow    RAMD32/CLK          n/a            1.050         3.500       2.450      SLICE_X98Y138  datapath/hash_sampler/engine/bridge_bytes_mem_reg_0_1_0_3/RAMC/CLK
+High Pulse Width  Slow    RAMD32/CLK          n/a            1.050         3.500       2.450      SLICE_X98Y138  datapath/hash_sampler/engine/bridge_bytes_mem_reg_0_1_0_3/RAMC_D1/CLK
+High Pulse Width  Slow    RAMS32/CLK          n/a            1.050         3.500       2.450      SLICE_X98Y138  datapath/hash_sampler/engine/bridge_bytes_mem_reg_0_1_0_3/RAMD/CLK
+High Pulse Width  Slow    RAMS32/CLK          n/a            1.050         3.500       2.450      SLICE_X98Y138  datapath/hash_sampler/engine/bridge_bytes_mem_reg_0_1_0_3/RAMD_D1/CLK
+High Pulse Width  Slow    RAMD32/CLK          n/a            1.050         3.500       2.450      SLICE_X98Y141  datapath/hash_sampler/engine/bridge_core_mem_reg_r1_0_1_0_0/DP/CLK
+High Pulse Width  Slow    RAMD32/CLK          n/a            1.050         3.500       2.450      SLICE_X98Y141  datapath/hash_sampler/engine/bridge_core_mem_reg_r1_0_1_0_0/SP/CLK
+
+
+

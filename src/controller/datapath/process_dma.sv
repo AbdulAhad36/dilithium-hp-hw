@@ -38,6 +38,7 @@ module process_dma #(
     output logic done_reject_o,
     output logic [8:0] done_hint_weight_o,
     output logic packed_valid_o,
+    output logic packed_stored_o,
     input wire logic packed_ready_i,
     output logic [63:0] packed_data_o,
     output logic [6:0] packed_index_o,
@@ -90,10 +91,12 @@ module process_dma #(
   logic pack_sent_r, pack_finished_r, low_sent_r, high_sent_r, hint_sent_r;
   logic bad_command, available, all_commands, all_done;
   logic packed_base_bad;
+  logic round_command;
+  assign round_command = command_op_i == PROC_P2R || command_op_i == PROC_ADD_P2R;
   // Compare the base against each CONSTANT bound in parallel. Operation
   // selection follows those comparisons instead of preceding an 11-bit add.
   // Equality at base+words==1024 remains legal;no command/pipeline clocks added.
-  assign packed_base_bad=command_op_i==PROC_P2R?(command_h_base_i>10'd984):
+  assign packed_base_bad=round_command?(command_h_base_i>10'd984):
     command_op_i==PROC_PACK?
       command_pack_op_i==0?(command_h_base_i>10'd984):
       command_pack_op_i==1?(command_h_base_i>10'd972):
@@ -237,7 +240,7 @@ module process_dma #(
     port_next = 0;
     bad_command=command_param_i==3 ||
       (command_b_compact_i && !command_b_enable_i) ||
-      (command_pack_high_i && command_op_i!=PROC_P2R && command_op_i!=PROC_DECOMPOSE && command_op_i!=PROC_USEHINT && command_op_i!=PROC_PACK) ||
+      (command_pack_high_i && !round_command && command_op_i!=PROC_DECOMPOSE && command_op_i!=PROC_USEHINT && command_op_i!=PROC_PACK) ||
       (command_op_i==PROC_PACK && (!command_pack_high_i || command_pack_op_i>4)) ||
       (command_hint_enable_i && command_op_i!=PROC_MHINT);
     // Direct phase controls:low result ->B,packed result ->A. Each read
@@ -339,6 +342,7 @@ module process_dma #(
     all_done &= ((completed_r[p] | memory_done_valid_i[p]) & mask_r[p]) == mask_r[p];
   end
   assign packed_valid_o = pack_r && !pack_store_r && pack_output_valid;
+  assign packed_stored_o = pack_store_r && pack_output_valid && pack_output_ready;
   assign packed_data_o = packed_data;
   assign packed_index_o = packed_index;
   assign packed_last_o = packed_last;
@@ -399,7 +403,7 @@ module process_dma #(
     end
   endgenerate
 
-  poly_process process_unit (
+  poly_process #(.SINGLE_COMMAND(1)) process_unit (
       .clk(clk),
       .rst(rst),
       .input_valid_i(process_valid),  .input_ready_o(process_ready),
@@ -598,7 +602,7 @@ module process_dma #(
         pack_store_r <= command_pack_store_i;
         hint_enable_r <= command_hint_enable_i;
         pack_op_r <= command_op_i == PROC_PACK ? command_pack_op_i :
-                     command_op_i == PROC_P2R ? 3'd0 : 3'd3;
+                     round_command ? 3'd0 : 3'd3;
         low_enable_r <= command_low_enable_i;
         pack_r <= command_pack_high_i;
         port_r <= port_next;
@@ -608,7 +612,7 @@ module process_dma #(
           bank_r[s] <= selected_bank[s];
           base_r[s] <= selected_base[s];
         end
-        packed_words_r <= command_op_i == PROC_P2R ? 40 : command_op_i == PROC_PACK ?
+        packed_words_r <= round_command ? 40 : command_op_i == PROC_PACK ?
                           command_pack_op_i == 0 ? 40 : command_pack_op_i == 1 ? 52 :
                           command_pack_op_i == 2 ? (command_param_i == 1 ? 16 : 12) :
                           command_pack_op_i == 3 ? (command_param_i == 0 ? 24 : 16) :

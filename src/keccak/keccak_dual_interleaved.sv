@@ -16,7 +16,8 @@ module keccak_dual_interleaved #(
     parameter int START_OFFSET_CYCLES = 26,
     parameter int OUTPUT_DWIDTH = 128,
     parameter int OUTPUT_BYTES = OUTPUT_DWIDTH / 8,
-    parameter int OUTPUT_BYTE_COUNT_WIDTH = $clog2(OUTPUT_BYTES + 1)
+    parameter int OUTPUT_BYTE_COUNT_WIDTH = $clog2(OUTPUT_BYTES + 1),
+    parameter bit CANCEL_UNUSED_OUTPUT = 0
 ) (
     input wire clk,
     input wire rst,
@@ -42,7 +43,8 @@ module keccak_dual_interleaved #(
     output logic                               output_valid_o,
     output logic [OUTPUT_BYTE_COUNT_WIDTH-1:0] output_bytes_o,
     output logic                               output_core_o,
-    input  wire                                output_ready_i
+    input  wire                                output_ready_i,
+    input  tri1 [1:0]                          output_allow_i
 );
   localparam int OFFSET_COUNT_WIDTH = (START_OFFSET_CYCLES <= 1) ? 1 : $clog2(START_OFFSET_CYCLES);
 
@@ -58,6 +60,7 @@ module keccak_dual_interleaved #(
   logic [1:0] core_input_valid;
   logic [1:0][DWIDTH-1:0] core_input_data;
   logic [1:0] core_output_valid;
+  wire [1:0] offered_output = core_output_valid & output_allow_i;
   logic [1:0][OUTPUT_DWIDTH-1:0] core_output_data;
   logic [1:0][OUTPUT_BYTE_COUNT_WIDTH-1:0] core_output_bytes;
   logic [1:0] core_output_ready;
@@ -116,14 +119,15 @@ module keccak_dual_interleaved #(
 
   always_comb begin
     if (arbiter_locked) selected_output_core = locked_output_core;
-    else if (core_output_valid == 2'b01) selected_output_core = 1'b0;
-    else if (core_output_valid == 2'b10) selected_output_core = 1'b1;
+    else if (offered_output == 2'b01) selected_output_core = 1'b0;
+    else if (offered_output == 2'b10) selected_output_core = 1'b1;
     else selected_output_core = arbiter_turn;
 
     output_core_o = selected_output_core;
     output_data_o = core_output_data[selected_output_core];
     output_bytes_o = core_output_bytes[selected_output_core];
-    output_valid_o = core_output_valid[selected_output_core];
+    output_valid_o = core_output_valid[selected_output_core] &&
+        (arbiter_locked || output_allow_i[selected_output_core]);
 
     core_output_ready = '0;
     if (output_valid_o) core_output_ready[selected_output_core] = output_ready_i;
@@ -194,14 +198,20 @@ module keccak_dual_interleaved #(
   generate
     for (core = 0; core < 2; core = core + 1) begin : g_core
 
-      keccak_core #(.OUTPUT_DWIDTH (OUTPUT_DWIDTH), .OUTPUT_BYTES (OUTPUT_BYTES), .OUTPUT_BYTE_COUNT_WIDTH(OUTPUT_BYTE_COUNT_WIDTH)) u_core (
+      // A stalled output beat must still transfer before its core can stop.
+      wire allow_stop = !CANCEL_UNUSED_OUTPUT || !arbiter_locked || locked_output_core != core;
+      keccak_core #(
+          .OUTPUT_DWIDTH(OUTPUT_DWIDTH), .OUTPUT_BYTES(OUTPUT_BYTES),
+          .OUTPUT_BYTE_COUNT_WIDTH(OUTPUT_BYTE_COUNT_WIDTH),
+          .CANCEL_UNUSED_OUTPUT(CANCEL_UNUSED_OUTPUT)
+      ) u_core (
           .clk           (clk),
           .rst           (rst),
           .start_i       (core_start[core]),
           .keccak_mode_i (launch_mode_r),
           .message_len_i (launch_message_r),
           .output_len_i  (launch_output_r),
-          .stop_i        (stop_i[core]),
+          .stop_i        (stop_i[core] && allow_stop),
           .busy_o        (core_busy_internal[core]),
           .done_o        (core_done_o[core]),
           .input_data_i  (core_input_data[core]),

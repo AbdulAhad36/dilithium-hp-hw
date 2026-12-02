@@ -6,7 +6,9 @@
 // no parallel coefficient/coarse/residual register arrays are needed.
 // The operation controller owns polynomial order,vector bounds and key IDs.
 `default_nettype none
-module poly_process (
+module poly_process #(
+    parameter bit SINGLE_COMMAND = 0
+) (
     input wire logic clk,
     rst,
     input_valid_i,
@@ -40,7 +42,8 @@ module poly_process (
   } result_t;
   result_t value_r[4], computed, final_value, stage1_value, stage2_value;
   logic [3:0] valid_r;
-  logic advance, norm_error, hint_error;
+  logic advance, hint_error;
+  logic input_accept, late_norm, norm_conflict;
   logic [3:0] norm_reject, hints;
   logic [3:0] invalid_a, invalid_b, invalid_hint_high, invalid_hint_bit;
   logic operation_error;
@@ -74,7 +77,7 @@ module poly_process (
     for (lane = 0; lane < 4; lane = lane + 1) begin : rounding
 
       power2round p2r (
-          .coefficient_i(input_a_i[lane]),
+          .coefficient_i(value_r[1].data[lane]),
           .high_o(rounded_high[lane]),  .low_o(rounded_low[lane]),
           .packed_t0_o(rounded_packed[lane])
       );
@@ -87,12 +90,21 @@ module poly_process (
     end
   endgenerate
 
-  cnb norm (
-      .param_i (input_param_i),
-      .kind_i  (input_kind_i),
-      .data_i  (input_a_i),
+  // The DMA holds one command until all its words retire. The standalone
+  // interface can mix commands, so arbitrate when both stages need the checker.
+  assign late_norm = SINGLE_COMMAND ? input_op_i == PROC_SUB_CNB :
+      valid_r[1] && value_r[1].op == PROC_SUB_CNB;
+  assign norm_conflict = !SINGLE_COMMAND && late_norm &&
+      (input_op_i == PROC_CNB || input_op_i == PROC_ADD_CNB);
+  // The Process input checks already flag noncanonical operands. A valid
+  // modular subtraction produces a canonical result, so this instance only
+  // needs the norm comparison. The error flag follows the word separately.
+  cnb #(.CANONICAL_INPUT(1)) norm (
+      .param_i (SINGLE_COMMAND || !late_norm ? input_param_i : value_r[1].weight[1:0]),
+      .kind_i  (late_norm ? 2'd1 : input_kind_i),
+      .data_i  (late_norm ? value_r[1].data : input_a_i),
       .reject_o(norm_reject),
-      .error_o (norm_error)
+      .error_o ()
   );
 
   mhint make (
@@ -104,7 +116,8 @@ module poly_process (
   );
 
   assign advance = !valid_r[3] || output_ready_i;
-  assign input_ready_o = !rst && advance;
+  assign input_ready_o = !rst && advance && !norm_conflict;
+  assign input_accept = input_valid_i && input_ready_o;
   assign output_valid_o = !rst && valid_r[3];
   assign output_op_o = value_r[3].op;
   assign output_tag_o = value_r[3].tag;
@@ -122,29 +135,29 @@ module poly_process (
     // Check each error class in parallel. Operation decode qualifies a
     // reduced flag, without feeding an error accumulator through the lanes.
     case (input_op_i)
-      PROC_ADD, PROC_SUB: operation_error = |invalid_b;
-      PROC_CNB: operation_error = norm_error;
+      PROC_ADD, PROC_SUB, PROC_ADD_P2R, PROC_SUB_CNB: operation_error = |invalid_b;
+      PROC_ADD_CNB: operation_error = (|invalid_b) || input_kind_i == 3;
+      PROC_CNB: operation_error = input_kind_i == 3;
       PROC_MHINT: operation_error = hint_error || (|invalid_hint_high);
       PROC_USEHINT: operation_error = |invalid_hint_bit;
       default: operation_error = 0;
     endcase
     computed.error = (input_param_i == 3) || (|invalid_a) || operation_error;
+    if (input_op_i == PROC_ADD_CNB) computed.reject = norm_reject;
     for (int i = 0; i < 4; i++) begin
       logic [23:0] sum, biased;
       logic subtract;
-      subtract = input_op_i == PROC_SUB;
+      subtract = input_op_i == PROC_SUB || input_op_i == PROC_SUB_CNB;
       biased = {1'b0, input_a_i[i]} + 24'd127;
       sum = {1'b0, input_a_i[i]} + ({1'b0, input_b_i[i]} ^ {24{subtract}}) + 24'(subtract);
       case (input_op_i)
-        PROC_ADD, PROC_SUB: begin
+        PROC_ADD, PROC_SUB, PROC_ADD_P2R, PROC_ADD_CNB, PROC_SUB_CNB: begin
           computed.data[i] = sum[22:0];
           computed.high[i][0] = sum[23];
+          if (!SINGLE_COMMAND && input_op_i == PROC_SUB_CNB)
+            computed.weight = {1'b0, input_param_i};
         end
-        PROC_P2R: begin
-          computed.high[i] = rounded_high[i];
-          computed.data[i]=input_a_i[i][12:0]>13'd4096 ?
-            {9'h1ff,({1'b0,input_a_i[i][12:0]}+14'd1)}:{10'd0,input_a_i[i][12:0]};
-        end
+        PROC_P2R: computed.data[i] = input_a_i[i];
         PROC_CNB:  computed.reject = norm_reject;
         PROC_MHINT: begin
           computed.hint = hints;
@@ -164,14 +177,17 @@ module poly_process (
       endcase
     end
     stage1_value = value_r[0];
-    if (value_r[0].op == PROC_ADD || value_r[0].op == PROC_SUB) begin
+    if (value_r[0].op == PROC_ADD || value_r[0].op == PROC_SUB ||
+        value_r[0].op == PROC_ADD_P2R || value_r[0].op == PROC_ADD_CNB ||
+        value_r[0].op == PROC_SUB_CNB) begin
       stage1_value.high = 0;
       for (int i = 0; i < 4; i++) begin
-        logic correct;
+        logic correct, subtract;
         logic [22:0] correction;
-        correct=value_r[0].op==PROC_SUB?value_r[0].high[i][0]:
+        subtract = value_r[0].op == PROC_SUB || value_r[0].op == PROC_SUB_CNB;
+        correct=subtract?value_r[0].high[i][0]:
           (value_r[0].high[i][0] || value_r[0].data[i]>=Q);
-        correction = value_r[0].op == PROC_SUB ? Q : 23'd8191;
+        correction = subtract ? Q : 23'd8191;
         stage1_value.data[i] = correct ? value_r[0].data[i] + correction : value_r[0].data[i];
       end
     end
@@ -184,6 +200,18 @@ module poly_process (
       end
     end
     stage2_value = value_r[1];
+    if (value_r[1].op == PROC_SUB_CNB) begin
+      stage2_value.reject = norm_reject;
+      stage2_value.weight = 0;
+    end
+    if (value_r[1].op == PROC_P2R || value_r[1].op == PROC_ADD_P2R) begin
+      for (int i = 0; i < 4; i++) begin
+        stage2_value.high[i] = rounded_high[i];
+        stage2_value.data[i] = value_r[1].data[i][12:0] > 13'd4096 ?
+          {9'h1ff, ({1'b0, value_r[1].data[i][12:0]} + 14'd1)} :
+          {10'd0, value_r[1].data[i][12:0]};
+      end
+    end
     if (value_r[1].op == PROC_DECOMPOSE || value_r[1].op == PROC_USEHINT) begin
       for (int i = 0; i < 4; i++) begin
         logic signed [24:0] raw;
@@ -224,13 +252,13 @@ module poly_process (
   end
   always_ff @(posedge clk or posedge rst) begin
     if (rst) valid_r <= 0;
-    else if (advance) valid_r <= {valid_r[2:0], input_valid_i};
+    else if (advance) valid_r <= {valid_r[2:0], input_accept};
   end
   // Invalid payload registers need no reset or zeroing. Valid bits and the
   // shared enable preserve all offered data while the downstream is stalled.
   always_ff @(posedge clk)
     if (!rst && advance) begin
-      if (input_valid_i) value_r[0] <= computed;
+      if (input_accept) value_r[0] <= computed;
       if (valid_r[0]) value_r[1] <= stage1_value;
       if (valid_r[1]) value_r[2] <= stage2_value;
       if (valid_r[2]) value_r[3] <= final_value;
@@ -262,7 +290,9 @@ endmodule
 // Four centered infinity-norm checks. Equality with the bound rejects.
 // kind0:z,kind1:LowBits(w-cs2),kind2:ct0. Caller reduces across vectors.
 `default_nettype none
-module cnb (
+module cnb #(
+    parameter bit CANONICAL_INPUT = 0
+) (
     input wire logic [1:0] param_i,
     kind_i,
     input wire logic [3:0][22:0] data_i,
@@ -317,7 +347,7 @@ module cnb (
     for (i = 0; i < 4; i = i + 1) begin : lanes
       // Keep the old unsigned-wrap result on invalid a>q as well. At a==q,
       // the old magnitude is zero (not rejected),but error_o remains asserted.
-      assign reject_o[i]=data_i[i]>23'd8380417 ||
+      assign reject_o[i]=(!CANONICAL_INPUT && data_i[i]>23'd8380417) ||
       (data_i[i]>=lower_bound && data_i[i]<=upper_bound);
       assign bad[i] = data_i[i] >= 23'd8380417;
     end

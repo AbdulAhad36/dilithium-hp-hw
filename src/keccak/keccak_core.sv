@@ -35,7 +35,8 @@ import keccak_pkg::*;
 module keccak_core #(
     parameter int OUTPUT_DWIDTH = DWIDTH,
     parameter int OUTPUT_BYTES = OUTPUT_DWIDTH / 8,
-    parameter int OUTPUT_BYTE_COUNT_WIDTH = $clog2(OUTPUT_BYTES + 1)
+    parameter int OUTPUT_BYTE_COUNT_WIDTH = $clog2(OUTPUT_BYTES + 1),
+    parameter bit CANCEL_UNUSED_OUTPUT = 0
 ) (
     input wire clk,
     input wire rst,
@@ -354,7 +355,9 @@ module keccak_core #(
       // ------------ PERMUTATION (1 Cycle Per Round) ------------
       STATE_PERMUTE: begin
         // Keccak-f[1600] completes after round index 23.
-        if (round_idx == 'd23) begin
+        if (CANCEL_UNUSED_OUTPUT && stop_i && absorb_done) begin
+          next_state = STATE_IDLE;
+        end else if (round_idx == 'd23) begin
           if (absorb_done) begin
             next_state = STATE_SQUEEZE;
           end else begin
@@ -470,6 +473,7 @@ module keccak_core #(
       STATE_PERMUTE: begin
         state_array_wr_en  = 1'b1;
         state_array_in_sel = KSU_SEL;
+        done_o = CANCEL_UNUSED_OUTPUT && stop_i && absorb_done;
         if (round_idx == 'd23) begin
           rst_round_idx_en = 1'b1;
         end else begin

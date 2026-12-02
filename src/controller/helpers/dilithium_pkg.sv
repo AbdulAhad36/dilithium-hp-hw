@@ -3,7 +3,7 @@
 package dilithium_pkg;
   localparam logic [22:0] Q = 23'd8380417;
   localparam int BANK_WORDS = 1024, WORD_BITS = 92, POLY_WORDS = 64;
-  typedef enum logic [2:0] {
+  typedef enum logic [3:0] {
     PROC_ADD,
     PROC_SUB,
     PROC_P2R,
@@ -11,7 +11,10 @@ package dilithium_pkg;
     PROC_CNB,
     PROC_MHINT,
     PROC_USEHINT,
-    PROC_PACK
+    PROC_PACK,
+    PROC_ADD_P2R,
+    PROC_ADD_CNB,
+    PROC_SUB_CNB
   } process_op_e;
   typedef enum logic [3:0] {
     ROLE_Y,
@@ -70,12 +73,15 @@ package dilithium_pkg;
     logic valid;
     logic [1:0] op;
     logic accumulate;
+    logic [3:0] row_terms;
+    logic row_wide_ring;
+    logic row_next_ready;
     logic [1:0] a_bank, b_bank, c_bank, d_bank;
     logic [9:0] a_base, b_base, c_base, d_base;
     logic done_ready;
   } ntt_request_t;
   typedef struct packed {
-    logic ready, done_valid, source_released;
+    logic ready, done_valid, source_released, row_term_retired, row_wait_matrix;
     logic [1:0] done_code;
   } ntt_response_t;
   typedef struct packed {
@@ -93,7 +99,7 @@ package dilithium_pkg;
     logic [1:0] done_code;
     logic reject;
     logic [8:0] hint_weight;
-    logic packed_valid;
+    logic packed_valid, packed_stored;
     logic [63:0] packed_data;
     logic [6:0] packed_index;
     logic packed_last;

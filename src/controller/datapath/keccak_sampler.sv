@@ -4,7 +4,8 @@
 module keccak_sampler #(
     parameter bit RAW_SERVICE = 0,
     parameter bit BANK_IO = 0,
-    parameter bit PIPELINE_INPUT = 0
+    parameter bit PIPELINE_INPUT = 0,
+    parameter bit CANCEL_UNUSED_OUTPUT = 0
 ) (
     input wire logic clk,
     rst,
@@ -59,16 +60,21 @@ module keccak_sampler #(
   logic request_valid, request_ready, request_core, sampler_job_ready;
   logic hash_mode;
   logic [1:0] owned_r, drain_r, stop_r, hash_busy, hash_done;
-  logic [127:0] hash_data;
-  logic [  4:0] hash_bytes;
+  logic [63:0] hash_data;
+  logic [ 3:0] hash_bytes;
   logic hash_valid, hash_ready, hash_core;
-  logic [127:0] bridge_data_r;
-  logic [  4:0] bridge_bytes_r;
+  logic [63:0] bridge_data_r;
+  logic [ 3:0] bridge_bytes_r;
   logic bridge_valid_r, bridge_core_r, bridge_cancel, bridge_room;
   logic [1:0] bridge_count_r;
   logic bridge_read_r, bridge_write_r, bridge_push, bridge_pop;
-  (* ramstyle = "logic" *) logic [127:0] bridge_data_mem[2];
-  logic [4:0] bridge_bytes_mem[2];
+  logic bridge_slot;
+  logic [1:0] bridge_limit, hash_output_allow;
+  logic [1:0] bridge_used_r, bridge_admit;
+  logic bridge_head_core;
+  logic [1:0] bridge_can_advance;
+  (* ramstyle = "logic" *) logic [63:0] bridge_data_mem[2];
+  logic [3:0] bridge_bytes_mem[2];
   logic bridge_core_mem[2];
   logic bridge_pending_for_status;
   logic sampler_input_valid, sampler_input_ready;
@@ -80,6 +86,7 @@ module keccak_sampler #(
   logic raw_select, raw_fire, ingress_raw_r, hash_input_ready;
   logic [1:0] raw_r;
   logic [15:0] raw_ids_r[2], raw_remaining_r[2];
+  logic [1:0] raw_last_word_r;
   logic native_request_ready, source_ready, staged_valid, hash_ingress_core;
   logic [63:0] staged_data;
   logic ingress_room, ingress_push, ingress_pop;
@@ -190,7 +197,9 @@ module keccak_sampler #(
     end
   endgenerate
 
-  keccak_dual_interleaved hash (
+  keccak_dual_interleaved #(
+      .OUTPUT_DWIDTH(64), .CANCEL_UNUSED_OUTPUT(CANCEL_UNUSED_OUTPUT)
+  ) hash (
       .clk(clk),
       .rst(rst),
       .request_valid_i(request_valid && (!PIPELINE_INPUT || ingress_count_r == 0)),  .request_ready_o(native_request_ready),
@@ -201,7 +210,7 @@ module keccak_sampler #(
       .input_data_i(staged_data),
       .input_valid_i(staged_valid),  .input_ready_o(hash_input_ready),
       .input_core_o(hash_ingress_core),
-      .stop_i(stop_r),
+      .stop_i(CANCEL_UNUSED_OUTPUT ? drain_r : stop_r),
       .core_busy_o(hash_busy),
       .core_done_o(hash_done),
       .busy_o(),
@@ -209,21 +218,32 @@ module keccak_sampler #(
       .output_valid_o(hash_valid),
       .output_bytes_o(hash_bytes),
       .output_core_o(hash_core),
-      .output_ready_i(hash_ready)
+      .output_ready_i(hash_ready), .output_allow_i(hash_output_allow)
   );
 
   // source_stop cancels surplus unaccepted input offers. They belong to the
   // old job and must never enter the next descriptor. Required bytes have
   // already been consumed before the sampler can assert successful stop.
+  assign bridge_can_advance = bridge_admit | drain_r | sampler_stop;
+  assign bridge_head_core = bridge_core_mem[bridge_read_r];
+  assign bridge_slot = !bridge_room &&
+      bridge_core_mem[0] != bridge_core_mem[1] &&
+      !bridge_can_advance[bridge_head_core] &&
+      bridge_can_advance[~bridge_head_core] ? ~bridge_read_r : bridge_read_r;
   assign bridge_cancel = bridge_valid_r && (drain_r[bridge_core_r] || sampler_stop[bridge_core_r]);
-  assign sampler_input_valid = bridge_valid_r && !bridge_cancel && !rst;
-  // Registered occupancy cuts the sampler-ready/stop path into Keccak. Two
-  // slots sustain a simultaneous push/pop without a combinational ready chain.
-  assign bridge_valid_r = (bridge_count_r != 0);
-  assign bridge_data_r = bridge_data_mem[bridge_read_r];
-  assign bridge_bytes_r = bridge_bytes_mem[bridge_read_r];
-  assign bridge_core_r = bridge_core_mem[bridge_read_r];
-  assign bridge_room = (bridge_count_r < 2);
+  assign sampler_input_valid = bridge_valid_r && bridge_admit[bridge_core_r] && !bridge_cancel && !rst;
+  assign bridge_valid_r = |bridge_used_r;
+  assign bridge_count_r = {1'b0, bridge_used_r[0]} + {1'b0, bridge_used_r[1]};
+  assign bridge_write_r = bridge_used_r[0];
+  assign bridge_data_r = bridge_data_mem[bridge_slot];
+  assign bridge_bytes_r = bridge_bytes_mem[bridge_slot];
+  assign bridge_core_r = bridge_core_mem[bridge_slot];
+  assign bridge_room = !(&bridge_used_r);
+  for (genvar k = 0; k < 2; k++) begin : g_hash_credit
+    assign hash_output_allow[k] = raw_r[k] || drain_r[k] || !bridge_limit[k] ||
+        !((bridge_used_r[0] && bridge_core_mem[0] == k) ||
+          (bridge_used_r[1] && bridge_core_mem[1] == k));
+  end
   assign discard = drain_r[hash_core];
   assign hash_ready = !rst && (raw_r[hash_core] ? raw_room : (discard || bridge_room));
   assign hash_fire = hash_valid && hash_ready;
@@ -233,7 +253,7 @@ module keccak_sampler #(
 
   genvar raw_core_index;
   generate
-    if (PIPELINE_INPUT && RAW_SERVICE) begin : registered_raw_output
+    if (RAW_SERVICE) begin : registered_raw_output
       typedef struct packed {
         logic core;
         logic [15:0] id;
@@ -241,17 +261,29 @@ module keccak_sampler #(
         logic [127:0] data;
       } raw_beat_t;
       raw_beat_t beats[2];
+      raw_beat_t assembled;
+      logic [63:0] low_data_r[2];
+      logic [1:0] low_valid_r;
       logic [1:0] count_r;
-      logic push, pop;
+      logic push, pop, finish_word, raw_take;
 
-      // A second slot absorbs backpressure without propagating ready to Keccak.
-      assign raw_room = count_r < 2;
-      assign push = raw_offer && raw_room;
+      // Only raw digests are assembled for the controller's 128-bit storage.
+      // Each core owns its first word until the second or final word arrives.
+      assign finish_word = low_valid_r[hash_core] || raw_last_word_r[hash_core];
+      assign raw_room = !finish_word || count_r < 2;
+      assign raw_take = raw_offer && raw_room;
+      assign push = raw_take && finish_word;
+      assign assembled.core = hash_core;
+      assign assembled.id = raw_ids_r[hash_core];
+      assign assembled.bytes = 5'(hash_bytes) + (low_valid_r[hash_core] ? 5'd8 : 5'd0);
+      assign assembled.data = low_valid_r[hash_core] ? {hash_data, low_data_r[hash_core]} :
+                                                     {64'd0, hash_data};
       assign pop = raw_output_valid_o && raw_output_ready_i;
       assign raw_output_valid_o = !rst && count_r != 0;
       assign {raw_output_core_o, raw_output_id_o, raw_output_bytes_o, raw_output_data_o} = beats[0];
       for (raw_core_index = 0; raw_core_index < 2; raw_core_index = raw_core_index + 1) begin : pending
         assign raw_output_pending[raw_core_index] =
+          low_valid_r[raw_core_index] ||
           (count_r != 0 && beats[0].core == raw_core_index) ||
           (count_r == 2 && beats[1].core == raw_core_index);
       end
@@ -259,35 +291,38 @@ module keccak_sampler #(
       always_ff @(posedge clk or posedge rst) begin
         if (rst) begin
           count_r <= 0;
+          low_valid_r <= 0;
         end else begin
+          if (raw_take) low_valid_r[hash_core] <= !finish_word;
           if (push && !pop) count_r <= count_r + 2'd1;
           if (pop && !push) count_r <= count_r - 2'd1;
         end
       end
       always_ff @(posedge clk) begin
+        if (raw_take && !finish_word) low_data_r[hash_core] <= hash_data;
         // A fixed head keeps queue selection out of the controller's checks.
         if (pop && count_r == 2) beats[0] <= beats[1];
         else if (push && (count_r == 0 || pop))
-          beats[0] <= {hash_core, raw_ids_r[hash_core], hash_bytes, hash_data};
+          beats[0] <= assembled;
         if (push && count_r == 1 && !pop)
-          beats[1] <= {hash_core, raw_ids_r[hash_core], hash_bytes, hash_data};
+          beats[1] <= assembled;
       end
-    end else begin : direct_raw_output
-      assign raw_room = raw_output_ready_i;
+    end else begin : no_raw_output
+      assign raw_room = 0;
       assign raw_output_pending = 0;
-      assign raw_output_valid_o = raw_offer;
-      assign raw_output_data_o = hash_data;
-      assign raw_output_bytes_o = hash_bytes;
-      assign raw_output_core_o = hash_core;
-      assign raw_output_id_o = raw_ids_r[hash_core];
+      assign raw_output_valid_o = 0;
+      assign raw_output_data_o = 0;
+      assign raw_output_bytes_o = 0;
+      assign raw_output_core_o = 0;
+      assign raw_output_id_o = 0;
     end
   endgenerate
 
   // Status is held inside the sampler until old SHAKE tokens are gone. A new
   // job cannot reuse an idle hash core while its old descriptor still owns it.
   assign bridge_pending_for_status =
-    (bridge_valid_r && bridge_core_r == sampler_status_core) ||
-    (bridge_count_r == 2 && bridge_core_mem[~bridge_read_r] == sampler_status_core);
+    (bridge_used_r[0] && bridge_core_mem[0] == sampler_status_core) ||
+    (bridge_used_r[1] && bridge_core_mem[1] == sampler_status_core);
   assign quiesced = owned_r[sampler_status_core] &&
                     !hash_busy[sampler_status_core] && !bridge_pending_for_status;
   generate
@@ -328,7 +363,7 @@ module keccak_sampler #(
     end
   endgenerate
 
-  sampler #(.BANK_IO(BANK_IO)) sample (
+  sampler #(.BANK_IO(BANK_IO), .INPUT_DWIDTH(64)) sample (
       .clk(clk),
       .rst(rst),
       .job_valid_i(sampler_launch_valid),  .job_ready_o(sampler_job_ready),
@@ -337,10 +372,11 @@ module keccak_sampler #(
       .job_mode_i(sampler_launch_mode),
       .job_param_i(sampler_launch_param),
       .input_data_i(bridge_data_r),
-      .input_bytes_i(bridge_bytes_r),
+      .input_bytes_i({1'b0, bridge_bytes_r}),
       .input_core_i(bridge_core_r),
       .input_last_i(1'b0),
       .input_valid_i(sampler_input_valid),  .input_ready_o(sampler_input_ready),
+      .bridge_admit_o(bridge_admit), .bridge_limit_o(bridge_limit),
       .output_data_o(output_data_o),
       .output_core_o(output_core_o),
       .output_id_o(output_id_o),
@@ -363,6 +399,7 @@ module keccak_sampler #(
       drain_r <= 0;
       stop_r <= 0;
       raw_r <= 0;
+      raw_last_word_r <= 0;
       ingress_raw_r <= 0;
       raw_done_valid_o <= 0;
       raw_done_core_o <= 0;
@@ -371,8 +408,8 @@ module keccak_sampler #(
         raw_ids_r[core] <= 0;
         raw_remaining_r[core] <= 0;
       end
-      bridge_count_r <= 0;
-      bridge_read_r  <= 0;  bridge_write_r <= 0;
+      bridge_used_r <= 0;
+      bridge_read_r <= 0;
     end else begin
       if (request_valid && request_ready) ingress_raw_r <= raw_select;
       // Register completion selection: a newly finished peer cannot replace a
@@ -392,22 +429,24 @@ module keccak_sampler #(
           raw_done_id_o <= raw_ids_r[1];
         end
       end
-      case ({
-        bridge_push, bridge_pop
-      })
-        2'b10:   bridge_count_r <= bridge_count_r + 2'd1;
-        2'b01:   bridge_count_r <= bridge_count_r - 2'd1;
-        default: ;
-      endcase
-      if (bridge_push) bridge_write_r <= ~bridge_write_r;
-      if (bridge_pop) bridge_read_r <= ~bridge_read_r;
+      if (bridge_push) bridge_used_r[bridge_write_r] <= 1;
+      if (bridge_pop) bridge_used_r[bridge_slot] <= 0;
+      if (bridge_push && (!bridge_valid_r || (bridge_pop && bridge_room)))
+        bridge_read_r <= bridge_write_r;
+      else if (bridge_pop && !bridge_room && bridge_slot == bridge_read_r)
+        bridge_read_r <= ~bridge_read_r;
       for (int core = 0; core < 2; core++) begin
         if (owned_r[core] && !raw_r[core] && sampler_stop[core]) drain_r[core] <= 1;
         // Register stop only AFTER a discarded transfer releases the wrapper
         // arbiter lock. Keep it high through any intervening permutation.
         if (hash_fire && hash_core == core && discard && !raw_r[core]) stop_r[core] <= 1;
-        if (hash_fire && hash_core == core && raw_r[core])
-          raw_remaining_r[core] <= raw_remaining_r[core] - 16'(hash_bytes);
+        if (hash_fire && hash_core == core && raw_r[core]) begin
+          // Native SHAKE rates are multiples of eight bytes. Every
+          // nonfinal word advances by eight, even at a rate boundary.
+          raw_remaining_r[core] <= raw_last_word_r[core] ? 16'd0 :
+                                   raw_remaining_r[core] - 16'd8;
+          raw_last_word_r[core] <= raw_remaining_r[core] <= 16'd16;
+        end
         if (raw_done_valid_o && raw_done_ready_i && raw_done_core_o == core) begin
           owned_r[core] <= 0;
           raw_r[core]   <= 0;
@@ -428,6 +467,7 @@ module keccak_sampler #(
           raw_r[core] <= 1;
           raw_ids_r[core] <= raw_id_i;
           raw_remaining_r[core] <= raw_output_len_i;
+          raw_last_word_r[core] <= raw_output_len_i <= 16'd8;
         end
       end
     end
@@ -464,6 +504,9 @@ module keccak_sampler #(
       if (raw_offer && (discard || !owned_r[hash_core])) $fatal(1, "Raw output ownership");
       if (raw_output_valid_o && (!owned_r[raw_output_core_o] || !raw_r[raw_output_core_o]))
         $fatal(1, "Raw output without ownership");
+      if (hash_fire && raw_r[hash_core] && hash_bytes !=
+          (raw_last_word_r[hash_core] ? 5'(raw_remaining_r[hash_core]) : 5'd8))
+        $fatal(1, "Raw SHAKE beat length disagrees with tracked remainder");
       if (hash_fire && raw_r[hash_core] && raw_remaining_r[hash_core] < 16'(hash_bytes))
         $fatal(1, "Raw SHAKE output overrun");
       if (raw_done_valid_o && (!owned_r[raw_done_core_o] || !raw_r[raw_done_core_o] ||
@@ -471,9 +514,11 @@ module keccak_sampler #(
         $fatal(1, "Premature raw completion");
       if (sampler_launch_valid && !sampler_job_ready) $fatal(1, "Reserved context was not sampler-ready");
       if (hash_valid && !owned_r[hash_core]) $fatal(1, "SHAKE output without descriptor ownership");
-      if (bridge_valid_r && !owned_r[bridge_core_r]) $fatal(1, "Unowned bridge token");
-      if (bridge_count_r == 2 && !owned_r[bridge_core_mem[~bridge_read_r]])
-        $fatal(1, "Unowned second bridge token");
+      for (int i = 0; i < 2; i++)
+        if (bridge_used_r[i] && !owned_r[bridge_core_mem[i]])
+          $fatal(1, "Unowned bridge token");
+      if (bridge_valid_r && !bridge_used_r[bridge_read_r])
+        $fatal(1, "Oldest bridge pointer addresses an empty entry");
       if (bridge_count_r > 2 || (bridge_push && bridge_count_r == 2) ||
         (bridge_pop && bridge_count_r == 0))
         $fatal(1, "Bridge occupancy violation");
@@ -487,3 +532,4 @@ module keccak_sampler #(
 `endif
 endmodule
 `default_nettype wire
+

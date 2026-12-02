@@ -3,6 +3,8 @@ module tb_ntt_dma #(parameter bit TIMING_PIPELINE=0,parameter bit REGISTER_RETIR
   import ntt_pkg::*;
   logic clk=0;always #5 clk=~clk;
   logic rst=1,command_valid_i=0,command_ready_o,command_accumulate_i=0;
+  logic [3:0] command_row_terms_i=0;
+  logic command_row_next_ready_i=0,row_term_retired_o,row_wait_matrix_o;
   ntt_op_e command_op_i;
   logic [1:0] command_a_bank_i=0,command_b_bank_i=2,command_c_bank_i=1,command_d_bank_i=1;
   logic [9:0] command_a_base_i=0,command_b_base_i=0,command_c_base_i=0,command_d_base_i=0;
@@ -10,6 +12,7 @@ module tb_ntt_dma #(parameter bit TIMING_PIPELINE=0,parameter bit REGISTER_RETIR
   logic [1:0] memory_command_valid_o,memory_command_ready_i;
   logic [1:0][3:0] memory_command_mask_o,memory_command_write_o,memory_write_valid_o,memory_write_ready_i;
   logic [1:0][3:0][9:0] memory_command_base_o;
+  logic [1:0][3:0][9:0] memory_write_address_o;
   logic [1:0][3:0][10:0] memory_command_words_o;
   logic [1:0][3:0][1:0] memory_command_mode_o;
   logic [1:0][3:0][91:0] memory_write_data_o,memory_read_data_i;
