@@ -80,7 +80,6 @@ module sign_input #(
   assign load_param_o = level_r;
   assign load_bank_o = section_r == 2 ? 1 : 0;
   assign load_base_o=section_r==0?{poly_r,6'd0}:section_r==1?10'd448+{poly_r,6'd0}:10'd64+{poly_r,6'd0};
-  assign load_id_o = done_id_o + 16'd16 + 16'(section_r) * 16'd16 + 16'(poly_r);
   assign load_input_valid_o = !rst && state == LOAD_DATA && input_valid_i;
   assign load_input_data_o = input_data_i;
   assign load_input_index_o = field_word_r;
@@ -113,6 +112,7 @@ module sign_input #(
       state <= IDLE;
       level_r <= 0;
       section_r <= 0;
+      load_id_o <= 16'd16;
       k_r <= 0;  l_r <= 0;
       poly_r <= 0;
       word_r <= 0;
@@ -132,6 +132,7 @@ module sign_input #(
           k_r <= command_param_i == 0 ? 4 : command_param_i == 1 ? 6 : 8;  l_r <= command_param_i == 0 ? 4 : command_param_i == 1 ? 5 : 7;
           total_words_r <= command_param_i == 0 ? 320 : command_param_i == 1 ? 504 : 612;
           done_id_o <= command_id_i;
+          load_id_o <= command_id_i + 16'd16;
           done_code_o <= command_param_i == 3 ? 1 : 0;
           state <= command_param_i == 3 ? REPORT : HEADER;
         end
@@ -184,14 +185,21 @@ module sign_input #(
           end else begin
             section_r <= section_r + 1'b1;
             poly_r <= 0;
+            load_id_o <= done_id_o + (section_r == 0 ? 16'd32 : 16'd48);
             state <= LOAD_COMMAND;
           end
         end else begin
           poly_r <= poly_r + 1'b1;
+          load_id_o <= load_id_o + 16'd1;
           state  <= LOAD_COMMAND;
         end
       end
     end
   end
+  // synthesis translate_off
+  always @(posedge clk)
+    if (!rst && load_id_o !== (done_id_o + 16'd16 + {10'd0, section_r, poly_r}))
+      $fatal(1, "Sign load ID differs from the polynomial descriptor");
+  // synthesis translate_on
 endmodule
 `default_nettype wire

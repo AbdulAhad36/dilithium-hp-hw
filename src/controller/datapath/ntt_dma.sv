@@ -72,6 +72,7 @@ module ntt_dma (
   logic [1:0][3:0] source_mask_r, write_mask_r, completed_r;
   logic [1:0] sent_r;
   logic [9:0] inputs_r, outputs_r;
+  logic term_last_word_r;
   logic core_start, core_done, core_busy, load_ready, pwm_ready, result_valid, result_two;
   logic [4:0] load_index;
   logic [5:0] pwm_index, result_index_a, result_index_b;
@@ -94,7 +95,7 @@ module ntt_dma (
   assign command_ready_o = !rst && state == IDLE;
   assign done_valid_o = !rst && (state == REPORT || state == HALT);
   assign done_code_o = code_r;
-  assign row_term_retired_o = row_r && source_pop && inputs_r[5:0] == 63;
+  assign row_term_retired_o = row_r && source_pop && term_last_word_r;
   assign row_wait_matrix_o = state == ROW_PAUSE && !command_row_next_ready_i;
   assign next_matrix_base = base_r[0] == (row_wide_ring_r ? 960 : 512) ? 10'd0 : base_r[0] + 10'd64;
   assign next_secret_base = base_r[1] + 10'd64;
@@ -125,7 +126,8 @@ module ntt_dma (
       bad_command |= !pwm || command_accumulate_i || command_row_terms_i > 7 ||
                      command_a_bank_i != 3 || command_b_bank_i != 2 ||
                      command_c_bank_i != 1 || command_d_bank_i != 1 ||
-                     command_a_base_i > (command_row_wide_ring_i ? 960 : 512) ||
+                     // PWM alignment below already rejects partial slots.
+                     (!command_row_wide_ring_i && command_a_base_i[9] && |command_a_base_i[8:6]) ||
                      (command_b_base_i != 0 && command_b_base_i != 448) ||
                      command_c_base_i != command_d_base_i;
     if (pwm) begin
@@ -157,11 +159,11 @@ module ntt_dma (
     end
   end
   always_comb begin
-    all_sources = 1;
-    for (int s = 0; s < 3; s++) begin
+    // The accepted read mask tracks the active operands, including the
+    // accumulator when a row advances to its next term.
+    all_sources = &(memory_read_valid_i | ~source_mask_r);
+    for (int s = 0; s < 3; s++)
       source_data[s] = memory_read_data_i[source_port_r[s]][bank_r[s]];
-      if (s < 2 || mac_r) all_sources &= memory_read_valid_i[source_port_r[s]][bank_r[s]];
-    end
     core_start = state == PRIME && all_sources;
     source_pop = state == COMPUTE && (load_ready || pwm_ready) && all_sources;
     active_mask = (is_pwm_r ? source_mask_r : 8'd0) | write_mask_r;
@@ -183,7 +185,7 @@ module ntt_dma (
     memory_write_valid_o = 0;
     memory_write_data_o = 0;
     memory_write_address_o = 0;
-    memory_read_ready_o = 0;
+    memory_read_ready_o = source_pop ? source_mask_r : '0;
     memory_done_ready_o = 0;
     if (state == READ_COMMAND) begin
       memory_command_mask_o = read_command_mask_r;
@@ -240,9 +242,6 @@ module ntt_dma (
     for (int p = 0; p < 2; p++)
       commands_accepted&=(sent_r[p] && !next_row_read) ||
       (memory_command_mask_o[p]==0) || (memory_command_valid_o[p] && memory_command_ready_i[p]);
-    if (source_pop)
-      for (int s = 0; s < 3; s++)
-      if (s < 2 || mac_r) memory_read_ready_o[source_port_r[s]][bank_r[s]] = 1;
     if (state == READ_RETIRE && release_read) memory_done_ready_o = source_mask_r;
     if ((state == COMPUTE || state == FINISH || state == ROW_PAUSE) && is_pwm_r)
       memory_done_ready_o = memory_done_valid_i & source_mask_r;
@@ -325,6 +324,7 @@ module ntt_dma (
       completed_r <= 0;
       sent_r <= 0;
       inputs_r <= 0;
+      term_last_word_r <= 0;
       outputs_r <= 0;
       code_r <= 0;
       destination_r <= 0;
@@ -346,7 +346,10 @@ module ntt_dma (
         if (memory_command_valid_o[p] && memory_command_ready_i[p]) sent_r[p] <= 1;
         completed_r[p] <= completed_r[p] | (memory_done_valid_i[p] & memory_done_ready_o[p]);
       end
-      if (source_pop) inputs_r <= inputs_r + 1'b1;
+      if (source_pop) begin
+        inputs_r <= inputs_r + 1'b1;
+        term_last_word_r <= inputs_r[5:0] == 6'd62;
+      end
       if (result_valid) outputs_r <= outputs_r + 1'b1;
       case (state)
         IDLE:
@@ -381,6 +384,7 @@ module ntt_dma (
           sent_r <= 0;
           completed_r <= 0;
           inputs_r <= 0;
+          term_last_word_r <= 0;
           outputs_r <= 0;
           source_released_r <= 0;
           read_release_r <= 0;

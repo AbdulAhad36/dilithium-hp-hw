@@ -114,7 +114,8 @@ module keygen #(
   logic [31:0] compact_upper_r[8];
   logic [31:0] compact_nibbles, eta4_word, compact_payload;
   logic [23:0] eta2_word;
-  logic [7:0] invalid_secret;
+  logic [7:0] compact_upper_bad_r;
+  logic [1:0] compact_low_bad;
   logic [9:0] compact_base;
   logic compact_bank;
   logic sk_field_done;
@@ -135,6 +136,9 @@ module keygen #(
   logic [9:0] pk_words, sk_words;
   logic producer_enabled;
   logic [15:0] sample_id;
+  logic [15:0] sample_offset;
+  logic [8:0] sample_low_sum;
+  logic [7:0] id_high_plus_one_r, id_high_plus_two_r;
   logic [15:0] sample_nonce;
   logic [1:0] sample_bank;
   logic [9:0] sample_base;
@@ -279,7 +283,19 @@ module keygen #(
     end
   end
   assign current = descriptor_r[selected_r];
-  assign sample_id = descriptor_id(current, id_r, l_r);
+  // Descriptor offsets use at most one high-byte increment and one carry.
+  // Compute both high-byte alternatives when accepting the host command.
+  assign sample_offset = descriptor_offset(current, l_r);
+  assign sample_low_sum = {1'b0, id_r[7:0]} + {1'b0, sample_offset[7:0]};
+  assign sample_id[7:0] = sample_low_sum[7:0];
+  assign sample_id[15:8] = (sample_offset[8] && sample_low_sum[8]) ? id_high_plus_two_r :
+                           (sample_offset[8] || sample_low_sum[8]) ? id_high_plus_one_r : id_r[15:8];
+
+  // synthesis translate_off
+  always @(posedge clk)
+    if (!rst && producer == P_CMD && sample_id !== descriptor_id(current, id_r, l_r))
+      $fatal(1, "KeyGen sample ID differs from the descriptor");
+  // synthesis translate_on
   assign sample_nonce = current.kind == 2 ? 16'(l_r) + 16'(current.index) : 16'(current.index);
   // Alternate the two-polynomial s1 batches between banks 0 and 1.
   // Pre-NTT can then read one batch while the sampler writes the next.
@@ -355,20 +371,37 @@ module keygen #(
   assign compact_payload = level_r == 1 ? eta4_word : {8'd0, eta2_word};
   assign compact_done = compact_stream && service_i.bank.done_valid[0][compact_bank] &&
                         compact_chunks_r == 32 && compact_bytes_r == 0;
-  assign compact_bad_data = compact_append && |invalid_secret;
+  assign compact_bad_data = (compact_take && compact_low_bad[compact_bank]) ||
+                            (compact_replay && compact_upper_bad_r[compact_chunks_r[2:0]]);
   assign compact_bad_read = compact_stream && service_i.bank.done_valid[0][compact_bank] &&
                             service_i.bank.done_error[0][compact_bank];
   assign sk_field_done = section_r == 3 ? service_i.poly_process.done_valid : compact_done;
 
   // Each compact secret stores eight low halves followed by eight upper halves.
   // Read each physical word once and replay its upper half in key order.
+  function automatic logic compact_secret_bad(input logic [31:0] word_data,
+                                               input logic eta4);
+    logic [7:0] bad_lane;
+    for (int lane = 0; lane < 8; lane++) begin
+      logic [3:0] nibble;
+      nibble = word_data[4*lane+:4];
+      bad_lane[lane] = eta4 ? (nibble > 4 && nibble < 12) : (nibble > 2 && nibble < 14);
+    end
+    return |bad_lane;
+  endfunction
+  // Reduce each live bank to an error bit before selecting its result.
+  // Upper halves already wait in the replay buffer, so store their check
+  // with the payload and report it on the same replay edge as before.
+  for (genvar bank = 0; bank < 2; bank++) begin : g_compact_bank_check
+    assign compact_low_bad[bank] = compact_secret_bad(service_i.bank.read_data[0][bank][31:0],
+                                                      level_r == 1);
+  end
+
   genvar compact_lane;
   generate for (compact_lane = 0; compact_lane < 8; compact_lane = compact_lane + 1) begin : g_secret_encode
     wire [3:0] nibble = compact_nibbles[4*compact_lane+:4];
     assign eta2_word[3*compact_lane+:3] = 3'd2 - nibble[2:0];
     assign eta4_word[4*compact_lane+:4] = 4'd4 - nibble;
-    assign invalid_secret[compact_lane] = level_r == 1 ?
-        (nibble > 4 && nibble < 12) : (nibble > 2 && nibble < 14);
   end endgenerate
   assign raw_source_valid = state == SEED_FEED || (source_valid && !hash_sent_r);
   assign sample_source_valid = producer == P_FEED;
@@ -501,9 +534,19 @@ module keygen #(
   end
 
   always_ff @(posedge clk) begin
-    if (compact_take)
+    if (compact_take) begin
       compact_upper_r[compact_chunks_r[2:0]] <= service_i.bank.read_data[0][compact_bank][63:32];
+      compact_upper_bad_r[compact_chunks_r[2:0]] <= compact_secret_bad(
+          service_i.bank.read_data[0][compact_bank][63:32], level_r == 1
+      );
+    end
   end
+
+  // synthesis translate_off
+  always @(posedge clk)
+    if (!rst && compact_append && compact_bad_data !== compact_secret_bad(compact_nibbles, level_r == 1))
+      $fatal(1, "Compact-secret check disagrees with the packed word");
+  // synthesis translate_on
   always_ff @(posedge clk) begin
     if (early_push) early_key_words[early_write_r] <= service_i.poly_process.packed_data;
   end
@@ -548,6 +591,8 @@ module keygen #(
       process_row_r <= 0;
       level_r <= 0;
       id_r <= 0;
+      id_high_plus_one_r <= 8'd1;
+      id_high_plus_two_r <= 8'd2;
       public_hash_id_r <= 0;
       pk_words <= 10'd4;  sk_words <= 10'd16;
       k_r <= 0;  l_r <= 0;
@@ -749,6 +794,8 @@ module keygen #(
         if (start_valid_i) begin
           level_r <= start_param_i;
           id_r <= start_id_i;
+          id_high_plus_one_r <= start_id_i[15:8] + 8'd1;
+          id_high_plus_two_r <= start_id_i[15:8] + 8'd2;
           public_hash_id_r <= start_id_i + 16'd1024;
           k_r <= rows(start_param_i);  l_r <= columns(start_param_i);
           pk_words <= public_words(rows(start_param_i));  sk_words <= secret_words(start_param_i, rows(start_param_i), columns(start_param_i));

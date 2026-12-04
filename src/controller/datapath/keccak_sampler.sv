@@ -64,7 +64,6 @@ module keccak_sampler #(
   logic [ 3:0] hash_bytes;
   logic hash_valid, hash_ready, hash_core;
   logic [63:0] bridge_data_r;
-  logic [ 3:0] bridge_bytes_r;
   logic bridge_valid_r, bridge_core_r, bridge_cancel, bridge_room;
   logic [1:0] bridge_count_r;
   logic bridge_read_r, bridge_write_r, bridge_push, bridge_pop;
@@ -74,7 +73,6 @@ module keccak_sampler #(
   logic bridge_head_core;
   logic [1:0] bridge_can_advance;
   (* ramstyle = "logic" *) logic [63:0] bridge_data_mem[2];
-  logic [3:0] bridge_bytes_mem[2];
   logic bridge_core_mem[2];
   logic bridge_pending_for_status;
   logic sampler_input_valid, sampler_input_ready;
@@ -106,7 +104,8 @@ module keccak_sampler #(
 
   generate
     if (PIPELINE_INPUT) begin : registered_ingress
-      assign source_ready = !rst && ingress_left_r != 0 && ingress_count_r < 2;
+      logic has_input_r;
+      assign source_ready = !rst && has_input_r && ingress_count_r < 2;
       assign staged_valid = !rst && ingress_count_r != 0;
       assign staged_data  = ingress_data_r[ingress_read_r];
       assign ingress_push = source_ready && (ingress_raw_r ? raw_input_valid_i : input_valid_i);
@@ -117,6 +116,7 @@ module keccak_sampler #(
           ingress_count_r <= 0;
           ingress_read_r  <= 0;  ingress_write_r <= 0;
           ingress_left_r  <= 0;
+          has_input_r <= 0;
         end else begin
           case ({
             ingress_push, ingress_pop
@@ -128,15 +128,23 @@ module keccak_sampler #(
           endcase
           if (ingress_push) ingress_write_r <= ~ingress_write_r;
           if (ingress_pop) ingress_read_r <= ~ingress_read_r;
-          if (request_valid && request_ready)
+          if (request_valid && request_ready) begin
             ingress_left_r <= raw_select ? raw_message_len_i : message_len_i;
-          else if (ingress_push)
+            has_input_r <= raw_select ? raw_message_len_i != 0 : message_len_i != 0;
+          end else if (ingress_push) begin
             ingress_left_r <= (ingress_left_r <= 16'd8) ? 16'd0 : ingress_left_r - 16'd8;
+            has_input_r <= ingress_left_r > 16'd8;
+          end
         end
       end
       always_ff @(posedge clk)
         if (ingress_push)
           ingress_data_r[ingress_write_r] <= ingress_raw_r ? raw_input_data_i : input_data_i;
+      // synthesis translate_off
+      always @(posedge clk)
+        if (!rst && has_input_r !== (ingress_left_r != 0))
+          $fatal(1, "SHAKE ingress byte credit lost synchronization");
+      // synthesis translate_on
     end else begin : direct_ingress
       assign source_ready = hash_input_ready;
       assign staged_valid = !rst && (ingress_raw_r ? raw_input_valid_i : input_valid_i);
@@ -236,7 +244,6 @@ module keccak_sampler #(
   assign bridge_count_r = {1'b0, bridge_used_r[0]} + {1'b0, bridge_used_r[1]};
   assign bridge_write_r = bridge_used_r[0];
   assign bridge_data_r = bridge_data_mem[bridge_slot];
-  assign bridge_bytes_r = bridge_bytes_mem[bridge_slot];
   assign bridge_core_r = bridge_core_mem[bridge_slot];
   assign bridge_room = !(&bridge_used_r);
   for (genvar k = 0; k < 2; k++) begin : g_hash_credit
@@ -372,7 +379,9 @@ module keccak_sampler #(
       .job_mode_i(sampler_launch_mode),
       .job_param_i(sampler_launch_param),
       .input_data_i(bridge_data_r),
-      .input_bytes_i({1'b0, bridge_bytes_r}),
+      // Sampling uses continuous SHAKE, with rates of 168 or 136 bytes.
+      // Both rates divide evenly into eight-byte output words.
+      .input_bytes_i(5'd8),
       .input_core_i(bridge_core_r),
       .input_last_i(1'b0),
       .input_valid_i(sampler_input_valid),  .input_ready_o(sampler_input_ready),
@@ -477,13 +486,14 @@ module keccak_sampler #(
   always_ff @(posedge clk)
     if (bridge_push) begin
       bridge_data_mem[bridge_write_r]  <= hash_data;
-      bridge_bytes_mem[bridge_write_r] <= hash_bytes;
       bridge_core_mem[bridge_write_r]  <= hash_core;
     end
 
 `ifndef SYNTHESIS
   always @(posedge clk)
     if (!rst) begin
+      if (bridge_push && hash_bytes !== 4'd8)
+        $fatal(1, "Continuous SHAKE sampling must produce a full word");
       if (PIPELINE_INPUT) begin
         if (status_valid_o && (!sampler_status_valid || !quiesced ||
           {status_core_o, status_id_o, status_code_o} !== {sampler_status_core, sampler_status_id, sampler_status_code}))

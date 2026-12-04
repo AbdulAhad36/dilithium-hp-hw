@@ -31,6 +31,7 @@ module verify_input #(
     input wire logic done_ready_i,
     output logic [2:0] done_code_o,
     output logic [15:0] done_id_o,
+    output logic t1_overlap_o,
     output dilithium_pkg::request_t service_o,
     input var dilithium_pkg::response_t service_i
 );
@@ -63,6 +64,8 @@ module verify_input #(
   logic hash_active_r, hash_finished_r, load_active_r, load_finished_r;
   logic hint_active_r, hint_finished_r, bank_started_r, bank_finished_r;
   logic host_fire, pk_phase, bad_frame;
+  logic clear_headers, take_rho, take_ctilde;
+  logic [63:0] header_data;
   logic [3:0] expected_bytes;
   logic frame_last_r, next_frame_last;
   logic [3:0] frame_bytes_r, next_frame_bytes;
@@ -74,9 +77,12 @@ module verify_input #(
   logic [5:0] hint_word;
   logic [15:0] hint_id, hint_done_id, hash_id, load_id;
 
-  assign hash_id = id_r + 16'd32;
   assign load_id = id_r + 16'd64 + (signature_r ? 16'd32 : 16'd0) + 16'(poly_r);
   assign pk_phase = state == PK_HEADER || state == PK_DATA;
+  // All t1 writes to bank 0 have retired before the signature starts.
+  // The signature loader and hint writer own banks 2 and 1.
+  // Keep the overlap window registered so the input FSM does not feed the
+  // shared NTT launch mux through a state range comparison.
   // Prepare framing for the following word at admission,not in the shared
   // decoder's data/ready cone. The command already validates the frame length.
   assign next_frame_last = word_r == (signature_r ? sig_penultimate_r : pk_penultimate_r);
@@ -114,6 +120,24 @@ module verify_input #(
     state==PK_DATA?(raw_sent_r || service_i.raw.input_ready) && (load_sent_r || service_i.load.input_ready):
     state==SIG_HEADER?1'b1:state==Z_DATA?service_i.load.input_ready:state==HINT_RUN?hint_input_ready:1'b0);
   assign host_fire = input_valid_i && input_ready_o;
+  assign clear_headers = command_valid_i && command_ready_o;
+  assign take_rho = state == PK_HEADER && host_fire && !bad_frame;
+  assign take_ctilde = state == SIG_HEADER && host_fire && !bad_frame;
+  assign header_data = clear_headers ? 64'd0 : input_data_i;
+  for (genvar word_index = 0; word_index < 4; word_index++) begin : g_rho_words
+    always_ff @(posedge clk or posedge rst) begin
+      if (rst) rho_o[64*word_index+:64] <= 0;
+      else if (clear_headers || (take_rho && word_r[1:0] == 2'(word_index)))
+        rho_o[64*word_index+:64] <= header_data;
+    end
+  end
+  for (genvar word_index = 0; word_index < 8; word_index++) begin : g_ctilde_words
+    always_ff @(posedge clk or posedge rst) begin
+      if (rst) ctilde_o[64*word_index+:64] <= 0;
+      else if (clear_headers || (take_ctilde && word_r[2:0] == 3'(word_index)))
+        ctilde_o[64*word_index+:64] <= header_data;
+    end
+  end
   assign hint_output_ready=state==HINT_RUN && bank_started_r && service_i.bank.write_ready[1][1] && !fault_o;
   assign hint_ready = service_i.hint_decode.ready;
   assign hint_input_ready = service_i.hint_decode.input_ready;
@@ -189,6 +213,8 @@ module verify_input #(
   always_ff @(posedge clk or posedge rst) begin
     if (rst) begin
       state <= IDLE;
+      hash_id <= 16'd32;
+      t1_overlap_o <= 0;
       level_r <= 0;
       id_r <= 0;
       word_r <= 0;
@@ -215,8 +241,6 @@ module verify_input #(
       hint_finished_r <= 0;
       bank_started_r <= 0;
       bank_finished_r <= 0;
-      rho_o <= 0;
-      ctilde_o <= 0;
       done_code_o <= 0;
       fault_o <= 0;
     end else begin
@@ -264,6 +288,7 @@ module verify_input #(
         if (command_valid_i && command_ready_o) begin
           level_r <= command_param_i;
           id_r <= command_id_i;
+          hash_id <= command_id_i + 16'd32;
           k_r <= rows(command_param_i);  l_r <= columns(command_param_i);
           signature_len_r <= command_signature_len_i;
           pk_words_r <= 10'd4 + 10'(rows(command_param_i)) * 10'd40;
@@ -287,8 +312,6 @@ module verify_input #(
           hint_word_r <= 0;
           bank_started_r <= 0;
           bank_finished_r <= 0;
-          rho_o <= 0;
-          ctilde_o <= 0;
           done_code_o <= 0;
           state <= HASH_CMD;
           if (command_param_i == 3) begin
@@ -303,7 +326,6 @@ module verify_input #(
         HASH_CMD: if (service_i.raw.ready) state <= PK_HEADER;
         PK_HEADER:
         if (host_fire) begin
-          if (!bad_frame) rho_o[64*word_r[1:0]+:64] <= input_data_i;
           if (word_r == 3) state <= PK_LOAD_CMD;
         end
         PK_LOAD_CMD: if (service_i.load.ready) state <= PK_DATA;
@@ -319,6 +341,7 @@ module verify_input #(
             poly_r <= 0;
             word_r <= 0;
             state <= SIG_HEADER;
+            t1_overlap_o <= 1;
           end else begin
             poly_r <= poly_r + 1'b1;
             state  <= PK_LOAD_CMD;
@@ -326,7 +349,6 @@ module verify_input #(
         end
         SIG_HEADER:
         if (host_fire) begin
-          if (!bad_frame) ctilde_o[64*word_r[2:0]+:64] <= input_data_i;
           if (word_r + 1'b1 == 16'(ctilde_words_r)) state <= Z_LOAD_CMD;
         end
         Z_LOAD_CMD: if (service_i.load.ready) state <= Z_DATA;
@@ -349,6 +371,7 @@ module verify_input #(
           if (hint_done) begin
             done_code_o <= hint_code == 2 ? 3'd2 : hint_code == 0 ? 3'd0 : 3'd3;
             state <= DRAIN;
+            t1_overlap_o <= 0;
           end
         end
         DRAIN:
@@ -360,6 +383,7 @@ module verify_input #(
         default: begin
           fault_o <= 1;
           state   <= HALT;
+          t1_overlap_o <= 0;
         end
       endcase
       // Transport errors discard the entire context,then drain finite requests.
@@ -367,11 +391,13 @@ module verify_input #(
       if (host_fire && bad_frame) begin
         done_code_o <= 3;
         state <= DRAIN;
+        t1_overlap_o <= 0;
       end else if (service_o.load.done_ready && service_i.load.done_valid && service_i.load.done_code != 0) begin
         // Checked z unpacking reports a norm rejection after retiring the
         // whole polynomial. Other load errors remain transport failures.
         done_code_o <= signature_r && service_i.load.done_code == 4 ? 3'd2 : 3'd3;
         state <= DRAIN;
+        t1_overlap_o <= 0;
       end
       if(state!=IDLE && state!=REPORT && (
         service_i.sample.fault ||
@@ -385,8 +411,19 @@ module verify_input #(
         (service_o.bank.done_ready[1][1] && service_i.bank.done_valid[1][1] && service_i.bank.done_error[1][1])))begin
         fault_o <= 1;
         state   <= HALT;
+        t1_overlap_o <= 0;
       end
     end
   end
+
+  // synthesis translate_off
+  always @(posedge clk)
+    if (!rst) begin
+      if (t1_overlap_o !== (state >= SIG_HEADER && state <= HINT_RUN))
+        $fatal(1, "Verify overlap window differs from the input phase");
+      if (hash_id !== (id_r + 16'd32))
+        $fatal(1, "Verify SHAKE ID differs from the accepted command");
+    end
+  // synthesis translate_on
 endmodule
 `default_nettype wire

@@ -219,7 +219,8 @@ module hash_sampler #(
       .memory_done_ready_o(memory_done_ready_o)
   );
 
-  load_decode #(.PIPELINE_FRAME(PIPELINE_LOAD_FRAME), .CHECK_Z_NORM(1), .NEGATE_T1(1)) decoder (
+  load_decode #(.PIPELINE_FRAME(PIPELINE_LOAD_FRAME), .CHECK_Z_NORM(1), .NEGATE_T1(1),
+                .PIPELINE_VERIFY_WINDOW(1)) decoder (
       .clk(clk),
       .rst(rst),
       .command_valid_i(load_valid_i && load_ready_o),  .command_ready_o(decoder_ready),

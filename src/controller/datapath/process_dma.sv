@@ -309,15 +309,12 @@ module process_dma #(
         value = operand_a_r[4*int'({operand_tag_r[4], operand_tag_r[0], 2'(lane)})+:4];
         process_a[lane] = compact_coefficient(value);
       end
-    available=memory_read_valid_i[port_r[0]][bank_r[0]] &&
-      (!b_enable_r || memory_read_valid_i[port_r[1]][bank_r[1]]);
+    // The reservation has distinct read and write lanes. Use its masks
+    // for handshakes while the bank selectors still route the operands.
+    available = &(memory_read_valid_i | ~(mask_r & ~write_r));
     operand_ready = operand_count_r < 2;
     operand_take = !rst && state == STREAM && consumed_r < 64 && available && operand_ready;
-    memory_read_ready_o = 0;
-    if (operand_take) begin
-      memory_read_ready_o[port_r[0]][bank_r[0]] = 1;
-      if (b_enable_r) memory_read_ready_o[port_r[1]][bank_r[1]] = 1;
-    end
+    memory_read_ready_o = operand_take ? mask_r & ~write_r : '0;
     pack_input_valid = result_valid && pack_r && !high_sent_r;
     memory_write_valid_o = 0;
     memory_write_data_o = 0;

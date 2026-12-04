@@ -39,10 +39,10 @@ module verify #(
     INPUT_CMD,
     INPUT_WAIT,
     INPUT_RETIRE,
-    MU_CMD,
-    MU_RUN,
     CHAL_CMD,
     CHAL_FEED,
+    MU_CMD,
+    MU_RUN,
     CHAL_WAIT,
     CHAL_NTT_CMD,
     CHAL_NTT_RUN,
@@ -77,7 +77,7 @@ module verify #(
   producer_e producer;
   descriptor_t descriptor_r[2], current;
   logic [1:0] level_r, batch_size_r, batch_done_r;
-  logic selected_r, section_r, accept_r, input_bad_r;
+  logic selected_r, accept_r, input_bad_r;
   logic [15:0] id_r, message_r, signature_len_r;
   logic [8:0] context_r;
   logic internal_message_r;
@@ -85,7 +85,6 @@ module verify #(
   logic [3:0]
       k_r,
       l_r,
-      poly_r,
       row_r,
       a_row_r,
       a_column_r,
@@ -107,6 +106,12 @@ module verify #(
   logic [15:0] input_done_id;
   request_t input_request;
   logic input_owner_r, select_input_request, bad_command;
+  logic t1_overlap, t1_launch, z_launch;
+  logic early_ntt_pending_r, early_ntt_t1_r;
+  logic [3:0] t1_slot_r, t1_last_slot_r, z_done_r;
+  logic t1_complete_r, z_complete_r, last_t1, last_z;
+  logic prepare_t1, forward_t1, forward_command;
+  ntt_request_t ntt_request;
   logic
       formatter_ready,
       formatter_done,
@@ -129,6 +134,8 @@ module verify #(
   logic [15:0] ctilde_bytes;
   logic [ 3:0] ctilde_words;
   logic raw_phase, ntt_wait, process_wait, producer_enabled, digest_equal;
+  logic take_raw_word, clear_hash_words, first_digest_word;
+  logic [127:0] hash_write_data, hash_first_data, hash_upper_data;
   logic [9:0] packed_row_offset;
 
   assign packed_row_offset = {2'b0, row_r, 4'b0} + (level_r == 0 ? {3'b0, row_r, 3'b0} : 10'd0);
@@ -142,11 +149,11 @@ module verify #(
   logic [1:0][15:0] expected_sample_id_r;
   logic [1:0] expected_sample_valid_r, sample_match, sample_event_mask_r;
   logic sample_take, sample_event_r, sample_bad;
-  logic challenge_take, challenge_event_r, challenge_consumed_r, challenge_bad;
+  logic challenge_take, challenge_pending_r, challenge_done_r, challenge_bad;
   logic [15:0] expected_challenge_id_r;
 
   assign sample_take=producer!=P_IDLE && service_i.sample.done_valid && service_o.sample.done_ready;
-  assign challenge_take=state==CHAL_WAIT && service_i.sample.done_valid && service_o.sample.done_ready;
+  assign challenge_take = challenge_pending_r && service_i.sample.done_valid && service_o.sample.done_ready;
   assign challenge_bad=service_i.sample.done_code!=0 || service_i.sample.done_id!=expected_challenge_id_r;
   assign sample_bad=service_i.sample.done_code!=0 || sample_match==0 || sample_match==3 ||
     |(sample_match & batch_done_r) || (sample_event_r && |(sample_match & sample_event_mask_r));
@@ -165,14 +172,16 @@ module verify #(
       expected_sample_valid_r <= 0;
       sample_event_r <= 0;
       sample_event_mask_r <= 0;
-      challenge_event_r <= 0;
-      challenge_consumed_r <= 0;
+      challenge_pending_r <= 0;
+      challenge_done_r <= 0;
       expected_challenge_id_r <= 0;
     end else begin
       sample_event_r <= LOCAL_CONTROL && sample_take && !sample_bad;
-      challenge_event_r <= LOCAL_CONTROL && challenge_take && !challenge_bad;
       if (sample_take) sample_event_mask_r <= sample_match;
-      if (challenge_take) challenge_consumed_r <= 1;
+      if (challenge_take) begin
+        challenge_pending_r <= 0;
+        challenge_done_r <= !challenge_bad;
+      end
       if (producer == P_IDLE) expected_sample_valid_r <= 0;
       if (producer == P_CMD && service_i.sample.ready) begin
         expected_sample_id_r[selected_r] <= service_o.sample.id;
@@ -180,7 +189,8 @@ module verify #(
       end
       if (state == CHAL_CMD && service_i.sample.ready) begin
         expected_challenge_id_r <= service_o.sample.id;
-        challenge_consumed_r <= 0;
+        challenge_pending_r <= 1;
+        challenge_done_r <= 0;
       end
     end
   end
@@ -191,8 +201,18 @@ module verify #(
   assign w1_words = level_r == 2 ? 128 : 96;
   assign format_op = state == MU_CMD || state == MU_RUN ? 0 : 2;
   assign raw_phase = state == MU_RUN || state == CHASH_RUN || state == CHASH_DRAIN;
-  assign producer_enabled = state >= PREP_CMD && state <= PACK_RUN;
-  assign ntt_wait=state==CHAL_NTT_RUN || state==PREP_RUN || state==TERM_RUN || state==CT1_RUN || state==INV_RUN;
+  // Start producing matrix terms as soon as the challenge sampler retires.
+  assign producer_enabled = (state == MU_RUN && challenge_done_r) ||
+                            (state >= CHAL_NTT_CMD && state <= PACK_RUN);
+  assign ntt_wait = early_ntt_pending_r || state == CHAL_NTT_RUN || state == PREP_RUN ||
+                    state == TERM_RUN || state == CT1_RUN || state == INV_RUN;
+  assign t1_launch = state == INPUT_WAIT && t1_overlap && !early_ntt_pending_r && !t1_complete_r;
+  assign z_launch = state >= CHAL_CMD && state <= CHAL_WAIT && !early_ntt_pending_r && !z_complete_r;
+  assign prepare_t1 = z_complete_r;
+  assign last_t1 = t1_slot_r == t1_last_slot_r;
+  assign last_z = z_done_r + 4'd1 == l_r;
+  assign forward_t1 = t1_launch || (state == PREP_CMD && prepare_t1);
+  assign forward_command = t1_launch || z_launch || state == PREP_CMD;
   assign process_wait = state == PACK_RUN;
   // Phase overlay: Mu is read only through the CHASH prefix; afterwards this
   // same512-bit bank holds the computed challenge. The debug alias is valid
@@ -205,6 +225,24 @@ module verify #(
   assign done_id_o = id_r;
   assign done_accept_o = done_valid_o && done_code_o == 0 && accept_r;
   assign input_ready_o=!rst && !fault_o && (state==INPUT_WAIT?input_payload_ready:state==MU_RUN?formatter_payload_ready:1'b0);
+
+  // Both sources write the same four words at different times. Share their
+  // data mux, and use a fixed enable per word to avoid a wide indexed write.
+  assign take_raw_word = raw_phase && service_i.raw.output_valid && service_o.raw.output_ready;
+  assign clear_hash_words = state == IDLE && (LOCAL_CONTROL || (start_valid_i && start_ready_o));
+  assign first_digest_word = take_raw_word && state != MU_RUN && raw_count_r == 0;
+  assign hash_write_data = take_raw_word ? service_i.raw.output_data : input_tr_data;
+  assign hash_first_data = clear_hash_words ? 128'd0 : hash_write_data;
+  assign hash_upper_data = clear_hash_words || first_digest_word ? 128'd0 : hash_write_data;
+  for (genvar word_index = 0; word_index < 4; word_index++) begin : g_hash_words
+    always_ff @(posedge clk or posedge rst) begin
+      if (rst) mu_r[128*word_index+:128] <= 0;
+      else if (clear_hash_words || first_digest_word ||
+               (take_raw_word && raw_count_r == 3'(word_index)) ||
+               (input_tr_write && input_tr_index == 2'(word_index)))
+        mu_r[128*word_index+:128] <= word_index == 0 ? hash_first_data : hash_upper_data;
+    end
+  end
 
   verify_input #(.EXTERNAL_TR(1)) inputs (
       .clk(clk),
@@ -229,6 +267,7 @@ module verify #(
       .done_valid_o(input_done),  .done_ready_i(state == INPUT_WAIT),
       .done_code_o(input_code),
       .done_id_o(input_done_id),
+      .t1_overlap_o(t1_overlap),
       .service_o(input_request),  .service_i(service_i)
   );
 
@@ -293,7 +332,7 @@ module verify #(
     service_o.sample.input_valid = producer == P_FEED;
     service_o.sample.done_ready = producer != P_IDLE;
     service_o.sample.input_data=sample_word_r==4?{48'd0,4'd0,current.row,4'd0,current.column}:rho[64*sample_word_r+:64];
-    if (state == CHAL_CMD || state == CHAL_FEED || state == CHAL_WAIT) begin
+    if (state == CHAL_CMD || state == CHAL_FEED) begin
       service_o.sample.valid = state == CHAL_CMD;
       service_o.sample.batch_last = 1;
       service_o.sample.mode = 3;
@@ -303,61 +342,8 @@ module verify #(
       service_o.sample.message_len = ctilde_bytes;
       service_o.sample.input_valid = state == CHAL_FEED;
       service_o.sample.input_data = ctilde[64*challenge_word_r+:64];
-      service_o.sample.done_ready = state == CHAL_WAIT && (!LOCAL_CONTROL || !challenge_consumed_r);
     end
-    service_o.ntt.done_ready = ntt_wait;
-    case (state)
-      CHAL_NTT_CMD: begin
-        service_o.ntt.valid = 1;
-        service_o.ntt.op = 0;
-        service_o.ntt.a_bank = 0;
-        service_o.ntt.a_base = 960;
-        service_o.ntt.d_bank = 2;
-        service_o.ntt.d_base = 896;
-      end
-      PREP_CMD: begin
-        service_o.ntt.valid = 1;
-        service_o.ntt.op = 0;
-        service_o.ntt.a_bank = section_r ? 0 : 2;
-        service_o.ntt.a_base = (section_r ? 10'd448 : 10'd0) + {poly_r, 6'd0};
-        service_o.ntt.d_bank = service_o.ntt.a_bank;
-        service_o.ntt.d_base = service_o.ntt.a_base;
-      end
-      TERM_CMD: begin
-        service_o.ntt.valid = 1;
-        service_o.ntt.op = 2;
-        service_o.ntt.row_terms = l_r;
-        service_o.ntt.row_wide_ring = level_r == 2;
-        service_o.ntt.a_bank = 3;
-        service_o.ntt.a_base = {a_read_r, 6'd0};
-        service_o.ntt.b_bank = 2;
-        service_o.ntt.c_bank = 1;
-        service_o.ntt.d_bank = 1;
-      end
-      CT1_CMD: begin
-        // Verify's loader stores -(t1 << 13). Accumulate its product
-        // with c directly into the matrix row in bank 1.
-        service_o.ntt.valid = 1;
-        service_o.ntt.op = 2;
-        service_o.ntt.accumulate = 1;
-        service_o.ntt.a_bank = 2;
-        service_o.ntt.a_base = 896;
-        service_o.ntt.b_bank = 0;
-        service_o.ntt.b_base = 10'd448 + {row_r, 6'd0};
-        service_o.ntt.c_bank = 1;
-        service_o.ntt.d_bank = 1;
-      end
-      INV_CMD: begin
-        service_o.ntt.valid = 1;
-        service_o.ntt.op = 1;
-        service_o.ntt.a_bank = 1;
-        service_o.ntt.d_bank = 0;
-        service_o.ntt.d_base = 960;
-      end
-      default: begin
-      end
-    endcase
-    service_o.ntt.row_next_ready = state == TERM_RUN && a_ready_r[a_read_r];
+    if (challenge_pending_r) service_o.sample.done_ready = 1;
     service_o.poly_process.param = level_r;
     service_o.poly_process.done_ready = process_wait;
     if (state == PACK_CMD) begin
@@ -380,7 +366,61 @@ module verify #(
     service_o.bank.read_ready[0][1] = state == CHASH_RUN && formatter_payload_ready;
     service_o.bank.done_ready[0][1] = state == CHASH_RUN || state == CHASH_DRAIN;
     if (select_input_request) service_o = input_request;
+    service_o.ntt = ntt_request;
     if (fault_o) service_o = '0;
+  end
+
+  always_comb begin
+    ntt_request = '0;
+    ntt_request.done_ready = ntt_wait;
+    ntt_request.row_next_ready = state == TERM_RUN && a_ready_r[a_read_r];
+    // Early and remaining transforms use the same counters and command.
+    if (forward_command) begin
+      ntt_request.valid = 1;
+      ntt_request.a_bank = forward_t1 ? 2'd0 : 2'd2;
+      ntt_request.a_base = {forward_t1 ? t1_slot_r : z_done_r, 6'd0};
+      ntt_request.d_bank = ntt_request.a_bank;
+      ntt_request.d_base = ntt_request.a_base;
+    end else begin
+      case (state)
+        CHAL_NTT_CMD: begin
+          ntt_request.valid = 1;
+          ntt_request.a_base = 960;
+          ntt_request.d_bank = 2;
+          ntt_request.d_base = 896;
+        end
+        TERM_CMD: begin
+          ntt_request.valid = 1;
+          ntt_request.op = 2;
+          ntt_request.row_terms = l_r;
+          ntt_request.row_wide_ring = level_r == 2;
+          ntt_request.a_bank = 3;
+          ntt_request.a_base = {a_read_r, 6'd0};
+          ntt_request.b_bank = 2;
+          ntt_request.c_bank = 1;
+          ntt_request.d_bank = 1;
+        end
+        CT1_CMD: begin
+          // The loader stores negated t1, so accumulate the product directly.
+          ntt_request.valid = 1;
+          ntt_request.op = 2;
+          ntt_request.accumulate = 1;
+          ntt_request.a_bank = 2;
+          ntt_request.a_base = 896;
+          ntt_request.b_base = 10'd448 + {row_r, 6'd0};
+          ntt_request.c_bank = 1;
+          ntt_request.d_bank = 1;
+        end
+        INV_CMD: begin
+          ntt_request.valid = 1;
+          ntt_request.op = 1;
+          ntt_request.a_bank = 1;
+          ntt_request.d_base = 960;
+        end
+        default: begin
+        end
+      endcase
+    end
   end
   assign bad_command=start_param_i==3 || start_context_len_i>255 ||
     (start_internal_message_i && start_context_len_i!=0) || message_total>65535;
@@ -394,6 +434,38 @@ module verify #(
   end
   always_ff @(posedge clk or posedge rst) begin
     if (rst) begin
+      early_ntt_pending_r <= 0;
+      early_ntt_t1_r <= 0;
+      t1_slot_r <= 4'd7;
+      t1_last_slot_r <= 0;
+      z_done_r <= 0;
+      t1_complete_r <= 0;
+      z_complete_r <= 0;
+    end else if (state == IDLE && start_valid_i && start_ready_o) begin
+      early_ntt_pending_r <= 0;
+      // t1 starts at word 448, or slot 7. Keep the aligned base ready
+      // before the transform command can be issued.
+      t1_slot_r <= 4'd7;
+      t1_last_slot_r <= 4'd6 + rows(start_param_i);
+      z_done_r <= 0;
+      t1_complete_r <= 0;
+      z_complete_r <= 0;
+    end else if ((early_ntt_pending_r || state == PREP_RUN) && service_i.ntt.done_valid) begin
+      early_ntt_pending_r <= 0;
+      if (early_ntt_pending_r ? early_ntt_t1_r : prepare_t1) begin
+        t1_slot_r <= t1_slot_r + 1'b1;
+        t1_complete_r <= last_t1;
+      end else begin
+        z_done_r <= z_done_r + 1'b1;
+        z_complete_r <= last_z;
+      end
+    end else if ((t1_launch || z_launch) && service_i.ntt.ready) begin
+      early_ntt_pending_r <= 1;
+      early_ntt_t1_r <= t1_launch;
+    end
+  end
+  always_ff @(posedge clk or posedge rst) begin
+    if (rst) begin
       state <= IDLE;
       producer <= P_IDLE;
       level_r <= 0;
@@ -403,9 +475,7 @@ module verify #(
       context_r <= 0;
       internal_message_r <= 0;
       k_r <= 0;  l_r <= 0;
-      poly_r <= 0;
       row_r <= 0;
-      section_r <= 0;
       accept_r <= 0;
       input_bad_r <= 0;
       a_row_r <= 0;  a_column_r <= 0;
@@ -419,7 +489,6 @@ module verify #(
       selected_r <= 0;
       sample_word_r <= 0;
       challenge_word_r <= 0;
-      mu_r <= 0;
       raw_count_r <= 0;
       raw_expected <= 0;
       raw_core_r <= 0;
@@ -433,8 +502,6 @@ module verify #(
       done_detail_o <= 0;
       fault_o <= 0;
     end else begin
-      if (LOCAL_CONTROL && state == IDLE) mu_r <= 0;
-      if (input_tr_write) mu_r[128*input_tr_index+:128] <= input_tr_data;
       if ((state == MU_CMD || state == CHASH_CMD) && formatter_ready) begin
         raw_count_r <= 0;
         raw_expected <= state == MU_CMD ? 3'd4 : level_r == 0 ? 3'd2 : level_r == 1 ? 3'd3 : 3'd4;
@@ -449,13 +516,7 @@ module verify #(
       end
       // The input phase validates its own PK hash tags. This formatter owns
       // raw responses only during mu/challenge hashing,after input retirement.
-      if (raw_phase && service_i.raw.output_valid && service_o.raw.output_ready) begin
-        // Mu is dead after CHASH has absorbed its prefix. Reuse exactly the
-        // same raw-output write port; clear unused digest high bytes once.
-        if (state != MU_RUN && raw_count_r == 0) mu_r <= {384'd0, service_i.raw.output_data};
-        else mu_r[128*raw_count_r+:128] <= service_i.raw.output_data;
-        raw_count_r <= raw_count_r + 1'b1;
-      end
+      if (take_raw_word) raw_count_r <= raw_count_r + 1'b1;
       if (raw_phase && service_i.raw.done_valid && service_o.raw.done_ready) raw_finished_r <= 1;
       if (service_i.bank.read_valid[0][1] && service_o.bank.read_ready[0][1])
         memory_word_r <= memory_word_r + 1'b1;
@@ -524,8 +585,6 @@ module verify #(
           done_detail_o <= 0;
           accept_r <= 0;
           input_bad_r <= 0;
-          section_r <= 0;
-          poly_r <= 0;
           row_r <= 0;
           challenge_word_r <= 0;
           a_row_r <= 0;  a_column_r <= 0;
@@ -533,7 +592,6 @@ module verify #(
           a_reserved_r <= 0;
           a_ready_r <= 0;
           producer <= P_IDLE;
-          if (!LOCAL_CONTROL) mu_r <= 0;
           state <= INPUT_CMD;
           if (bad_command) begin
             done_code_o <= 1;
@@ -555,7 +613,14 @@ module verify #(
           end
         end
         INPUT_RETIRE:
-        if (input_command_ready) state <= input_bad_r || done_code_o != 0 ? DRAIN : MU_CMD;
+        if (input_command_ready) state <= input_bad_r || done_code_o != 0 ? DRAIN : CHAL_CMD;
+        CHAL_CMD: if (service_i.sample.ready) state <= CHAL_FEED;
+        CHAL_FEED:
+        if (service_i.sample.input_ready) begin
+          // Finish using the common Keccak input before offering the message.
+          if (challenge_word_r + 1'b1 == ctilde_words) state <= MU_CMD;
+          else challenge_word_r <= challenge_word_r + 1'b1;
+        end
         MU_CMD: if (formatter_ready) state <= MU_RUN;
         MU_RUN:
         if (raw_finished_r && format_finished_r) begin
@@ -564,37 +629,19 @@ module verify #(
             done_stage_o <= 2;
             done_detail_o <= format_code_r;
             state <= DRAIN;
-          end else state <= CHAL_CMD;
+          end else state <= challenge_done_r ? CHAL_NTT_CMD : CHAL_WAIT;
         end
-        CHAL_CMD: if (service_i.sample.ready) state <= CHAL_FEED;
-        CHAL_FEED:
-        if (service_i.sample.input_ready) begin
-          if (challenge_word_r + 1'b1 == ctilde_words) state <= CHAL_WAIT;
-          else challenge_word_r <= challenge_word_r + 1'b1;
-        end
-        CHAL_WAIT:
-        if (LOCAL_CONTROL ? challenge_event_r : service_i.sample.done_valid) begin
-          if(!LOCAL_CONTROL && (service_i.sample.done_id!=id_r+16'd512 || service_i.sample.done_code!=0))begin
-            fault_o <= 1;
-            state   <= HALT;
-          end else state <= CHAL_NTT_CMD;
-        end
+        CHAL_WAIT: if (challenge_done_r) state <= CHAL_NTT_CMD;
         CHAL_NTT_CMD: if (service_i.ntt.ready) state <= CHAL_NTT_RUN;
-        CHAL_NTT_RUN: if (service_i.ntt.done_valid) state <= PREP_CMD;
+        CHAL_NTT_RUN:
+        if (service_i.ntt.done_valid)
+          state <= z_complete_r && t1_complete_r ? TERM_READY : PREP_CMD;
         PREP_CMD: if (service_i.ntt.ready) state <= PREP_RUN;
         PREP_RUN:
         if (service_i.ntt.done_valid) begin
-          if (poly_r + 1'b1 == (section_r ? k_r : l_r)) begin
-            if (section_r) state <= TERM_READY;
-            else begin
-              section_r <= 1;
-              poly_r <= 0;
-              state <= PREP_CMD;
-            end
-          end else begin
-            poly_r <= poly_r + 1'b1;
-            state  <= PREP_CMD;
-          end
+          if (prepare_t1 ? last_t1 : last_z && t1_complete_r)
+            state <= TERM_READY;
+          else state <= PREP_CMD;
         end
         TERM_READY: if (a_ready_r[a_read_r]) state <= TERM_CMD;
         TERM_CMD: if (service_i.ntt.ready) state <= TERM_RUN;
@@ -662,10 +709,10 @@ module verify #(
           state   <= HALT;
         end
       end
-      if (LOCAL_CONTROL && ((sample_take && sample_bad) || (challenge_take && challenge_bad)))
-        fault_o <= 1;
+      if (LOCAL_CONTROL && sample_take && sample_bad) fault_o <= 1;
       if (fault_o) state <= HALT;
       if(state!=IDLE && state!=REPORT && (input_fault || service_i.sample.fault ||
+        (challenge_take && challenge_bad) ||
         (ntt_wait && service_i.ntt.done_valid && service_i.ntt.done_code!=0) ||
         (process_wait && service_i.poly_process.done_valid && service_i.poly_process.done_code!=0) ||
         (formatter_done && raw_phase && formatter_done_id!=format_id) ||

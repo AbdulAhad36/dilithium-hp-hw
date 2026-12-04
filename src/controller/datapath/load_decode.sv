@@ -6,7 +6,8 @@
 module load_decode #(
     parameter bit PIPELINE_FRAME = 0,
     parameter bit CHECK_Z_NORM = 0,
-    parameter bit NEGATE_T1 = 0
+    parameter bit NEGATE_T1 = 0,
+    parameter bit PIPELINE_VERIFY_WINDOW = 0
 ) (
     input wire logic clk,
     rst,
@@ -175,7 +176,8 @@ module load_decode #(
   assign status_code_o = 0;
   assign writer_done_ready_o = state == WRITER_WAIT && done_ready_i && !fault_o;
 
-  bitunpkg #(.CHECK_Z_NORM(CHECK_Z_NORM), .NEGATE_T1(NEGATE_T1)) unpacker (
+  bitunpkg #(.CHECK_Z_NORM(CHECK_Z_NORM), .NEGATE_T1(NEGATE_T1),
+             .PIPELINE_VERIFY_WINDOW(PIPELINE_VERIFY_WINDOW)) unpacker (
       .clk(clk),
       .rst(rst),
       .command_valid_i(state == DECODE_START),  .command_ready_o(unpack_command_ready),

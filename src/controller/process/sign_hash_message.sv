@@ -64,7 +64,7 @@ module sign_hash_message #(
   logic prefix_pending_r, prefix_tail_r, body_offset_two_r;
   logic [127:0] bits_r;
   logic [4:0] count_r;
-  logic [15:0] produced_r, payload_left_r, payload_word_r;
+  logic [15:0] format_left_r, payload_left_r, payload_word_r;
   logic draining_r, bad_command, bad_payload;
   logic [17:0] command_total;
   logic [15:0] command_body;
@@ -126,11 +126,11 @@ module sign_hash_message #(
     if (prefix_pending_r) begin
       take = prefix_take;
     end else if (draining_r) begin
-      take=request_message_len_o-produced_r>=8?4'd8:4'(request_message_len_o-produced_r);
+      take = format_left_r >= 8 ? 4'd8 : 4'(format_left_r);
     end else begin
       take = expected_payload_bytes;
     end
-    push=!rst && state==EMIT && count_r<8 && produced_r<request_message_len_o &&
+    push=!rst && state==EMIT && count_r<8 && format_left_r!=0 &&
       (prefix_pending_r || draining_r || (payload_valid_i && payload_ready_o && !bad_payload));
   end
   assign command_ready_o = !rst && state == IDLE;
@@ -140,10 +140,10 @@ module sign_hash_message #(
   assign payload_ready_o=!rst && state==EMIT && !prefix_pending_r && !draining_r &&
     payload_left_r!=0 && count_r<8;
   assign input_valid_o=!rst && state==EMIT && (count_r>=8 ||
-    (produced_r==request_message_len_o && count_r!=0));
+    (format_left_r==0 && count_r!=0));
   assign input_data_o = bits_r[63:0];
   assign input_bytes_o = count_r >= 8 ? 4'd8 : 4'(count_r);
-  assign input_last_o = produced_r == request_message_len_o && count_r <= 8;
+  assign input_last_o = format_left_r == 0 && count_r <= 8;
   assign pop = input_valid_o && input_ready_i;
   assign done_valid_o = !rst && state == REPORT;
   assign done_id_o = request_id_o;
@@ -158,7 +158,7 @@ module sign_hash_message #(
       body_offset_two_r <= 0;
       bits_r <= 0;
       count_r <= 0;
-      produced_r <= 0;
+      format_left_r <= 0;
       payload_left_r <= 0;
       payload_word_r <= 0;
       draining_r <= 0;
@@ -185,7 +185,7 @@ module sign_hash_message #(
           body_offset_two_r <= command_op_i == 0 && !command_internal_message_i;
           bits_r <= 0;
           count_r <= 0;
-          produced_r <= 0;
+          format_left_r <= 16'(command_total);
           prefix_op_r <= command_op_i;
           context_byte_r <= command_context_len_i[7:0];
           internal_message_r <= command_internal_message_i;
@@ -215,7 +215,7 @@ module sign_hash_message #(
         EMIT: begin
           if (push) begin
             count_r <= count_r + 5'(take);
-            produced_r <= produced_r + 16'(take);
+            format_left_r <= format_left_r - 16'(take);
             if (prefix_pending_r) begin
               // Full prefix words start in an empty reservoir. A two-byte
               // tail is the only prefix that can leave carried bytes.
@@ -255,6 +255,8 @@ module sign_hash_message #(
   logic [1023:0] prefix_witness;
   always @(posedge clk)
     if (!rst && state == EMIT) begin
+      if (push && (take == 0 || format_left_r < 16'(take)))
+        $fatal(1, "Formatter appended more bytes than the request owns");
       if (prefix_pending_r !== (prefix_left_r != 0) ||
           (prefix_pending_r && prefix_tail_r !== (prefix_left_r == 2)))
         $fatal(1, "Formatter prefix flags differ from the byte count");

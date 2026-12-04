@@ -297,7 +297,8 @@ endmodule
 `default_nettype none
 module bitunpkg #(
     parameter bit CHECK_Z_NORM = 0,
-    parameter bit NEGATE_T1 = 0
+    parameter bit NEGATE_T1 = 0,
+    parameter bit PIPELINE_VERIFY_WINDOW = 0
 ) (
     input wire logic clk,
     rst,
@@ -332,6 +333,7 @@ module bitunpkg #(
   state_e state;
   logic [79:0] bits_r, selected_bits;
   logic window_valid_r, window_capture;
+  logic verify_window_r, advance_read;
   logic [2:0][63:0] words_r;
   logic [1:0] read_slot_r, write_slot_r;
   logic [  5:0] bit_offset_r;
@@ -391,7 +393,10 @@ module bitunpkg #(
     selected_bits = 80'(ordered_words >> bit_offset_r);
     head_advance  = {2'd0, bit_offset_r} + group_bits;
   end
-  assign window_capture = !rst && state == FEED && enough && !window_valid_r;
+  // Verify removes the bits from the word ring when it captures a group.
+  // The registered window can then emit that group while capturing the next.
+  assign window_capture = !rst && state == FEED && enough &&
+                          (!window_valid_r || (verify_window_r && output_ready_i));
   // Payload need not reset:window_valid_r owns it and invalidates it on reset.
   always_ff @(posedge clk) if (window_capture) bits_r <= selected_bits;
   always_ff @(posedge clk) if (push && !bad_frame) words_r[write_slot_r] <= input_data_i;
@@ -400,7 +405,8 @@ module bitunpkg #(
   assign output_id_o = done_id_o;
   assign output_count_o = op_r == 2 ? 16 : 4;
   assign enough = count_r >= group_bits;
-  assign output_valid_o = !rst && state == FEED && enough && window_valid_r && !bad_value;
+  assign output_valid_o = !rst && state == FEED && window_valid_r &&
+                          (verify_window_r || enough) && !bad_value;
   assign output_data_o = op_r == 2 ? {28'd0, small_value} : 92'(decoded);
   assign output_index_o = coefficients_r[7:0];
   assign output_last_o = coefficients_r + 9'(output_count_o) == 256;
@@ -411,13 +417,19 @@ module bitunpkg #(
   // count +64 - (pop?group_bits:0) <=144,with the command's refill
   // threshold cached once. Preserve same-cycle pop/push without putting two
   // carry chains after downstream ready on the public input-ready path.
-  assign input_ready_o=!rst && state==FEED && !ended_r && (!enough || (window_valid_r && output_ready_i)) &&
-    (count_r<=8'd80 || (enough && window_valid_r && output_ready_i && count_r<=refill_limit_r));
+  assign input_ready_o = !rst && state == FEED && !ended_r &&
+      (verify_window_r
+       ? (count_r <= 8'd80 || (window_capture && count_r <= refill_limit_r))
+       : ((!enough || (window_valid_r && output_ready_i)) &&
+          (count_r <= 8'd80 || (enough && window_valid_r && output_ready_i &&
+                                count_r <= refill_limit_r))));
   assign push = input_valid_i && input_ready_o;
   // Counter bookkeeping ignores canonicality until the existing error
   // override. Invalid fields always clear count and enter REPORT below.
   // The published output/pop still require successful field validation.
-  assign count_consume = !rst && state == FEED && enough && window_valid_r && output_ready_i;
+  assign count_consume = verify_window_r ? window_capture :
+                         (!rst && state == FEED && enough && window_valid_r && output_ready_i);
+  assign advance_read = verify_window_r ? window_capture : pop;
   assign count_after_group = count_r - group_bits;
   // Modulo256 addition of64 uses only the upper two bits,no carry chain
   // after the late consume/refill selection.
@@ -528,6 +540,7 @@ module bitunpkg #(
       group_bits <= 0;
       refill_limit_r <= 0;
       window_valid_r <= 0;
+      verify_window_r <= 0;
     end else
       case (state)
         IDLE:
@@ -536,6 +549,7 @@ module bitunpkg #(
           width=command_op_i==0 || command_op_i==5?10:command_op_i==1?13:command_op_i==2?
           (command_param_i==1?4:3):command_op_i==3?(command_param_i==0?6:4):(command_param_i==0?18:20);
           window_valid_r <= 0;
+          verify_window_r <= PIPELINE_VERIFY_WINDOW && (command_op_i == 4 || command_op_i == 5);
           op_r <= command_op_i;
           width_r <= width;
           check_eta2_r <= command_op_i == 2 && command_param_i != 1;
@@ -561,11 +575,10 @@ module bitunpkg #(
         end
         FEED: begin
           if (window_capture) window_valid_r <= 1;
-          if (pop) window_valid_r <= 0;
+          else if (pop) window_valid_r <= 0;
           if (count_consume || push) count_r <= count_next;
           if (push && !bad_frame) write_slot_r <= write_slot_r == 2 ? 2'd0 : write_slot_r + 2'd1;
-          if (pop) begin
-            if (z_group_reject) z_reject_r <= 1;
+          if (advance_read) begin
             bit_offset_r <= head_advance[5:0];
             case (head_advance[7:6])
               1: read_slot_r <= read_slot_r == 2 ? 2'd0 : read_slot_r + 2'd1;
@@ -573,6 +586,9 @@ module bitunpkg #(
               default: begin
               end
             endcase
+          end
+          if (pop) begin
+            if (z_group_reject) z_reject_r <= 1;
             coefficients_r <= coefficients_r + 9'(output_count_o);
             if (output_last_o) begin
               if (!ended_r || count_next != 0) done_code_o <= 3;

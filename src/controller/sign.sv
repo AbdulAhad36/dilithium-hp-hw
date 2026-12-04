@@ -143,6 +143,8 @@ module sign #(
   logic header_write_valid;
   logic [3:0] header_write_index;
   logic [63:0] header_write_data;
+  logic [15:0] header_store_enable;
+  logic [63:0] header_store_data;
   logic raw_take, raw_metadata_bad, raw_done_take, raw_service_active;
   logic [127:0] raw_store_data;
   logic [3:0] mu_write, mask_write, challenge_write;
@@ -154,6 +156,7 @@ module sign #(
   assign mu_r   = tr_mu_store_r;
   assign mask_r = entropy_mask_store_r;
   logic [7:0] memory_word_r, w1_words;
+  logic w1_last_word_r;
   logic [3:0] raw_count_r;
   logic [2:0] raw_expected, format_code_r;
   logic format_finished_r, raw_finished_r, bank_finished_r, load_finished_r, raw_core_r;
@@ -402,6 +405,15 @@ module sign #(
       logic [1:0] destination_r;
       logic [3:0] mu_write_r, mask_write_r, challenge_write_r;
       logic [127:0] data_r;
+      // Header data is first used after polynomial loading. Capture the
+      // word and its lane enable here to keep input checks off the stores.
+      always_ff @(posedge clk or posedge rst) begin
+        if (rst) header_store_enable <= '0;
+        else header_store_enable <= header_write_valid ? 16'b1 << header_write_index : '0;
+      end
+      always_ff @(posedge clk) begin
+        if (header_write_valid) header_store_data <= header_write_data;
+      end
 
       assign raw_service_active = active_r;
       assign raw_store_data = data_r;
@@ -447,6 +459,8 @@ module sign #(
         end
       end
     end else begin : g_direct_sign_store
+      assign header_store_enable = header_write_valid ? 16'b1 << header_write_index : '0;
+      assign header_store_data = header_write_data;
       assign raw_service_active = raw_phase;
       assign raw_store_data = service_i.raw.output_data;
       assign mu_write = raw_take && state == MU_RUN ? 4'b0001 << raw_count_r[1:0] : 0;
@@ -478,7 +492,7 @@ module sign #(
       .payload_data_i(state == MU_RUN ? input_data_i : service_i.bank.read_data[0][2][63:0]),
       .payload_bytes_i(state == MU_RUN ? input_bytes_i : 4'd8),
       .payload_index_i(state == MU_RUN ? input_index_i : 16'(memory_word_r)),
-      .payload_last_i(state == MU_RUN ? input_last_i : memory_word_r + 1'b1 == w1_words),
+      .payload_last_i(state == MU_RUN ? input_last_i : w1_last_word_r),
       .request_valid_o(format_request),  .request_ready_i(service_i.raw.ready),
       .request_sampling_o(format_sampling),
       .request_mode_o(format_mode),
@@ -825,6 +839,7 @@ module sign #(
       nonce_base_r <= 0;
       ctilde_r <= 0;
       memory_word_r <= 0;
+      w1_last_word_r <= 0;
       raw_count_r <= 0;
       raw_expected <= 0;
       format_code_r <= 0;
@@ -847,13 +862,15 @@ module sign #(
         tr_mu_store_r <= 0;
         entropy_mask_store_r <= {start_rnd_i, 256'd0};
       end
-      if (header_write_valid) begin
-        if (header_write_index < 4)
-          rho_store_r[64*header_write_index[1:0]+:64] <= header_write_data;
-        else if (header_write_index < 8)
-          entropy_mask_store_r[64*header_write_index[1:0]+:64] <= header_write_data;
-        else tr_mu_store_r[64*header_write_index[2:0]+:64] <= header_write_data;
+      for (int word_index = 0; word_index < 4; word_index++) begin
+        if (header_store_enable[word_index])
+          rho_store_r[64*word_index+:64] <= header_store_data;
+        if (header_store_enable[4+word_index])
+          entropy_mask_store_r[64*word_index+:64] <= header_store_data;
       end
+      for (int word_index = 0; word_index < 8; word_index++)
+        if (header_store_enable[8+word_index])
+          tr_mu_store_r[64*word_index+:64] <= header_store_data;
       released_prev_r <= service_i.ntt.source_released;
       if (y_phase_r && service_i.ntt.source_released && !released_prev_r) y_credit_r <= 1;
       if (signature_valid_o && signature_ready_i) signature_index_o <= signature_index_o + 1'b1;
@@ -880,8 +897,11 @@ module sign #(
       if (scrub_entropy) entropy_mask_store_r[511:256] <= 0;
       if (raw_done_take) raw_finished_r <= 1;
       if (service_i.bank.done_valid[0][2] && service_o.bank.done_ready[0][2]) bank_finished_r <= 1;
-      if (service_i.bank.read_valid[0][2] && service_o.bank.read_ready[0][2])
+      if (service_i.bank.read_valid[0][2] && service_o.bank.read_ready[0][2]) begin
         memory_word_r <= memory_word_r + 1'b1;
+        // The final-word check is ready before the formatter accepts it.
+        w1_last_word_r <= memory_word_r == (level_r == 2 ? 8'd126 : 8'd94);
+      end
       if (service_i.load.done_valid && service_o.load.done_ready && state != KEY_WAIT)
         load_finished_r <= 1;
       case (producer)
@@ -1048,6 +1068,7 @@ module sign #(
           if (row_r + 1'b1 == k_r) begin
             state <= W1_READ_CMD;
             memory_word_r <= 0;
+            w1_last_word_r <= 0;
             bank_finished_r <= 0;
           end else begin
             row_r <= row_r + 1'b1;
@@ -1127,6 +1148,7 @@ module sign #(
           // The inverse uses bank 0. Unpack w1 from bank 2 into the
           // retired accumulator slot in bank 1 while the inverse runs.
           memory_word_r <= 0;
+          w1_last_word_r <= 0;
           bank_finished_r <= 0;
           load_finished_r <= 0;
           state <= W1_HINT_READ_CMD;

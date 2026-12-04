@@ -133,7 +133,9 @@ module poly_bram (
       if (a_write_i) words_r[a_address_i] <= a_data_i;
       else a_ram_data <= words_r[a_address_i];
     end
-    if (a_pending_valid && !a_skid_valid && !a_response_ready_i && a_fire)
+    // Only skid_valid owns the captured payload. A direct transfer may
+    // also copy the word here without marking the slot occupied.
+    if (a_pending_valid && !a_skid_valid && a_fire)
       a_skid_data <= a_ram_data;
   end
   always_ff @(posedge clk or posedge rst) begin
@@ -165,7 +167,7 @@ module poly_bram (
       if (b_write_i) words_r[b_address_i] <= b_data_i;
       else b_ram_data <= words_r[b_address_i];
     end
-    if (b_pending_valid && !b_skid_valid && !b_response_ready_i && b_fire)
+    if (b_pending_valid && !b_skid_valid && b_fire)
       b_skid_data <= b_ram_data;
   end
   always_ff @(posedge clk or posedge rst) begin

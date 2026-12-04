@@ -51,6 +51,7 @@ module sampler #(
   logic [1:0] mode_r[2], mode_n[2], param_r[2], param_n[2];
   logic [3:0] mode_flags_r[2];
   logic wide_flag_r[2], eta4_flag_r[2];
+  logic eta2_secret_r[2];
   logic [8:0] generated_r[2], generated_n[2], emitted_r[2], emitted_n[2];
   logic [15:0] residual_r[2], residual_n[2];
   logic [1:0] residual_count_r[2], residual_count_n[2];
@@ -471,8 +472,8 @@ module sampler #(
   // A secret word must be able to make progress before occupying the
   // shared holding slot when the other context is sampling the matrix.
   for (genvar k = 0; k < 2; k++) begin : g_bridge_admit
-    assign bridge_limit_o[k] = !eta4_flag_r[k] && mode_flags_r[k][SAMPLE_SECRET] &&
-        active_r[1-k] && mode_flags_r[1-k][SAMPLE_A];
+    assign bridge_limit_o[k] = eta2_secret_r[k] && active_r[1-k] &&
+        mode_flags_r[1-k][SAMPLE_A];
     assign bridge_admit_o[k] = !bridge_limit_o[k] ||
         (chunk_capacity[k]);
   end
@@ -653,7 +654,11 @@ module sampler #(
     active_o = active_r;
     for (int k = 0; k < 2; k++) begin
       batch_count[k] = BANK_IO ? (mode_flags_r[k][SAMPLE_SECRET] ? 5'd16 : 5'd4) : 5'd1;
-      source_stop_o[k] = active_r[k] && (failed_r[k] || generated_r[k]==N || (mode_flags_r[k][SAMPLE_BALL] && ball_done[k]));
+      // Generation is bounded by N. For 256 coefficients the top count bit
+      // tells the hash bridge to stop without a multi-bit equality check.
+      source_stop_o[k] = active_r[k] && (failed_r[k] ||
+        (N == 256 ? generated_r[k][8] : generated_r[k] == N) ||
+        (mode_flags_r[k][SAMPLE_BALL] && ball_done[k]));
       // An unlocked read slot starts only after a whole burst is available.
       // During a locked burst it contains the next reserved coefficient.
       eligible[k] = read_valid_r[k];
@@ -668,7 +673,8 @@ module sampler #(
     end
     job_ready_o = !rst && !active_r[job_core_i];
     input_ready_o = !rst && (!hold_r || replace_word) && active_r[input_core_i] &&
-      !failed_r[input_core_i] && generated_r[input_core_i]<N &&
+      !failed_r[input_core_i] &&
+      (N == 256 ? !generated_r[input_core_i][8] : generated_r[input_core_i] < N) &&
       !(mode_flags_r[input_core_i][SAMPLE_BALL] && (ball_done[input_core_i] || ball_exhausted[input_core_i]));
     chosen = lock_r ? lock_core_r : (eligible == 2'b11 ? turn_r : eligible[1]);
     // Formatting terminates at a clocked elastic slot, not a combinational
@@ -1063,6 +1069,7 @@ module sampler #(
       mode_flags_r[k] <= 4'b0001 << job_mode_i;
       wide_flag_r[k]  <= job_param_i != 0;
       eta4_flag_r[k]  <= job_param_i == 1;
+      eta2_secret_r[k] <= job_mode_i == SAMPLE_SECRET && job_param_i != 1;
     end
     // Collector validity/counts reset; payload need not clear to prevent reads.
     // Every readable location is written by its owning job before count grows.
