@@ -224,6 +224,7 @@ module bank_request_pipe (
   logic [1:0][1:0] count_r, live;
   logic [1:0] read_r, write_r, push, pop, blocked;
   logic [1:0][1:0] a_older_r;
+  logic [1:0][1:0] conflicts;
   genvar p, slot;
   generate
     for (p = 0; p < 2; p = p + 1) begin : port_fields
@@ -258,19 +259,17 @@ module bank_request_pipe (
       end
     end
   endgenerate
-  always_comb begin
-    blocked = 0;
-    for (int slot = 0; slot < 2; slot++) begin
-      if(live[1][slot] && !a_older_r[read_r[0]][slot] &&
-      output_address_o[0]==entries_r[1][slot][101:92] &&
-      (output_write_o[0] || entries_r[1][slot][102]))
-        blocked[0] = 1;
-      if(live[0][slot] && a_older_r[slot][read_r[1]] &&
-      output_address_o[1]==entries_r[0][slot][101:92] &&
-      (output_write_o[1] || entries_r[0][slot][102]))
-        blocked[1] = 1;
+  // Compare fixed queue slots before selecting the head. Both ports share
+  // the same comparison and keep the original age rule.
+  for (genvar a = 0; a < 2; a++) begin : g_a_conflict
+    for (genvar b = 0; b < 2; b++) begin : g_b_conflict
+      assign conflicts[a][b] = entries_r[0][a][101:92] == entries_r[1][b][101:92] &&
+                              (entries_r[0][a][102] || entries_r[1][b][102]);
     end
   end
+  assign blocked[0] = |(conflicts[read_r[0]] & live[1] & ~a_older_r[read_r[0]]);
+  assign blocked[1] = (conflicts[0][read_r[1]] && live[0][0] && a_older_r[0][read_r[1]]) ||
+                      (conflicts[1][read_r[1]] && live[0][1] && a_older_r[1][read_r[1]]);
   always_ff @(posedge clk or posedge rst) begin
     if (rst) a_older_r <= 0;
     else

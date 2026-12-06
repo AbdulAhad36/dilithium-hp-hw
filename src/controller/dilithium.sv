@@ -188,7 +188,9 @@ module dilithium (
       .service_o(k_request),  .service_i(response)
   );
 
-  sign #(.LOCAL_CONTROL (1), .PIPELINE_STORE(1)) sign_controller (
+  sign #(.LOCAL_CONTROL(1), .PIPELINE_STORE(1), .OVERLAP_SECRET_PREP(1),
+         .STREAM_Z_NORM(1), .FUSE_HINT_ADD(1), .OVERLAP_W1_HASH(1),
+         .OVERLAP_R0(1)) sign_controller (
       .clk(clk),
       .rst(rst),
       .start_valid_i(command_fire && !bad_opcode && !bad_command && start_op_i == 1),  .start_ready_o(s_ready),

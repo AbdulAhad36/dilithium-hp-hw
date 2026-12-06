@@ -1,0 +1,378 @@
+/*
+
+Xilinx Vivado v2018.2 (64-bit) [Major: 2018, Minor: 2]
+SW Build: 2258646 on Thu Jun 14 20:03:12 MDT 2018
+IP Build: 2256618 on Thu Jun 14 22:10:49 MDT 2018
+
+Process ID: 23728
+License: Customer
+
+Current time: 	Fri Dec 04 08:01:01 PKT 2026
+Time zone: 	Pakistan Time (Asia/Karachi)
+
+OS: Windows 10
+OS Version: 10.0
+OS Architecture: amd64
+Available processors (cores): 12
+
+Screen size: 1920x1080
+Screen resolution (DPI): 96
+Available screens: 2
+Available disk space: 18 GB
+Default font: family=Dialog,name=Dialog,style=plain,size=12
+
+Java version: 	1.8.0_112 64-bit
+Java home: 	F:/Xilinx/Vivado/2018.2/tps/win64/jre
+Java executable location: 	F:/Xilinx/Vivado/2018.2/tps/win64/jre/bin/java.exe
+Java initial memory (-Xms): 	128 MB
+Java maximum memory (-Xmx):	 2 GB
+
+
+User name: 	Muhammad Abdul Ahad
+User home directory: C:/Users/Muhammad Abdul Ahad
+User working directory: D:/GitHub/dilithium-hp-hw/FPGA/Vivado/dilithium
+User country: 	US
+User language: 	en
+User locale: 	en_US
+
+RDI_BASEROOT: F:/Xilinx/Vivado
+HDI_APPROOT: F:/Xilinx/Vivado/2018.2
+RDI_DATADIR: F:/Xilinx/Vivado/2018.2/data
+RDI_BINDIR: F:/Xilinx/Vivado/2018.2/bin
+
+Vivado preferences file location: C:/Users/Muhammad Abdul Ahad/AppData/Roaming/Xilinx/Vivado/2018.2/vivado.xml
+Vivado preferences directory: C:/Users/Muhammad Abdul Ahad/AppData/Roaming/Xilinx/Vivado/2018.2/
+Vivado layouts directory: C:/Users/Muhammad Abdul Ahad/AppData/Roaming/Xilinx/Vivado/2018.2/layouts
+PlanAhead jar file location: 	F:/Xilinx/Vivado/2018.2/lib/classes/planAhead.jar
+Vivado log file location: 	D:/GitHub/dilithium-hp-hw/FPGA/Vivado/dilithium/vivado.log
+Vivado journal file location: 	D:/GitHub/dilithium-hp-hw/FPGA/Vivado/dilithium/vivado.jou
+Engine tmp dir: 	D:/GitHub/dilithium-hp-hw/FPGA/Vivado/dilithium/.Xil/Vivado-23728-DESKTOP-NG84HF6
+
+Xilinx Environment Variables
+----------------------------
+XILINX: F:/Xilinx/Vivado/2018.2/ids_lite/ISE
+XILINX_DSP: F:/Xilinx/Vivado/2018.2/ids_lite/ISE
+XILINX_PLANAHEAD: F:/Xilinx/Vivado/2018.2
+XILINX_VIVADO: F:/Xilinx/Vivado/2018.2
+XILINX_VIVADO_HLS: F:/Xilinx/Vivado/2018.2
+
+
+GUI allocated memory:	189 MB
+GUI max memory:		3,052 MB
+Engine allocated memory: 540 MB
+
+Copyright 1986-2018 Xilinx, Inc. All Rights Reserved.
+
+*/
+
+// TclEventType: START_GUI
+// Tcl Message: start_gui 
+// TclEventType: PROJECT_OPEN_DIALOG
+// Opening Vivado Project: D:\GitHub\dilithium-hp-hw\FPGA\Vivado\dilithium\dilithium_vivado.xpr. Version: Vivado v2018.2 
+// bx (ck):  Open Project : addNotify
+// TclEventType: DEBUG_PROBE_SET_CHANGE
+// TclEventType: MSGMGR_MOVEMSG
+// TclEventType: FILE_SET_NEW
+// TclEventType: RUN_COMPLETED
+// TclEventType: RUN_CURRENT
+// TclEventType: PROJECT_NEW
+// Tcl Message: open_project D:/GitHub/dilithium-hp-hw/FPGA/Vivado/dilithium/dilithium_vivado.xpr 
+// Tcl Message: Scanning sources... Finished scanning sources 
+// Tcl Message: INFO: [IP_Flow 19-234] Refreshing IP repositories INFO: [IP_Flow 19-1704] No user IP repositories specified 
+// [GUI Memory]: 75 MB (+76127kb) [00:00:07]
+// [Engine Memory]: 530 MB (+404171kb) [00:00:07]
+// Tcl Message: INFO: [IP_Flow 19-2313] Loaded Vivado IP repository 'F:/Xilinx/Vivado/2018.2/data/ip'. 
+// TclEventType: PROJECT_NEW
+// [GUI Memory]: 95 MB (+17410kb) [00:00:09]
+// [Engine Memory]: 568 MB (+12537kb) [00:00:09]
+// [GUI Memory]: 100 MB (+301kb) [00:00:10]
+// [GUI Memory]: 119 MB (+14037kb) [00:00:10]
+// [Engine Memory]: 605 MB (+8975kb) [00:00:10]
+// [GUI Memory]: 130 MB (+5005kb) [00:00:11]
+// [Engine Memory]: 636 MB (+563kb) [00:00:11]
+// HMemoryUtils.trashcanNow. Engine heap size: 652 MB. GUI used memory: 57 MB. Current time: 12/4/26 8:01:05 AM PKT
+// Project name: dilithium_vivado; location: D:/GitHub/dilithium-hp-hw/FPGA/Vivado/dilithium; part: xc7a200tfbg484-3
+// Tcl Message: open_project: Time (s): cpu = 00:00:13 ; elapsed = 00:00:06 . Memory (MB): peak = 879.613 ; gain = 140.250 
+dismissDialog("Open Project"); // bx (ck)
+// PAPropertyPanels.initPanels (synth_1) elapsed time: 0.4s
+selectTreeTable(PAResourceEtoH.ExpRunTreePanel_EXP_RUN_TREE_TABLE, "synth_1 ; constrs_1 ; Synthesis Out-of-date ;  ;  ;  ;  ;  ;  ;  ; 49249 ; 29053 ; 19.0 ; 0 ; 8 ; Thu Dec 03 23:04:33 PKT 2026 ; 00:14:13 ; Vivado Synthesis Defaults* (Vivado Synthesis 2018) ; Vivado Synthesis Default Reports (Vivado Synthesis 2018) ; xc7a200tfbg484-3 ; Vivado Synthesis Defaults", 0, "synth_1", 0, true, false, false, false, true, false); // ax (O, ck) - Popup Trigger - Node
+selectMenuItem(PAResourceEtoH.ExpRunMenu_CHANGE_RUN_SETTINGS, "Change Run Settings..."); // ad (aj, Popup.HeavyWeightWindow)
+// a (ck): Design Run Settings: addNotify
+selectButton(RDIResource.BaseDialog_OK, "OK"); // a (a)
+dismissDialog("Design Run Settings"); // a (ck)
+selectTreeTable(PAResourceEtoH.ExpRunTreePanel_EXP_RUN_TREE_TABLE, "synth_1 ; constrs_1 ; Synthesis Out-of-date ;  ;  ;  ;  ;  ;  ;  ; 49249 ; 29053 ; 19.0 ; 0 ; 8 ; Thu Dec 03 23:04:33 PKT 2026 ; 00:14:13 ; Vivado Synthesis Defaults* (Vivado Synthesis 2018) ; Vivado Synthesis Default Reports (Vivado Synthesis 2018) ; xc7a200tfbg484-3 ; Vivado Synthesis Defaults", 0, "synth_1", 0, true, false, false, false, true, false); // ax (O, ck) - Popup Trigger - Node
+selectTab(RDIResource.PropertiesView_TABBED_PANE, (HResource) null, "Options", 2); // i (c, ck)
+selectTreeTable(PAResourceEtoH.ExpRunTreePanel_EXP_RUN_TREE_TABLE, "synth_1 ; constrs_1 ; Synthesis Out-of-date ;  ;  ;  ;  ;  ;  ;  ; 49249 ; 29053 ; 19.0 ; 0 ; 8 ; Thu Dec 03 23:04:33 PKT 2026 ; 00:14:13 ; Vivado Synthesis Defaults* (Vivado Synthesis 2018) ; Vivado Synthesis Default Reports (Vivado Synthesis 2018) ; xc7a200tfbg484-3 ; Vivado Synthesis Defaults", 0, "synth_1", 0, true, false, false, false, true, false); // ax (O, ck) - Popup Trigger - Node
+selectMenuItem(PAResourceEtoH.ExpRunMenu_SAVE_AS_STRATEGY, "Save As Strategy..."); // ad (aj, Popup.HeavyWeightWindow)
+// bh (ck): Save Strategy As: addNotify
+dismissDialog("Save Strategy As"); // bh (ck)
+selectTreeTable(PAResourceEtoH.ExpRunTreePanel_EXP_RUN_TREE_TABLE, "synth_1 ; constrs_1 ; Synthesis Out-of-date ;  ;  ;  ;  ;  ;  ;  ; 49249 ; 29053 ; 19.0 ; 0 ; 8 ; Thu Dec 03 23:04:33 PKT 2026 ; 00:14:13 ; Vivado Synthesis Defaults* (Vivado Synthesis 2018) ; Vivado Synthesis Default Reports (Vivado Synthesis 2018) ; xc7a200tfbg484-3 ; Vivado Synthesis Defaults", 0, "synth_1", 0, true, false, false, false, true, false); // ax (O, ck) - Popup Trigger - Node
+selectMenuItem(PAResourceEtoH.ExpRunMenu_CHANGE_RUN_SETTINGS, "Change Run Settings..."); // ad (aj, Popup.HeavyWeightWindow)
+// a (ck): Design Run Settings: addNotify
+selectButton(RDIResource.BaseDialog_OK, "OK"); // a (a)
+// TclEventType: RUN_MODIFY
+// TclEventType: RUN_OPTIONS_MODIFIED
+// Tcl Message: set_property STEPS.SYNTH_DESIGN.ARGS.RETIMING false [get_runs synth_1] 
+dismissDialog("Design Run Settings"); // a (ck)
+selectTreeTable(PAResourceEtoH.ExpRunTreePanel_EXP_RUN_TREE_TABLE, "synth_1 ; constrs_1 ; Synthesis Out-of-date ;  ;  ;  ;  ;  ;  ;  ; 49249 ; 29053 ; 19.0 ; 0 ; 8 ; Thu Dec 03 23:04:33 PKT 2026 ; 00:14:13 ; Vivado Synthesis Defaults* (Vivado Synthesis 2018) ; Vivado Synthesis Default Reports (Vivado Synthesis 2018) ; xc7a200tfbg484-3 ; Vivado Synthesis Defaults", 0, "synth_1", 0, true, false, false, false, true, false); // ax (O, ck) - Popup Trigger - Node
+selectMenuItem(PAResourceEtoH.ExpRunMenu_CHANGE_RUN_SETTINGS, "Change Run Settings..."); // ad (aj, Popup.HeavyWeightWindow)
+// a (ck): Design Run Settings: addNotify
+selectButton(RDIResource.BaseDialog_OK, "OK"); // a (a)
+dismissDialog("Design Run Settings"); // a (ck)
+selectTreeTable(PAResourceEtoH.ExpRunTreePanel_EXP_RUN_TREE_TABLE, "impl_1 ; constrs_1 ; Implementation Out-of-date ; -0.2419779896736145 ; -87.38728332519531 ; 0.09924016892910004 ; 0.0 ; 0.0 ; 0.7349684834480286 ; 0 ; 47927 ; 29079 ; 19.0 ; 0 ; 8 ; Thu Dec 03 23:18:56 PKT 2026 ; 00:51:10 ; Vivado Implementation Defaults* (Vivado Implementation 2018) ; Vivado Implementation Default Reports (Vivado Implementation 2018) ; xc7a200tfbg484-3 ; Timing optimization for the Dilithium core.", 1, "impl_1", 0, false); // ax (O, ck)
+selectTreeTable(PAResourceEtoH.ExpRunTreePanel_EXP_RUN_TREE_TABLE, "impl_1 ; constrs_1 ; Implementation Out-of-date ; -0.2419779896736145 ; -87.38728332519531 ; 0.09924016892910004 ; 0.0 ; 0.0 ; 0.7349684834480286 ; 0 ; 47927 ; 29079 ; 19.0 ; 0 ; 8 ; Thu Dec 03 23:18:56 PKT 2026 ; 00:51:10 ; Vivado Implementation Defaults* (Vivado Implementation 2018) ; Vivado Implementation Default Reports (Vivado Implementation 2018) ; xc7a200tfbg484-3 ; Timing optimization for the Dilithium core.", 1, "impl_1", 0, false, false, false, false, true, false); // ax (O, ck) - Popup Trigger
+selectMenu(PAResourceEtoH.ExpRunMenu_LAUNCH_STEP, "Launch Step To"); // aa (aj, Popup.HeavyWeightWindow)
+selectMenuItem(PAResourceEtoH.ExpRunMenu_LAUNCH_RUNS, "Launch Runs..."); // ad (aj, Popup.HeavyWeightWindow)
+// f (ck): Launch Runs: addNotify
+selectButton(RDIResource.BaseDialog_OK, "OK"); // a (f)
+// Run Command: PAResourceCommand.PACommandNames_RUN_IMPLEMENTATION
+// A (ck): Synthesis is Out-of-date: addNotify
+selectButton(RDIResource.BaseDialog_YES, "Yes"); // a (A)
+// bx (ck):  Resetting Runs : addNotify
+dismissDialog("Synthesis is Out-of-date"); // A (ck)
+// TclEventType: RUN_MODIFY
+// TclEventType: RUN_RESET
+// Tcl Message: reset_run synth_1 
+// TclEventType: RUN_RESET
+// TclEventType: RUN_MODIFY
+// bx (ck):  Starting Design Runs : addNotify
+// TclEventType: DG_ANALYSIS_MSG_RESET
+// Tcl Message: launch_runs impl_1 -jobs 6 
+// TclEventType: DG_GRAPH_GENERATED
+// TclEventType: RUN_LAUNCH
+// TclEventType: RUN_MODIFY
+// [Engine Memory]: 685 MB (+17862kb) [00:01:07]
+// Tcl Message: [Fri Dec  4 08:02:00 2026] Launched synth_1... Run output will be captured here: D:/GitHub/dilithium-hp-hw/FPGA/Vivado/dilithium/dilithium_vivado.runs/synth_1/runme.log [Fri Dec  4 08:02:00 2026] Launched impl_1... Run output will be captured here: D:/GitHub/dilithium-hp-hw/FPGA/Vivado/dilithium/dilithium_vivado.runs/impl_1/runme.log 
+dismissDialog("Starting Design Runs"); // bx (ck)
+// HMemoryUtils.trashcanNow. Engine heap size: 690 MB. GUI used memory: 67 MB. Current time: 12/4/26 8:02:03 AM PKT
+// TclEventType: DG_GRAPH_STALE
+// TclEventType: FILE_SET_CHANGE
+// TclEventType: RUN_COMPLETED
+// WARNING: HTimer (ActiveMsgMonitor Process Messages Timer) is taking 1108ms to process. Increasing delay to 2000 ms.
+// TclEventType: RUN_STEP_COMPLETED
+// HMemoryUtils.trashcanNow. Engine heap size: 690 MB. GUI used memory: 64 MB. Current time: 12/4/26 8:32:04 AM PKT
+// Elapsed time: 2041 seconds
+selectButton(PAResourceQtoS.RunGadget_SHOW_ERROR_AND_CRITICAL_WARNING_MESSAGES, "2 critical warnings"); // h (Q, ck)
+// Run Command: PAResourceCommand.PACommandNames_MESSAGE_WINDOW
+selectCheckBox(PAResourceItoN.MsgView_WARNING_MESSAGES, (String) null, true); // g (aQ, ck): TRUE
+selectTab((HResource) null, (HResource) null, "Log", 2); // aE (Q, ck)
+selectTab((HResource) null, (HResource) null, "Reports", 3); // aE (Q, ck)
+selectTab((HResource) null, (HResource) null, "Design Runs", 4); // aE (Q, ck)
+// Elapsed time: 178 seconds
+selectTab((HResource) null, (HResource) null, "Messages", 1); // aE (Q, ck)
+selectCheckBox(PAResourceItoN.MsgView_STATUS_MESSAGES, (String) null, true); // g (aQ, ck): TRUE
+selectButton(RDIResource.FilterToolBar_SHOW_ALL, "Show All"); // a (f, ck)
+selectCheckBox(PAResourceItoN.MsgView_STATUS_MESSAGES, (String) null, false); // g (aQ, ck): FALSE
+// Elapsed time: 24 seconds
+selectCheckBox(PAResourceItoN.MsgView_INFORMATION_MESSAGES, (String) null, false); // g (aQ, ck): FALSE
+selectCheckBox(PAResourceItoN.MsgView_WARNING_MESSAGES, (String) null, false); // g (aQ, ck): FALSE
+selectCheckBox(PAResourceItoN.MsgView_WARNING_MESSAGES, (String) null, true); // g (aQ, ck): TRUE
+selectTab((HResource) null, (HResource) null, "Reports", 3); // aE (Q, ck)
+selectTab((HResource) null, (HResource) null, "Design Runs", 4); // aE (Q, ck)
+// Elapsed time: 20 seconds
+selectTreeTable(PAResourceEtoH.ExpRunTreePanel_EXP_RUN_TREE_TABLE, "synth_1 ; constrs_1 ; Synthesis Out-of-date ;  ;  ;  ;  ;  ;  ;  ; 49654 ; 26535 ; 19.0 ; 0 ; 8 ; Fri Dec 04 08:02:06 PKT 2026 ; 00:09:54 ; Vivado Synthesis Defaults* (Vivado Synthesis 2018) ; Vivado Synthesis Default Reports (Vivado Synthesis 2018) ; xc7a200tfbg484-3 ; Vivado Synthesis Defaults", 0, "synth_1", 0, true, false, false, false, true, false); // ax (O, ck) - Popup Trigger - Node
+selectMenuItem(PAResourceEtoH.ExpRunMenu_CHANGE_RUN_SETTINGS, "Change Run Settings..."); // ad (aj, Popup.HeavyWeightWindow)
+// a (ck): Design Run Settings: addNotify
+selectButton(RDIResource.BaseDialog_CANCEL, "Cancel"); // a (a)
+dismissDialog("Design Run Settings"); // a (ck)
+// Elapsed time: 1007 seconds
+selectTreeTableHeader(PAResourceEtoH.ExpRunTreePanel_EXP_RUN_TREE_TABLE, "WNS", 3); // ax (O, ck)
+// Elapsed time: 22 seconds
+selectTree(PAResourceEtoH.FileSetPanel_FILE_SET_PANEL_TREE, "[root, Constraints, constrs_1, core_timing.xdc]", 50, false); // B (D, ck)
+selectTree(PAResourceEtoH.FileSetPanel_FILE_SET_PANEL_TREE, "[root, Constraints, constrs_1, core_timing.xdc]", 50, false, false, false, false, false, true); // B (D, ck) - Double Click
+// Elapsed time: 54 seconds
+selectTab("PlanAheadTabBaseWorkspace_JideTabbedPane", (HResource) null, "Project Summary", 0); // k (j, ck)
+// [GUI Memory]: 136 MB (+325kb) [00:59:35]
+// Elapsed time: 129 seconds
+selectTreeTableHeader(PAResourceEtoH.ExpRunTreePanel_EXP_RUN_TREE_TABLE, "TNS", 4); // ax (O, ck)
+// TclEventType: RUN_COMPLETED
+// ah (ck): Implementation Completed: addNotify
+// HMemoryUtils.trashcanNow. Engine heap size: 690 MB. GUI used memory: 67 MB. Current time: 12/4/26 9:02:04 AM PKT
+// Elapsed time: 327 seconds
+selectButton(RDIResource.BaseDialog_OK, "OK"); // a (ah)
+// Run Command: PAResourceCommand.PACommandNames_GOTO_IMPLEMENTED_DESIGN
+// bi (ck): Implementation is Out-of-date: addNotify
+selectButton(PAResourceQtoS.StaleRunDialog_YES, "Yes"); // a (bi)
+// bx (ck):  Open Implemented Design : addNotify
+dismissDialog("Implementation is Out-of-date"); // bi (ck)
+// Tcl Message: open_run impl_1 
+// [Engine Memory]: 776 MB (+59660kb) [01:05:16]
+// HMemoryUtils.trashcanNow. Engine heap size: 785 MB. GUI used memory: 61 MB. Current time: 12/4/26 9:06:09 AM PKT
+// [Engine Memory]: 925 MB (+115484kb) [01:05:21]
+// [Engine Memory]: 1,073 MB (+105892kb) [01:05:26]
+// [Engine Memory]: 1,243 MB (+122824kb) [01:05:31]
+// HMemoryUtils.trashcanNow. Engine heap size: 1,247 MB. GUI used memory: 61 MB. Current time: 12/4/26 9:06:24 AM PKT
+// [Engine Memory]: 1,381 MB (+79578kb) [01:05:41]
+// TclEventType: SDC_CONSTRAINT_ADD
+// [Engine Memory]: 1,783 MB (+348417kb) [01:05:46]
+// HMemoryUtils.trashcanNow. Engine heap size: 1,783 MB. GUI used memory: 60 MB. Current time: 12/4/26 9:06:39 AM PKT
+// TclEventType: FLOORPLAN_MODIFY
+// TclEventType: DESIGN_NEW
+// HMemoryUtils.trashcanNow. Engine heap size: 1,834 MB. GUI used memory: 60 MB. Current time: 12/4/26 9:06:49 AM PKT
+// TclEventType: DESIGN_NEW
+// [Engine Memory]: 1,883 MB (+11191kb) [01:05:57]
+// Device: addNotify
+// DeviceView Instantiated
+// TclEventType: CURR_DESIGN_SET
+// Tcl Message: INFO: [Netlist 29-17] Analyzing 2745 Unisim elements for replacement INFO: [Netlist 29-28] Unisim Transformation completed in 0 CPU seconds INFO: [Project 1-479] Netlist was created with Vivado 2018.2 INFO: [Device 21-403] Loading part xc7a200tfbg484-3 INFO: [Project 1-570] Preparing netlist for logic optimization INFO: [Timing 38-478] Restoring timing data from binary archive. INFO: [Timing 38-479] Binary timing data restore complete. INFO: [Project 1-856] Restoring constraints from binary archive. INFO: [Project 1-853] Binary constraint restore complete. 
+// Tcl Message: Reading XDEF placement. Reading placer database... Reading XDEF routing. 
+// Tcl Message: Read XDEF File: Time (s): cpu = 00:00:09 ; elapsed = 00:00:08 . Memory (MB): peak = 2196.246 ; gain = 50.289 
+// Tcl Message: Restored from archive | CPU: 9.000000 secs | Memory: 0.000000 MB | 
+// Tcl Message: Finished XDEF File Restore: Time (s): cpu = 00:00:09 ; elapsed = 00:00:08 . Memory (MB): peak = 2196.246 ; gain = 50.289 
+// Tcl Message: INFO: [Project 1-111] Unisim Transformation Summary:   A total of 132 instances were transformed.   RAM16X1S => RAM32X1S (RAMS32): 96 instances   RAM32M => RAM32M (RAMD32, RAMD32, RAMD32, RAMD32, RAMD32, RAMD32, RAMS32, RAMS32): 36 instances  
+// ExpRunCommands.openImplResults elapsed time: 48.1s
+// Device view-level: 0.0
+// TclEventType: DRC_ADDED
+// Tcl Message: open_run: Time (s): cpu = 00:00:52 ; elapsed = 00:00:48 . Memory (MB): peak = 2262.066 ; gain = 1322.766 
+// TclEventType: DRC_ADDED
+// RouteApi: Init Delay Mediator Swing Worker Finished
+// TclEventType: METHODOLOGY_ADDED
+// TclEventType: POWER_UPDATED
+// [Engine Memory]: 2,017 MB (+41949kb) [01:06:02]
+// [GUI Memory]: 143 MB (+41kb) [01:06:04]
+// [GUI Memory]: 152 MB (+1948kb) [01:06:05]
+// [GUI Memory]: 160 MB (+4kb) [01:06:05]
+// [GUI Memory]: 169 MB (+627kb) [01:06:05]
+// TclEventType: HFED_INIT_ROUTE_STORAGE_COMPLETED
+// RouteApi::loadEngineXgd elapsed time: 10.2s
+// TclEventType: TIMING_SUMMARY_UPDATED
+// Device view-level: 0.0
+// [Engine Memory]: 2,119 MB (+963kb) [01:06:07]
+// TclEventType: TIMING_SUMMARY_UPDATED
+// [GUI Memory]: 183 MB (+6686kb) [01:06:08]
+// 'dP' command handler elapsed time: 59 seconds
+// S (ck): Critical Messages: addNotify
+// Elapsed time: 58 seconds
+dismissDialog("Open Implemented Design"); // bx (ck)
+selectButton(PAResourceAtoD.CmdMsgDialog_OK, "OK"); // f (S)
+dismissDialog("Critical Messages"); // S (ck)
+// HMemoryUtils.trashcanNow. Engine heap size: 2,159 MB. GUI used memory: 136 MB. Current time: 12/4/26 9:07:04 AM PKT
+// TclEventType: FILE_SET_CHANGE
+// Elapsed time: 159 seconds
+selectTab((HResource) null, (HResource) null, "Design Runs", 4); // aE (Q, ck)
+// [GUI Memory]: 195 MB (+2845kb) [01:08:54]
+// Elapsed time: 204 seconds
+selectTab("PlanAheadTabBaseWorkspace_JideTabbedPane", (HResource) null, "core_timing.xdc", 2); // k (j, ck)
+// TclEventType: FILE_SET_CHANGE
+// Elapsed time: 948 seconds
+selectTreeTable(PAResourceEtoH.ExpRunTreePanel_EXP_RUN_TREE_TABLE, "synth_1 ; constrs_1 ; Synthesis Out-of-date ;  ;  ;  ;  ;  ;  ;  ; 49654 ; 26535 ; 19.0 ; 0 ; 8 ; Fri Dec 04 08:02:06 PKT 2026 ; 00:09:54 ; Vivado Synthesis Defaults* (Vivado Synthesis 2018) ; Vivado Synthesis Default Reports (Vivado Synthesis 2018) ; xc7a200tfbg484-3 ; Vivado Synthesis Defaults", 0, "synth_1", 0, true, false, false, false, true, false); // ax (O, ck) - Popup Trigger - Node
+selectMenuItem(PAResourceEtoH.ExpRunMenu_CHANGE_RUN_SETTINGS, "Change Run Settings..."); // ad (aj, Popup.HeavyWeightWindow)
+// a (ck): Design Run Settings: addNotify
+selectButton(RDIResource.BaseDialog_OK, "OK"); // a (a)
+dismissDialog("Design Run Settings"); // a (ck)
+selectTreeTable(PAResourceEtoH.ExpRunTreePanel_EXP_RUN_TREE_TABLE, "impl_1 ; constrs_1 ; Implementation Out-of-date ; -0.4935123324394226 ; -298.2507629394531 ; 0.07389350235462189 ; 0.0 ; 0.0 ; 0.499339759349823 ; 0 ; 48357 ; 26553 ; 19.0 ; 0 ; 8 ; Fri Dec 04 08:12:10 PKT 2026 ; 00:49:29 ; Vivado Implementation Defaults* (Vivado Implementation 2018) ; Vivado Implementation Default Reports (Vivado Implementation 2018) ; xc7a200tfbg484-3 ; Timing optimization for the Dilithium core.", 1, "impl_1", 0, false, false, false, false, true, false); // ax (O, ck) - Popup Trigger
+selectMenuItem(PAResourceEtoH.ExpRunMenu_LAUNCH_RUNS, "Launch Runs..."); // ad (aj, Popup.HeavyWeightWindow)
+// f (ck): Launch Runs: addNotify
+selectButton(RDIResource.BaseDialog_OK, "OK"); // a (f)
+// Run Command: PAResourceCommand.PACommandNames_RUN_IMPLEMENTATION
+// A (ck): Synthesis is Out-of-date: addNotify
+selectButton(RDIResource.BaseDialog_YES, "Yes"); // a (A)
+// bx (ck):  Resetting Runs : addNotify
+dismissDialog("Synthesis is Out-of-date"); // A (ck)
+// TclEventType: RUN_MODIFY
+// TclEventType: DESIGN_STALE
+// TclEventType: RUN_RESET
+// TclEventType: RUN_MODIFY
+// Tcl Message: reset_run synth_1 
+// bx (ck):  Starting Design Runs : addNotify
+// TclEventType: DG_ANALYSIS_MSG_RESET
+// Tcl Message: launch_runs impl_1 -jobs 6 
+// TclEventType: DG_GRAPH_GENERATED
+// TclEventType: RUN_LAUNCH
+// TclEventType: DESIGN_STALE
+// TclEventType: RUN_LAUNCH
+// TclEventType: RUN_MODIFY
+// Tcl Message: [Fri Dec  4 09:29:10 2026] Launched synth_1... Run output will be captured here: D:/GitHub/dilithium-hp-hw/FPGA/Vivado/dilithium/dilithium_vivado.runs/synth_1/runme.log [Fri Dec  4 09:29:10 2026] Launched impl_1... Run output will be captured here: D:/GitHub/dilithium-hp-hw/FPGA/Vivado/dilithium/dilithium_vivado.runs/impl_1/runme.log 
+dismissDialog("Starting Design Runs"); // bx (ck)
+// [GUI Memory]: 206 MB (+789kb) [01:28:21]
+selectTab("PlanAheadTabBaseWorkspace_JideTabbedPane", (HResource) null, "Project Summary", 0); // k (j, ck)
+// [GUI Memory]: 219 MB (+3402kb) [01:33:51]
+// HMemoryUtils.trashcanNow. Engine heap size: 2,159 MB. GUI used memory: 152 MB. Current time: 12/4/26 9:37:05 AM PKT
+// TclEventType: RUN_COMPLETED
+// WARNING: HTimer (ActiveMsgMonitor Process Messages Timer) is taking 249ms to process. Increasing delay to 2000 ms.
+// Elapsed time: 625 seconds
+selectTab("PlanAheadTabBaseWorkspace_JideTabbedPane", (HResource) null, "core_timing.xdc", 2); // k (j, ck)
+selectTab("PlanAheadTabBaseWorkspace_JideTabbedPane", (HResource) null, "Device", 1); // k (j, ck)
+// Device view-level: 0.0
+selectTab("PlanAheadTabBaseWorkspace_JideTabbedPane", (HResource) null, "Project Summary", 0); // k (j, ck)
+// TclEventType: RUN_STEP_COMPLETED
+// Elapsed time: 710 seconds
+selectTab((HResource) null, (HResource) null, "Messages", 1); // aE (Q, ck)
+selectTab((HResource) null, (HResource) null, "Log", 2); // aE (Q, ck)
+selectTab((HResource) null, (HResource) null, "Reports", 3); // aE (Q, ck)
+selectTab((HResource) null, (HResource) null, "Design Runs", 4); // aE (Q, ck)
+// [GUI Memory]: 231 MB (+304kb) [01:55:05]
+// HMemoryUtils.trashcanNow. Engine heap size: 2,159 MB. GUI used memory: 150 MB. Current time: 12/4/26 10:07:05 AM PKT
+// TclEventType: DESIGN_STALE
+// TclEventType: RUN_COMPLETED
+// WARNING: HTimer (ExpRunMgr Pending Runs Timer) is taking 508ms to process. Increasing delay to 3000 ms.
+// ah (ck): Implementation Completed: addNotify
+// Elapsed time: 2326 seconds
+selectButton(RDIResource.BaseDialog_OK, "OK"); // a (ah)
+// Run Command: PAResourceCommand.PACommandNames_GOTO_IMPLEMENTED_DESIGN
+// bx (ck):  Reloading : addNotify
+// Tcl Message: refresh_design 
+// TclEventType: DESIGN_REFRESH
+// HMemoryUtils.trashcanNow. Engine heap size: 2,159 MB. GUI used memory: 125 MB. Current time: 12/4/26 10:30:32 AM PKT
+// TclEventType: TIMING_RESULTS_UNLOAD
+// Engine heap size: 2,159 MB. GUI used memory: 126 MB. Current time: 12/4/26 10:30:32 AM PKT
+// TclEventType: SDC_CONSTRAINT_ADD
+// TclEventType: FLOORPLAN_MODIFY
+// TclEventType: DESIGN_REFRESH
+// HMemoryUtils.trashcanNow. Engine heap size: 2,159 MB. GUI used memory: 83 MB. Current time: 12/4/26 10:30:53 AM PKT
+// Device: addNotify
+// DeviceView Instantiated
+// Tcl Message: INFO: [Netlist 29-17] Analyzing 2747 Unisim elements for replacement INFO: [Netlist 29-28] Unisim Transformation completed in 0 CPU seconds INFO: [Project 1-479] Netlist was created with Vivado 2018.2 INFO: [Project 1-570] Preparing netlist for logic optimization INFO: [Timing 38-478] Restoring timing data from binary archive. INFO: [Timing 38-479] Binary timing data restore complete. INFO: [Project 1-856] Restoring constraints from binary archive. INFO: [Project 1-853] Binary constraint restore complete. 
+// Tcl Message: Reading XDEF placement. Reading placer database... Reading XDEF routing. 
+// Tcl Message: Read XDEF File: Time (s): cpu = 00:00:09 ; elapsed = 00:00:08 . Memory (MB): peak = 2573.250 ; gain = 0.000 
+// Tcl Message: Restored from archive | CPU: 9.000000 secs | Memory: 0.000000 MB | 
+// Tcl Message: Finished XDEF File Restore: Time (s): cpu = 00:00:09 ; elapsed = 00:00:08 . Memory (MB): peak = 2573.250 ; gain = 0.000 
+// Tcl Message: refresh_design: Time (s): cpu = 00:00:32 ; elapsed = 00:00:28 . Memory (MB): peak = 2573.250 ; gain = 122.645 
+// TclEventType: DRC_ADDED
+// TclEventType: METHODOLOGY_ADDED
+// RouteApi: Init Delay Mediator Swing Worker Finished
+// TclEventType: METHODOLOGY_ADDED
+// TclEventType: POWER_UPDATED
+// TclEventType: TIMING_SUMMARY_UPDATED
+// TclEventType: HFED_INIT_ROUTE_STORAGE_COMPLETED
+// RouteApi::loadEngineXgd elapsed time: 9.6s
+// Elapsed time: 37 seconds
+dismissDialog("Reloading"); // bx (ck)
+// WARNING: HSwingWorker (Refresh Filesets Swing Worker) is taking 3027884 ms. Increasing delay to 3000 ms.
+// WARNING: HSwingWorker (Update Runs Swing Worker) is taking 3026972 ms. Increasing delay to 3000 ms.
+// HMemoryUtils.trashcanNow. Engine heap size: 2,159 MB. GUI used memory: 145 MB. Current time: 12/4/26 11:33:45 AM PKT
+// WARNING: HTimer (ActiveMsgMonitor Process Messages Timer) is taking 262ms to process. Increasing delay to 2000 ms.
+// HMemoryUtils.trashcanNow. Engine heap size: 2,159 MB. GUI used memory: 137 MB. Current time: 12/4/26 3:40:34 PM PKT
+// HMemoryUtils.trashcanNow. Engine heap size: 2,159 MB. GUI used memory: 137 MB. Current time: 12/4/26 4:10:34 PM PKT
+// HMemoryUtils.trashcanNow. Engine heap size: 2,159 MB. GUI used memory: 137 MB. Current time: 12/4/26 6:15:54 PM PKT
+// WARNING: HSwingWorker (Refresh Filesets Swing Worker) is taking 7199618 ms. Increasing delay to 4000 ms.
+// HMemoryUtils.trashcanNow. Engine heap size: 2,159 MB. GUI used memory: 137 MB. Current time: 12/4/26 6:45:54 PM PKT
+// HMemoryUtils.trashcanNow. Engine heap size: 2,159 MB. GUI used memory: 138 MB. Current time: 12/4/26 7:15:55 PM PKT
+// HMemoryUtils.trashcanNow. Engine heap size: 2,159 MB. GUI used memory: 137 MB. Current time: 12/4/26 7:45:55 PM PKT
+// HMemoryUtils.trashcanNow. Engine heap size: 2,159 MB. GUI used memory: 137 MB. Current time: 12/4/26 8:15:55 PM PKT
+// HMemoryUtils.trashcanNow. Engine heap size: 2,159 MB. GUI used memory: 137 MB. Current time: 12/4/26 8:45:56 PM PKT
+// HMemoryUtils.trashcanNow. Engine heap size: 2,159 MB. GUI used memory: 137 MB. Current time: 12/4/26 9:15:56 PM PKT
+// HMemoryUtils.trashcanNow. Engine heap size: 2,159 MB. GUI used memory: 138 MB. Current time: 12/4/26 9:45:56 PM PKT
+// HMemoryUtils.trashcanNow. Engine heap size: 2,159 MB. GUI used memory: 138 MB. Current time: 12/4/26 10:15:57 PM PKT
+// HMemoryUtils.trashcanNow. Engine heap size: 2,159 MB. GUI used memory: 124 MB. Current time: 12/4/26 10:45:57 PM PKT
+// HMemoryUtils.trashcanNow. Engine heap size: 2,159 MB. GUI used memory: 124 MB. Current time: 12/4/26 11:15:58 PM PKT
+// HMemoryUtils.trashcanNow. Engine heap size: 2,159 MB. GUI used memory: 124 MB. Current time: 12/4/26 11:45:58 PM PKT
+// HMemoryUtils.trashcanNow. Engine heap size: 2,159 MB. GUI used memory: 130 MB. Current time: 12/5/26 12:15:58 AM PKT
+// HMemoryUtils.trashcanNow. Engine heap size: 2,159 MB. GUI used memory: 130 MB. Current time: 12/5/26 12:45:58 AM PKT
+// HMemoryUtils.trashcanNow. Engine heap size: 2,159 MB. GUI used memory: 130 MB. Current time: 12/5/26 1:16:02 AM PKT
+// HMemoryUtils.trashcanNow. Engine heap size: 2,159 MB. GUI used memory: 130 MB. Current time: 12/5/26 1:46:03 AM PKT
+// HMemoryUtils.trashcanNow. Engine heap size: 2,159 MB. GUI used memory: 130 MB. Current time: 12/5/26 2:16:03 AM PKT
+// HMemoryUtils.trashcanNow. Engine heap size: 2,159 MB. GUI used memory: 130 MB. Current time: 12/5/26 2:46:03 AM PKT
+// HMemoryUtils.trashcanNow. Engine heap size: 2,159 MB. GUI used memory: 130 MB. Current time: 12/5/26 3:57:57 AM PKT
+// WARNING: HSwingWorker (Update Runs Swing Worker) is taking 3867722 ms. Increasing delay to 4000 ms.
+// WARNING: HTimer (ActiveMsgMonitor Process Messages Timer) is taking 904ms to process. Increasing delay to 2000 ms.
+// HMemoryUtils.trashcanNow. Engine heap size: 2,159 MB. GUI used memory: 130 MB. Current time: 12/5/26 4:27:55 AM PKT
+// HMemoryUtils.trashcanNow. Engine heap size: 2,159 MB. GUI used memory: 130 MB. Current time: 12/5/26 4:57:56 AM PKT
+// HMemoryUtils.trashcanNow. Engine heap size: 2,159 MB. GUI used memory: 130 MB. Current time: 12/5/26 5:27:56 AM PKT
+// HMemoryUtils.trashcanNow. Engine heap size: 2,159 MB. GUI used memory: 130 MB. Current time: 12/5/26 5:57:57 AM PKT
+// HMemoryUtils.trashcanNow. Engine heap size: 2,159 MB. GUI used memory: 130 MB. Current time: 12/5/26 6:27:57 AM PKT
+// HMemoryUtils.trashcanNow. Engine heap size: 2,159 MB. GUI used memory: 130 MB. Current time: 12/5/26 6:57:57 AM PKT
+// HMemoryUtils.trashcanNow. Engine heap size: 2,159 MB. GUI used memory: 130 MB. Current time: 12/5/26 7:27:58 AM PKT
+// HMemoryUtils.trashcanNow. Engine heap size: 2,159 MB. GUI used memory: 130 MB. Current time: 12/5/26 12:27:07 PM PKT
+// HMemoryUtils.trashcanNow. Engine heap size: 2,159 MB. GUI used memory: 130 MB. Current time: 12/5/26 12:57:07 PM PKT
+// HMemoryUtils.trashcanNow. Engine heap size: 2,159 MB. GUI used memory: 130 MB. Current time: 12/5/26 1:27:07 PM PKT

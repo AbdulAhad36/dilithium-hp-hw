@@ -1,0 +1,365 @@
+/*
+
+Xilinx Vivado v2018.2 (64-bit) [Major: 2018, Minor: 2]
+SW Build: 2258646 on Thu Jun 14 20:03:12 MDT 2018
+IP Build: 2256618 on Thu Jun 14 22:10:49 MDT 2018
+
+Process ID: 11296
+License: Customer
+
+Current time: 	Sun Dec 06 02:39:45 PKT 2026
+Time zone: 	Pakistan Time (Asia/Karachi)
+
+OS: Windows 10
+OS Version: 10.0
+OS Architecture: amd64
+Available processors (cores): 12
+
+Screen size: 1920x1080
+Screen resolution (DPI): 96
+Available screens: 2
+Available disk space: 14 GB
+Default font: family=Dialog,name=Dialog,style=plain,size=12
+
+Java version: 	1.8.0_112 64-bit
+Java home: 	F:/Xilinx/Vivado/2018.2/tps/win64/jre
+Java executable location: 	F:/Xilinx/Vivado/2018.2/tps/win64/jre/bin/java.exe
+Java initial memory (-Xms): 	128 MB
+Java maximum memory (-Xmx):	 2 GB
+
+
+User name: 	Muhammad Abdul Ahad
+User home directory: C:/Users/Muhammad Abdul Ahad
+User working directory: D:/GitHub/dilithium-hp-hw/FPGA/Vivado/dilithium
+User country: 	US
+User language: 	en
+User locale: 	en_US
+
+RDI_BASEROOT: F:/Xilinx/Vivado
+HDI_APPROOT: F:/Xilinx/Vivado/2018.2
+RDI_DATADIR: F:/Xilinx/Vivado/2018.2/data
+RDI_BINDIR: F:/Xilinx/Vivado/2018.2/bin
+
+Vivado preferences file location: C:/Users/Muhammad Abdul Ahad/AppData/Roaming/Xilinx/Vivado/2018.2/vivado.xml
+Vivado preferences directory: C:/Users/Muhammad Abdul Ahad/AppData/Roaming/Xilinx/Vivado/2018.2/
+Vivado layouts directory: C:/Users/Muhammad Abdul Ahad/AppData/Roaming/Xilinx/Vivado/2018.2/layouts
+PlanAhead jar file location: 	F:/Xilinx/Vivado/2018.2/lib/classes/planAhead.jar
+Vivado log file location: 	D:/GitHub/dilithium-hp-hw/FPGA/Vivado/dilithium/vivado.log
+Vivado journal file location: 	D:/GitHub/dilithium-hp-hw/FPGA/Vivado/dilithium/vivado.jou
+Engine tmp dir: 	D:/GitHub/dilithium-hp-hw/FPGA/Vivado/dilithium/.Xil/Vivado-11296-DESKTOP-NG84HF6
+
+Xilinx Environment Variables
+----------------------------
+XILINX: F:/Xilinx/Vivado/2018.2/ids_lite/ISE
+XILINX_DSP: F:/Xilinx/Vivado/2018.2/ids_lite/ISE
+XILINX_PLANAHEAD: F:/Xilinx/Vivado/2018.2
+XILINX_VIVADO: F:/Xilinx/Vivado/2018.2
+XILINX_VIVADO_HLS: F:/Xilinx/Vivado/2018.2
+
+
+GUI allocated memory:	185 MB
+GUI max memory:		3,052 MB
+Engine allocated memory: 516 MB
+
+Copyright 1986-2018 Xilinx, Inc. All Rights Reserved.
+
+*/
+
+// TclEventType: START_GUI
+// Tcl Message: start_gui 
+// TclEventType: PROJECT_OPEN_DIALOG
+// bx (ck):  Open Project : addNotify
+// Opening Vivado Project: D:\GitHub\dilithium-hp-hw\FPGA\Vivado\dilithium\dilithium_vivado.xpr. Version: Vivado v2018.2 
+// TclEventType: DEBUG_PROBE_SET_CHANGE
+// TclEventType: MSGMGR_MOVEMSG
+// Tcl Message: open_project D:/GitHub/dilithium-hp-hw/FPGA/Vivado/dilithium/dilithium_vivado.xpr 
+// TclEventType: FILE_SET_NEW
+// TclEventType: RUN_COMPLETED
+// [GUI Memory]: 84 MB (+86066kb) [00:00:07]
+// [Engine Memory]: 484 MB (+355543kb) [00:00:07]
+// TclEventType: RUN_COMPLETED
+// TclEventType: RUN_CURRENT
+// TclEventType: PROJECT_NEW
+// Tcl Message: open_project D:/GitHub/dilithium-hp-hw/FPGA/Vivado/dilithium/dilithium_vivado.xpr 
+// Tcl Message: Scanning sources... Finished scanning sources 
+// Tcl Message: INFO: [IP_Flow 19-234] Refreshing IP repositories INFO: [IP_Flow 19-1704] No user IP repositories specified 
+// Tcl Message: INFO: [IP_Flow 19-2313] Loaded Vivado IP repository 'F:/Xilinx/Vivado/2018.2/data/ip'. 
+// TclEventType: PROJECT_NEW
+// [Engine Memory]: 548 MB (+42468kb) [00:00:10]
+// [GUI Memory]: 98 MB (+9750kb) [00:00:11]
+// [Engine Memory]: 585 MB (+9270kb) [00:00:12]
+// [GUI Memory]: 105 MB (+2701kb) [00:00:12]
+// [GUI Memory]: 111 MB (+257kb) [00:00:12]
+// [Engine Memory]: 625 MB (+11959kb) [00:00:14]
+// HMemoryUtils.trashcanNow. Engine heap size: 628 MB. GUI used memory: 55 MB. Current time: 12/6/26 2:39:52 AM PKT
+// Tcl Message: open_project: Time (s): cpu = 00:00:12 ; elapsed = 00:00:09 . Memory (MB): peak = 845.875 ; gain = 135.094 
+// Project name: dilithium_vivado; location: D:/GitHub/dilithium-hp-hw/FPGA/Vivado/dilithium; part: xc7a200tfbg484-3
+dismissDialog("Open Project"); // bx (ck)
+// PAPropertyPanels.initPanels (synth_1) elapsed time: 0.4s
+selectTreeTable(PAResourceEtoH.ExpRunTreePanel_EXP_RUN_TREE_TABLE, "synth_1 ; constrs_1 ; synth_design Complete! ;  ;  ;  ;  ;  ;  ;  ; 50005 ; 26624 ; 19.0 ; 0 ; 8 ; Fri Dec 04 09:29:22 PKT 2026 ; 00:10:14 ; Vivado Synthesis Defaults* (Vivado Synthesis 2018) ; Vivado Synthesis Default Reports (Vivado Synthesis 2018) ; xc7a200tfbg484-3 ; Vivado Synthesis Defaults", 0, "synth_1", 0, true, false, false, false, true, false); // ax (O, ck) - Popup Trigger - Node
+// [Engine Memory]: 660 MB (+3254kb) [00:00:22]
+selectTreeTable(PAResourceEtoH.ExpRunTreePanel_EXP_RUN_TREE_TABLE, "synth_1 ; constrs_1 ; synth_design Complete! ;  ;  ;  ;  ;  ;  ;  ; 50005 ; 26624 ; 19.0 ; 0 ; 8 ; Fri Dec 04 09:29:22 PKT 2026 ; 00:10:14 ; Vivado Synthesis Defaults* (Vivado Synthesis 2018) ; Vivado Synthesis Default Reports (Vivado Synthesis 2018) ; xc7a200tfbg484-3 ; Vivado Synthesis Defaults", 0, "synth_1", 0, true, false, false, false, true, false); // ax (O, ck) - Popup Trigger - Node
+selectMenuItem(PAResourceEtoH.ExpRunMenu_CHANGE_RUN_SETTINGS, "Change Run Settings..."); // ad (aj, Popup.HeavyWeightWindow)
+// a (ck): Design Run Settings: addNotify
+selectButton(RDIResource.BaseDialog_OK, "OK"); // a (a)
+// TclEventType: RUN_MODIFY
+// TclEventType: RUN_OPTIONS_MODIFIED
+// Tcl Message: set_property STEPS.SYNTH_DESIGN.ARGS.RETIMING true [get_runs synth_1] 
+dismissDialog("Design Run Settings"); // a (ck)
+// [GUI Memory]: 120 MB (+3375kb) [00:00:33]
+selectTreeTable(PAResourceEtoH.ExpRunTreePanel_EXP_RUN_TREE_TABLE, "impl_1 ; constrs_1 ; Implementation Out-of-date ; -0.4296030104160309 ; -557.2493896484375 ; 0.0753764808177948 ; 0.0 ; 0.0 ; 0.47123008966445923 ; 0 ; 48643 ; 26641 ; 19.0 ; 0 ; 8 ; Fri Dec 04 09:39:46 PKT 2026 ; 00:49:58 ; Vivado Implementation Defaults* (Vivado Implementation 2018) ; Vivado Implementation Default Reports (Vivado Implementation 2018) ; xc7a200tfbg484-3 ; Timing optimization for the Dilithium core.", 1, "impl_1", 0, false, false, false, false, true, false); // ax (O, ck) - Popup Trigger
+selectMenu(PAResourceEtoH.ExpRunMenu_LAUNCH_STEP, "Launch Step To"); // aa (aj, Popup.HeavyWeightWindow)
+selectMenuItem(PAResourceEtoH.ExpRunMenu_LAUNCH_RUNS, "Launch Runs..."); // ad (aj, Popup.HeavyWeightWindow)
+// f (ck): Launch Runs: addNotify
+selectButton(RDIResource.BaseDialog_OK, "OK"); // a (f)
+// Run Command: PAResourceCommand.PACommandNames_RUN_IMPLEMENTATION
+// A (ck): Synthesis is Out-of-date: addNotify
+selectButton(RDIResource.BaseDialog_YES, "Yes"); // a (A)
+// bx (ck):  Resetting Runs : addNotify
+dismissDialog("Synthesis is Out-of-date"); // A (ck)
+// TclEventType: RUN_MODIFY
+// TclEventType: RUN_RESET
+// TclEventType: RUN_MODIFY
+// Tcl Message: reset_run synth_1 
+// bx (ck):  Starting Design Runs : addNotify
+// TclEventType: DG_ANALYSIS_MSG_RESET
+// Tcl Message: launch_runs impl_1 -jobs 6 
+// TclEventType: DG_GRAPH_GENERATED
+// TclEventType: RUN_LAUNCH
+// TclEventType: RUN_MODIFY
+// Tcl Message: [Sun Dec  6 02:40:21 2026] Launched synth_1... Run output will be captured here: D:/GitHub/dilithium-hp-hw/FPGA/Vivado/dilithium/dilithium_vivado.runs/synth_1/runme.log [Sun Dec  6 02:40:21 2026] Launched impl_1... Run output will be captured here: D:/GitHub/dilithium-hp-hw/FPGA/Vivado/dilithium/dilithium_vivado.runs/impl_1/runme.log 
+dismissDialog("Starting Design Runs"); // bx (ck)
+// [GUI Memory]: 127 MB (+915kb) [00:03:47]
+// [GUI Memory]: 134 MB (+844kb) [00:05:20]
+// [GUI Memory]: 141 MB (+373kb) [00:09:46]
+// TclEventType: RUN_COMPLETED
+// WARNING: HTimer (ActiveMsgMonitor Process Messages Timer) is taking 747ms to process. Increasing delay to 2000 ms.
+// [GUI Memory]: 148 MB (+71kb) [00:16:47]
+// TclEventType: RUN_STEP_COMPLETED
+// HMemoryUtils.trashcanNow. Engine heap size: 671 MB. GUI used memory: 72 MB. Current time: 12/6/26 3:09:53 AM PKT
+// HMemoryUtils.trashcanNow. Engine heap size: 671 MB. GUI used memory: 73 MB. Current time: 12/6/26 3:39:53 AM PKT
+// TclEventType: RUN_COMPLETED
+// ah (ck): Implementation Completed: addNotify
+// Elapsed time: 4157 seconds
+selectButton(RDIResource.BaseDialog_OK, "OK"); // a (ah)
+// Run Command: PAResourceCommand.PACommandNames_GOTO_IMPLEMENTED_DESIGN
+// bx (ck):  Open Implemented Design : addNotify
+// Tcl Message: open_run impl_1 
+// [Engine Memory]: 723 MB (+32289kb) [01:10:05]
+// HMemoryUtils.trashcanNow. Engine heap size: 766 MB. GUI used memory: 84 MB. Current time: 12/6/26 3:49:43 AM PKT
+// [Engine Memory]: 829 MB (+72563kb) [01:10:10]
+// [Engine Memory]: 986 MB (+121670kb) [01:10:15]
+// [Engine Memory]: 1,190 MB (+161573kb) [01:10:20]
+// HMemoryUtils.trashcanNow. Engine heap size: 1,208 MB. GUI used memory: 75 MB. Current time: 12/6/26 3:49:58 AM PKT
+// [Engine Memory]: 1,277 MB (+29220kb) [01:10:30]
+// [Engine Memory]: 1,755 MB (+434587kb) [01:10:35]
+// TclEventType: SDC_CONSTRAINT_ADD
+// HMemoryUtils.trashcanNow. Engine heap size: 1,755 MB. GUI used memory: 75 MB. Current time: 12/6/26 3:50:13 AM PKT
+// TclEventType: FLOORPLAN_MODIFY
+// TclEventType: DESIGN_NEW
+// HMemoryUtils.trashcanNow. Engine heap size: 1,811 MB. GUI used memory: 75 MB. Current time: 12/6/26 3:50:24 AM PKT
+// TclEventType: DESIGN_NEW
+// [Engine Memory]: 1,896 MB (+55360kb) [01:10:48]
+// Device: addNotify
+// DeviceView Instantiated
+// PAPropertyPanels.initPanels (impl_1) elapsed time: 0.2s
+// TclEventType: CURR_DESIGN_SET
+// Tcl Message: INFO: [Netlist 29-17] Analyzing 5019 Unisim elements for replacement INFO: [Netlist 29-28] Unisim Transformation completed in 0 CPU seconds INFO: [Project 1-479] Netlist was created with Vivado 2018.2 INFO: [Device 21-403] Loading part xc7a200tfbg484-3 INFO: [Project 1-570] Preparing netlist for logic optimization INFO: [Timing 38-478] Restoring timing data from binary archive. INFO: [Timing 38-479] Binary timing data restore complete. INFO: [Project 1-856] Restoring constraints from binary archive. INFO: [Project 1-853] Binary constraint restore complete. 
+// Tcl Message: Reading XDEF placement. Reading placer database... Reading XDEF routing. 
+// Tcl Message: Read XDEF File: Time (s): cpu = 00:00:10 ; elapsed = 00:00:09 . Memory (MB): peak = 2150.164 ; gain = 54.293 
+// Tcl Message: Restored from archive | CPU: 10.000000 secs | Memory: 0.000000 MB | 
+// Tcl Message: Finished XDEF File Restore: Time (s): cpu = 00:00:10 ; elapsed = 00:00:09 . Memory (MB): peak = 2150.164 ; gain = 54.293 
+// Tcl Message: INFO: [Project 1-111] Unisim Transformation Summary:   A total of 137 instances were transformed.   RAM16X1S => RAM32X1S (RAMS32): 96 instances   RAM32M => RAM32M (RAMD32, RAMD32, RAMD32, RAMD32, RAMD32, RAMD32, RAMS32, RAMS32): 41 instances  
+// Tcl Message: open_run: Time (s): cpu = 00:00:55 ; elapsed = 00:00:48 . Memory (MB): peak = 2241.684 ; gain = 1330.941 
+// ExpRunCommands.openImplResults elapsed time: 48.7s
+// TclEventType: DRC_ADDED
+// Device view-level: 0.0
+// RouteApi: Init Delay Mediator Swing Worker Finished
+// TclEventType: DRC_ADDED
+// TclEventType: METHODOLOGY_ADDED
+// [Engine Memory]: 2,035 MB (+46330kb) [01:10:53]
+// TclEventType: POWER_UPDATED
+// [GUI Memory]: 159 MB (+3421kb) [01:10:55]
+// [GUI Memory]: 172 MB (+5638kb) [01:10:57]
+// TclEventType: HFED_INIT_ROUTE_STORAGE_COMPLETED
+// RouteApi::loadEngineXgd elapsed time: 10.3s
+// [Engine Memory]: 2,137 MB (+556kb) [01:10:57]
+// [GUI Memory]: 183 MB (+2164kb) [01:10:58]
+// [GUI Memory]: 193 MB (+615kb) [01:10:58]
+// TclEventType: TIMING_SUMMARY_UPDATED
+// Device view-level: 0.0
+// TclEventType: TIMING_SUMMARY_UPDATED
+// [GUI Memory]: 206 MB (+4223kb) [01:11:00]
+// 'dP' command handler elapsed time: 59 seconds
+// S (ck): Critical Messages: addNotify
+// Elapsed time: 59 seconds
+dismissDialog("Open Implemented Design"); // bx (ck)
+// [GUI Memory]: 217 MB (+209kb) [01:11:59]
+// Elapsed time: 440 seconds
+selectButton(PAResourceAtoD.CmdMsgDialog_OK, "OK"); // f (S)
+dismissDialog("Critical Messages"); // S (ck)
+selectTab((HResource) null, (HResource) null, "Messages", 1); // aE (Q, ck)
+selectTab((HResource) null, (HResource) null, "Design Runs", 4); // aE (Q, ck)
+// [GUI Memory]: 228 MB (+415kb) [01:18:54]
+// Elapsed time: 43 seconds
+selectTreeTable(PAResourceEtoH.ExpRunTreePanel_EXP_RUN_TREE_TABLE, "synth_1 ; constrs_1 ; synth_design Complete! ;  ;  ;  ;  ;  ;  ;  ; 50533 ; 27616 ; 19.0 ; 0 ; 8 ; Sun Dec 06 02:40:27 PKT 2026 ; 00:15:28 ; Vivado Synthesis Defaults* (Vivado Synthesis 2018) ; Vivado Synthesis Default Reports (Vivado Synthesis 2018) ; xc7a200tfbg484-3 ; Vivado Synthesis Defaults", 0, "synth_1", 0, true, false, false, false, true, false); // ax (O, ck) - Popup Trigger - Node
+selectMenuItem(PAResourceEtoH.ExpRunMenu_CHANGE_RUN_SETTINGS, "Change Run Settings..."); // ad (aj, Popup.HeavyWeightWindow)
+// a (ck): Design Run Settings: addNotify
+selectButton(RDIResource.BaseDialog_OK, "OK"); // a (a)
+// TclEventType: RUN_MODIFY
+// TclEventType: RUN_OPTIONS_MODIFIED
+// Tcl Message: set_property STEPS.SYNTH_DESIGN.ARGS.RETIMING false [get_runs synth_1] 
+dismissDialog("Design Run Settings"); // a (ck)
+// HMemoryUtils.trashcanNow. Engine heap size: 2,207 MB. GUI used memory: 157 MB. Current time: 12/6/26 4:20:29 AM PKT
+// HMemoryUtils.trashcanNow. Engine heap size: 2,207 MB. GUI used memory: 155 MB. Current time: 12/6/26 4:50:30 AM PKT
+// HMemoryUtils.trashcanNow. Engine heap size: 2,207 MB. GUI used memory: 155 MB. Current time: 12/6/26 5:20:30 AM PKT
+// HMemoryUtils.trashcanNow. Engine heap size: 2,207 MB. GUI used memory: 155 MB. Current time: 12/6/26 5:50:30 AM PKT
+// HMemoryUtils.trashcanNow. Engine heap size: 2,207 MB. GUI used memory: 155 MB. Current time: 12/6/26 6:20:30 AM PKT
+// WARNING: HSwingWorker (Refresh Filesets Swing Worker) is taking 694989 ms. Increasing delay to 3000 ms.
+// HMemoryUtils.trashcanNow. Engine heap size: 2,207 MB. GUI used memory: 155 MB. Current time: 12/6/26 6:50:35 AM PKT
+// HMemoryUtils.trashcanNow. Engine heap size: 2,207 MB. GUI used memory: 157 MB. Current time: 12/6/26 4:21:50 PM PKT
+// HMemoryUtils.trashcanNow. Engine heap size: 2,207 MB. GUI used memory: 156 MB. Current time: 12/6/26 4:51:50 PM PKT
+// TclEventType: DG_GRAPH_STALE
+// TclEventType: FILE_SET_CHANGE
+// WARNING: HTimer (FileMgr Design Graph Update Timer) is taking 734ms to process. Increasing delay to 3000 ms.
+// TclEventType: FILE_SET_CHANGE
+// [GUI Memory]: 241 MB (+1844kb) [14:27:54]
+// HMemoryUtils.trashcanNow. Engine heap size: 2,207 MB. GUI used memory: 149 MB. Current time: 12/6/26 5:21:51 PM PKT
+// HMemoryUtils.trashcanNow. Engine heap size: 2,207 MB. GUI used memory: 149 MB. Current time: 12/6/26 5:51:51 PM PKT
+// HMemoryUtils.trashcanNow. Engine heap size: 2,207 MB. GUI used memory: 151 MB. Current time: 12/6/26 6:21:51 PM PKT
+// Elapsed time: 52687 seconds
+selectTab((HResource) null, (HResource) null, "Sources", 0); // aE (Q, ck)
+// PAPropertyPanels.initPanels (core_timing.xdc) elapsed time: 0.2s
+selectTree(PAResourceEtoH.FileSetPanel_FILE_SET_PANEL_TREE, "[root, Constraints, constrs_1, core_timing.xdc]", 50, false); // B (D, ck)
+selectTree(PAResourceEtoH.FileSetPanel_FILE_SET_PANEL_TREE, "[root, Constraints, constrs_1, core_timing.xdc]", 50, false, false, false, false, false, true); // B (D, ck) - Double Click
+selectCodeEditor("core_timing.xdc", 220, 76); // ce (w, ck)
+selectCodeEditor("core_timing.xdc", 241, 61); // ce (w, ck)
+selectCodeEditor("core_timing.xdc", 241, 60); // ce (w, ck)
+// Elapsed time: 13 seconds
+selectCodeEditor("core_timing.xdc", 429, 91); // ce (w, ck)
+// TclEventType: FILE_SET_CHANGE
+// PAPropertyPanels.initPanels (synth_1) elapsed time: 0.2s
+selectTreeTable(PAResourceEtoH.ExpRunTreePanel_EXP_RUN_TREE_TABLE, "synth_1 ; constrs_1 ; Synthesis Out-of-date ;  ;  ;  ;  ;  ;  ;  ; 50533 ; 27616 ; 19.0 ; 0 ; 8 ; Sun Dec 06 02:40:27 PKT 2026 ; 00:15:28 ; Vivado Synthesis Defaults* (Vivado Synthesis 2018) ; Vivado Synthesis Default Reports (Vivado Synthesis 2018) ; xc7a200tfbg484-3 ; Vivado Synthesis Defaults", 0, "synth_1", 0, true, false, false, false, true, false); // ax (O, ck) - Popup Trigger - Node
+selectMenuItem(PAResourceEtoH.ExpRunMenu_MAKE_ACTIVE, "Make Active"); // ad (aj, Popup.HeavyWeightWindow)
+selectMenuItem(PAResourceEtoH.ExpRunMenu_CHANGE_RUN_SETTINGS, "Change Run Settings..."); // ad (aj, Popup.HeavyWeightWindow)
+// a (ck): Design Run Settings: addNotify
+selectButton(RDIResource.BaseDialog_CANCEL, "Cancel"); // a (a)
+dismissDialog("Design Run Settings"); // a (ck)
+selectTreeTable(PAResourceEtoH.ExpRunTreePanel_EXP_RUN_TREE_TABLE, "impl_1 ; constrs_1 ; Implementation Out-of-date ; -0.5400879979133606 ; -583.8373413085938 ; 0.0731530413031578 ; 0.0 ; 0.0 ; 0.7140087485313416 ; 0 ; 49168 ; 27642 ; 19.0 ; 0 ; 8 ; Sun Dec 06 02:56:06 PKT 2026 ; 00:50:21 ; Vivado Implementation Defaults* (Vivado Implementation 2018) ; Vivado Implementation Default Reports (Vivado Implementation 2018) ; xc7a200tfbg484-3 ; Timing optimization for the Dilithium core.", 1, "impl_1", 0, false, false, false, false, true, false); // ax (O, ck) - Popup Trigger
+selectMenu(PAResourceEtoH.ExpRunMenu_LAUNCH_STEP, "Launch Step To"); // aa (aj, Popup.HeavyWeightWindow)
+selectMenuItem(PAResourceEtoH.ExpRunMenu_LAUNCH_RUNS, "Launch Runs..."); // ad (aj, Popup.HeavyWeightWindow)
+// f (ck): Launch Runs: addNotify
+selectButton(RDIResource.BaseDialog_OK, "OK"); // a (f)
+// Run Command: PAResourceCommand.PACommandNames_RUN_IMPLEMENTATION
+// A (ck): Synthesis is Out-of-date: addNotify
+selectButton(RDIResource.BaseDialog_YES, "Yes"); // a (A)
+// bx (ck):  Resetting Runs : addNotify
+dismissDialog("Synthesis is Out-of-date"); // A (ck)
+// TclEventType: RUN_MODIFY
+// TclEventType: DESIGN_STALE
+// TclEventType: RUN_RESET
+// Tcl Message: reset_run synth_1 
+// WARNING: HTimer (ActiveMsgMonitor Process Messages Timer) is taking 220ms to process. Increasing delay to 2000 ms.
+// TclEventType: RUN_RESET
+// TclEventType: RUN_MODIFY
+// bx (ck):  Starting Design Runs : addNotify
+// TclEventType: DG_ANALYSIS_MSG_RESET
+// Tcl Message: launch_runs impl_1 -jobs 6 
+// TclEventType: DG_GRAPH_GENERATED
+// TclEventType: RUN_LAUNCH
+// TclEventType: DESIGN_STALE
+// TclEventType: RUN_LAUNCH
+// TclEventType: RUN_MODIFY
+// Tcl Message: [Sun Dec  6 18:37:42 2026] Launched synth_1... Run output will be captured here: D:/GitHub/dilithium-hp-hw/FPGA/Vivado/dilithium/dilithium_vivado.runs/synth_1/runme.log [Sun Dec  6 18:37:42 2026] Launched impl_1... Run output will be captured here: D:/GitHub/dilithium-hp-hw/FPGA/Vivado/dilithium/dilithium_vivado.runs/impl_1/runme.log 
+dismissDialog("Starting Design Runs"); // bx (ck)
+// TclEventType: RUN_COMPLETED
+// WARNING: HTimer (ActiveMsgMonitor Process Messages Timer) is taking 1183ms to process. Increasing delay to 2000 ms.
+// TclEventType: RUN_STEP_COMPLETED
+// HMemoryUtils.trashcanNow. Engine heap size: 2,207 MB. GUI used memory: 154 MB. Current time: 12/6/26 6:51:52 PM PKT
+// HMemoryUtils.trashcanNow. Engine heap size: 2,207 MB. GUI used memory: 141 MB. Current time: 12/6/26 7:21:52 PM PKT
+// TclEventType: DESIGN_STALE
+// TclEventType: RUN_COMPLETED
+// ah (ck): Implementation Completed: addNotify
+// HMemoryUtils.trashcanNow. Engine heap size: 2,207 MB. GUI used memory: 149 MB. Current time: 12/6/26 7:51:53 PM PKT
+// Elapsed time: 5997 seconds
+selectButton(RDIResource.BaseDialog_CANCEL, "Cancel"); // a (ah)
+dismissDialog("Implementation Completed"); // ah (ck)
+// HMemoryUtils.trashcanNow. Engine heap size: 2,207 MB. GUI used memory: 139 MB. Current time: 12/6/26 8:21:53 PM PKT
+// Elapsed time: 1648 seconds
+selectTab("PlanAheadTabBaseWorkspace_JideTabbedPane", (HResource) null, "Device", 1); // k (j, ck)
+// Device view-level: 0.2
+selectTab("PlanAheadTabBaseWorkspace_JideTabbedPane", (HResource) null, "core_timing.xdc", 2); // k (j, ck)
+selectTree(PAResourceEtoH.FileSetPanel_FILE_SET_PANEL_TREE, "[root, Constraints, constrs_1, core_timing.xdc]", 50, false); // B (D, ck)
+selectTree(PAResourceEtoH.FileSetPanel_FILE_SET_PANEL_TREE, "[root, Constraints, constrs_1, core_timing.xdc]", 50, false, false, false, false, false, true); // B (D, ck) - Double Click
+selectTree(PAResourceEtoH.FileSetPanel_FILE_SET_PANEL_TREE, "[root, Constraints, constrs_1, core_timing.xdc]", 50, false); // B (D, ck)
+selectTree(PAResourceEtoH.FileSetPanel_FILE_SET_PANEL_TREE, "[root, Constraints, constrs_1, core_timing.xdc]", 50, false, false, false, false, false, true); // B (D, ck) - Double Click
+// Elapsed time: 353 seconds
+selectCodeEditor("core_timing.xdc", 209, 246); // ce (w, ck)
+selectCodeEditor("core_timing.xdc", 241, 44); // ce (w, ck)
+// Elapsed time: 18 seconds
+selectTreeTable(PAResourceEtoH.ExpRunTreePanel_EXP_RUN_TREE_TABLE, "impl_1 ; constrs_1 ; phys_opt_design (Post-Route) Complete! ; -0.003301359247416258 ; -0.003301359247416258 ; 0.0774749144911766 ; 0.0 ; 0.0 ; 0.4526318311691284 ; 0 ; 47945 ; 26490 ; 19.0 ; 0 ; 8 ; Sun Dec 06 18:48:49 PKT 2026 ; 00:41:17 ; Vivado Implementation Defaults* (Vivado Implementation 2018) ; Vivado Implementation Default Reports (Vivado Implementation 2018) ; xc7a200tfbg484-3 ; Timing optimization for the Dilithium core.", 1, "impl_1", 0, false, false, false, false, true, false); // ax (O, ck) - Popup Trigger
+selectMenu(PAResourceEtoH.ExpRunMenu_LAUNCH_STEP, "Launch Step To"); // aa (aj, Popup.HeavyWeightWindow)
+selectMenuItem(PAResourceEtoH.ExpRunMenu_LAUNCH_RUNS, "Launch Runs..."); // ad (aj, Popup.HeavyWeightWindow)
+// f (ck): Launch Runs: addNotify
+selectButton(RDIResource.BaseDialog_OK, "OK"); // a (f)
+// Run Command: PAResourceCommand.PACommandNames_RUN_IMPLEMENTATION
+// aj (ck): Save Project: addNotify
+selectButton(PAResourceQtoS.SaveProjectUtils_SAVE, "Save"); // a (aj)
+// bx (ck):  Save Constraints : addNotify
+// TclEventType: FILE_SET_CHANGE
+// bx (ck):  Resetting Runs : addNotify
+// TclEventType: FILE_SET_CHANGE
+dismissDialog("Save Project"); // aj (ck)
+// TclEventType: RUN_MODIFY
+// TclEventType: DESIGN_STALE
+// TclEventType: RUN_RESET
+// TclEventType: RUN_MODIFY
+// Tcl Message: reset_run impl_1 
+// bx (ck):  Starting Design Runs : addNotify
+// TclEventType: DESIGN_STALE
+// TclEventType: RUN_LAUNCH
+// TclEventType: RUN_MODIFY
+// Tcl Message: launch_runs impl_1 -jobs 6 
+// Tcl Message: [Sun Dec  6 20:51:38 2026] Launched impl_1... Run output will be captured here: D:/GitHub/dilithium-hp-hw/FPGA/Vivado/dilithium/dilithium_vivado.runs/impl_1/runme.log 
+// 'c' command handler elapsed time: 3 seconds
+dismissDialog("Starting Design Runs"); // bx (ck)
+// HMemoryUtils.trashcanNow. Engine heap size: 2,207 MB. GUI used memory: 149 MB. Current time: 12/6/26 8:51:53 PM PKT
+// TclEventType: RUN_STEP_COMPLETED
+// HMemoryUtils.trashcanNow. Engine heap size: 2,207 MB. GUI used memory: 150 MB. Current time: 12/6/26 9:21:53 PM PKT
+// TclEventType: DESIGN_STALE
+// TclEventType: RUN_COMPLETED
+// ah (ck): Implementation Completed: addNotify
+// Elapsed time: 2535 seconds
+selectButton(RDIResource.BaseDialog_OK, "OK"); // a (ah)
+// Run Command: PAResourceCommand.PACommandNames_GOTO_IMPLEMENTED_DESIGN
+// bx (ck):  Reloading : addNotify
+// Tcl Message: refresh_design 
+// TclEventType: DESIGN_REFRESH
+// HMemoryUtils.trashcanNow. Engine heap size: 2,207 MB. GUI used memory: 110 MB. Current time: 12/6/26 9:34:06 PM PKT
+// TclEventType: TIMING_RESULTS_UNLOAD
+// Engine heap size: 2,207 MB. GUI used memory: 111 MB. Current time: 12/6/26 9:34:11 PM PKT
+// TclEventType: SDC_CONSTRAINT_ADD
+// TclEventType: FLOORPLAN_MODIFY
+// TclEventType: DESIGN_REFRESH
+// HMemoryUtils.trashcanNow. Engine heap size: 2,207 MB. GUI used memory: 76 MB. Current time: 12/6/26 9:34:47 PM PKT
+// Device: addNotify
+// DeviceView Instantiated
+// Tcl Message: INFO: [Netlist 29-17] Analyzing 2743 Unisim elements for replacement INFO: [Netlist 29-28] Unisim Transformation completed in 0 CPU seconds INFO: [Project 1-479] Netlist was created with Vivado 2018.2 INFO: [Project 1-570] Preparing netlist for logic optimization INFO: [Timing 38-478] Restoring timing data from binary archive. INFO: [Timing 38-479] Binary timing data restore complete. INFO: [Project 1-856] Restoring constraints from binary archive. INFO: [Project 1-853] Binary constraint restore complete. 
+// Tcl Message: Reading XDEF placement. Reading placer database... Reading XDEF routing. 
+// Tcl Message: Read XDEF File: Time (s): cpu = 00:00:08 ; elapsed = 00:00:10 . Memory (MB): peak = 2727.152 ; gain = 0.000 
+// Tcl Message: Restored from archive | CPU: 9.000000 secs | Memory: 0.000000 MB | 
+// Tcl Message: Finished XDEF File Restore: Time (s): cpu = 00:00:08 ; elapsed = 00:00:10 . Memory (MB): peak = 2727.152 ; gain = 0.000 
+// Tcl Message: refresh_design: Time (s): cpu = 00:00:30 ; elapsed = 00:00:55 . Memory (MB): peak = 2727.152 ; gain = 117.250 
+// RouteApi: Init Delay Mediator Swing Worker Finished
+// TclEventType: DRC_ADDED
+// TclEventType: METHODOLOGY_ADDED
+// TclEventType: POWER_UPDATED
+// TclEventType: TIMING_SUMMARY_UPDATED
+// TclEventType: HFED_INIT_ROUTE_STORAGE_COMPLETED
+// RouteApi::loadEngineXgd elapsed time: 10.1s
+// Elapsed time: 64 seconds
+dismissDialog("Reloading"); // bx (ck)
+// Elapsed time: 381 seconds
+selectTab("PlanAheadTabBaseWorkspace_JideTabbedPane", (HResource) null, "Project Summary", 0); // k (j, ck)
+selectTab("PlanAheadTabBaseWorkspace_JideTabbedPane", (HResource) null, "Device", 1); // k (j, ck)
+// Device view-level: 0.0

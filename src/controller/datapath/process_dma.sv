@@ -91,8 +91,9 @@ module process_dma #(
   logic pack_sent_r, pack_finished_r, low_sent_r, high_sent_r, hint_sent_r;
   logic bad_command, available, all_commands, all_done;
   logic packed_base_bad;
-  logic round_command;
+  logic round_command, fused_hint_command;
   assign round_command = command_op_i == PROC_P2R || command_op_i == PROC_ADD_P2R;
+  assign fused_hint_command = command_op_i == PROC_ADD_CNB_MHINT;
   // Compare the base against each CONSTANT bound in parallel. Operation
   // selection follows those comparisons instead of preceding an 11-bit add.
   // Equality at base+words==1024 remains legal;no command/pipeline clocks added.
@@ -115,6 +116,10 @@ module process_dma #(
   logic [1:0] operand_count_r;
   logic operand_read_r, operand_write_r;
   (* ramstyle="logic" *) logic [1:0][91:0] operand_a_store_r, operand_b_store_r;
+  logic [24:0] operand_hint_store_r[2], operand_feed_hint;
+  logic [3:0][22:0] hint_read_data;
+  logic [3:0][5:0] hint_read_high;
+  logic [3:0] hint_read_bad;
   (* ramstyle="logic" *) logic [1:0][5:0] operand_tag_store_r;
   logic [91:0] operand_a_r, operand_b_r;
   logic [6:0] operand_tag_r;
@@ -135,7 +140,7 @@ module process_dma #(
   } process_result_t;
   typedef struct packed {
     process_result_t  result;
-    logic [3:0][22:0] pack_fields;
+    logic [3:0][9:0] high_fields;
   } queued_result_t;
   process_result_t arithmetic_result, result_head;
   logic [3:0][22:0] selected_pack_fields;
@@ -222,6 +227,13 @@ module process_dma #(
   endfunction
   assign command_ready_o = !rst && state == IDLE;
   assign done_valid_o = !rst && state == REPORT;
+  // The fused Sign command reads its unpacked w1 from bank 1 port A.
+  // Carry only the four high parts and their encoding check through the queue.
+  assign hint_read_data = memory_read_data_i[0][1];
+  for (genvar lane = 0; lane < 4; lane++) begin : g_hint_read
+    assign hint_read_high[lane] = hint_read_data[lane][5:0];
+    assign hint_read_bad[lane] = |hint_read_data[lane][22:6];
+  end
 
   always_comb begin
     selected_bank[0] = command_a_bank_i;
@@ -233,7 +245,8 @@ module process_dma #(
     selected_base[2] = command_d_base_i;
     selected_base[3] = command_h_base_i;
     enabled = {
-      command_pack_high_i && command_pack_store_i, command_low_enable_i, command_b_enable_i, 1'b1
+      fused_hint_command || (command_pack_high_i && command_pack_store_i),
+      command_low_enable_i, command_b_enable_i, 1'b1
     };
     mask_next = 0;
     write_next = 0;
@@ -242,7 +255,11 @@ module process_dma #(
       (command_b_compact_i && !command_b_enable_i) ||
       (command_pack_high_i && !round_command && command_op_i!=PROC_DECOMPOSE && command_op_i!=PROC_USEHINT && command_op_i!=PROC_PACK) ||
       (command_op_i==PROC_PACK && (!command_pack_high_i || command_pack_op_i>4)) ||
-      (command_hint_enable_i && command_op_i!=PROC_MHINT);
+      (command_hint_enable_i && command_op_i!=PROC_MHINT && !fused_hint_command);
+    if (fused_hint_command)
+      bad_command |= !command_b_enable_i || !command_hint_enable_i || command_low_enable_i ||
+                     command_pack_high_i || command_a_compact_i || command_b_compact_i ||
+                     command_h_bank_i != 1 || command_a_bank_i == 1 || command_b_bank_i == 1;
     // Direct phase controls:low result ->B,packed result ->A. Each read
     // takes its bank's remaining port. No search/variable-index allocator.
     a_busy_a = enabled[3] && selected_bank[0] == selected_bank[3];
@@ -260,15 +277,16 @@ module process_dma #(
     for (int p = 0; p < 2; p++)
     for (int b = 0; b < 4; b++) begin
       write_next[p][b]=(p==1 && enabled[2] && selected_bank[2]==b) ||
-                       (p==0 && enabled[3] && selected_bank[3]==b);
+                       (p==0 && enabled[3] && !fused_hint_command && selected_bank[3]==b);
       mask_next[p][b]=write_next[p][b] ||
+        (p==0 && fused_hint_command && selected_bank[3]==b) ||
         (a_accepted && port_next[0]==p && selected_bank[0]==b) ||
         (b_accepted && port_next[1]==p && selected_bank[1]==b);
     end
     // Keep all descriptor bounds/format checks;only allocation is replaced.
     for (int s = 0; s < 4; s++) begin
       if (enabled[s]) begin
-        bad_command |= s == 3 ? packed_base_bad : selected_base[s][5:0] != 0;
+        bad_command |= s == 3 && !fused_hint_command ? packed_base_bad : selected_base[s][5:0] != 0;
       end
     end
   end
@@ -282,9 +300,10 @@ module process_dma #(
     memory_command_words_o = 0;
     memory_command_mode_o  = 0;
     for (int s = 0; s < 4; s++)
-    if(s==0 || (s==1 && b_enable_r) || (s==2 && low_enable_r) || (s==3 && pack_r && pack_store_r))begin
+    if(s==0 || (s==1 && b_enable_r) || (s==2 && low_enable_r) ||
+       (s==3 && ((pack_r && pack_store_r) || op_r==PROC_ADD_CNB_MHINT)))begin
       memory_command_base_o[port_r[s]][bank_r[s]]  = base_r[s];
-      memory_command_words_o[port_r[s]][bank_r[s]] = s == 3 ? packed_words_r : 64;
+      memory_command_words_o[port_r[s]][bank_r[s]] = s == 3 && op_r != PROC_ADD_CNB_MHINT ? packed_words_r : 64;
       if ((s == 0 && a_compact_r) || (s == 1 && b_compact_r))
         memory_command_mode_o[port_r[s]][bank_r[s]] = 3;
     end
@@ -366,9 +385,14 @@ module process_dma #(
       assign arithmetic_ready = !rst && count_r < 2;
       assign push_result = arithmetic_valid && arithmetic_ready;
       assign result_valid = !rst && count_r != 0;
-      assign offered = {arithmetic_result, selected_pack_fields};
+      // Raw packing reuses the queued result. Only arithmetic high parts
+      // need separate storage and clock enables.
+      assign offered = {arithmetic_result, arithmetic_high};
       assign result_head = head_r.result;
-      assign pack_data = head_r.pack_fields;
+      for (genvar lane = 0; lane < 4; lane++) begin : g_pack
+        assign pack_data[lane] = pack_raw_r ? head_r.result.data[lane] :
+                                 23'(head_r.high_fields[lane]);
+      end
 
       always_ff @(posedge clk) begin
         if (result_fire && count_r == 2) head_r <= tail_r;
@@ -410,6 +434,7 @@ module process_dma #(
       .input_tag_i({1'b0, operand_feed_tag}),
       .input_a_i(operand_feed_a),
       .input_b_i(operand_feed_b),
+      .input_hint_high_i(operand_feed_hint),
       .output_valid_o(arithmetic_valid),  .output_ready_i(arithmetic_ready),
       .output_op_o(),
       .output_tag_o(arithmetic_result.tag),
@@ -456,6 +481,7 @@ module process_dma #(
     if (PIPELINE_OPERANDS) begin : g_operand_stage
       logic valid_r, room;
       logic [3:0][22:0] a_r, b_r;
+      logic [24:0] hint_r;
       logic [6:0] tag_r;
 
       assign room = !valid_r || process_ready;
@@ -463,6 +489,7 @@ module process_dma #(
       assign process_valid = !rst && state == STREAM && valid_r;
       assign operand_feed_a = a_r;
       assign operand_feed_b = b_r;
+      assign operand_feed_hint = hint_r;
       assign operand_feed_tag = tag_r;
       // Keep selection/compact expansion separate from Process arithmetic.
       // Refill on the same edge as consumption to sustain one group per clock.
@@ -475,6 +502,7 @@ module process_dma #(
         if (operand_pop) begin
           a_r   <= process_a;
           b_r   <= process_b;
+          hint_r <= operand_hint_store_r[operand_read_r];
           tag_r <= operand_tag_r;
         end
     end else begin : g_direct_operands
@@ -482,6 +510,7 @@ module process_dma #(
       assign operand_pop = operand_feed_valid && process_ready;
       assign operand_feed_a = process_a;
       assign operand_feed_b = process_b;
+      assign operand_feed_hint = operand_hint_store_r[operand_read_r];
       assign operand_feed_tag = operand_tag_r;
     end
   endgenerate
@@ -509,6 +538,8 @@ module process_dma #(
     if (operand_take) begin
       operand_a_store_r[operand_write_r]   <= memory_read_data_i[port_r[0]][bank_r[0]];
       operand_b_store_r[operand_write_r]   <= memory_read_data_i[port_r[1]][bank_r[1]];
+      if (op_r == PROC_ADD_CNB_MHINT)
+        operand_hint_store_r[operand_write_r] <= {|hint_read_bad, hint_read_high};
       operand_tag_store_r[operand_write_r] <= consumed_r[5:0];
     end
   // synthesis translate_off

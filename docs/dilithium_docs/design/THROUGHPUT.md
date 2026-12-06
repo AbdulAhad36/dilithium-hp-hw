@@ -2,44 +2,44 @@
 
 ## Latest measurement
 
-The seed-1 Cyclone V fit completed successfully on November 30, 2026. TimeQuest reports **97.14 MHz worst-corner Fmax**. The requested clock in the fitted SDC is **8.500 ns (117.65 MHz)**, so timing is **not closed** at that constraint: worst setup slack is **−1.794 ns** and setup TNS is **−3,954.794 ns**. Hold slack is positive at **+0.088 ns** worst corner.
+The December 6, 2026 Vivado `impl_1` core fit on Artix-7 (XC7A200T-FBG484-3) met **5.880 ns (170.068 MHz)** after post-route optimization. Worst setup slack was **0.000 ns** at report precision, setup TNS was **0.000 ns**, and worst hold slack was **+0.088 ns**, with zero failing setup or hold endpoints. The placed design used **47,961 LUTs, 26,493 flip-flops, 8 DSPs and 19 BRAM36 tiles**. [Final timing](../../../FPGA/Vivado/dilithium/dilithium_vivado.runs/impl_1/dilithium_timing_summary_postroute_physopted.rpt#L127) · [Placed utilization](../../../FPGA/Vivado/dilithium/dilithium_vivado.runs/impl_1/dilithium_utilization_placed.rpt#L34)
 
-The full NIST simulation capture passed **345/345 cases**: 75 KeyGen, 180 Sign and 90 Verify. The independent capture checker matched **1,054,960 key/signature bytes**, 70 Verify digests, and 18 valid / 72 invalid Verify results. The per-case cycle records are in [cycles.txt](../../../sim/dilithium/results/NIST_full/cycles.txt); the detailed DUT output is in [main_outputs.txt](../../../sim/dilithium/results/NIST_full/main_outputs.txt).
+The December 6 full NIST comparison passed **345/345 cases** across 75 KeyGen, 180 Sign and 90 Verify cases. It matched **1,054,960 key and signature bytes**, 70 Verify digests and all 18 valid / 72 invalid Verify verdicts. The verified run’s cycle file matches the linked copy byte for byte. [Per-case cycle records](../../../sim/dilithium/results/NIST_full/cycles.txt)
 
 ## How cycles and rates are calculated
 
-At each operation's completion, the testbench records `end_cycle − start_cycle`. The count includes input and output pacing during the operation. [Start count](../../../tb/tb_dilithium/tb_main.sv#L623) · [Elapsed cycles](../../../tb/tb_dilithium/tb_main.sv#L764) · [Write cycle report](../../../tb/tb_dilithium/tb_main.sv#L782)
+At each operation's completion, the testbench records `end_cycle − start_cycle`. The count includes input and output pacing during the operation. [Start count](../../../tb/tb_dilithium/tb_main.sv#L738) · [Elapsed cycles](../../../tb/tb_dilithium/tb_main.sv#L879) · [Write cycle report](../../../tb/tb_dilithium/tb_main.sv#L898)
 
 ```text
-Clock period at reported Fmax = 1,000 ÷ 97.14 MHz = 10.294 ns
-Mean cycles                   = total cycles ÷ cases
-Best observed Sign            = minimum cycles among the 60 cases at that level
-Latency estimate (µs)         = mean cycles ÷ 97.14
-Operation-rate estimate       = 97.14 × 1,000,000 ÷ mean cycles
+Clock frequency (MHz)    = 1,000 ÷ 5.880 ≈ 170.068
+Mean cycles              = total cycles ÷ cases
+Best observed Sign       = minimum cycles among the 60 cases at that level
+Latency estimate (µs)    = cycles × 5.880 ÷ 1,000
+Operation-rate estimate  = 1,000,000,000 ÷ (5.880 × cycles)
 ```
 
-The latency and operation-rate columns are **estimates at the reported Fmax**, not a separately measured board clock. The fit does not meet its 8.500 ns SDC target, and the SDC excludes external I/O paths, so these numbers do not claim a timing-closed board operating point.
+Rates use the fitted core clock and simulated cycle counts. Board-level throughput will depend on the host interface and any additional stalls.
 
 ## Full NIST cycle results
 
-| Operation | Level | Cases | Total cycles or fastest case | Mean cycles | Estimated latency (µs) | Estimated operations/s |
+| Operation | Level | Cases | Total cycles or fastest case | Cycles per operation | Estimated latency (µs) | Estimated operations/s |
 | --- | ---: | ---: | --- | ---: | ---: | ---: |
-| KeyGen average | 2 | 25 | 132,816 | 5,312.64 | 54.691 | 18,284.69 |
-| Sign best observed | 2 | 60 | [sign_L2_tg8_tc110](../../../sim/dilithium/results/NIST_full/cycles.txt#L126) | 17,583 | 181.007 | 5,524.65 |
-| Sign average | 2 | 60 | 3,156,352 | 52,605.87 | 541.547 | 1,846.56 |
-| Verify average (valid only) | 2 | 6 | 65,154 | 10,859.00 | 111.787 | 8,945.58 |
-| Verify average (all cases) | 2 | 30 | 261,801 | 8,726.70 | 89.836 | 11,131.36 |
-| KeyGen average | 3 | 25 | 228,747 | 9,149.88 | 94.193 | 10,616.53 |
-| Sign best observed | 3 | 60 | [sign_L3_tg3_tc41](../../../sim/dilithium/results/NIST_full/cycles.txt#L102) | 24,821 | 255.518 | 3,913.62 |
-| Sign average | 3 | 60 | 4,153,462 | 69,224.37 | 712.625 | 1,403.26 |
-| Verify average (valid only) | 3 | 6 | 92,434 | 15,405.67 | 158.592 | 6,305.47 |
-| Verify average (all cases) | 3 | 30 | 357,646 | 11,921.53 | 122.725 | 8,148.28 |
-| KeyGen average | 5 | 25 | 329,433 | 13,177.32 | 135.653 | 7,371.76 |
-| Sign best observed | 5 | 60 | [sign_L5_tg24_tc347](../../../sim/dilithium/results/NIST_full/cycles.txt#L243) | 34,392 | 354.046 | 2,824.49 |
-| Sign average | 5 | 60 | 5,525,181 | 92,086.35 | 947.976 | 1,054.88 |
-| Verify average (valid only) | 5 | 6 | 118,913 | 19,818.83 | 204.023 | 4,901.40 |
-| Verify average (all cases) | 5 | 30 | 512,878 | 17,095.93 | 175.993 | 5,682.05 |
+| KeyGen average | 2 | 25 | 122,699 | 4,907.96 | 28.859 | 34,651.47 |
+| Sign best observed | 2 | 60 | [sign_L2_tg8_tc116](../../../sim/dilithium/results/NIST_full/cycles.txt#L132) | 13,063 | 76.810 | 13,019.06 |
+| Sign average | 2 | 60 | 2,473,146 | 41,219.10 | 242.368 | 4,125.95 |
+| Verify average (valid only) | 2 | 6 | 43,959 | 7,326.50 | 43.080 | 23,212.72 |
+| Verify average (all cases) | 2 | 30 | 177,422 | 5,914.07 | 34.775 | 28,756.53 |
+| KeyGen average | 3 | 25 | 194,833 | 7,793.32 | 45.825 | 21,822.28 |
+| Sign best observed | 3 | 60 | [sign_L3_tg15_tc219](../../../sim/dilithium/results/NIST_full/cycles.txt#L190) | 18,540 | 109.015 | 9,173.03 |
+| Sign average | 3 | 60 | 3,254,982 | 54,249.70 | 318.988 | 3,134.91 |
+| Verify average (valid only) | 3 | 6 | 63,271 | 10,545.17 | 62.006 | 16,127.58 |
+| Verify average (all cases) | 3 | 30 | 246,228 | 8,207.60 | 48.261 | 20,720.80 |
+| KeyGen average | 5 | 25 | 299,208 | 11,968.32 | 70.374 | 14,209.85 |
+| Sign best observed | 5 | 60 | [sign_L5_tg12_tc168](../../../sim/dilithium/results/NIST_full/cycles.txt#L154) | 26,053 | 153.192 | 6,527.77 |
+| Sign average | 5 | 60 | 4,366,223 | 72,770.38 | 427.890 | 2,337.05 |
+| Verify average (valid only) | 5 | 6 | 84,038 | 14,006.33 | 82.357 | 12,142.22 |
+| Verify average (all cases) | 5 | 30 | 357,336 | 11,911.20 | 70.038 | 14,277.99 |
 
-Sign averages include all NIST signing cases and their retries. The best Sign row is only the fastest observed case; it does not represent typical signing time. Valid-only Verify is used for paper comparison; all-case Verify also includes the early-invalid cases. The measured cycle counts include the testbench's pacing, so real system throughput will also depend on the host interface and any additional stalls.
+Sign averages include retries. The comparison table uses valid-only Verify averages. Across all 90 Verify cases, the mixed average is **8,677.62 clocks**.
 
 [Comparison table](COMPARISION.md) · [Simulation commands](../verification/OUTPUT_SIM_COMAPRE.md)

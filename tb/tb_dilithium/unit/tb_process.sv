@@ -8,6 +8,7 @@ module tb_process;
   logic [1:0] input_param_i,input_kind_i;
   logic [7:0] input_tag_i,output_tag_o;
   logic [3:0][22:0] input_a_i,input_b_i,output_data_o;
+  logic [24:0] input_hint_high_i = 0;
   logic [3:0][9:0] output_high_o;
   logic [3:0] output_reject_o,output_hint_o;
   logic [2:0] output_weight_o;logic output_error_o;
@@ -57,6 +58,17 @@ module tb_process;
           r.hint[i]=lo>gamma || lo< -gamma || (lo== -gamma && b!=0);
           r.data[i]=23'(r.hint[i]);r.weight=r.weight+3'(r.hint[i]);
         end
+        PROC_ADD_CNB_MHINT: begin
+          h = int'(input_hint_high_i[6*i+:6]);
+          r.error |= b >= 8380417 || input_hint_high_i[24] || h > (input_param_i == 0 ? 43 : 15);
+          magnitude = a <= 4190208 ? a : 8380417 - a;
+          r.reject[i] = magnitude >= gamma;
+          lo = (a + b) % 8380417;
+          if (lo > 4190208) lo -= 8380417;
+          r.hint[i] = lo > gamma || lo < -gamma || (lo == -gamma && h != 0);
+          r.data[i] = 23'(r.hint[i]);
+          r.weight += 3'(r.hint[i]);
+        end
         PROC_PACK:r.data[i]=23'(a);
         default:r.error=1;
       endcase
@@ -92,9 +104,11 @@ module tb_process;
     end
   end
   task automatic send(input process_op_e op,input int level,kind,
-                       input logic [3:0][22:0] a,b);
+                       input logic [3:0][22:0] a,b,
+                       input logic [24:0] hint_high = 0);
     @(negedge clk);input_valid_i=1;input_op_i=op;input_param_i=2'(level);input_kind_i=2'(kind);
     input_a_i=a;input_b_i=b;input_tag_i=8'(tag);tag++;
+    input_hint_high_i = hint_high;
     @(posedge clk);while(!input_ready_o)@(posedge clk);
   endtask
   task automatic drain;
@@ -124,6 +138,17 @@ module tb_process;
         for(int i=0;i<4;i++)begin a[i]=23'(i[0]?8380417-gamma-d:gamma+d);b[i]=23'(i%2);end
         send(PROC_MHINT,level,0,a,b);
       end
+      for (int delta = -2; delta <= 2; delta++) begin
+        // The ct0 values hit both norm boundaries. The sum hits the
+        // negative hint boundary with zero and nonzero high parts.
+        a = {23'(gamma + delta), 23'(8380417 - gamma - delta),
+             23'(gamma + delta), 23'(8380417 - gamma - delta)};
+        for (int lane = 0; lane < 4; lane++)
+          b[lane] = 23'((2 * 8380417 - gamma - int'(a[lane])) % 8380417);
+        send(PROC_ADD_CNB_MHINT, level, 2, a, b, {1'b0, 6'd0, 6'd1, 6'd0, 6'd1});
+      end
+      send(PROC_ADD_CNB_MHINT, level, 2, '0, '0, {1'b1, 24'd0});
+      send(PROC_ADD_CNB_MHINT, level, 2, '0, '0, 25'd63);
     end
     for(int n=0;n<5000;n++)begin
       for(int i=0;i<4;i++)begin a[i]=23'($urandom_range(8380416,0));b[i]=23'($urandom_range(8380416,0));end

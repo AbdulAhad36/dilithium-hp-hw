@@ -159,6 +159,8 @@ module datapath (
       .command_d_base_i(service_i.ntt.d_base),
       .done_valid_o(service_o.ntt.done_valid),  .done_ready_i(service_i.ntt.done_ready),
       .done_code_o(service_o.ntt.done_code),
+      .command_check_z_i(service_i.ntt.check_z), .command_z_level_i(service_i.ntt.z_level),
+      .done_z_reject_o(service_o.ntt.z_reject),
       .source_released_o(service_o.ntt.source_released),
       .row_term_retired_o(service_o.ntt.row_term_retired),
       .row_wait_matrix_o(service_o.ntt.row_wait_matrix),

@@ -3,7 +3,12 @@
 `default_nettype none
 module sign #(
     parameter bit LOCAL_CONTROL  = 0,
-    parameter bit PIPELINE_STORE = 0
+    parameter bit PIPELINE_STORE = 0,
+    parameter bit OVERLAP_SECRET_PREP = 0,
+    parameter bit STREAM_Z_NORM = 0,
+    parameter bit FUSE_HINT_ADD = 0,
+    parameter bit OVERLAP_W1_HASH = 0,
+    parameter bit OVERLAP_R0 = 0
 ) (
     input wire logic clk,
     rst,
@@ -123,8 +128,19 @@ module sign #(
   } descriptor_t;
   state_e state;
   producer_e producer;
+  typedef enum logic [1:0] { W1_IDLE, W1_OFFER, W1_READ } w1_reader_e;
+  w1_reader_e w1_reader_r;
   descriptor_t descriptor_r[2], current;
   logic [1:0] level_r, section_r;
+  logic [3:0] prep_index_r;
+  logic [4:0] decoded_count_r, prep_issued_r;
+  logic prep_pending_r, prep_complete_r, prep_valid;
+  logic key_poly_valid, z_checked, z_reject_event;
+  logic hint_row_reject_event;
+  logic r0_check_pending_r, r0_failed_r, r0_reject_event;
+  logic [3:0] r0_check_row_r, r0_reject_row;
+  localparam logic [9:0] R0_PRODUCT_SCRATCH = 10'd448;
+  localparam logic [9:0] R0_INVERSE_SCRATCH = 10'd512;
   logic [3:0] k_r, l_r, poly_r, row_r, y_next_r, a_row_r, a_column_r, a_write_r, a_read_r;
   logic [3:0] sample_word_r, challenge_word_r, header_word_r;
   logic selected_r, y_phase_r, y_credit_r, released_prev_r;
@@ -156,6 +172,9 @@ module sign #(
   assign mu_r   = tr_mu_store_r;
   assign mask_r = entropy_mask_store_r;
   logic [7:0] memory_word_r, w1_words;
+  logic [3:0] w1_committed_rows_r, w1_read_rows_r;
+  logic [9:0] w1_read_base_r;
+  logic w1_hash_offer_r, w1_hash_active_r, matrix_samples_retired;
   logic w1_last_word_r;
   logic [3:0] raw_count_r;
   logic [2:0] raw_expected, format_code_r;
@@ -166,6 +185,7 @@ module sign #(
   logic [9:0] w0_base, r0_base;
   logic [ 9:0] packed_row_offset;
   logic [63:0] challenge_feed_word_r, signature_prefix_word;
+  logic challenge_payload_r;
   logic [2:0] next_challenge_word;
   logic producer_enabled, ntt_wait, process_wait, raw_phase;
   logic [17:0] message_total;
@@ -323,7 +343,10 @@ module sign #(
       end
     end
   endgenerate
-  assign raw_phase=state==MU_RUN || state==MASK_RUN || state==CHASH_RUN || state==CHASH_DRAIN;
+  assign raw_phase=state==MU_RUN || state==MASK_RUN ||
+                   (OVERLAP_W1_HASH ? w1_hash_active_r : state==CHASH_RUN || state==CHASH_DRAIN);
+  assign matrix_samples_retired = a_row_r == k_r && producer == P_IDLE &&
+                                  expected_sample_valid_r == 0 && service_i.sample.active == 0;
   assign packed_row_offset = {2'b0, row_r, 4'b0} + (level_r == 0 ? {3'b0, row_r, 3'b0} : 10'd0);
   assign signature_prefix_word = ctilde_r[64*header_word_r+:64];
   assign next_challenge_word = challenge_word_r[2:0] + 3'd1;
@@ -337,17 +360,30 @@ module sign #(
              challenge_word_r + 1'b1 < ctilde_words)
       challenge_feed_word_r <= ctilde_r[64*next_challenge_word+:64];
   end
-  assign ntt_wait=state==PREP_RUN || state==Y_NTT_RUN || state==TERM_RUN || state==INV_ROW_RUN ||
-    state==CHAL_NTT_RUN || state==Z_MUL_RUN || state==Z_INV_RUN || state==R0_MUL_RUN ||
+  assign ntt_wait=prep_pending_r || state==PREP_RUN || state==Y_NTT_RUN || state==TERM_RUN || state==INV_ROW_RUN ||
+    state==CHAL_NTT_RUN || state==Z_MUL_RUN || state==Z_INV_RUN ||
+    (state==R0_MUL_RUN && !r0_check_pending_r) ||
     state==R0_INV_RUN || state==CT0_MUL_RUN || state==CT0_INV_RUN;
-  assign process_wait=state==DECOMP_RUN || state==Z_NORM_RUN || state==R0_SUB_RUN ||
+  assign process_wait=r0_check_pending_r || state==DECOMP_RUN || state==Z_NORM_RUN || state==R0_SUB_RUN ||
     state==CT0_NORM_RUN || state==R0_ADD_RUN || state==MHINT_RUN || state==SIG_Z_STREAM;
+  assign r0_reject_event= (OVERLAP_R0 ? r0_check_pending_r : state==R0_SUB_RUN) &&
+                         service_i.poly_process.done_valid && service_i.poly_process.done_code==0 &&
+                         service_i.poly_process.reject;
+  assign r0_reject_row = OVERLAP_R0 ? r0_check_row_r : row_r;
   assign start_ready_o=!rst && state==IDLE && !fault_o && service_i.idle && key_command_ready && format_ready && hint_command_ready;
   assign busy_o = state != IDLE;
   assign done_valid_o = !rst && state == REPORT && !fault_o;
   assign done_id_o = id_r;
   assign signature_id_o = id_r;
   assign input_ready_o=!rst && !fault_o && ((state==KEY_WAIT && key_input_ready) || (state==MU_RUN && format_payload_ready));
+  assign prep_valid = OVERLAP_SECRET_PREP && !prep_pending_r && !prep_complete_r &&
+                      !fault_o && decoded_count_r != prep_issued_r &&
+                      state >= KEY_WAIT && state <= Y_READY && state != KEY_RETIRE && !key_done;
+  assign z_checked = STREAM_Z_NORM ?
+      state == Z_INV_RUN && service_i.ntt.done_valid && service_i.ntt.done_code == 0 :
+      state == Z_NORM_RUN && service_i.poly_process.done_valid && service_i.poly_process.done_code == 0;
+  assign z_reject_event = z_checked &&
+      (STREAM_Z_NORM ? service_i.ntt.z_reject : service_i.poly_process.reject);
 
   sign_input #(.EXTERNAL_HEADER(1)) key_input (
       .clk(clk),
@@ -369,7 +405,7 @@ module sign #(
       .header_write_valid_o(header_write_valid),
       .header_write_index_o(header_write_index),
       .header_write_data_o(header_write_data),
-      .poly_valid_o(),
+      .poly_valid_o(key_poly_valid),
       .poly_section_o(),
       .poly_index_o(),
       .load_valid_o(key_load_valid),  .load_ready_i(service_i.load.ready),
@@ -389,7 +425,8 @@ module sign #(
   );
 
   assign format_op=state==MU_CMD || state==MU_RUN?0:state==MASK_CMD || state==MASK_RUN?1:2;
-  assign format_command = state == MU_CMD || state == MASK_CMD || state == CHASH_CMD;
+  assign format_command = state == MU_CMD || state == MASK_CMD ||
+                          (OVERLAP_W1_HASH ? w1_hash_offer_r : state == CHASH_CMD);
   assign raw_take = service_i.raw.output_valid && service_o.raw.output_ready;
   assign raw_metadata_bad=service_i.raw.output_id!=format_id ||
     service_i.raw.output_core!=raw_core_r || service_i.raw.output_bytes!=16;
@@ -469,7 +506,9 @@ module sign #(
       assign scrub_entropy = state == REPORT && done_ready_i;
     end
   endgenerate
-  assign format_payload_valid=state==MU_RUN?input_valid_i:state==CHASH_RUN && service_i.bank.read_valid[0][2];
+  assign format_payload_valid = state == MU_RUN ? input_valid_i :
+      OVERLAP_W1_HASH ? w1_reader_r == W1_READ && service_i.bank.read_valid[1][2] :
+                        state == CHASH_RUN && service_i.bank.read_valid[0][2];
 
   sign_hash_message #(.STABLE_PREFIX_INPUTS(1)) formatter (
       .clk(clk),
@@ -489,7 +528,8 @@ module sign #(
       .command_key_i(key),
       .command_rnd_i(rnd_r),
       .payload_valid_i(format_payload_valid),  .payload_ready_o(format_payload_ready),
-      .payload_data_i(state == MU_RUN ? input_data_i : service_i.bank.read_data[0][2][63:0]),
+      .payload_data_i(state == MU_RUN ? input_data_i :
+                      service_i.bank.read_data[OVERLAP_W1_HASH ? 1 : 0][2][63:0]),
       .payload_bytes_i(state == MU_RUN ? input_bytes_i : 4'd8),
       .payload_index_i(state == MU_RUN ? input_index_i : 16'(memory_word_r)),
       .payload_last_i(state == MU_RUN ? input_last_i : w1_last_word_r),
@@ -514,6 +554,9 @@ module sign #(
   assign hint_input_ready = service_i.hint_encode.input_ready;
   assign hint_result = service_i.hint_encode.result_valid;
   assign hint_reject = service_i.hint_encode.reject;
+  assign hint_row_reject_event = service_i.poly_process.done_valid && hint_reject &&
+      (state == MHINT_RUN ||
+       (FUSE_HINT_ADD && state == R0_ADD_RUN && !service_i.poly_process.reject));
   assign hint_output_valid = service_i.hint_encode.output_valid;
   assign hint_output_data = service_i.hint_encode.output_data;
   assign hint_output_bytes = service_i.hint_encode.output_bytes;
@@ -533,7 +576,7 @@ module sign #(
     service_o.hint_encode.cancel = state == RETRY || state == DRAIN_ERROR;
     service_o.hint_encode.param = level_r;
     service_o.hint_encode.id = id_r;
-    service_o.hint_encode.feed_enable = state == MHINT_RUN;
+    service_o.hint_encode.feed_enable = state == MHINT_RUN || (FUSE_HINT_ADD && state == R0_ADD_RUN);
     service_o.hint_encode.row = row_r[2:0];
     service_o.hint_encode.output_ready = state == SIG_HINT && signature_ready_i;
     service_o.hint_encode.done_ready = state == SIG_DRAIN;
@@ -567,7 +610,7 @@ module sign #(
     service_o.sample.id = descriptor_id(current, id_r);
     service_o.sample.message_len = current.matrix ? 34 : 66;
     service_o.sample.input_valid = producer == P_FEED;
-    service_o.sample.input_data=current.matrix?
+    service_o.sample.input_data=challenge_payload_r ? challenge_feed_word_r : current.matrix?
       (sample_word_r==4?{48'd0,4'd0,current.row,4'd0,current.column}:rho[64*sample_word_r+:64]):
       (sample_word_r==8?{48'd0,16'(nonce_base_r+16'(current.index))}:mask_r[64*sample_word_r+:64]);
     service_o.sample.done_ready = |expected_sample_valid_r;
@@ -581,7 +624,6 @@ module sign #(
       service_o.sample.id = id_r + 16'd512;
       service_o.sample.message_len = ctilde_bytes;
       service_o.sample.input_valid = state == CHAL_FEED;
-      service_o.sample.input_data = challenge_feed_word_r;
       service_o.sample.done_ready = state == CHAL_WAIT && (!LOCAL_CONTROL || !challenge_consumed_r);
     end
     service_o.ntt.done_ready = ntt_wait;
@@ -649,24 +691,26 @@ module sign #(
         service_o.ntt.a_base = {poly_r, 6'd0};
         service_o.ntt.d_bank = 3;
         service_o.ntt.d_base = service_o.ntt.a_base;
+        service_o.ntt.check_z = STREAM_Z_NORM;
+        service_o.ntt.z_level = level_r;
       end
       R0_MUL_CMD: begin
-        service_o.ntt.valid = 1;
+        service_o.ntt.valid = !r0_failed_r;
         service_o.ntt.op = 2;
         service_o.ntt.a_bank = 3;
         service_o.ntt.a_base = 448;
         service_o.ntt.b_bank = 0;
         service_o.ntt.b_base = 10'd448 + {row_r, 6'd0};
-        service_o.ntt.d_bank = 3;
-        service_o.ntt.d_base = r0_base;
+        service_o.ntt.d_bank = OVERLAP_R0 ? 2 : 3;
+        service_o.ntt.d_base = OVERLAP_R0 ? R0_PRODUCT_SCRATCH : r0_base;
       end
       R0_INV_CMD: begin
         service_o.ntt.valid = 1;
         service_o.ntt.op = 1;
-        service_o.ntt.a_bank = 3;
-        service_o.ntt.a_base = r0_base;
-        service_o.ntt.d_bank = 0;
-        service_o.ntt.d_base = 960;
+        service_o.ntt.a_bank = OVERLAP_R0 ? 2 : 3;
+        service_o.ntt.a_base = OVERLAP_R0 ? R0_PRODUCT_SCRATCH : r0_base;
+        service_o.ntt.d_bank = OVERLAP_R0 ? 2 : 0;
+        service_o.ntt.d_base = OVERLAP_R0 ? R0_INVERSE_SCRATCH : 10'd960;
       end
       CT0_MUL_CMD: begin
         service_o.ntt.valid = 1;
@@ -689,10 +733,20 @@ module sign #(
       default: begin
       end
     endcase
+    if (prep_valid) begin
+      service_o.ntt.valid = 1;
+      service_o.ntt.op = section_r == 2 ? 0 : 3;
+      service_o.ntt.a_bank = section_r == 2 ? 1 : 0;
+      service_o.ntt.a_base = section_r == 0 ? {prep_index_r, 6'd0} :
+                             section_r == 1 ? 10'd448 + {prep_index_r, 6'd0} :
+                                              10'd64 + {prep_index_r, 6'd0};
+      service_o.ntt.d_bank = section_r == 0 ? 2 : service_o.ntt.a_bank;
+      service_o.ntt.d_base = service_o.ntt.a_base;
+    end
     service_o.ntt.row_next_ready = state == TERM_RUN && a_ready_r[a_read_r];
     service_o.poly_process.param = level_r;
     service_o.poly_process.done_ready = process_wait;
-    service_o.poly_process.hint_ready = state == MHINT_RUN && hint_input_ready;
+    service_o.poly_process.hint_ready = service_o.hint_encode.feed_enable && hint_input_ready;
     service_o.poly_process.packed_ready = state == SIG_Z_STREAM && signature_ready_i;
     case (state)
       DECOMP_CMD: begin
@@ -722,8 +776,8 @@ module sign #(
         service_o.poly_process.a_bank = 1;
         service_o.poly_process.a_base = w0_base;
         service_o.poly_process.b_enable = 1;
-        service_o.poly_process.b_bank = 0;
-        service_o.poly_process.b_base = 960;
+        service_o.poly_process.b_bank = OVERLAP_R0 ? 2 : 0;
+        service_o.poly_process.b_base = OVERLAP_R0 ? R0_INVERSE_SCRATCH : 10'd960;
         service_o.poly_process.low_enable = 1;
         service_o.poly_process.d_bank = 3;
         service_o.poly_process.d_base = r0_base;
@@ -732,16 +786,19 @@ module sign #(
         service_o.poly_process.valid = 1;
         // Put ct0 on operand A so the existing norm checker can check
         // it in the same pass as the in-place r0 addition.
-        service_o.poly_process.op = PROC_ADD_CNB;
+        service_o.poly_process.op = FUSE_HINT_ADD ? PROC_ADD_CNB_MHINT : PROC_ADD_CNB;
         service_o.poly_process.kind = 2;
         service_o.poly_process.a_bank = 0;
         service_o.poly_process.a_base = 960;
         service_o.poly_process.b_enable = 1;
         service_o.poly_process.b_bank = 3;
         service_o.poly_process.b_base = r0_base;
-        service_o.poly_process.low_enable = 1;
+        service_o.poly_process.low_enable = !FUSE_HINT_ADD;
         service_o.poly_process.d_bank = 3;
         service_o.poly_process.d_base = r0_base;
+        service_o.poly_process.h_bank = 1;
+        service_o.poly_process.h_base = 0;
+        service_o.poly_process.hint_enable = FUSE_HINT_ADD;
       end
       MHINT_CMD: begin
         service_o.poly_process.valid = 1;
@@ -770,9 +827,17 @@ module sign #(
       service_o.bank.base[0][2] = state == W1_READ_CMD ? 10'd896 : 10'd896 + packed_row_offset;
       service_o.bank.words[0][2]=state==W1_READ_CMD?11'(w1_words):level_r==0?11'd24:11'd16;
     end
-    service_o.bank.read_ready[0][2]=state==CHASH_RUN?format_payload_ready:
+    service_o.bank.read_ready[0][2]=!OVERLAP_W1_HASH && state==CHASH_RUN?format_payload_ready:
       state==W1_HINT_FEED?service_i.load.input_ready:1'b0;
     service_o.bank.done_ready[0][2]=state==CHASH_RUN || state==CHASH_DRAIN || state==W1_HINT_FEED || state==W1_HINT_DRAIN;
+    if (OVERLAP_W1_HASH) begin
+      service_o.bank.command_valid[1] = w1_reader_r == W1_OFFER;
+      service_o.bank.mask[1] = 4'b0100;
+      service_o.bank.base[1][2] = w1_read_base_r;
+      service_o.bank.words[1][2] = level_r == 0 ? 11'd24 : 11'd16;
+      service_o.bank.read_ready[1][2] = w1_reader_r == W1_READ && format_payload_ready;
+      service_o.bank.done_ready[1][2] = w1_reader_r == W1_READ;
+    end
     if (state == W1_HINT_LOAD_CMD || state == W1_HINT_FEED || state == W1_HINT_DRAIN) begin
       service_o.load.valid = state == W1_HINT_LOAD_CMD;
       service_o.load.op = 3;
@@ -812,6 +877,9 @@ module sign #(
       producer <= P_IDLE;
       level_r <= 0;
       section_r <= 0;
+      prep_index_r <= 0;
+      decoded_count_r <= 0;  prep_issued_r <= 0;
+      prep_pending_r <= 0;  prep_complete_r <= 0;
       id_r <= 0;
       message_r <= 0;
       context_r <= 0;
@@ -830,6 +898,9 @@ module sign #(
       selected_r <= 0;
       sample_word_r <= 0;
       challenge_word_r <= 0;
+      challenge_payload_r <= 0;
+      r0_check_pending_r <= 0;  r0_failed_r <= 0;
+      r0_check_row_r <= 0;
       header_word_r <= 0;
       y_phase_r <= 0;
       y_credit_r <= 0;
@@ -840,6 +911,10 @@ module sign #(
       ctilde_r <= 0;
       memory_word_r <= 0;
       w1_last_word_r <= 0;
+      w1_reader_r <= W1_IDLE;
+      w1_committed_rows_r <= 0;  w1_read_rows_r <= 0;
+      w1_read_base_r <= 10'd896;
+      w1_hash_offer_r <= 0;  w1_hash_active_r <= 0;
       raw_count_r <= 0;
       raw_expected <= 0;
       format_code_r <= 0;
@@ -857,6 +932,25 @@ module sign #(
       rejections_o <= 0;
       next_nonce_o <= 0;
     end else begin
+      if (state == CHAL_CMD && service_i.sample.ready) challenge_payload_r <= 1;
+      if ((state == CHAL_FEED && service_i.sample.input_ready &&
+           challenge_word_r + 1'b1 == ctilde_words) || fault_o)
+        challenge_payload_r <= 0;
+      if (OVERLAP_R0) begin
+        // Reuse two yhat slots after z. Keep s1hat intact for retries.
+        // The next PWM writes through B while Process reads the prior
+        // inverse through A. The next inverse waits for the norm verdict.
+        if (state == ATTEMPT_BEGIN) r0_failed_r <= 0;
+        if (state == R0_SUB_CMD && service_i.poly_process.ready) begin
+          r0_check_pending_r <= 1;
+          r0_check_row_r <= row_r;
+        end
+        if (r0_check_pending_r && service_i.poly_process.done_valid) begin
+          r0_check_pending_r <= 0;
+          r0_failed_r <= r0_reject_event;
+        end
+        if (r0_reject_event) rejections_o <= rejections_o + 1'b1;
+      end
       if (LOCAL_CONTROL && state == IDLE) begin
         rho_store_r <= 0;
         tr_mu_store_r <= 0;
@@ -872,7 +966,24 @@ module sign #(
         if (header_store_enable[8+word_index])
           tr_mu_store_r[64*word_index+:64] <= header_store_data;
       released_prev_r <= service_i.ntt.source_released;
-      if (y_phase_r && service_i.ntt.source_released && !released_prev_r) y_credit_r <= 1;
+      if (state == Y_NTT_RUN && service_i.ntt.source_released && !released_prev_r) y_credit_r <= 1;
+      if (OVERLAP_SECRET_PREP) begin
+        // The loader reports a polynomial only after its RAM command retires.
+        // Keep the read and write descriptors independent of the input FSM.
+        if (key_poly_valid) decoded_count_r <= decoded_count_r + 1'b1;
+        if (prep_valid && service_i.ntt.ready) begin
+          prep_issued_r <= prep_issued_r + 1'b1;
+          prep_pending_r <= 1;
+        end
+        if (prep_pending_r && service_i.ntt.done_valid) begin
+          prep_pending_r <= 0;
+          if (prep_index_r + 1'b1 == (section_r == 0 ? l_r : k_r)) begin
+            prep_index_r <= 0;
+            if (section_r == 2) prep_complete_r <= 1;
+            else section_r <= section_r + 1'b1;
+          end else prep_index_r <= prep_index_r + 1'b1;
+        end
+      end
       if (signature_valid_o && signature_ready_i) signature_index_o <= signature_index_o + 1'b1;
       if (format_command && format_ready) begin
         raw_count_r <= 0;
@@ -902,12 +1013,52 @@ module sign #(
         // The final-word check is ready before the formatter accepts it.
         w1_last_word_r <= memory_word_r == (level_r == 2 ? 8'd126 : 8'd94);
       end
+      if (OVERLAP_W1_HASH) begin
+        // Reserve one committed row at a time on bank 2 port B. Matrix PWM
+        // reads yhat on port A, as does the packed-w1 writer during Decompose.
+        // Wait until both sampler jobs retire before taking a Keccak context.
+        if (state == ATTEMPT_BEGIN) begin
+          w1_reader_r <= W1_IDLE;
+          w1_committed_rows_r <= 0;  w1_read_rows_r <= 0;
+          w1_read_base_r <= 10'd896;
+          w1_hash_offer_r <= 0;  w1_hash_active_r <= 0;
+          memory_word_r <= 0;
+          w1_last_word_r <= 0;
+          bank_finished_r <= 0;
+        end else begin
+          if (!w1_hash_active_r && state >= TERM_READY && state <= CHASH_DRAIN &&
+              matrix_samples_retired) w1_hash_offer_r <= 1;
+          if (w1_hash_offer_r && format_ready) begin
+            w1_hash_offer_r <= 0;
+            w1_hash_active_r <= 1;
+          end
+          if (state == DECOMP_RUN && service_i.poly_process.done_valid &&
+              service_i.poly_process.done_code == 0)
+            w1_committed_rows_r <= w1_committed_rows_r + 1'b1;
+          if (w1_reader_r == W1_IDLE && w1_hash_active_r &&
+              w1_read_rows_r != w1_committed_rows_r) w1_reader_r <= W1_OFFER;
+          if (w1_reader_r == W1_OFFER && service_i.bank.command_ready[1])
+            w1_reader_r <= W1_READ;
+          if (service_i.bank.read_valid[1][2] && service_o.bank.read_ready[1][2]) begin
+            memory_word_r <= memory_word_r + 1'b1;
+            w1_last_word_r <= memory_word_r == (level_r == 2 ? 8'd126 : 8'd94);
+          end
+          if (w1_reader_r == W1_READ && service_i.bank.done_valid[1][2]) begin
+            w1_reader_r <= W1_IDLE;
+            w1_read_rows_r <= w1_read_rows_r + 1'b1;
+            w1_read_base_r <= w1_read_base_r + (level_r == 0 ? 10'd24 : 10'd16);
+            if (w1_read_rows_r + 1'b1 == k_r) bank_finished_r <= 1;
+          end
+        end
+      end
       if (service_i.load.done_valid && service_o.load.done_ready && state != KEY_WAIT)
         load_finished_r <= 1;
       case (producer)
         P_IDLE:
         if (producer_enabled && descriptor_room) begin
-          if (y_phase_r && y_next_r < l_r && (y_next_r < 2 || y_credit_r)) begin
+          // y overwrites the compact s1 slots in bank 0.
+          if (y_phase_r && (!OVERLAP_SECRET_PREP || section_r != 0) &&
+              y_next_r < l_r && (y_next_r < 2 || y_credit_r)) begin
             descriptor_r[free_descriptor] <= y_descriptor(y_next_r);
             y_next_r <= y_next_r + 1'b1;
             y_credit_r <= 0;
@@ -958,6 +1109,9 @@ module sign #(
           end
           k_r <= rows(start_param_i);  l_r <= columns(start_param_i);
           section_r <= 0;
+          prep_index_r <= 0;
+          decoded_count_r <= 0;  prep_issued_r <= 0;
+          prep_pending_r <= 0;  prep_complete_r <= 0;
           poly_r <= 0;
           done_code_o <= 0;
           done_stage_o <= 0;
@@ -986,7 +1140,8 @@ module sign #(
           state <= KEY_RETIRE;
         end
         KEY_RETIRE:
-        if (!key_done && key_command_ready) state <= done_code_o == 0 ? PREP_CMD : DRAIN_ERROR;
+        if (!key_done && key_command_ready)
+          state <= done_code_o != 0 ? DRAIN_ERROR : OVERLAP_SECRET_PREP ? MU_CMD : PREP_CMD;
         PREP_CMD: if (service_i.ntt.ready) state <= PREP_RUN;
         PREP_RUN:
         if (service_i.ntt.done_valid) begin
@@ -1039,7 +1194,8 @@ module sign #(
             state <= Y_READY;
           end
         end
-        Y_READY: if (y_ready_r[poly_r]) state <= Y_NTT_CMD;
+        Y_READY:
+        if (y_ready_r[poly_r] && (!OVERLAP_SECRET_PREP || prep_complete_r)) state <= Y_NTT_CMD;
         Y_NTT_CMD: if (service_i.ntt.ready) state <= Y_NTT_RUN;
         Y_NTT_RUN:
         if (service_i.ntt.done_valid) begin
@@ -1066,10 +1222,12 @@ module sign #(
         DECOMP_RUN:
         if (service_i.poly_process.done_valid) begin
           if (row_r + 1'b1 == k_r) begin
-            state <= W1_READ_CMD;
-            memory_word_r <= 0;
-            w1_last_word_r <= 0;
-            bank_finished_r <= 0;
+            state <= OVERLAP_W1_HASH ? CHASH_DRAIN : W1_READ_CMD;
+            if (!OVERLAP_W1_HASH) begin
+              memory_word_r <= 0;
+              w1_last_word_r <= 0;
+              bank_finished_r <= 0;
+            end
           end else begin
             row_r <= row_r + 1'b1;
             state <= TERM_READY;
@@ -1082,6 +1240,7 @@ module sign #(
         if (format_finished_r && raw_finished_r && bank_finished_r) begin
           state <= CHAL_CMD;
           challenge_word_r <= 0;
+          w1_hash_active_r <= 0;
         end
         CHAL_CMD: if (service_i.sample.ready) state <= CHAL_FEED;
         CHAL_FEED:
@@ -1107,11 +1266,10 @@ module sign #(
         Z_MUL_CMD: if (service_i.ntt.ready) state <= Z_MUL_RUN;
         Z_MUL_RUN: if (service_i.ntt.done_valid) state <= Z_INV_CMD;
         Z_INV_CMD: if (service_i.ntt.ready) state <= Z_INV_RUN;
-        Z_INV_RUN: if (service_i.ntt.done_valid) state <= Z_NORM_CMD;
-        Z_NORM_CMD: if (service_i.poly_process.ready) state <= Z_NORM_RUN;
-        Z_NORM_RUN:
-        if (service_i.poly_process.done_valid) begin
-          if (service_i.poly_process.reject) begin
+        Z_INV_RUN, Z_NORM_RUN:
+        if (!STREAM_Z_NORM && state == Z_INV_RUN && service_i.ntt.done_valid) state <= Z_NORM_CMD;
+        else if (z_checked) begin
+          if (z_reject_event) begin
             rejections_o <= rejections_o + 1'b1;
             state <= RETRY;
           end else if (poly_r + 1'b1 == l_r) begin
@@ -1122,15 +1280,26 @@ module sign #(
             state  <= Z_MUL_CMD;
           end
         end
-        R0_MUL_CMD: if (service_i.ntt.ready) state <= R0_MUL_RUN;
-        R0_MUL_RUN: if (service_i.ntt.done_valid) state <= R0_INV_CMD;
+        Z_NORM_CMD: if (service_i.poly_process.ready) state <= Z_NORM_RUN;
+        R0_MUL_CMD:
+        if (r0_failed_r) state <= RETRY;
+        else if (service_i.ntt.ready) state <= R0_MUL_RUN;
+        R0_MUL_RUN:
+        if (service_i.ntt.done_valid && !r0_check_pending_r)
+          state <= r0_failed_r ? RETRY : R0_INV_CMD;
         R0_INV_CMD: if (service_i.ntt.ready) state <= R0_INV_RUN;
         R0_INV_RUN: if (service_i.ntt.done_valid) state <= R0_SUB_CMD;
-        R0_SUB_CMD: if (service_i.poly_process.ready) state <= R0_SUB_RUN;
+        R0_SUB_CMD:
+        if (service_i.poly_process.ready) begin
+          if (OVERLAP_R0 && row_r + 1'b1 != k_r) begin
+            row_r <= row_r + 1'b1;
+            state <= R0_MUL_CMD;
+          end else state <= R0_SUB_RUN;
+        end
         R0_SUB_RUN:
         if (service_i.poly_process.done_valid) begin
           if (service_i.poly_process.reject) begin
-            rejections_o <= rejections_o + 1'b1;
+            if (!OVERLAP_R0) rejections_o <= rejections_o + 1'b1;
             state <= RETRY;
           end else if (row_r + 1'b1 == k_r) begin
             row_r <= 0;
@@ -1160,7 +1329,15 @@ module sign #(
           if (service_i.poly_process.reject) begin
             rejections_o <= rejections_o + 1'b1;
             state <= RETRY;
-          end else state <= MHINT_CMD;
+          end else if (!FUSE_HINT_ADD) state <= MHINT_CMD;
+          else if (hint_row_reject_event) begin
+            rejections_o <= rejections_o + 1'b1;
+            state <= RETRY;
+          end else if (row_r + 1'b1 == k_r) state <= HINT_RESULT;
+          else begin
+            row_r <= row_r + 1'b1;
+            state <= CT0_MUL_CMD;
+          end
         end
         W1_HINT_READ_CMD: if (service_i.bank.command_ready[0]) state <= W1_HINT_LOAD_CMD;
         W1_HINT_LOAD_CMD: if (service_i.load.ready) state <= W1_HINT_FEED;
@@ -1228,7 +1405,9 @@ module sign #(
         (format_done && raw_phase && format_done_id!=format_id) ||
         (service_i.raw.done_valid && service_o.raw.done_ready &&
           (service_i.raw.done_id!=format_id || service_i.raw.done_core!=raw_core_r)) ||
-        (format_finished_r && (state==MASK_RUN || state==CHASH_DRAIN) && format_code_r!=0) ||
+        (format_finished_r && (state==MASK_RUN || state==CHASH_DRAIN || w1_hash_active_r) && format_code_r!=0) ||
+        (OVERLAP_W1_HASH && w1_reader_r == W1_READ && service_i.bank.done_valid[1][2] &&
+         service_i.bank.done_error[1][2]) ||
         ((ntt_wait || state == W1_HINT_READ_CMD || state == W1_HINT_LOAD_CMD ||
           state == W1_HINT_FEED || state == W1_HINT_DRAIN) &&
           service_i.ntt.done_valid && service_i.ntt.done_code!=0) ||
@@ -1248,7 +1427,7 @@ module sign #(
   always @(posedge clk)
     if (!rst) begin
       if (state == CHAL_FEED &&
-          challenge_feed_word_r !== ctilde_r[64*challenge_word_r+:64])
+          (!challenge_payload_r || challenge_feed_word_r !== ctilde_r[64*challenge_word_r+:64]))
         $fatal(1, "Sign challenge prefetch changed the current word");
       if(service_i.raw.output_valid && service_o.raw.output_ready &&
        (state==MU_RUN || state==MASK_RUN) && formatter.prefix_left_r!=0)

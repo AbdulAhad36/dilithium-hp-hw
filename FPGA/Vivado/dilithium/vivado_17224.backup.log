@@ -1,0 +1,81 @@
+#-----------------------------------------------------------
+# Vivado v2018.2 (64-bit)
+# SW Build 2258646 on Thu Jun 14 20:03:12 MDT 2018
+# IP Build 2256618 on Thu Jun 14 22:10:49 MDT 2018
+# Start of session at: Thu Dec  3 20:37:05 2026
+# Process ID: 17224
+# Current directory: D:/GitHub/dilithium-hp-hw/FPGA/Vivado/dilithium
+# Command line: vivado.exe -gui_launcher_event rodinguilauncherevent26296 D:\GitHub\dilithium-hp-hw\FPGA\Vivado\dilithium\dilithium_vivado.xpr
+# Log file: D:/GitHub/dilithium-hp-hw/FPGA/Vivado/dilithium/vivado.log
+# Journal file: D:/GitHub/dilithium-hp-hw/FPGA/Vivado/dilithium\vivado.jou
+#-----------------------------------------------------------
+start_gui
+open_project D:/GitHub/dilithium-hp-hw/FPGA/Vivado/dilithium/dilithium_vivado.xpr
+Scanning sources...
+Finished scanning sources
+WARNING: [filemgmt 56-3] IPUserFilesDir: Could not find the directory 'D:/GitHub/dilithium-hp-hw/FPGA/Vivado/dilithium/dilithium_vivado.ip_user_files'.
+INFO: [IP_Flow 19-234] Refreshing IP repositories
+INFO: [IP_Flow 19-1704] No user IP repositories specified
+INFO: [IP_Flow 19-2313] Loaded Vivado IP repository 'F:/Xilinx/Vivado/2018.2/data/ip'.
+open_project: Time (s): cpu = 00:00:11 ; elapsed = 00:00:09 . Memory (MB): peak = 793.543 ; gain = 80.344
+set_property STEPS.SYNTH_DESIGN.ARGS.RETIMING false [get_runs synth_1]
+reset_run synth_1
+reset_run impl_1
+launch_runs synth_1 impl_1 -jobs 6
+[Thu Dec  3 20:37:55 2026] Launched synth_1...
+Run output will be captured here: D:/GitHub/dilithium-hp-hw/FPGA/Vivado/dilithium/dilithium_vivado.runs/synth_1/runme.log
+[Thu Dec  3 20:37:55 2026] Launched synth_1, impl_1...
+Run output will be captured here:
+synth_1: D:/GitHub/dilithium-hp-hw/FPGA/Vivado/dilithium/dilithium_vivado.runs/synth_1/runme.log
+impl_1: D:/GitHub/dilithium-hp-hw/FPGA/Vivado/dilithium/dilithium_vivado.runs/impl_1/runme.log
+current_run [get_runs synth_1]
+open_run impl_1
+INFO: [Netlist 29-17] Analyzing 2945 Unisim elements for replacement
+INFO: [Netlist 29-28] Unisim Transformation completed in 0 CPU seconds
+INFO: [Project 1-479] Netlist was created with Vivado 2018.2
+INFO: [Device 21-403] Loading part xc7a200tfbg484-3
+INFO: [Project 1-570] Preparing netlist for logic optimization
+INFO: [Timing 38-478] Restoring timing data from binary archive.
+INFO: [Timing 38-479] Binary timing data restore complete.
+INFO: [Project 1-856] Restoring constraints from binary archive.
+INFO: [Project 1-853] Binary constraint restore complete.
+Reading XDEF placement.
+Reading placer database...
+Reading XDEF routing.
+Read XDEF File: Time (s): cpu = 00:00:09 ; elapsed = 00:00:08 . Memory (MB): peak = 2113.301 ; gain = 49.074
+Restored from archive | CPU: 10.000000 secs | Memory: 0.000000 MB |
+Finished XDEF File Restore: Time (s): cpu = 00:00:09 ; elapsed = 00:00:08 . Memory (MB): peak = 2113.301 ; gain = 49.074
+INFO: [Project 1-111] Unisim Transformation Summary:
+  A total of 132 instances were transformed.
+  RAM16X1S => RAM32X1S (RAMS32): 96 instances
+  RAM32M => RAM32M (RAMD32, RAMD32, RAMD32, RAMD32, RAMD32, RAMD32, RAMS32, RAMS32): 36 instances
+
+open_run: Time (s): cpu = 00:00:53 ; elapsed = 00:00:46 . Memory (MB): peak = 2177.945 ; gain = 1317.746
+WARNING: [Power 33-325] Unable to locate instance 'datapath/memory/storage/banks/bank[0].storage/compact_bits_r[90]_i_6' in design.
+open_report: Time (s): cpu = 00:00:23 ; elapsed = 00:00:08 . Memory (MB): peak = 2482.320 ; gain = 303.062
+CRITICAL WARNING: [Timing 38-282] The design failed to meet the timing requirements. Please see the timing summary report for details on the timing violations.
+reset_run synth_quick
+reset_run impl_quick
+launch_runs synth_quick impl_quick -jobs 6
+[Thu Dec  3 22:34:23 2026] Launched synth_quick...
+Run output will be captured here: D:/GitHub/dilithium-hp-hw/FPGA/Vivado/dilithium/dilithium_vivado.runs/synth_quick/runme.log
+[Thu Dec  3 22:34:23 2026] Launched synth_quick, impl_quick...
+Run output will be captured here:
+synth_quick: D:/GitHub/dilithium-hp-hw/FPGA/Vivado/dilithium/dilithium_vivado.runs/synth_quick/runme.log
+impl_quick: D:/GitHub/dilithium-hp-hw/FPGA/Vivado/dilithium/dilithium_vivado.runs/impl_quick/runme.log
+current_run [get_runs impl_quick]
+reset_run impl_quick
+launch_runs impl_quick -jobs 6
+[Thu Dec  3 23:01:28 2026] Launched impl_quick...
+Run output will be captured here: D:/GitHub/dilithium-hp-hw/FPGA/Vivado/dilithium/dilithium_vivado.runs/impl_quick/runme.log
+reset_run impl_quick
+current_run [get_runs synth_1]
+set_property STEPS.SYNTH_DESIGN.ARGS.RETIMING true [get_runs synth_1]
+reset_run synth_1
+launch_runs impl_1 -jobs 6
+[Thu Dec  3 23:04:27 2026] Launched synth_1...
+Run output will be captured here: D:/GitHub/dilithium-hp-hw/FPGA/Vivado/dilithium/dilithium_vivado.runs/synth_1/runme.log
+[Thu Dec  3 23:04:27 2026] Launched impl_1...
+Run output will be captured here: D:/GitHub/dilithium-hp-hw/FPGA/Vivado/dilithium/dilithium_vivado.runs/impl_1/runme.log
+exit
+INFO: [Common 17-206] Exiting Vivado at Fri Dec  4 08:00:19 2026...

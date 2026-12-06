@@ -10,7 +10,7 @@ module tb_verify_input #(parameter bit FRAMING_ONLY=0,CYCLE_REFERENCE=0);
   logic [255:0] rho_o;logic [511:0] tr_o,ctilde_o;
   logic done_valid_o,done_ready_i=0;logic [2:0] done_code_o;logic [15:0] done_id_o;
   request_t service_o;response_t service_i;logic physical_fault;
-  verify_input controller(.*);
+  verify_input controller(.t1_overlap_o(), .*);
   generate if(CYCLE_REFERENCE)begin:cycle_reference
   logic old_command_ready,old_busy,old_fault,old_input_ready,old_done_valid;
   logic [255:0] old_rho;logic [511:0] old_tr,old_ctilde;

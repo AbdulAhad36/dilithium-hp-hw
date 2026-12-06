@@ -12,6 +12,8 @@ module ntt_dma (
     input tri0 [3:0] command_row_terms_i,
     input tri0 command_row_wide_ring_i,
     input tri0 command_row_next_ready_i,
+    input tri0 command_check_z_i,
+    input tri0 [1:0] command_z_level_i,
     input wire logic [1:0] command_a_bank_i,
     command_b_bank_i,
     command_c_bank_i,
@@ -23,6 +25,7 @@ module ntt_dma (
     output logic done_valid_o,
     input wire logic done_ready_i,
     output logic [1:0] done_code_o,
+    output logic done_z_reject_o,
     output logic source_released_o,
     output logic row_term_retired_o, row_wait_matrix_o,
     output logic [1:0] memory_command_valid_o,
@@ -74,10 +77,15 @@ module ntt_dma (
   logic [9:0] inputs_r, outputs_r;
   logic term_last_word_r;
   logic core_start, core_done, core_busy, load_ready, pwm_ready, result_valid, result_two;
+  logic check_z_r, z_beat_reject_r, z_beat_error_r, z_error_r;
+  logic [1:0] z_level_r, z_error;
+  logic [3:0] z_reject_a, z_reject_b;
   logic [4:0] load_index;
   logic [5:0] pwm_index, result_index_a, result_index_b;
   logic [91:0] result_a, result_b, source_data[3];
-  logic all_sources, source_pop, commands_accepted, all_done, read_done, bad_command, stream_fault;
+  logic all_sources, source_pop, commands_accepted, all_done, read_done, stream_fault;
+  logic [2:0] command_errors, command_errors_r;
+  logic rejected_command;
   logic [1:0][3:0] source_mask_next;
   logic [2:0] source_port_next;
   logic [1:0] selected_bank[3];
@@ -93,8 +101,45 @@ module ntt_dma (
   logic [1:0][3:0] active_mask;
 
   assign command_ready_o = !rst && state == IDLE;
-  assign done_valid_o = !rst && (state == REPORT || state == HALT);
-  assign done_code_o = code_r;
+  // Check independent errors in parallel at the launch edge. An invalid
+  // descriptor reports on the first clock and never reserves a bank.
+  assign rejected_command = state == READ_COMMAND && |command_errors_r;
+  assign done_valid_o = !rst && (state == REPORT || state == HALT || rejected_command);
+  assign done_code_o = rejected_command ? 2'd1 : code_r;
+
+  // Each inverse output beat carries eight coefficients across the two RAM
+  // ports. Observe both words without adding backpressure to the result bus.
+  cnb #(.CANONICAL_INPUT(1)) z_norm_a (
+      .param_i(z_level_r), .kind_i(2'd0), .data_i(result_a),
+      .reject_o(z_reject_a), .error_o(z_error[0])
+  );
+  cnb #(.CANONICAL_INPUT(1)) z_norm_b (
+      .param_i(z_level_r), .kind_i(2'd0), .data_i(result_b),
+      .reject_o(z_reject_b), .error_o(z_error[1])
+  );
+
+  always_ff @(posedge clk or posedge rst) begin
+    if (rst) begin
+      check_z_r <= 0;
+      z_level_r <= 0;
+      z_beat_reject_r <= 0;
+      z_beat_error_r <= 0;
+      z_error_r <= 0;
+      done_z_reject_o <= 0;
+    end else if (command_valid_i && command_ready_o) begin
+      check_z_r <= command_check_z_i && command_op_i == OP_INTT;
+      z_level_r <= command_z_level_i;
+      z_beat_reject_r <= 0;
+      z_beat_error_r <= 0;
+      z_error_r <= 0;
+      done_z_reject_o <= 0;
+    end else begin
+      z_beat_reject_r <= check_z_r && result_valid && (|z_reject_a || |z_reject_b);
+      z_beat_error_r <= check_z_r && result_valid && |z_error;
+      z_error_r <= z_error_r || z_beat_error_r;
+      done_z_reject_o <= done_z_reject_o || z_beat_reject_r;
+    end
+  end
   assign row_term_retired_o = row_r && source_pop && term_last_word_r;
   assign row_wait_matrix_o = state == ROW_PAUSE && !command_row_next_ready_i;
   assign next_matrix_base = base_r[0] == (row_wide_ring_r ? 960 : 512) ? 10'd0 : base_r[0] + 10'd64;
@@ -118,12 +163,13 @@ module ntt_dma (
     source_mask_next = 0;
     source_port_next = 0;
     write_mask_next = 0;
-    bad_command = command_accumulate_i && !pwm;
-    bad_command |= command_d_base_i[5:0] != 0;
+    command_errors[0] = command_d_base_i[5:0] != 0;
+    command_errors[1] = 0;
+    command_errors[2] = command_accumulate_i && !pwm;
     // The row stream uses A for each read and keeps the accumulator B write
     // reservation. KeyGen supplies consecutive ring slots and secret columns.
     if (command_row_terms_i != 0)
-      bad_command |= !pwm || command_accumulate_i || command_row_terms_i > 7 ||
+      command_errors[1] = !pwm || command_accumulate_i || command_row_terms_i > 7 ||
                      command_a_bank_i != 3 || command_b_bank_i != 2 ||
                      command_c_bank_i != 1 || command_d_bank_i != 1 ||
                      // PWM alignment below already rejects partial slots.
@@ -131,14 +177,14 @@ module ntt_dma (
                      (command_b_base_i != 0 && command_b_base_i != 448) ||
                      command_c_base_i != command_d_base_i;
     if (pwm) begin
-      bad_command |= command_a_base_i[5:0] != 0 || command_b_base_i[5:0] != 0 ||
+      command_errors[0] |= command_a_base_i[5:0] != 0 || command_b_base_i[5:0] != 0 ||
                      (command_accumulate_i && command_c_base_i[5:0] != 0);
       source_port_next[1] = command_b_bank_i == command_a_bank_i &&
                             command_b_bank_i != command_d_bank_i;
       source_port_next[2] = command_accumulate_i && (c_matches_a ^ c_matches_b) &&
                             command_c_bank_i != command_d_bank_i;
     end else begin
-      bad_command |= command_op_i == OP_PRE_NTT ?
+      command_errors[0] |= command_op_i == OP_PRE_NTT ?
                      command_a_base_i[3:0] != 0 : command_a_base_i[5:0] != 0;
       source_port_next[1] = 1;
     end
@@ -155,7 +201,7 @@ module ntt_dma (
       write_mask_next[1][bank] = write_d;
       source_mask_next[0][bank] = read_a || (pwm && (read_b || read_c));
       source_mask_next[1][bank] = pwm ? multiple_reads && !write_d : read_a;
-      bad_command |= pwm && ((multiple_reads && write_d) || (read_a && read_b && read_c));
+      command_errors[2] |= pwm && ((multiple_reads && write_d) || (read_a && read_b && read_c));
     end
   end
   always_comb begin
@@ -187,7 +233,7 @@ module ntt_dma (
     memory_write_address_o = 0;
     memory_read_ready_o = source_pop ? source_mask_r : '0;
     memory_done_ready_o = 0;
-    if (state == READ_COMMAND) begin
+    if (state == READ_COMMAND && !rejected_command) begin
       memory_command_mask_o = read_command_mask_r;
       if (is_pwm_r || (destination_r != bank_r[0] && !defer_write_r))
         memory_command_write_o = write_mask_r;
@@ -327,6 +373,7 @@ module ntt_dma (
       term_last_word_r <= 0;
       outputs_r <= 0;
       code_r <= 0;
+      command_errors_r <= 0;
       destination_r <= 0;
       destination_base_r <= 0;
       source_released_r <= 0;
@@ -369,7 +416,8 @@ module ntt_dma (
             (command_op_i == OP_PWM ||
              (command_op_i != OP_INTT && command_d_bank_i != command_a_bank_i) ? write_mask_next : 8'd0);
           destination_base_r <= command_d_base_i;
-          code_r <= bad_command ? 1 : 0;
+          code_r <= 0;
+          command_errors_r <= command_errors;
           source_port_r <= source_port_next;
           source_mask_r <= source_mask_next;
           write_mask_r <= write_mask_next;
@@ -389,10 +437,12 @@ module ntt_dma (
           source_released_r <= 0;
           read_release_r <= 0;
           finish_ready_r <= 0;
-          state <= bad_command ? REPORT : READ_COMMAND;
+          state <= READ_COMMAND;
         end
         READ_COMMAND:
-        if (commands_accepted) begin
+        if (rejected_command) begin
+          if (done_ready_i) state <= IDLE;
+        end else if (commands_accepted) begin
           state  <= PRIME;
           sent_r <= 0;
         end
@@ -433,7 +483,8 @@ module ntt_dma (
         end
         FINISH:
         if (finish_ready_r) begin
-          if (inputs_r != (row_r ? row_words_r : is_pwm_r ? 64 : 32) ||
+          if (z_error_r || z_beat_error_r ||
+              inputs_r != (row_r ? row_words_r : is_pwm_r ? 64 : 32) ||
               outputs_r != (row_r ? row_words_r : is_pwm_r ? 64 : 32)) code_r <= 2;
           state <= REPORT;
         end
@@ -441,7 +492,7 @@ module ntt_dma (
         HALT: state <= HALT;
         default: state <= IDLE;
       endcase
-      if(state!=IDLE && state!=REPORT && state!=HALT &&
+      if(state!=IDLE && state!=REPORT && state!=HALT && !rejected_command &&
         (stream_fault || |(memory_done_error_i & memory_done_valid_i & (source_mask_r|write_mask_r))))begin
         state  <= HALT;
         code_r <= 2;

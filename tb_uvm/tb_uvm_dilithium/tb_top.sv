@@ -219,18 +219,17 @@ module tb_top;
   always_comb begin
     vif.sign_rejection_reason = 0;
     if (dut.state == dut.EXECUTE && dut.op_r == 1) begin
+      if (dut.sign_controller.z_reject_event) vif.sign_rejection_reason = 1;
+      if (dut.sign_controller.r0_reject_event) vif.sign_rejection_reason = 2;
       if (dut.s_request.poly_process.done_ready && dut.response.poly_process.done_valid &&
           dut.response.poly_process.reject) begin
         case (dut.sign_controller.state)
-          dut.sign_controller.Z_NORM_RUN:   vif.sign_rejection_reason = 1;
-          dut.sign_controller.R0_SUB_RUN:  vif.sign_rejection_reason = 2;
           dut.sign_controller.CT0_NORM_RUN,
           dut.sign_controller.R0_ADD_RUN: vif.sign_rejection_reason = 3;
           default: ;
         endcase
       end
-      if ((dut.sign_controller.state == dut.sign_controller.MHINT_RUN &&
-           dut.response.poly_process.done_valid && dut.sign_controller.hint_reject) ||
+      if (dut.sign_controller.hint_row_reject_event ||
           (dut.sign_controller.state == dut.sign_controller.HINT_RESULT &&
            dut.sign_controller.hint_result && dut.sign_controller.hint_reject))
         vif.sign_rejection_reason = 4;

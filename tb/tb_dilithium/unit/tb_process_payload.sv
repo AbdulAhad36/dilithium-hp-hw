@@ -8,6 +8,7 @@ module tb_process_payload;
   logic [1:0] input_param_i,input_kind_i;
   logic [7:0] input_tag_i,output_tag_o;
   logic [3:0][22:0] input_a_i,input_b_i,output_data_o;
+  logic [24:0] input_hint_high_i = 0;
   logic [3:0][9:0] output_high_o;
   logic [3:0] output_reject_o,output_hint_o;
   logic [2:0] output_weight_o;logic output_error_o;

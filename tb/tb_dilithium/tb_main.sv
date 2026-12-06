@@ -450,7 +450,9 @@ module tb_main;
       8:
       return dut.verify_controller.state==dut.verify_controller.INPUT_WAIT && dut.verify_controller.inputs.state==dut.verify_controller.inputs.PK_DATA && dut.datapath.hash_sampler.decoder.committed_r>=32 && dut.datapath.hash_sampler.decoder.committed_r<256;
       9:
-      return dut.verify_controller.state==dut.verify_controller.PREP_RUN && dut.datapath.polynomial.core_busy;
+      return (dut.verify_controller.state == dut.verify_controller.PREP_RUN ||
+               (dut.verify_controller.early_ntt_pending_r && !dut.verify_controller.early_ntt_t1_r)) &&
+             dut.datapath.polynomial.core_busy;
       10:
       return dut.verify_controller.state==dut.verify_controller.PACK_RUN && dut.datapath.process_path.produced_r>4;
       11:
@@ -529,16 +531,16 @@ module tb_main;
               dut.sign_controller.ctilde_bytes,
               dut.sign_controller.ctilde_r
           );
+        if (dut.sign_controller.z_reject_event)
+          $fdisplay(output_file, "R %0d 1 %0d", sign_attempts_o, dut.sign_controller.poly_r);
+        if (dut.sign_controller.r0_reject_event)
+          $fdisplay(output_file, "R %0d 2 %0d", sign_attempts_o, dut.sign_controller.r0_reject_row);
         if(dut.s_request.poly_process.done_ready && dut.response.poly_process.done_valid && dut.response.poly_process.reject)begin
-          if (dut.sign_controller.state == dut.sign_controller.Z_NORM_RUN)
-            $fdisplay(output_file, "R %0d 1 %0d", sign_attempts_o, dut.sign_controller.poly_r);
-          if (dut.sign_controller.state == dut.sign_controller.R0_SUB_RUN)
-            $fdisplay(output_file, "R %0d 2 %0d", sign_attempts_o, dut.sign_controller.row_r);
           if (dut.sign_controller.state == dut.sign_controller.CT0_NORM_RUN ||
               dut.sign_controller.state == dut.sign_controller.R0_ADD_RUN)
             $fdisplay(output_file, "R %0d 3 %0d", sign_attempts_o, dut.sign_controller.row_r);
         end
-        if((dut.sign_controller.state==dut.sign_controller.MHINT_RUN && dut.response.poly_process.done_valid && dut.sign_controller.hint_reject) ||
+        if(dut.sign_controller.hint_row_reject_event ||
         (dut.sign_controller.state==dut.sign_controller.HINT_RESULT && dut.sign_controller.hint_result && dut.sign_controller.hint_reject))
           $fdisplay(output_file, "R %0d 4 %0d", sign_attempts_o, dut.sign_controller.row_r);
       end

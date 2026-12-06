@@ -751,9 +751,16 @@ module sampler #(
       // Unowned counts/credits clear together one clock after retirement.
       // New descriptors initialize both earlier if the context is reused.
       if (!active_r[k]) count_n[k] = 0;
-      head_n[k] = head_r[k] + (read_fill[k] ? batch_count[k] : 5'd0);
       tail_n[k] = tail_r[k];
-      fetched_n[k] = fetched_r[k] + (read_fill[k] ? 9'(batch_count[k]) : 9'd0);
+      // Resolve packet stride independently of backpressure. The ready
+      // decision only selects hold or advance, after the increment.
+      head_n[k] = read_fill[k] ? head_r[k] + batch_count[k] : head_r[k];
+      if (read_fill[k]) begin
+        if (BANK_IO)
+          fetched_n[k] = {fetched_r[k][8:2] + (mode_flags_r[k][SAMPLE_SECRET] ? 7'd4 : 7'd1),
+                          fetched_r[k][1:0]};
+        else fetched_n[k] = fetched_r[k] + 9'd1;
+      end
       for (int j = 0; j < COLLECTOR_DEPTH; j++) collector_n[k][j] = collector_r[k][j];
     end
     remaining = 0;

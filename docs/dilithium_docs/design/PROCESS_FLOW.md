@@ -53,8 +53,15 @@ can take very different clock counts because the rejection loop is real.
 2. Fork the public-key bytes into decoding and hashing to compute tr. Validate
    framing, encoding, sparse-hint counts/order/padding and the z bound. Malformed
    transport is distinct from a normally invalid signature.
-3. Compute mu from tr and the chosen external/internal message representation.
-   Sample c from ctilde. Transform z, negated and shifted t1, and c.
+   Once the public-key writes retire, start the t1 transforms in bank 0 while
+   signature loading uses banks 2 and 1. An early rejection lets the current
+   transform retire before reporting completion.
+3. Send ctilde to the challenge sampler first. Once its input stream is
+   accepted, start computing mu on the other Keccak core while challenge
+   sampling continues. Start the z transforms in bank 2 during this work.
+   Matrix sampling can start once the challenge sampler retires and the
+   shared Keccak input becomes available.
+   Transform c and finish any remaining z or t1 transforms before using them.
 4. For each row, accumulate the matrix products, then add the challenge
    product using the negated t1. Inverse transform the accumulated row.
 5. Use the decoded hints to reconstruct w1. Pack it and hash with mu.

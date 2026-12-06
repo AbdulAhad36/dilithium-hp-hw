@@ -14,7 +14,8 @@ package dilithium_pkg;
     PROC_PACK,
     PROC_ADD_P2R,
     PROC_ADD_CNB,
-    PROC_SUB_CNB
+    PROC_SUB_CNB,
+    PROC_ADD_CNB_MHINT
   } process_op_e;
   typedef enum logic [3:0] {
     ROLE_Y,
@@ -78,11 +79,14 @@ package dilithium_pkg;
     logic row_next_ready;
     logic [1:0] a_bank, b_bank, c_bank, d_bank;
     logic [9:0] a_base, b_base, c_base, d_base;
+    logic check_z;
+    logic [1:0] z_level;
     logic done_ready;
   } ntt_request_t;
   typedef struct packed {
     logic ready, done_valid, source_released, row_term_retired, row_wait_matrix;
     logic [1:0] done_code;
+    logic z_reject;
   } ntt_response_t;
   typedef struct packed {
     logic valid;

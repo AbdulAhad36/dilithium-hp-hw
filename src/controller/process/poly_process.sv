@@ -19,6 +19,7 @@ module poly_process #(
     input wire logic [7:0] input_tag_i,
     input wire logic [3:0][22:0] input_a_i,
     input_b_i,
+    input tri0 [24:0] input_hint_high_i,
     output logic output_valid_o,
     input wire logic output_ready_i,
     output dilithium_pkg::process_op_e output_op_o,
@@ -82,7 +83,7 @@ module poly_process #(
           .packed_t0_o(rounded_packed[lane])
       );
 
-      assign hint_high[lane] = input_b_i[lane][5:0];
+      assign hint_high[lane] = value_r[1].high[lane][6:1];
       assign invalid_a[lane] = input_a_i[lane] >= Q;
       assign invalid_b[lane] = input_b_i[lane] >= Q;
       assign invalid_hint_high[lane] = |input_b_i[lane][22:6];
@@ -95,7 +96,7 @@ module poly_process #(
   assign late_norm = SINGLE_COMMAND ? input_op_i == PROC_SUB_CNB :
       valid_r[1] && value_r[1].op == PROC_SUB_CNB;
   assign norm_conflict = !SINGLE_COMMAND && late_norm &&
-      (input_op_i == PROC_CNB || input_op_i == PROC_ADD_CNB);
+      (input_op_i == PROC_CNB || input_op_i == PROC_ADD_CNB || input_op_i == PROC_ADD_CNB_MHINT);
   // The Process input checks already flag noncanonical operands. A valid
   // modular subtraction produces a canonical result, so this instance only
   // needs the norm comparison. The error flag follows the word separately.
@@ -108,8 +109,8 @@ module poly_process #(
   );
 
   mhint make (
-      .param_i(input_param_i),
-      .low_i  (input_a_i),  .high_i (hint_high),
+      .param_i(value_r[1].weight[1:0]),
+      .low_i  (value_r[1].data),  .high_i (hint_high),
       .hint_o (hints),
       .count_o(hint_count),
       .error_o(hint_error)
@@ -137,13 +138,16 @@ module poly_process #(
     case (input_op_i)
       PROC_ADD, PROC_SUB, PROC_ADD_P2R, PROC_SUB_CNB: operation_error = |invalid_b;
       PROC_ADD_CNB: operation_error = (|invalid_b) || input_kind_i == 3;
+      PROC_ADD_CNB_MHINT: operation_error = (|invalid_b) || input_hint_high_i[24] || input_kind_i == 3;
       PROC_CNB: operation_error = input_kind_i == 3;
-      PROC_MHINT: operation_error = hint_error || (|invalid_hint_high);
+      PROC_MHINT: operation_error = |invalid_hint_high;
       PROC_USEHINT: operation_error = |invalid_hint_bit;
       default: operation_error = 0;
     endcase
     computed.error = (input_param_i == 3) || (|invalid_a) || operation_error;
-    if (input_op_i == PROC_ADD_CNB) computed.reject = norm_reject;
+    if (input_op_i == PROC_ADD_CNB || input_op_i == PROC_ADD_CNB_MHINT) computed.reject = norm_reject;
+    if (input_op_i == PROC_MHINT || input_op_i == PROC_ADD_CNB_MHINT)
+      computed.weight = {1'b0, input_param_i};
     for (int i = 0; i < 4; i++) begin
       logic [23:0] sum, biased;
       logic subtract;
@@ -151,18 +155,19 @@ module poly_process #(
       biased = {1'b0, input_a_i[i]} + 24'd127;
       sum = {1'b0, input_a_i[i]} + ({1'b0, input_b_i[i]} ^ {24{subtract}}) + 24'(subtract);
       case (input_op_i)
-        PROC_ADD, PROC_SUB, PROC_ADD_P2R, PROC_ADD_CNB, PROC_SUB_CNB: begin
+        PROC_ADD, PROC_SUB, PROC_ADD_P2R, PROC_ADD_CNB, PROC_SUB_CNB, PROC_ADD_CNB_MHINT: begin
           computed.data[i] = sum[22:0];
           computed.high[i][0] = sum[23];
+          if (input_op_i == PROC_ADD_CNB_MHINT)
+            computed.high[i][6:1] = input_hint_high_i[6*i+:6];
           if (!SINGLE_COMMAND && input_op_i == PROC_SUB_CNB)
             computed.weight = {1'b0, input_param_i};
         end
         PROC_P2R: computed.data[i] = input_a_i[i];
         PROC_CNB:  computed.reject = norm_reject;
         PROC_MHINT: begin
-          computed.hint = hints;
-          computed.weight = hint_count;
-          computed.data[i] = 23'(hints[i]);
+          computed.data[i] = input_a_i[i];
+          computed.high[i][6:1] = input_b_i[i][5:0];
         end
         PROC_DECOMPOSE, PROC_USEHINT: begin
           computed.data[i] = {biased[22:7], input_a_i[i][6:0]};
@@ -179,8 +184,8 @@ module poly_process #(
     stage1_value = value_r[0];
     if (value_r[0].op == PROC_ADD || value_r[0].op == PROC_SUB ||
         value_r[0].op == PROC_ADD_P2R || value_r[0].op == PROC_ADD_CNB ||
-        value_r[0].op == PROC_SUB_CNB) begin
-      stage1_value.high = 0;
+        value_r[0].op == PROC_SUB_CNB || value_r[0].op == PROC_ADD_CNB_MHINT) begin
+      if (value_r[0].op != PROC_ADD_CNB_MHINT) stage1_value.high = 0;
       for (int i = 0; i < 4; i++) begin
         logic correct, subtract;
         logic [22:0] correction;
@@ -203,6 +208,13 @@ module poly_process #(
     if (value_r[1].op == PROC_SUB_CNB) begin
       stage2_value.reject = norm_reject;
       stage2_value.weight = 0;
+    end
+    if (value_r[1].op == PROC_MHINT || value_r[1].op == PROC_ADD_CNB_MHINT) begin
+      stage2_value.error = value_r[1].error || hint_error;
+      stage2_value.hint = hints;
+      stage2_value.weight = hint_count;
+      stage2_value.high = 0;
+      for (int i = 0; i < 4; i++) stage2_value.data[i] = 23'(hints[i]);
     end
     if (value_r[1].op == PROC_P2R || value_r[1].op == PROC_ADD_P2R) begin
       for (int i = 0; i < 4; i++) begin

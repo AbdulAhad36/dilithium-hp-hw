@@ -639,6 +639,18 @@ not a newly qualified Fmax/area result: full NIST and routed timing remain
 required. Focused logs/captures are under
 `sim/dilithium/work_guard/sign_schedule/` and adjacent existing log files.
 
+### Launch-boundary timing candidate (4 December 2026, reverted)
+
+The candidate split NTT command validation, merged the sampler writer's
+sticky faults, mapped the secret regroup delay to distributed RAM, and
+registered Sign's challenge input selection. All 345 supported NIST cases
+passed and the cycle report matched the preceding full capture. The retimed
+Vivado fit estimated 168.32 MHz with −0.391 ns WNS and −351.976 ns TNS at
+5.55 ns. The worst path ran from Sign state to the merged writer fault
+register. The saved 172.65 MHz baseline was restored in b2cf20c. The
+candidate's changed sources, reports, and capture are retained under
+`sim/dilithium/work_guard/fmax_555/launch_fix/`.
+
 When an improved design is accepted, move its predecessor's meaningful source,
 constraints, source-bound reports and captures into evidence under its build
 identity. Summarize the change, failed/passed gates and keep/reject decision
