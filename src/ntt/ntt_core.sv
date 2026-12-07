@@ -566,16 +566,26 @@ module ntt_core #(
       end
     end
   end
+  logic [7:0] stage_twiddle_address;
+  logic [3:0][COEFF_W-1:0] stage_twiddles;
+  always_comb begin
+    if (tw_addr[0][7])
+      stage_twiddle_address = (op_r == OP_INTT ? 8'd160 : 8'd96) |
+                              {3'b0, tw_addr[0][6:2]};
+    else if (tw_addr[0][6])
+      stage_twiddle_address = (op_r == OP_INTT ? 8'd128 : 8'd64) |
+                              {3'b0, tw_addr[0][5:1]};
+    else
+      stage_twiddle_address = tw_addr[0];
+  end
+  twiddle_rom #(.PACKED_STAGES(1)) twiddle_table (
+      .clk(clk), .addr_i(stage_twiddle_address), .tw_o(), .stage_tw_o(stage_twiddles)
+  );
+
   genvar lane;
   generate
     for (lane = 0; lane < 4; lane = lane + 1) begin : g_bf
-
-      twiddle_rom u_tw (
-          .clk(clk),
-          .addr_i(tw_addr[lane]),
-          .tw_o(tw[lane])
-      );
-
+      assign tw[lane] = stage_twiddles[lane];
       butterfly_fused #(.PUBLISHED_ORDER(1)) u_bf (
           .clk(clk),
           .rst(rst),

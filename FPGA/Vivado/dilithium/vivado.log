@@ -2,10 +2,10 @@
 # Vivado v2018.2 (64-bit)
 # SW Build 2258646 on Thu Jun 14 20:03:12 MDT 2018
 # IP Build 2256618 on Thu Jun 14 22:10:49 MDT 2018
-# Start of session at: Sun Dec  6 02:39:25 2026
-# Process ID: 11296
+# Start of session at: Mon Dec  7 16:02:28 2026
+# Process ID: 16252
 # Current directory: D:/GitHub/dilithium-hp-hw/FPGA/Vivado/dilithium
-# Command line: vivado.exe -gui_launcher_event rodinguilauncherevent5024 D:\GitHub\dilithium-hp-hw\FPGA\Vivado\dilithium\dilithium_vivado.xpr
+# Command line: vivado.exe -gui_launcher_event rodinguilauncherevent20772 D:\GitHub\dilithium-hp-hw\FPGA\Vivado\dilithium\dilithium_vivado.xpr
 # Log file: D:/GitHub/dilithium-hp-hw/FPGA/Vivado/dilithium/vivado.log
 # Journal file: D:/GitHub/dilithium-hp-hw/FPGA/Vivado/dilithium\vivado.jou
 #-----------------------------------------------------------
@@ -17,17 +17,19 @@ WARNING: [filemgmt 56-3] IPUserFilesDir: Could not find the directory 'D:/GitHub
 INFO: [IP_Flow 19-234] Refreshing IP repositories
 INFO: [IP_Flow 19-1704] No user IP repositories specified
 INFO: [IP_Flow 19-2313] Loaded Vivado IP repository 'F:/Xilinx/Vivado/2018.2/data/ip'.
-open_project: Time (s): cpu = 00:00:12 ; elapsed = 00:00:09 . Memory (MB): peak = 845.875 ; gain = 135.094
-set_property STEPS.SYNTH_DESIGN.ARGS.RETIMING true [get_runs synth_1]
-reset_run synth_1
-launch_runs impl_1 -jobs 6
-[Sun Dec  6 02:40:21 2026] Launched synth_1...
-Run output will be captured here: D:/GitHub/dilithium-hp-hw/FPGA/Vivado/dilithium/dilithium_vivado.runs/synth_1/runme.log
-[Sun Dec  6 02:40:21 2026] Launched impl_1...
-Run output will be captured here: D:/GitHub/dilithium-hp-hw/FPGA/Vivado/dilithium/dilithium_vivado.runs/impl_1/runme.log
-open_run impl_1
-INFO: [Netlist 29-17] Analyzing 5019 Unisim elements for replacement
-INFO: [Netlist 29-28] Unisim Transformation completed in 0 CPU seconds
+open_project: Time (s): cpu = 00:00:11 ; elapsed = 00:00:07 . Memory (MB): peak = 841.855 ; gain = 127.719
+reset_run synth_quick
+launch_runs synth_quick impl_quick -jobs 6
+[Mon Dec  7 16:03:17 2026] Launched synth_quick...
+Run output will be captured here: D:/GitHub/dilithium-hp-hw/FPGA/Vivado/dilithium/dilithium_vivado.runs/synth_quick/runme.log
+[Mon Dec  7 16:03:17 2026] Launched synth_quick, impl_quick...
+Run output will be captured here:
+synth_quick: D:/GitHub/dilithium-hp-hw/FPGA/Vivado/dilithium/dilithium_vivado.runs/synth_quick/runme.log
+impl_quick: D:/GitHub/dilithium-hp-hw/FPGA/Vivado/dilithium/dilithium_vivado.runs/impl_quick/runme.log
+current_run [get_runs synth_quick]
+open_run impl_quick
+INFO: [Netlist 29-17] Analyzing 2889 Unisim elements for replacement
+INFO: [Netlist 29-28] Unisim Transformation completed in 1 CPU seconds
 INFO: [Project 1-479] Netlist was created with Vivado 2018.2
 INFO: [Device 21-403] Loading part xc7a200tfbg484-3
 INFO: [Project 1-570] Preparing netlist for logic optimization
@@ -38,33 +40,26 @@ INFO: [Project 1-853] Binary constraint restore complete.
 Reading XDEF placement.
 Reading placer database...
 Reading XDEF routing.
-Read XDEF File: Time (s): cpu = 00:00:10 ; elapsed = 00:00:09 . Memory (MB): peak = 2150.164 ; gain = 54.293
-Restored from archive | CPU: 10.000000 secs | Memory: 0.000000 MB |
-Finished XDEF File Restore: Time (s): cpu = 00:00:10 ; elapsed = 00:00:09 . Memory (MB): peak = 2150.164 ; gain = 54.293
+Read XDEF File: Time (s): cpu = 00:00:08 ; elapsed = 00:00:08 . Memory (MB): peak = 2143.730 ; gain = 45.957
+Restored from archive | CPU: 8.000000 secs | Memory: 0.000000 MB |
+Finished XDEF File Restore: Time (s): cpu = 00:00:08 ; elapsed = 00:00:08 . Memory (MB): peak = 2143.730 ; gain = 45.957
 INFO: [Project 1-111] Unisim Transformation Summary:
-  A total of 137 instances were transformed.
-  RAM16X1S => RAM32X1S (RAMS32): 96 instances
-  RAM32M => RAM32M (RAMD32, RAMD32, RAMD32, RAMD32, RAMD32, RAMD32, RAMS32, RAMS32): 41 instances
+  A total of 345 instances were transformed.
+  RAM16X1S => RAM32X1S (RAMS32): 160 instances
+  RAM32M => RAM32M (RAMD32, RAMD32, RAMD32, RAMD32, RAMD32, RAMD32, RAMS32, RAMS32): 169 instances
+  RAM64M => RAM64M (RAMD64E, RAMD64E, RAMD64E, RAMD64E): 16 instances
 
-open_run: Time (s): cpu = 00:00:55 ; elapsed = 00:00:48 . Memory (MB): peak = 2241.684 ; gain = 1330.941
-WARNING: [Power 33-325] Unable to locate instance 'keygen_controller/fault_o_i_1_LOPT_REMAP_5' in design.
-WARNING: [Power 33-325] Unable to locate instance 'datapath/hash_sampler/engine/sample/head_r[0][2]_rep_i_1' in design.
-WARNING: [Power 33-325] Unable to locate instance 'sign_controller/formatter/count_r[4]_i_3__0' in design.
-open_report: Time (s): cpu = 00:00:24 ; elapsed = 00:00:09 . Memory (MB): peak = 2429.980 ; gain = 179.184
+open_run: Time (s): cpu = 00:00:49 ; elapsed = 00:00:46 . Memory (MB): peak = 2226.859 ; gain = 1336.113
+open_report: Time (s): cpu = 00:00:20 ; elapsed = 00:00:07 . Memory (MB): peak = 2365.559 ; gain = 138.699
 CRITICAL WARNING: [Timing 38-282] The design failed to meet the timing requirements. Please see the timing summary report for details on the timing violations.
-set_property STEPS.SYNTH_DESIGN.ARGS.RETIMING false [get_runs synth_1]
-reset_run synth_1
-launch_runs impl_1 -jobs 6
-[Sun Dec  6 18:37:42 2026] Launched synth_1...
-Run output will be captured here: D:/GitHub/dilithium-hp-hw/FPGA/Vivado/dilithium/dilithium_vivado.runs/synth_1/runme.log
-[Sun Dec  6 18:37:42 2026] Launched impl_1...
-Run output will be captured here: D:/GitHub/dilithium-hp-hw/FPGA/Vivado/dilithium/dilithium_vivado.runs/impl_1/runme.log
-reset_run impl_1
-launch_runs impl_1 -jobs 6
-[Sun Dec  6 20:51:38 2026] Launched impl_1...
-Run output will be captured here: D:/GitHub/dilithium-hp-hw/FPGA/Vivado/dilithium/dilithium_vivado.runs/impl_1/runme.log
+reset_run synth_quick
+launch_runs impl_quick -jobs 6
+[Mon Dec  7 17:10:09 2026] Launched synth_quick...
+Run output will be captured here: D:/GitHub/dilithium-hp-hw/FPGA/Vivado/dilithium/dilithium_vivado.runs/synth_quick/runme.log
+[Mon Dec  7 17:10:09 2026] Launched impl_quick...
+Run output will be captured here: D:/GitHub/dilithium-hp-hw/FPGA/Vivado/dilithium/dilithium_vivado.runs/impl_quick/runme.log
 refresh_design
-INFO: [Netlist 29-17] Analyzing 2743 Unisim elements for replacement
+INFO: [Netlist 29-17] Analyzing 2889 Unisim elements for replacement
 INFO: [Netlist 29-28] Unisim Transformation completed in 0 CPU seconds
 INFO: [Project 1-479] Netlist was created with Vivado 2018.2
 INFO: [Project 1-570] Preparing netlist for logic optimization
@@ -75,13 +70,63 @@ INFO: [Project 1-853] Binary constraint restore complete.
 Reading XDEF placement.
 Reading placer database...
 Reading XDEF routing.
-Read XDEF File: Time (s): cpu = 00:00:08 ; elapsed = 00:00:10 . Memory (MB): peak = 2727.152 ; gain = 0.000
-Restored from archive | CPU: 9.000000 secs | Memory: 0.000000 MB |
-Finished XDEF File Restore: Time (s): cpu = 00:00:08 ; elapsed = 00:00:10 . Memory (MB): peak = 2727.152 ; gain = 0.000
-refresh_design: Time (s): cpu = 00:00:30 ; elapsed = 00:00:55 . Memory (MB): peak = 2727.152 ; gain = 117.250
-WARNING: [Power 33-325] Unable to locate instance 'datapath/polynomial/sent_r[0]_i_1_LOPT_REMAP_6' in design.
-WARNING: [Power 33-325] Unable to locate instance 'keygen_controller/done_code_o[0]_i_1__6' in design.
-WARNING: [Power 33-325] Unable to locate instance 'sign_controller/key_input/done_code_o[2]_i_1__2' in design.
-WARNING: [Power 33-325] Unable to locate instance 'sign_controller/key_input/state[6]_i_1_LOPT_REMAP_6' in design.
-WARNING: [Power 33-325] Unable to locate instance 'datapath/polynomial/sent_r[0]_i_1_LOPT_REMAP_7' in design.
-open_report: Time (s): cpu = 00:00:19 ; elapsed = 00:00:07 . Memory (MB): peak = 2735.016 ; gain = 7.863
+Read XDEF File: Time (s): cpu = 00:00:07 ; elapsed = 00:00:08 . Memory (MB): peak = 2497.684 ; gain = 0.000
+Restored from archive | CPU: 7.000000 secs | Memory: 0.000000 MB |
+Finished XDEF File Restore: Time (s): cpu = 00:00:07 ; elapsed = 00:00:08 . Memory (MB): peak = 2497.684 ; gain = 0.000
+refresh_design: Time (s): cpu = 00:00:31 ; elapsed = 00:00:24 . Memory (MB): peak = 2497.684 ; gain = 112.523
+open_report: Time (s): cpu = 00:00:19 ; elapsed = 00:00:07 . Memory (MB): peak = 2517.652 ; gain = 19.969
+CRITICAL WARNING: [Timing 38-282] The design failed to meet the timing requirements. Please see the timing summary report for details on the timing violations.
+reset_run synth_quick
+launch_runs impl_quick -jobs 6
+[Mon Dec  7 18:25:45 2026] Launched synth_quick...
+Run output will be captured here: D:/GitHub/dilithium-hp-hw/FPGA/Vivado/dilithium/dilithium_vivado.runs/synth_quick/runme.log
+[Mon Dec  7 18:25:45 2026] Launched impl_quick...
+Run output will be captured here: D:/GitHub/dilithium-hp-hw/FPGA/Vivado/dilithium/dilithium_vivado.runs/impl_quick/runme.log
+refresh_design
+INFO: [Netlist 29-17] Analyzing 3041 Unisim elements for replacement
+INFO: [Netlist 29-28] Unisim Transformation completed in 0 CPU seconds
+INFO: [Project 1-479] Netlist was created with Vivado 2018.2
+INFO: [Project 1-570] Preparing netlist for logic optimization
+INFO: [Timing 38-478] Restoring timing data from binary archive.
+INFO: [Timing 38-479] Binary timing data restore complete.
+INFO: [Project 1-856] Restoring constraints from binary archive.
+INFO: [Project 1-853] Binary constraint restore complete.
+Reading XDEF placement.
+Reading placer database...
+Reading XDEF routing.
+Read XDEF File: Time (s): cpu = 00:00:08 ; elapsed = 00:00:09 . Memory (MB): peak = 2620.645 ; gain = 0.000
+Restored from archive | CPU: 8.000000 secs | Memory: 0.000000 MB |
+Finished XDEF File Restore: Time (s): cpu = 00:00:08 ; elapsed = 00:00:09 . Memory (MB): peak = 2620.645 ; gain = 0.000
+refresh_design: Time (s): cpu = 00:00:29 ; elapsed = 00:00:33 . Memory (MB): peak = 2620.645 ; gain = 98.402
+open_report: Time (s): cpu = 00:00:21 ; elapsed = 00:00:07 . Memory (MB): peak = 2620.645 ; gain = 0.000
+CRITICAL WARNING: [Timing 38-282] The design failed to meet the timing requirements. Please see the timing summary report for details on the timing violations.
+reset_run synth_quick
+launch_runs impl_quick -jobs 6
+[Mon Dec  7 18:59:58 2026] Launched synth_quick...
+Run output will be captured here: D:/GitHub/dilithium-hp-hw/FPGA/Vivado/dilithium/dilithium_vivado.runs/synth_quick/runme.log
+[Mon Dec  7 18:59:58 2026] Launched impl_quick...
+Run output will be captured here: D:/GitHub/dilithium-hp-hw/FPGA/Vivado/dilithium/dilithium_vivado.runs/impl_quick/runme.log
+reset_run synth_1
+reset_run impl_1
+launch_runs synth_1 impl_1 -jobs 6
+[Mon Dec  7 19:24:02 2026] Launched synth_1...
+Run output will be captured here: D:/GitHub/dilithium-hp-hw/FPGA/Vivado/dilithium/dilithium_vivado.runs/synth_1/runme.log
+[Mon Dec  7 19:24:02 2026] Launched synth_1, impl_1...
+Run output will be captured here:
+synth_1: D:/GitHub/dilithium-hp-hw/FPGA/Vivado/dilithium/dilithium_vivado.runs/synth_1/runme.log
+impl_1: D:/GitHub/dilithium-hp-hw/FPGA/Vivado/dilithium/dilithium_vivado.runs/impl_1/runme.log
+current_run [get_runs synth_1]
+open_hw
+connect_hw_server
+INFO: [Labtools 27-2285] Connecting to hw_server url TCP:localhost:3121
+INFO: [Labtools 27-2222] Launching hw_server...
+INFO: [Labtools 27-2221] Launch Output:
+
+****** Xilinx hw_server v2018.2
+  **** Build date : Jun 14 2018-20:42:52
+    ** Copyright 1986-2018 Xilinx, Inc. All Rights Reserved.
+
+
+disconnect_hw_server localhost:3121
+connect_hw_server
+INFO: [Labtools 27-2285] Connecting to hw_server url TCP:localhost:3121

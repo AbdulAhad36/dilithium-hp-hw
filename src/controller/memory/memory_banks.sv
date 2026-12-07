@@ -220,7 +220,7 @@ module bank_request_pipe (
     output logic [1:0][91:0] output_data_o,
     input wire logic [1:0] output_ready_i
 );
-  (* ramstyle="logic" *) logic [1:0][1:0][102:0] entries_r;
+  logic [1:0][1:0][10:0] metadata_r;
   logic [1:0][1:0] count_r, live;
   logic [1:0] read_r, write_r, push, pop, blocked;
   logic [1:0][1:0] a_older_r;
@@ -228,7 +228,11 @@ module bank_request_pipe (
   genvar p, slot;
   generate
     for (p = 0; p < 2; p = p + 1) begin : port_fields
-      assign {output_write_o[p], output_address_o[p], output_data_o[p]} = entries_r[p][read_r[p]];
+      // Collision checks use metadata only. Keep the wide payload in a
+      // separate asynchronous-read array so RAM inference adds no clock.
+      (* ram_style = "distributed" *) logic [91:0] payload [0:1];
+      assign {output_write_o[p], output_address_o[p]} = metadata_r[p][read_r[p]];
+      assign output_data_o[p] = payload[read_r[p]];
       assign input_ready_o[p] = !rst && count_r[p] < 2;
       assign push[p] = input_valid_i[p] && input_ready_o[p];
       assign output_valid_o[p] = !rst && count_r[p] != 0 && !blocked[p];
@@ -238,7 +242,10 @@ module bank_request_pipe (
       end
       always_ff @(posedge clk)
         if (push[p])
-          entries_r[p][write_r[p]] <= {input_write_i[p], input_address_i[p], input_data_i[p]};
+          metadata_r[p][write_r[p]] <= {input_write_i[p], input_address_i[p]};
+      always_ff @(posedge clk)
+        if (push[p])
+          payload[write_r[p]] <= input_data_i[p];
       always_ff @(posedge clk or posedge rst) begin
         if (rst) begin
           count_r[p] <= 0;
@@ -263,8 +270,8 @@ module bank_request_pipe (
   // the same comparison and keep the original age rule.
   for (genvar a = 0; a < 2; a++) begin : g_a_conflict
     for (genvar b = 0; b < 2; b++) begin : g_b_conflict
-      assign conflicts[a][b] = entries_r[0][a][101:92] == entries_r[1][b][101:92] &&
-                              (entries_r[0][a][102] || entries_r[1][b][102]);
+      assign conflicts[a][b] = metadata_r[0][a][9:0] == metadata_r[1][b][9:0] &&
+                              (metadata_r[0][a][10] || metadata_r[1][b][10]);
     end
   end
   assign blocked[0] = |(conflicts[read_r[0]] & live[1] & ~a_older_r[read_r[0]]);

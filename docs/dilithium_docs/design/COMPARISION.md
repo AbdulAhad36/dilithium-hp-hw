@@ -1,6 +1,6 @@
 # Dilithium FPGA implementation comparison
 
-This table follows LightHD’s Table III. Our entry uses the December 6, 2026 Vivado `impl_1` core fit on Artix-7 (XC7A200T-FBG484-3) and the 345-case NIST simulation. [LightHD paper, Table III and references](../../refernce-paper-hw/2026/LightHD_A_Lightweight_and_High-Performance_Hardware_Accelerator_of_CRYSTALS-Dilithium.pdf#page=11) · [Publisher record](https://doi.org/10.1109/TC.2026.3666457)
+This table follows LightHD’s Table III. Our entry uses the December 7, 2026 timing-optimized Vivado `impl_1` core fit on Artix-7 (XC7A200T-FBG484-3), with synthesis retiming off, and the matching 345-case NIST simulation. [LightHD paper, Table III and references](../../refernce-paper-hw/2026/LightHD_A_Lightweight_and_High-Performance_Hardware_Accelerator_of_CRYSTALS-Dilithium.pdf#page=11) · [Publisher record](https://doi.org/10.1109/TC.2026.3666457)
 
 ## Post-place-and-route comparison
 
@@ -29,7 +29,7 @@ This table follows LightHD’s Table III. Our entry uses the December 6, 2026 Vi
 <tr><td rowspan="3"><strong>LightHD (Z. Ni et al.)</strong><sup>4</sup></td><td>2</td><td>4.2/12.2/41.4/5.5</td><td rowspan="3">212.8</td><td>19.7/57.3/194.5/25.8</td><td rowspan="3">20,623</td><td rowspan="3">13,854</td><td rowspan="3">8</td><td rowspan="3">12</td><td rowspan="3">10,088</td></tr>
 <tr><td>3</td><td>6.4/17.8/68.6/8.2</td><td>30.1/83.6/322.4/38.5</td></tr>
 <tr><td>5</td><td>10.6/25.6/82.9/12.4</td><td>49.8/120.3/389.3/58.3</td></tr>
-<tr><td rowspan="3"><strong>Our Dilithium accelerator</strong></td><td>2</td><td>4.9/13.1/41.2/7.3</td><td rowspan="3">170.068</td><td>28.9/76.8/242.4/43.1</td><td rowspan="3">47,961</td><td rowspan="3">26,493</td><td rowspan="3">8</td><td rowspan="3">19</td><td rowspan="3">19,901.875</td></tr>
+<tr><td rowspan="3"><strong>My Dilithium accelerator</strong></td><td>2</td><td>4.9/13.1/41.2/7.3</td><td rowspan="3">170.068</td><td>28.9/76.8/242.4/43.1</td><td rowspan="3">45,680</td><td rowspan="3">22,992</td><td rowspan="3">8</td><td rowspan="3">18.5</td><td rowspan="3">18,794</td></tr>
 <tr><td>3</td><td>7.8/18.5/54.2/10.5</td><td>45.8/109.0/319.0/62.0</td></tr>
 <tr><td>5</td><td>12.0/26.1/72.8/14.0</td><td>70.4/153.2/427.9/82.4</td></tr>
 </tbody>
@@ -39,9 +39,9 @@ This table follows LightHD’s Table III. Our entry uses the December 6, 2026 Vi
 
 - **Cycles and time** follow the order **KeyGen / Sign(B) / Sign(A) / Verify**. `k` means thousands of clocks. Time is in microseconds (`µs`).
 - **¹ Sign(B)** is the fastest Sign case per level. **Sign(A)** averages all 60 Sign cases per level, including retries.
-- **Our averages** use 25 KeyGen cases and 6 valid Verify cases per level. Across all Verify cases the averages are 5,914.07 / 8,207.60 / 11,911.20 clocks at levels 2 / 3 / 5, or 8,677.62 clocks across all 90. The December 6 NIST comparison passed 345/345 cases and its cycle file matches the linked copy. [Full NIST cycle report](../../../sim/dilithium/results/NIST_full/cycles.txt)
-- **F.** is clock frequency in MHz. Our times use **170.068 MHz** at the **5.880 ns** constraint. After post-route optimization, setup slack was **0.000 ns** at report precision, setup TNS was **0.000 ns**, and hold slack was **+0.088 ns**, with zero failing setup or hold endpoints. This is an out-of-context core fit. [Final timing](../../../FPGA/Vivado/dilithium/dilithium_vivado.runs/impl_1/dilithium_timing_summary_postroute_physopted.rpt#L127)
-- **Area** uses placed LUTs, flip-flops, DSPs and BRAM36 tiles. Vivado counts `15 RAMB36 + 8 RAMB18 ÷ 2 = 19 tiles`. **² ENS** is LightHD’s weighted area score. [Placed utilization](../../../FPGA/Vivado/dilithium/dilithium_vivado.runs/impl_1/dilithium_utilization_placed.rpt)
+- **Our averages** use 25 KeyGen cases and 6 valid Verify cases per level. Across all Verify cases the averages are 5,914.07 / 8,207.60 / 11,911.20 clocks at levels 2 / 3 / 5, or 8,677.62 clocks across all 90. The full NIST comparison passed 345/345 cases with all per-case cycles unchanged. [Full NIST cycle report](../../../sim/dilithium/results/NIST_full/cycles.txt)
+- **F.** is clock frequency in MHz. Our times use the timing-closed **170.068 MHz** constraint (**5.880 ns**). Final setup slack was **+0.002 ns**, hold slack was **+0.080 ns**, and both TNS and THS were **0.000 ns**, with zero failing setup or hold endpoints. Worst pulse-width slack was **+1.890 ns**, with zero failing endpoints. The setup-slack estimate is about **170.13 MHz**. This is an out-of-context core fit. [Final timing](../../../FPGA/Vivado/dilithium/dilithium_vivado.runs/impl_1/dilithium_timing_summary_postroute_physopted.rpt#L127)
+- **Area** uses the final post-route optimized checkpoint for LUTs, flip-flops, DSPs and BRAM36 tiles. Vivado counts `15 RAMB36 + 7 RAMB18 ÷ 2 = 18.5 tiles`. **² ENS** is LightHD’s weighted area score. [Final utilization](../../../FPGA/Vivado/dilithium/dilithium_vivado.runs/impl_1/dilithium_utilization_postroute_physopted.rpt)
 - **³** Wang et al. use Zynq-7000. **⁴** LightHD’s area covers its signer side. Our area covers KeyGen, Sign, and Verify together.
 
 **Calculations**
@@ -68,8 +68,8 @@ Time (µs)            = clocks × 5.880 ÷ 1,000
                      → 28.9/76.8/242.4/43.1
 
 ENS = LUTs/4 + FFs/8 + DSPs × 100 + BRAM36 tiles × 200
-    = 47,961/4 + 26,493/8 + 8 × 100 + 19 × 200
-    = 19,901.875
+    = 45,680/4 + 22,992/8 + 8 × 100 + 18.5 × 200
+    = 18,794
 ```
 
 ## Previous Level 5 results
@@ -81,3 +81,49 @@ The November 30, 2026 Cyclone V entry previously shown in the table used the fol
 | 13.2/34.4/92.1/19.8 | 97.14 | 135.7/354.0/948.0/204.0 | 34,004 | 28,191 | 8 | 61 M10Ks (≈16.9 BRAM36 by capacity) |
 
 An earlier Vivado build estimated **132.71 MHz** and used **47,537 LUTs, 26,380 FFs, 8 DSPs and 19 BRAM tiles** (ENS **19,781.75**). Its Level 5 best and average Sign counts were **31,102** and **83,492.62** clocks. [Previous Vivado cycle capture](../../../reference_build/evidence/before_sign_norm_and_timing/sim/dilithium/results/NIST_full/cycles.txt)
+
+## Area by block
+
+All counts come from the final `impl_1` checkpoint above. Parent rows include indented child rows. The full accelerator also contains controllers, shared polynomial RAM, and routing logic outside these four blocks. [Hierarchical utilization](../../../FPGA/Vivado/dilithium/dilithium_vivado.runs/impl_1/dilithium_utilization_hierarchical_postroute_physopted.rpt#L22)
+
+| Block and scope | LUTs | FFs | RAMB36 | RAMB18 | BRAM36 equivalents | DSPs |
+|---|---:|---:|---:|---:|---:|---:|
+| **Keccak** — dual-core engine and arbiter | **11,794** | **3,561** | 0 | 0 | 0 | 0 |
+| ↳ Keccak core 0 | 5,990 | 1,694 | 0 | 0 | 0 | 0 |
+| ↳ Keccak core 1 | 5,754 | 1,686 | 0 | 0 | 0 | 0 |
+| **NTT** — transform core and DMA | **6,675** | **2,658** | 3 | 6 | 6 | 8 |
+| ↳ NTT core | 6,180 | 2,507 | 3 | 6 | 6 | 8 |
+| **Sampler** — coefficient generation and SampleInBall | **3,280** | **3,277** | 0 | 1 | 0.5 | 0 |
+| Sampler writer — separate RAM-write adapter | 680 | 888 | 0 | 0 | 0 | 0 |
+| **Process** — DMA, arithmetic, packer and shared hint codec | **7,526** | **3,361** | 0 | 0 | 0 | 0 |
+| ↳ Four-lane arithmetic | 2,252 | 591 | 0 | 0 | 0 | 0 |
+| ↳ Bit packer | 1,185 | 183 | 0 | 0 | 0 | 0 |
+| ↳ Shared hint codec | 2,967 | 1,542 | 0 | 0 | 0 | 0 |
+| Bit unpacker — separate hash/sampler decode path | 1,234 | 360 | 0 | 0 | 0 | 0 |
+
+## Clock cycles by block
+
+The 15-case NIST diagnostic measures active clocks inside the full core. A clock counts once per block, even when both Keccak cores or both sampler contexts are active. Blocks overlap, so the four active-clock columns cannot be added to get total job latency. The counters include in-flight waits and backpressure. [Diagnostic trace](../../../sim/dilithium/work_guard/core_area/comparison/block_cycles.log)
+
+| NIST diagnostic case | Total clocks | Keccak | NTT DMA | Sampler | Process |
+|---|---:|---:|---:|---:|---:|
+| `keygen_L2_tg1_tc1` | 4,907 | 3,884 | 3,469 | 3,318 | 1,703 |
+| `keygen_L3_tg2_tc26` | 7,790 | 6,346 | 5,743 | 5,576 | 2,301 |
+| `keygen_L5_tg3_tc51` | 12,104 | 10,318 | 9,473 | 9,346 | 3,004 |
+| `sign_L2_tg13_tc191` | 13,319 | 5,597 | 11,121 | 4,506 | 3,255 |
+| `sign_L2_tg8_tc110` | 13,096 | 5,380 | 11,122 | 4,340 | 3,249 |
+| `sign_L3_tg3_tc41` | 18,798 | 7,947 | 16,069 | 6,974 | 4,597 |
+| `sign_L3_tg10_tc136` | 18,572 | 7,736 | 16,051 | 6,257 | 4,606 |
+| `sign_L5_tg5_tc71` | 26,103 | 11,572 | 22,883 | 11,053 | 6,203 |
+| `sign_L5_tg24_tc347` | 26,098 | 11,569 | 22,883 | 11,149 | 6,201 |
+| `verify_L2_tg1_tc4` | 7,493 | 5,138 | 5,251 | 2,648 | 1,021 |
+| `verify_L2_tg8_tc107` | 6,452 | 3,460 | 5,122 | 2,791 | 1,021 |
+| `verify_L3_tg3_tc34` | 10,166 | 7,528 | 7,687 | 4,777 | 1,286 |
+| `verify_L3_tg10_tc136` | 10,551 | 7,913 | 7,687 | 4,774 | 1,286 |
+| `verify_L5_tg5_tc62` | 15,237 | 12,392 | 11,544 | 8,123 | 1,714 |
+| `verify_L5_tg12_tc169` | 13,845 | 11,001 | 11,475 | 8,120 | 1,714 |
+
+- **Keccak** counts clocks with either core busy. One Keccak-f[1600] permutation takes **24 round clocks**. A whole SHAKE job also absorbs input and emits output. [Keccak cycle definition](../../keccak_docs/post_midyear/THROUGHPUT.md)
+- **NTT DMA** counts clocks while the DMA is executing before completion is available. The separate bank-connected NTT bench measured **266 / 266 / 74 / 234 clocks** from start to done-valid for **forward / inverse / pointwise multiply / Pre-NTT**. The integrated counts above also include DMA transfers, waits, and multiple commands. [NTT bench](../../../tb/tb_dilithium/unit/tb_ntt_bank.sv#L115) · [160-case NTT result](../../../sim/dilithium/work_guard/core_area/lut_pass/focused.log#L677)
+- **Sampler** counts clocks with either context active. In these cases the observed job intervals from accepted sampler command to accepted sampler status were **237–486** clocks for matrix A, **155–411** for secret, **308–2,069** for mask, and **425–679** for challenge. These include waits for hash input and downstream readiness. [Sampler job trace](../../../sim/dilithium/work_guard/core_area/comparison/block_cycles.log)
+- **Process** counts clocks while the arithmetic DMA is executing or the shared hint codec is active. The arithmetic unit has **four elastic stages** and can accept **four coefficients per clock** when unstalled. A 256-coefficient polynomial therefore needs **64 accepted groups**, plus pipeline fill and any memory, packing or hint work. [Process pipeline](PROCESS_BLOCKS.md)

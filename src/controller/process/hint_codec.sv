@@ -60,7 +60,7 @@ module hint_codec #(
   // Validate the canonical suffix once,then emit direct four-bit masks.
   // Local row clear reuses d_COUNT;index insertion reuses d_ORDER. No bulk
   // reset or extra cycles. This avoids lookup/match/popcount/pointer feedback.
-  (* ramstyle="logic" *) logic [7:0][63:0][3:0] decoded_masks_r;
+  logic [7:0][3:0] decoded_row_masks;
   logic [7:0] decoded_insert_r, decoded_clear_r;
   logic [7:0][7:0] counts_r;
   logic [3:0] shared_read_index, shared_read_next;
@@ -239,6 +239,23 @@ module hint_codec #(
   genvar cache_row;
   generate
     if (PREDECODE_HINT) begin : predecoded_masks
+      logic [5:0] previous_word;
+      logic [3:0] previous_mask, inserted_mask;
+      logic accumulating;
+
+      // Indices arrive in ascending order. Consecutive indices in the same
+      // group build on the previous mask, so the RAM needs no read on insert.
+      assign inserted_mask = (4'b0001 << d_previous_r[1:0]) |
+                             ((accumulating && previous_word == d_previous_r[7:2]) ?
+                               previous_mask : 4'b0);
+      always_ff @(posedge clk) begin
+        if (rst || |decoded_clear_r) accumulating <= 0;
+        else if (|decoded_insert_r) accumulating <= 1;
+        if (|decoded_insert_r) begin
+          previous_word <= d_previous_r[7:2];
+          previous_mask <= inserted_mask;
+        end
+      end
       // d_previous_r already captures the validated index. Use it on the next
       // clock instead of routing a suffix lookup straight into2048 write enables.
       // The ORDER end marker drains the last insert before the next COUNT clear.
@@ -255,15 +272,23 @@ module hint_codec #(
           end
       end
       for (cache_row = 0; cache_row < 8; cache_row = cache_row + 1) begin : row_cache
+        (* ram_style = "distributed", ramstyle = "MLAB" *) logic [3:0] masks [0:63];
+        logic [63:0] present;
+
+        // Clear presence in one clock. Stale payload can never reach emission.
+        assign decoded_row_masks[cache_row] = present[d_word_r] ? masks[d_word_r] : 4'b0;
         always_ff @(posedge clk)
           if (!rst) begin
-            if (decoded_clear_r[cache_row]) decoded_masks_r[cache_row] <= 0;
+            if (decoded_clear_r[cache_row]) present <= 0;
             else if (decoded_insert_r[cache_row])
-              decoded_masks_r[cache_row][d_previous_r[7:2]][d_previous_r[1:0]] <= 1'b1;
+              present[d_previous_r[7:2]] <= 1'b1;
           end
+        always_ff @(posedge clk)
+          if (!rst && decoded_insert_r[cache_row])
+            masks[d_previous_r[7:2]] <= inserted_mask;
       end
     end else begin : compact_masks
-      assign decoded_masks_r  = 0;
+      assign decoded_row_masks = 0;
       assign decoded_insert_r = 0;
       assign decoded_clear_r  = 0;
     end
@@ -339,7 +364,7 @@ module hint_codec #(
         d_matches[d_offset] = 1;
       end
     end
-    if (PREDECODE_HINT) d_generated_hints = decoded_masks_r[d_row_r][d_word_r];
+    if (PREDECODE_HINT) d_generated_hints = decoded_row_masks[d_row_r];
   end
   // Count two pairs in parallel. Precompute each possible advance so the
   // index lookup does not feed a second,seven-bit carry chain in this cycle.

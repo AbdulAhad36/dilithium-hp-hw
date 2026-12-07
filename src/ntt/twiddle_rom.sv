@@ -13,16 +13,18 @@
 // ============================================================================
 import ntt_pkg::*;
 
-module twiddle_rom (
+module twiddle_rom #(
+    parameter bit PACKED_STAGES = 0
+) (
     input  logic               clk,
     input  logic [   LOGN-1:0] addr_i,
-    output logic [COEFF_W-1:0] tw_o
+    output logic [COEFF_W-1:0] tw_o,
+    output logic [3:0][COEFF_W-1:0] stage_tw_o
 );
 
   logic [COEFF_W-1:0] rom[N];
 
-  initial begin
-    rom = '{
+  localparam logic [COEFF_W-1:0] ROOTS [0:N-1] = '{
         23'd1,
         23'd4808194,
         23'd3765607,
@@ -280,10 +282,38 @@ module twiddle_rom (
         23'd1054478,
         23'd7648983
     };
-  end
+  function automatic logic [91:0] stage_word(input int address);
+    int i;
+    i = address % 32;
+    // Store inverse-stage lane order in the ROM. No mux after the read.
+    case (address / 32)
+      0, 1: return {4{ROOTS[address]}};
+      2: return {{2{ROOTS[65+2*i]}}, {2{ROOTS[64+2*i]}}};
+      3: return {ROOTS[131+4*i], ROOTS[130+4*i], ROOTS[129+4*i], ROOTS[128+4*i]};
+      4: return {{2{ROOTS[64+2*i]}}, {2{ROOTS[65+2*i]}}};
+      5: return {ROOTS[128+4*i], ROOTS[129+4*i], ROOTS[130+4*i], ROOTS[131+4*i]};
+      default: return '0;
+    endcase
+  endfunction
 
-  always_ff @(posedge clk) begin
-    tw_o <= rom[addr_i];
+  if (PACKED_STAGES) begin : packed_read
+    wire [91:0] result;
+    for (genvar stripe = 0; stripe < 3; stripe++) begin : stripe_rom
+      localparam int WIDTH = stripe == 2 ? 28 : 32;
+      (* rom_style = "block" *) logic [WIDTH-1:0] words [0:255];
+      logic [WIDTH-1:0] data;
+      initial
+        for (int i = 0; i < 256; i++)
+          words[i] = WIDTH'(stage_word(i) >> (32*stripe));
+      always_ff @(posedge clk) data <= words[addr_i];
+      assign result[32*stripe+:WIDTH] = data;
+    end
+    assign stage_tw_o = result;
+    assign tw_o = '0;
+  end else begin : scalar_read
+    initial rom = ROOTS;
+    always_ff @(posedge clk) tw_o <= rom[addr_i];
+    assign stage_tw_o = '0;
   end
 
 endmodule : twiddle_rom

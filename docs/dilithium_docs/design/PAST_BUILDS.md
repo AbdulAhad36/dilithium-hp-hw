@@ -651,6 +651,16 @@ register. The saved 172.65 MHz baseline was restored in b2cf20c. The
 candidate's changed sources, reports, and capture are retained under
 `sim/dilithium/work_guard/fmax_555/launch_fix/`.
 
+### Shared Sign and Verify message formatter
+
+The shared formatter saved 139 LUTs and 188 FFs in the XC7A200T-3
+`impl_quick` fit. All 345 NIST cases passed with identical cycle counts.
+At 5.880 ns, setup slack fell from −0.340 ns to −0.692 ns and estimated
+Fmax fell from 160.77 MHz to 152.16 MHz. Rejected for the timing regression.
+The earlier RTL and its area reductions were restored. The saved quick
+checkpoint and reports are in
+`sim/dilithium/work_guard/core_area/format_share/previous_quick/`.
+
 When an improved design is accepted, move its predecessor's meaningful source,
 constraints, source-bound reports and captures into evidence under its build
 identity. Summarize the change, failed/passed gates and keep/reject decision

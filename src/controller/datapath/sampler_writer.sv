@@ -361,7 +361,9 @@ module secret_regroup (
     output logic [91:0] output_data_o,
     output logic fault_o
 );
-  logic [63:0] delay_r[2][4];
+  (* ram_style = "distributed", ramstyle = "MLAB" *) logic [63:0] delay_r [0:7];
+  wire [2:0] delay_address = {input_core_i, input_index_i[5:4]};
+  wire [63:0] delay_word = delay_r[delay_address];
   logic [4:0] packets_r[2];
   logic [1:0] pending_r;
   logic pending_core_r;
@@ -385,6 +387,10 @@ module secret_regroup (
     for (int lane = 0; lane < 16; lane++)
     bad |= input_data_i[4*lane+:4] > 4 && input_data_i[4*lane+:4] < 12;
   end
+  always_ff @(posedge clk)
+    if (push && !bad && !high_quarter)
+      delay_r[delay_address] <= input_data_i;
+
   always_ff @(posedge clk or posedge rst) begin
     if (rst) begin
       packets_r[0] <= 0;
@@ -404,10 +410,9 @@ module secret_regroup (
         if (bad) fault_o <= 1;
         else begin
           packets_r[input_core_i] <= packets_r[input_core_i] + 1'b1;
-          if (!high_quarter) delay_r[input_core_i][input_index_i[5:4]] <= input_data_i;
-          else begin
-            first_r <= {input_data_i[31:0], delay_r[input_core_i][input_index_i[5:4]][31:0]};
-            second_r <= {input_data_i[63:32], delay_r[input_core_i][input_index_i[5:4]][63:32]};
+          if (high_quarter) begin
+            first_r <= {input_data_i[31:0], delay_word[31:0]};
+            second_r <= {input_data_i[63:32], delay_word[63:32]};
             base_r <= {input_index_i[7], input_index_i[5:4], 1'b0};
             pending_core_r <= input_core_i;
             pending_r <= 2;
