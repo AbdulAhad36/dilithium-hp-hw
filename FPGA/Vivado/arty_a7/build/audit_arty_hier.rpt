@@ -1,0 +1,112 @@
+Copyright 1986-2018 Xilinx, Inc. All Rights Reserved.
+------------------------------------------------------------------------------------------------------------------------------------------------------
+| Tool Version : Vivado v.2018.2 (win64) Build 2258646 Thu Jun 14 20:03:12 MDT 2018
+| Date         : Mon Dec  7 15:18:51 2026
+| Host         : DESKTOP-NG84HF6 running 64-bit major release  (build 9200)
+| Command      : report_utilization -hierarchical -hierarchical_depth 9 -file D:/GitHub/dilithium-hp-hw/FPGA/Vivado/arty_a7/build/audit_arty_hier.rpt
+| Design       : arty_dilithium_top
+| Device       : 7a100tcsg324-1
+| Design State : Routed
+------------------------------------------------------------------------------------------------------------------------------------------------------
+
+Utilization Design Information
+
+Table of Contents
+-----------------
+1. Utilization by Hierarchy
+
+1. Utilization by Hierarchy
+---------------------------
+
++----------------------------------+-------------------------+------------+------------+---------+------+-------+--------+--------+--------------+
+|             Instance             |          Module         | Total LUTs | Logic LUTs | LUTRAMs | SRLs |  FFs  | RAMB36 | RAMB18 | DSP48 Blocks |
++----------------------------------+-------------------------+------------+------------+---------+------+-------+--------+--------+--------------+
+| arty_dilithium_top               |                   (top) |      48478 |      48107 |     260 |  111 | 27395 |     21 |      8 |            8 |
+|   (arty_dilithium_top)           |                   (top) |        163 |        163 |       0 |    0 |   885 |      6 |      0 |            0 |
+|   core                           |               dilithium |      48187 |      47816 |     260 |  111 | 26458 |     15 |      8 |            8 |
+|     (core)                       |               dilithium |        426 |        426 |       0 |    0 |    37 |      0 |      0 |            0 |
+|     datapath                     |                datapath |      39689 |      39394 |     184 |  111 | 20377 |     15 |      8 |            8 |
+|       (datapath)                 |                datapath |          1 |          1 |       0 |    0 |    19 |      0 |      0 |            0 |
+|       hash_sampler               |            hash_sampler |      18663 |      18551 |     108 |    4 |  9607 |      0 |      1 |            0 |
+|         (hash_sampler)           |            hash_sampler |         22 |         22 |       0 |    0 |    37 |      0 |      0 |            0 |
+|         decoder                  |             load_decode |       1434 |       1434 |       0 |    0 |   749 |      0 |      0 |            0 |
+|           (decoder)              |             load_decode |        226 |        226 |       0 |    0 |   391 |      0 |      0 |            0 |
+|           unpacker               |                bitunpkg |       1208 |       1208 |       0 |    0 |   358 |      0 |      0 |            0 |
+|         engine                   |          keccak_sampler |      16173 |      16061 |     108 |    4 |  7421 |      0 |      1 |            0 |
+|           (engine)               |          keccak_sampler |        371 |        263 |     108 |    0 |   587 |      0 |      0 |            0 |
+|           hash                   | keccak_dual_interleaved |      12542 |      12542 |       0 |    0 |  3557 |      0 |      0 |            0 |
+|             (hash)               | keccak_dual_interleaved |         53 |         53 |       0 |    0 |   181 |      0 |      0 |            0 |
+|             g_core[0].u_core     |             keccak_core |       6372 |       6372 |       0 |    0 |  1688 |      0 |      0 |            0 |
+|               (g_core[0].u_core) |             keccak_core |       2852 |       2852 |       0 |    0 |  1688 |      0 |      0 |            0 |
+|               KSU                |     keccak_step_unit_22 |       3520 |       3520 |       0 |    0 |     0 |      0 |      0 |            0 |
+|                 u_theta          |           theta_step_23 |       3520 |       3520 |       0 |    0 |     0 |      0 |      0 |            0 |
+|             g_core[1].u_core     |          keccak_core_21 |       6117 |       6117 |       0 |    0 |  1688 |      0 |      0 |            0 |
+|               (g_core[1].u_core) |          keccak_core_21 |       2597 |       2597 |       0 |    0 |  1688 |      0 |      0 |            0 |
+|               KSU                |        keccak_step_unit |       3520 |       3520 |       0 |    0 |     0 |      0 |      0 |            0 |
+|                 u_theta          |              theta_step |       3520 |       3520 |       0 |    0 |     0 |      0 |      0 |            0 |
+|           sample                 |                 sampler |       3262 |       3258 |       0 |    4 |  3277 |      0 |      1 |            0 |
+|             (sample)             |                 sampler |       2805 |       2801 |       0 |    4 |  3094 |      0 |      0 |            0 |
+|             u_ball               |            sampler_ball |        457 |        457 |       0 |    0 |   183 |      0 |      1 |            0 |
+|         writer                   |          sampler_writer |       1034 |       1034 |       0 |    0 |  1400 |      0 |      0 |            0 |
+|           (writer)               |          sampler_writer |        667 |        667 |       0 |    0 |   743 |      0 |      0 |            0 |
+|           regroup                |          secret_regroup |        367 |        367 |       0 |    0 |   657 |      0 |      0 |            0 |
+|       memory                     |             bank_fabric |       3836 |       3836 |       0 |    0 |  3182 |     12 |      0 |            0 |
+|         (memory)                 |             bank_fabric |        221 |        221 |       0 |    0 |     0 |      0 |      0 |            0 |
+|         router                   |           memory_router |        960 |        960 |       0 |    0 |   325 |      0 |      0 |            0 |
+|         storage                  |                  memory |       2659 |       2659 |       0 |    0 |  2857 |     12 |      0 |            0 |
+|           banks                  |            memory_banks |       1960 |       1960 |       0 |    0 |  2468 |     12 |      0 |            0 |
+|             bank[0].request_pipe |       bank_request_pipe |        247 |        247 |       0 |    0 |   424 |      0 |      0 |            0 |
+|             bank[0].storage      |               poly_bram |        225 |        225 |       0 |    0 |   188 |      3 |      0 |            0 |
+|             bank[1].request_pipe |    bank_request_pipe_15 |        247 |        247 |       0 |    0 |   424 |      0 |      0 |            0 |
+|             bank[1].storage      |            poly_bram_16 |        326 |        326 |       0 |    0 |   208 |      3 |      0 |            0 |
+|             bank[2].request_pipe |    bank_request_pipe_17 |        247 |        247 |       0 |    0 |   424 |      0 |      0 |            0 |
+|             bank[2].storage      |            poly_bram_18 |        275 |        275 |       0 |    0 |   188 |      3 |      0 |            0 |
+|             bank[3].request_pipe |    bank_request_pipe_19 |        247 |        247 |       0 |    0 |   424 |      0 |      0 |            0 |
+|             bank[3].storage      |            poly_bram_20 |        147 |        147 |       0 |    0 |   188 |      3 |      0 |            0 |
+|           port_fsm[0].scheduler  |             memory_port |        334 |        334 |       0 |    0 |   194 |      0 |      0 |            0 |
+|           port_fsm[1].scheduler  |          memory_port_14 |        365 |        365 |       0 |    0 |   195 |      0 |      0 |            0 |
+|       polynomial                 |                 ntt_dma |       7244 |       7137 |       0 |  107 |  2654 |      3 |      7 |            8 |
+|         (polynomial)             |                 ntt_dma |        449 |        449 |       0 |    0 |   153 |      0 |      0 |            0 |
+|         core                     |                ntt_core |       6795 |       6688 |       0 |  107 |  2501 |      3 |      7 |            8 |
+|           (core)                 |                ntt_core |       5220 |       5206 |       0 |   14 |  1070 |      3 |      3 |            0 |
+|           g_bf[0].u_bf           |         butterfly_fused |        333 |        310 |       0 |   23 |   357 |      0 |      0 |            2 |
+|             (g_bf[0].u_bf)       |         butterfly_fused |        120 |         97 |       0 |   23 |   185 |      0 |      0 |            0 |
+|             arithmetic           |      dsp_fused_chain_12 |         97 |         97 |       0 |    0 |    70 |      0 |      0 |            2 |
+|             reducer              |     butterfly_reduce_13 |        116 |        116 |       0 |    0 |   102 |      0 |      0 |            0 |
+|           g_bf[0].u_tw           |             twiddle_rom |         48 |         48 |       0 |    0 |     0 |      0 |      1 |            0 |
+|           g_bf[1].u_bf           |       butterfly_fused_2 |        448 |        425 |       0 |   23 |   357 |      0 |      0 |            2 |
+|             (g_bf[1].u_bf)       |       butterfly_fused_2 |        235 |        212 |       0 |   23 |   185 |      0 |      0 |            0 |
+|             arithmetic           |      dsp_fused_chain_10 |         97 |         97 |       0 |    0 |    70 |      0 |      0 |            2 |
+|             reducer              |     butterfly_reduce_11 |        116 |        116 |       0 |    0 |   102 |      0 |      0 |            0 |
+|           g_bf[1].u_tw           |           twiddle_rom_3 |         53 |         53 |       0 |    0 |     0 |      0 |      1 |            0 |
+|           g_bf[2].u_bf           |       butterfly_fused_4 |        344 |        321 |       0 |   23 |   357 |      0 |      0 |            2 |
+|             (g_bf[2].u_bf)       |       butterfly_fused_4 |        131 |        108 |       0 |   23 |   185 |      0 |      0 |            0 |
+|             arithmetic           |       dsp_fused_chain_8 |         97 |         97 |       0 |    0 |    70 |      0 |      0 |            2 |
+|             reducer              |      butterfly_reduce_9 |        116 |        116 |       0 |    0 |   102 |      0 |      0 |            0 |
+|           g_bf[2].u_tw           |           twiddle_rom_5 |         48 |         48 |       0 |    0 |     0 |      0 |      1 |            0 |
+|           g_bf[3].u_bf           |       butterfly_fused_6 |        552 |        528 |       0 |   24 |   360 |      0 |      0 |            2 |
+|             (g_bf[3].u_bf)       |       butterfly_fused_6 |        339 |        315 |       0 |   24 |   188 |      0 |      0 |            0 |
+|             arithmetic           |         dsp_fused_chain |         97 |         97 |       0 |    0 |    70 |      0 |      0 |            2 |
+|             reducer              |        butterfly_reduce |        116 |        116 |       0 |    0 |   102 |      0 |      0 |            0 |
+|           g_bf[3].u_tw           |           twiddle_rom_7 |         62 |         62 |       0 |    0 |     0 |      0 |      1 |            0 |
+|         z_norm_a                 |                     cnb |          0 |          0 |       0 |    0 |     0 |      0 |      0 |            0 |
+|         z_norm_b                 |                   cnb_1 |          0 |          0 |       0 |    0 |     0 |      0 |      0 |            0 |
+|       process_path               |             process_dma |       9947 |       9871 |      76 |    0 |  4915 |      0 |      0 |            0 |
+|         (process_path)           |             process_dma |       1606 |       1586 |      20 |    0 |  1030 |      0 |      0 |            0 |
+|         packer                   |                  bitpkg |       1416 |       1360 |      56 |    0 |   183 |      0 |      0 |            0 |
+|         process_unit             |            poly_process |       2217 |       2217 |       0 |    0 |   588 |      0 |      0 |            0 |
+|         shared_hint.codec        |              hint_codec |       4729 |       4729 |       0 |    0 |  3114 |      0 |      0 |            0 |
+|     keygen_controller            |                  keygen |       1961 |       1885 |      76 |    0 |  1490 |      0 |      0 |            0 |
+|     sign_controller              |                    sign |       3906 |       3906 |       0 |    0 |  2698 |      0 |      0 |            0 |
+|       (sign_controller)          |                    sign |       2748 |       2748 |       0 |    0 |  2426 |      0 |      0 |            0 |
+|       formatter                  |     sign_hash_message_0 |        949 |        949 |       0 |    0 |   205 |      0 |      0 |            0 |
+|       key_input                  |              sign_input |        210 |        210 |       0 |    0 |    67 |      0 |      0 |            0 |
+|     verify_controller            |                  verify |       2217 |       2217 |       0 |    0 |  1856 |      0 |      0 |            0 |
+|       (verify_controller)        |                  verify |        285 |        285 |       0 |    0 |   773 |      0 |      0 |            0 |
+|       formatter                  |       sign_hash_message |        710 |        710 |       0 |    0 |   197 |      0 |      0 |            0 |
+|       inputs                     |            verify_input |       1224 |       1224 |       0 |    0 |   886 |      0 |      0 |            0 |
+|   serial_port                    |              board_uart |        128 |        128 |       0 |    0 |    52 |      0 |      0 |            0 |
++----------------------------------+-------------------------+------------+------------+---------+------+-------+--------+--------+--------------+
+* Note: The sum of lower-level cells may be larger than their parent cells total, due to cross-hierarchy LUT combining
+
+
