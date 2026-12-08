@@ -31,17 +31,17 @@ observations. The main regression remains a separate default test selection.
 
 ### Stage 5: post-synthesis and post-fit
 
-First compile `quartus/sampler/sampler.qpf` in Quartus GUI using **Processing >
+First compile `FPGA/Quartus/sampler/sampler.qpf` in Quartus GUI using **Processing >
 Start Compilation**. Keep the existing QSF/SDC settings. From the repository root:
 
 ```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File quartus/sampler/generate_netlists.ps1
+powershell -NoProfile -ExecutionPolicy Bypass -File FPGA/Quartus/sampler/generate_netlists.ps1
 python FIPS204_SAMPLER/sampler_vectors.py prepare
 ```
 
 The export script checks accepted RTL/settings, creates a separate synthesis-only
 helper, exports the fitted database, and records distinct netlist SHA256 hashes in
-`quartus/sampler/netlist_provenance.json`. Export completion is not a simulation PASS.
+`FPGA/Quartus/sampler/netlist_provenance.json`. Export completion is not a simulation PASS.
 The process-local execution-policy option does not change the machine policy.
 
 In a fresh Questa GUI session, working directory `sim/`, run one at a time:

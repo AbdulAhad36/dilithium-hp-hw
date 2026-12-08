@@ -1,14 +1,14 @@
 if {[batch_mode]} {onerror {quit -code 1 -f}} else {onerror {abort}}
-if {![file exists $SAMPLER_NETLIST]} {error "Generate netlists using quartus/sampler/generate_netlists.ps1 first"}
+if {![file exists $SAMPLER_NETLIST]} {error "Generate netlists using FPGA/Quartus/sampler/generate_netlists.ps1 first"}
 # Stage 5 must record freshly exported netlist hashes and accepted source
 # identity. A missing record fails closed instead of running stale logic.
 set check_script {
 import hashlib,json,pathlib
 root=pathlib.Path('..')
-record=root/'quartus/sampler/netlist_provenance.json'
+record=root/'FPGA/Quartus/sampler/netlist_provenance.json'
 if not record.exists():raise SystemExit('Stage 5 current-build netlist provenance is pending; generate and record distinct accepted-build netlists first.')
 r=json.loads(record.read_text())
-files={n:h for n,h in r['source_hashes'].items() if n.startswith('src/sampler/') or (n.startswith('quartus/sampler/') and n.endswith(('.qsf','.qpf','.sdc')))}
+files={n:h for n,h in r['source_hashes'].items() if n.startswith('src/sampler/') or (n.startswith('FPGA/Quartus/sampler/') and n.endswith(('.qsf','.qpf','.sdc')))}
 bad=[n for n,h in files.items() if hashlib.sha256((root/n).read_bytes()).hexdigest()!=h]
 if bad:raise SystemExit('Netlist DUT/settings differ from the recorded implementation: '+', '.join(bad))
 netlist_key=__NETLIST_PATH__

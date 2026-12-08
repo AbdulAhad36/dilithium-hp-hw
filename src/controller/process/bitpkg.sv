@@ -440,7 +440,7 @@ module bitunpkg #(
 
   // Check the fixed lane layouts in parallel. The command chooses the
   // relevant check once, so the fault path bypasses the coefficient muxes.
-  genvar small_lane, wide_lane;
+  genvar small_lane, wide_lane, lane;
   generate
     for (small_lane = 0; small_lane < 16; small_lane++) begin : g_eta_validity
       assign invalid_eta2[small_lane] = bits_r[3*small_lane+2] && (|bits_r[3*small_lane+:2]);
@@ -451,7 +451,7 @@ module bitunpkg #(
           (bits_r[6*wide_lane+4] || (bits_r[6*wide_lane+3] && bits_r[6*wide_lane+2]));
     end
     if (CHECK_Z_NORM) begin : g_z_norm
-      for (genvar lane = 0; lane < 4; lane++) begin : g_lane
+      for (lane = 0; lane < 4; lane++) begin : g_lane
         wire [7:0] low = width_r == 18 ? bits_r[18*lane+:8] : bits_r[20*lane+:8];
         wire high_zero = width_r == 18 ? !(|bits_r[18*lane+8+:10]) : !(|bits_r[20*lane+8+:12]);
         wire high_ones = width_r == 18 ? &bits_r[18*lane+8+:10] : &bits_r[20*lane+8+:12];

@@ -146,7 +146,7 @@ The external NTT time is 6.15% lower under the same serial wrapper and FPGA cons
 
 **Stage 4 first increment:** `NTT_VERIFICATION_TESTPLAN.md` now maps requirements to checks and planned FIFO/Pre coverage. The UVM scoreboard now publishes coverage only after exact 256-beat output and `m_tlast` checks pass. Candidate UVM adds 13 bounded-secret Pre-NTT transactions and reports 66/66 passed, 100% of the 12 standard operation/input-kind bins, and 100% of three Pre case-class bins (`uvm_stage4_pre.log`). The unchanged four-bank UVM build also passes 53/53 (`banked_baseline/sim/uvm_stage4_pre_compat.log`). These small functional models are not Stage 4 coverage closure; stage/lane/twiddle/FIFO occupancy, backpressure, reset, and DUT code coverage remain open.
 
-**Initial Stage 3 relocation evidence:** The six LightHD-inspired RTL files were copied into `src/ntt/`, the candidate-specific directed/vector testbenches and scripts initially into `sim/ntt/`, and the Quartus project into `quartus/ntt/`. The latter compiles only `src/ntt/` RTL. From those locations, the independent vector compare passed 18/18 cases and 4,608/4,608 coefficients; core 39/39, engine 34/34, and UVM 66/66 passed; the FIFO index proof passed. A new Quartus map/fit/STA/path run reproduced 3,003 ALMs, 6 DSP blocks, 20 RAM blocks, 96.56 MHz worst-corner Fmax, -5.356 ns worst setup slack, and +0.087 ns worst hold slack. Selected new reports are in `quartus/ntt/results/`; the Stage 3 experiment directory remains frozen historical evidence. The four-bank `src/ntt_engine/` remains separate and unchanged by this relocation. The testbench `.sv` files have since moved to `tb_uvm/tb_uvm_ntt_LightHD/` while scripts and generated files remain in `sim/ntt/`.
+**Initial Stage 3 relocation evidence:** The six LightHD-inspired RTL files were copied into `src/ntt/`, the candidate-specific directed/vector testbenches and scripts initially into `sim/ntt/`, and the Quartus project into `FPGA/Quartus/ntt/`. The latter compiles only `src/ntt/` RTL. From those locations, the independent vector compare passed 18/18 cases and 4,608/4,608 coefficients; core 39/39, engine 34/34, and UVM 66/66 passed; the FIFO index proof passed. A new Quartus map/fit/STA/path run reproduced 3,003 ALMs, 6 DSP blocks, 20 RAM blocks, 96.56 MHz worst-corner Fmax, -5.356 ns worst setup slack, and +0.087 ns worst hold slack. Selected new reports are in `FPGA/Quartus/ntt/results/`; the Stage 3 experiment directory remains frozen historical evidence. The four-bank `src/ntt_engine/` remains separate and unchanged by this relocation. The testbench `.sv` files have since moved to `tb_uvm/tb_uvm_ntt_LightHD/` while scripts and generated files remain in `sim/ntt/`.
 ## Stage 4 — Detailed test plan, coverage, and iterative synthesis
 
 **Latest coefficient-routing UVM checkpoint (2026-10-09):** The main run
@@ -318,7 +318,7 @@ implemented checked functional covergroup types reach 100%. Independent Python
 comparison passes **18/18 cases, 4,608/4,608 coefficients**. Evidence:
 `sim/ntt/uvm_balanced.log`, `vector_balanced.log`, `compare_balanced.log`,
 `ntt_lighthd_coverage.rpt`; Quartus `results/ntt.fit.summary`, `ntt.sta.rpt`,
-and `critical_paths.log` under `quartus/ntt/`.
+and `critical_paths.log` under `FPGA/Quartus/ntt/`.
 The RTL golden model is unchanged. At that checkpoint the worst setup path was multiplier
 `t1_q[24] -> t3_q[22]` in both slow corners; input-index loading was near-critical.
 Those measurements motivated the following retained changes.
@@ -364,7 +364,7 @@ checked covergroup types at 100%. Separate Python comparison passes **18/18
 cases, 4,608/4,608 coefficients**; the SV golden model is unchanged. Exact logs:
 `uvm_fixed_load.log`, `vector_fixed_load.log`, `compare_fixed_load.log` under
 `sim/ntt/`. Fresh synthesis, fit, all-corner STA and both slow critical
-paths are in `quartus/ntt/results/`. Intermediate rollback files are in
+paths are in `FPGA/Quartus/ntt/results/`. Intermediate rollback files are in
 `experiments/ntt_stage4/lighthd_101mhz_checkpoint/` and `lighthd_csa_checkpoint/`.
 
 The current setup bottleneck is the inferred butterfly operand-delay RAM through
@@ -450,7 +450,7 @@ and `ntt_lighthd_coverage.rpt` under `sim/ntt/`. The raw multiplier
 toggle count is now 622/676 (54 constant-upper-bit misses); no code coverage
 exclusions or directed coverage merge were applied.
 
-Selected fresh fitted reports are in `quartus/ntt/results/`; the exact
+Selected fresh fitted reports are in `FPGA/Quartus/ntt/results/`; the exact
 RTL/reports are also saved in `experiments/ntt_stage4/lighthd_129mhz_checkpoint/`.
 The four-bank reference and prior 114/119 MHz checkpoints remain preserved.
 The new worst paths in both slow corners start at the inferred butterfly
@@ -560,7 +560,7 @@ the main coverage. Exact logs: `uvm_write_mux.log` (also `uvm_stage4.log`),
 counts are statements 262/274, branches 218/233, conditions 64/103, expressions
 28/29, states 5/5, transitions 9/9 and toggles 3661/3669. No code exclusions.
 
-Selected fresh fit/STA/critical-path reports are in `quartus/ntt/results/`,
+Selected fresh fit/STA/critical-path reports are in `FPGA/Quartus/ntt/results/`,
 and exact RTL/reports are saved in `experiments/ntt_stage4/lighthd_write_mux_checkpoint/`.
 The earlier 129.08 MHz checkpoint and both non-selected trials remain saved.
 New measured targets: **Pre lookup (`load_pack -> pre_product_q`) at slow 85 C**
@@ -633,7 +633,7 @@ Fresh selected map/fit/STA/critical paths completed after restoration and
 reproduce **131.22 MHz, 2,428 ALMs, 2,022 registers, 5 DSPs and 20 M10Ks**;
 worst setup/hold/pulse slacks remain **-2.621/+0.129/-0.555 ns**.
 The active database therefore matches the selected RTL rather than a rejected
-candidate. Reports in `quartus/ntt/results/` are refreshed from this
+candidate. Reports in `FPGA/Quartus/ntt/results/` are refreshed from this
 build; logs use the `selected_restore_*` prefix.
 
 **Next Stage 4 work:** retain the measured winner; investigate the selected
@@ -698,7 +698,7 @@ items without credit, and `routing_writeback_final_rebalance.log` rejects a
 corrupted observed FIFO write with real DUT output correct and checked_jobs=0.
 Expected-failure UCDBs are not merged into passing coverage.
 
-Fresh selected reports are in `quartus/ntt/results/`; build logs are
+Fresh selected reports are in `FPGA/Quartus/ntt/results/`; build logs are
 `final_rebalance_map.log`, `final_rebalance_fit.log`, `final_rebalance_sta.log`
 and `final_rebalance_paths.log`. Exact source/reports and source evidence are
 saved in `experiments/ntt_stage4/lighthd_final_rebalance_checkpoint/`.
@@ -772,7 +772,7 @@ sensitivity evidence is preserved with the preceding checkpoint; no checker
 code or latency contracts changed, and those separate expected failures are
 not counted as new passing jobs or newly rerun in this arithmetic-only trial.
 
-Fresh selected reports are in `quartus/ntt/results/`; build logs are
+Fresh selected reports are in `FPGA/Quartus/ntt/results/`; build logs are
 `sub_qplus1_map.log`, `sub_qplus1_fit.log`, `sub_qplus1_sta.log` and
 `sub_qplus1_paths.log`. Exact RTL and evidence are saved in
 `experiments/ntt_stage4/lighthd_sub_qplus1_checkpoint/`; the 134.50 MHz checkpoint
@@ -838,7 +838,7 @@ sensitivity/expected-failure results, not extra passing regression jobs.
 `140.69e6/780=180,372 polynomials/s`. Restart gaps, stalls and SHAKE/sampler
 waiting are excluded; this is not sustained integrated Dilithium throughput.
 
-Fresh selected reports are in `quartus/ntt/results/`, generated by
+Fresh selected reports are in `FPGA/Quartus/ntt/results/`, generated by
 `tw_nonzero_map.log`, `tw_nonzero_fit.log`, `tw_nonzero_sta.log` and
 `tw_nonzero_paths.log`. Exact RTL, main UCDB/report and logs are saved in
 `experiments/ntt_stage4/lighthd_tw_nonzero_checkpoint/`. The preceding
@@ -915,7 +915,7 @@ files unchanged. NTT modeled wrapper/core latency is `780/145.18=5.37 us` /
 Restart gaps, stalls and SHAKE/sampler time are excluded. No sustained integrated
 Dilithium throughput is claimed.
 
-Fresh reports are in `quartus/ntt/results/`, from
+Fresh reports are in `FPGA/Quartus/ntt/results/`, from
 `operand_boolean_map.log`, `operand_boolean_fit.log`, `operand_boolean_sta.log`
 and `operand_boolean_paths.log`. Exact source, main UCDB/report, checker logs
 and full map RAM report are saved in
@@ -984,7 +984,7 @@ core latency780/145.73=5.35us /266/145.73=1.83us; latency-based rate
 145.73e6/780=186833polynomials/s. Excludes restart gaps, stalls, SHAKE/sampler
 waiting; not measured sustained integrated Dilithium throughput.
 
-Fresh selected reports in `quartus/ntt/results/` come from
+Fresh selected reports in `FPGA/Quartus/ntt/results/` come from
 `keep_bias_map.log`, `keep_bias_fit.log`, `keep_bias_sta.log`, `keep_bias_paths.log`.
 Exact RTL/main coverage/checker logs are saved in
 `experiments/ntt_stage4/lighthd_keep_bias_checkpoint/`. Prior145.18MHz and
@@ -1081,7 +1081,7 @@ selected result: **145.73 MHz worst Fmax**, slow0 146.01 MHz, **2,568 ALMs**,
 2,117 registers, **5 DSPs / 21 M10Ks**, and 37,252 RAM bits. At 5 ns, worst
 setup is **-1.862 ns**, worst all-corner hold is **+0.104 ns**, and worst pulse
 width is **-0.555 ns**. The active six RTL files match the saved keep-bias
-checkpoint byte-for-byte. `quartus/ntt/results/` now contains these
+checkpoint byte-for-byte. `FPGA/Quartus/ntt/results/` now contains these
 fresh restored-build reports and `critical_paths.log`; the implementation
 database matches the active source.
 
@@ -1163,7 +1163,7 @@ byte-for-byte. Fresh `uvm_fold_trials_restore.log` passes 118/118;
 18/18 cases and all 4,608 coefficients. Fresh `fold_trials_restore_{map,fit,sta,paths}.log` reproduces **145.73 MHz**
 worst Fmax (slow0 146.01 MHz), **2,568 ALMs**, 2,117 registers, **5 DSPs /
 21 M10Ks**, and 37,252 RAM bits. Worst setup/hold/pulse at 5 ns is again
-**-1.862/+0.104/-0.555 ns**. `quartus/ntt/results/` and the active
+**-1.862/+0.104/-0.555 ns**. `FPGA/Quartus/ntt/results/` and the active
 implementation database match the restored source. The 200 MHz target is
 still unmet; no performance improvement is claimed for these rejected trials.
 
@@ -1241,7 +1241,7 @@ schedules. Its forward/inverse FIFO peaks stay 32/32/11, Pre peaks 32/32/16;
 all stage pairs and final order pass. Its scheduled-cycle boundary differs
 from RTL start-to-done; use vector logs for measured operation latency.
 
-Fresh review reports in `quartus/ntt/results/` come from
+Fresh review reports in `FPGA/Quartus/ntt/results/` come from
 `fold_pipeline_{map,fit,sta,paths}.log`. Exact six RTL files, changed UVM
 observers, prior UVM versions for rollback and full evidence are saved in
 `experiments/ntt_stage4/lighthd_fold_pipeline_checkpoint/`. Prior selected
@@ -1309,7 +1309,7 @@ Fresh `return_trials_restore_{map,fit,sta,paths}.log` reproduces **148.46 MHz**
 worst Fmax (slow0 **150.20 MHz**), **2,490 ALMs**, **2,396 registers**, **5 DSPs /
 21 M10Ks** and **37,348 RAM bits**. At unchanged 5 ns, worst setup/hold/pulse
 is **-1.736 / +0.133 / -0.555 ns**. The active Quartus database and review
-copies in `quartus/ntt/results/` now match the restored source. Both
+copies in `FPGA/Quartus/ntt/results/` now match the restored source. Both
 slow corners again limit at tag[9].pwm -> FIFO2 RAM data. No performance
 improvement is claimed for the rejected trials.
 
@@ -1385,7 +1385,7 @@ At 150.49 MHz, modeled NTT wrapper/core latency is 781/150.49=5.19 us and
 not measured sustained Dilithium throughput.
 
 Fresh `write_select_prefetch_{map,fit,sta,paths}.log` supports current review
-copies in `quartus/ntt/results/` and the active implementation database.
+copies in `FPGA/Quartus/ntt/results/` and the active implementation database.
 Exact six RTL files, source hashes and complete main/negative/Python/Quartus
 evidence are in `experiments/ntt_stage4/lighthd_write_select_prefetch_checkpoint/`.
 The control-only trial remains in `lighthd_write_select_trial/`; all prior
@@ -1580,7 +1580,7 @@ archived in the checkpoint's `relaxed_fit_trial/`, not called closed.
 The selected flow fits at the tighter **5 ns optimization target**, restores the
 approved operating SDC, then runs full multicorner STA, paths and a separate
 explicit 200 MHz benchmark. A fresh full rebuild passed; fit summary timestamp
-**2026-10-10 19:06:08**. Run from `quartus/ntt/`:
+**2026-10-10 19:06:08**. Run from `FPGA/Quartus/ntt/`:
 
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File .\build_operating.ps1
@@ -1622,7 +1622,7 @@ COVERAGE.md. Core NTT/INTT/PWM/Pre **267/267/75/236** clocks; wrapper
 781/148=**5.277 us**, 267/148=**1.804 us**; latency-based wrapper rate
 148e6/781=**189,501 polynomials/s**, excluding gaps/stalls/SHAKE/sampler.
 
-Current review copies: `quartus/ntt/results/`. Fresh logs:
+Current review copies: `FPGA/Quartus/ntt/results/`. Fresh logs:
 `operating148_aggressive_{map, fit, sta, paths, benchmark200}.log`.
 Exact RTL/hashes, constraints/scripts, fresh reports, parsed20-check gate,
 retained source verification and rejected relaxed fit:
@@ -1648,7 +1648,7 @@ is needed between fitter and final STA. The actual operating clock remains
 nominal 148 MHz; the 200 MHz clock remains a fitter target and separate unmet
 benchmark. RTL, golden model, UVM source and cycle counts are unchanged.
 
-GUI: **File > Open Project > quartus/ntt/ntt.qpf**, revision **ntt**,
+GUI: **File > Open Project > FPGA/Quartus/ntt/ntt.qpf**, revision **ntt**,
 then **Processing > Start Compilation**. Read fresh `output_files/` reports:
 Fitter Summary for area and final Timing Analyzer multicorner/Fmax panels for
 operating timing. Fitter's own 200 MHz timing is separate from final 148 MHz STA.
@@ -1668,7 +1668,7 @@ accepted physical result. The separate 200 MHz check still has worst setup
 
 Fresh logs: `gui_compile.log`, `gui_constraints_paths.log`,
 `gui_constraints_benchmark200.log`. Current review copies are refreshed in
-`quartus/ntt/results/`; future GUI builds update `output_files/` only.
+`FPGA/Quartus/ntt/results/`; future GUI builds update `output_files/` only.
 The exact project/RTL/hashes and fresh reports plus a 20-check parsed timing
 gate are saved under `experiments/ntt_stage4/lighthd_gui_constraints_checkpoint/`.
 Identical RTL retains the earlier UVM 118/118 and Python 4608/4608 evidence;
@@ -1725,7 +1725,7 @@ separate source gate UCDB are archived.
 
 ### Export provenance, warnings and timing scope
 
-Run `quartus/ntt/generate_netlists.ps1` after a successful main build.
+Run `FPGA/Quartus/ntt/generate_netlists.ps1` after a successful main build.
 Post-fit comes from the active fitted project (fit timestamp **01:38:46**).
 Post-synthesis comes from a separate generated `postsynth_build/` project using
 the same six RTL files/settings, running Analysis & Synthesis only, without a
@@ -1827,7 +1827,7 @@ Only the selected LightHD reconstruction remains in the active build folders:
 | `tb_uvm/tb_uvm_ntt_LightHD/` | Main UVM, golden model, netlist adapters and standalone vector capture |
 | `tb_uvm/tb_uvm_reusable/` | Reusable UVM components |
 | `sim/ntt/` | Three launchers, finalized libraries, logs, coverage and output capture |
-| `quartus/ntt/` | Selected project, constraints, fitted database, reports and both netlists |
+| `FPGA/Quartus/ntt/` | Selected project, constraints, fitted database, reports and both netlists |
 
 Older designs, launchers and generated trial artifacts were moved, not deleted,
 to `experiments/ntt_cleanup_archive/2026-10-12/`. Its manifest records each move.

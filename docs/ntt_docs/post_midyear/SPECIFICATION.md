@@ -123,8 +123,8 @@ The user approved an operating clock near current Fmax: nominal 148 MHz.
 The requested 6.756757 ns period is represented by TimeQuest as 6.756 ns
 (148.02 MHz). The permanent `ntt.sdc` selects 5 ns during synthesis/fitting and the approved
 operating constraint during final Timing Analyzer execution. In Quartus open
-`quartus/ntt/ntt.qpf`, revision `ntt`, then **Processing > Start Compilation**.
-No SDC edits are required. Optional CLI: `quartus/ntt/build_operating.ps1`.
+`FPGA/Quartus/ntt/ntt.qpf`, revision `ntt`, then **Processing > Start Compilation**.
+No SDC edits are required. Optional CLI: `FPGA/Quartus/ntt/build_operating.ps1`.
 See the Quartus README for compiler-stage labels and report locations.
 Fresh full rebuild passes all 20 operating checks with zero TNS: worst setup/hold/
 pulse +0.111/+0.152/+1.201 ns. Worst Fmax 150.49 MHz, 2,475 ALMs, 2,414 registers,
@@ -133,7 +133,7 @@ it is unmet. External I/O is false-pathed; closure covers standalone internal
 timing, not board/sampler timing.
 Current fitted evidence and retained iterations are in
 [the plan](POST_MIDYEAR_VERIFICATION_PLAN.md) and
-`quartus/ntt/results/`. Board pinout/validation and Keccak/sampler
+`FPGA/Quartus/ntt/results/`. Board pinout/validation and Keccak/sampler
 integration remain pending. Current functional netlist results are below.
 
 ## Stage 5 functional netlist results (2026-10-11)

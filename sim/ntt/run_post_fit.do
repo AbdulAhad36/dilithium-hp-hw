@@ -1,11 +1,11 @@
 # Self-contained post_fit functional main-UVM flow. Run from sim/.
 # Cyclone V netlists are functional only; timing signoff uses TimeQuest.
 set NTT_REPRESENTATION post_fit
-set NTT_NETLIST_FILE ../quartus/ntt/simulation_postfit/ntt.vo
+set NTT_NETLIST_FILE ../FPGA/Quartus/ntt/simulation_postfit/ntt.vo
 if {![batch_mode]} {transcript file ntt/post_fit_gui.log}
 if {[batch_mode]} {onerror {quit -code 1 -f}} else {onerror {abort}}
 if {![info exists NTT_REPRESENTATION] || ![info exists NTT_NETLIST_FILE]} {error "Use run_post_synthesis.do or run_post_fit.do"}
-if {![file exists $NTT_NETLIST_FILE]} {error "Generate netlists using quartus/ntt/generate_netlists.ps1 first"}
+if {![file exists $NTT_NETLIST_FILE]} {error "Generate netlists using FPGA/Quartus/ntt/generate_netlists.ps1 first"}
 if {![info exists NTT_TEST]} {set NTT_TEST ntt_netlist_test}
 # Run from sim/. Compile local vendor primitives once, including encrypted atoms.
 if {![info exists QUARTUS_SIMLIB]} {set QUARTUS_SIMLIB F:/altera/quartus/eda/sim_lib}

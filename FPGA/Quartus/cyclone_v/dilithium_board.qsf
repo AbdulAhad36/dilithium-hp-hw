@@ -1,0 +1,44 @@
+set_global_assignment -name FAMILY "Cyclone V"
+# Terasic DE1-SoC Rev H, marked H0 on the PCB.
+set_global_assignment -name DEVICE 5CSEMA5F31C6
+set_global_assignment -name TOP_LEVEL_ENTITY de1_soc_dilithium_top
+set_global_assignment -name PROJECT_OUTPUT_DIRECTORY output_files_de1_soc
+set_global_assignment -name NUM_PARALLEL_PROCESSORS 4
+set_global_assignment -name TIMING_ANALYZER_MULTICORNER_ANALYSIS ON
+set_global_assignment -name LAST_QUARTUS_VERSION "25.1std.0 Lite Edition"
+set_global_assignment -name SDC_FILE dilithium_board.sdc
+set_global_assignment -name SOURCE_TCL_SCRIPT_FILE board_sources.tcl
+set_global_assignment -name SYSTEMVERILOG_FILE board_uart.sv
+set_global_assignment -name SYSTEMVERILOG_FILE cyclone_v_dilithium_top.sv
+set_global_assignment -name SYSTEMVERILOG_FILE de1_soc_dilithium_top.sv
+
+# PLL output clock. Set to 1 and recompile for the 85 MHz fallback.
+set_parameter -name USE_85_MHZ 0
+
+# Rev H user manual, tables 3-6, 3-8, 3-9 and 3-25.
+# UART directions below are from the FPGA's point of view.
+set_location_assignment PIN_AF14 -to clk
+set_location_assignment PIN_AA14 -to reset_button
+set_location_assignment PIN_D9 -to uart_rx
+set_location_assignment PIN_E9 -to uart_tx
+set_location_assignment PIN_V16 -to active_led
+set_location_assignment PIN_W16 -to fault_led
+set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to clk
+set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to reset_button
+set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to uart_rx
+set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to uart_tx
+set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to active_led
+set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to fault_led
+set_global_assignment -name RESERVE_ALL_UNUSED_PINS "AS INPUT TRI-STATED"
+
+set_global_assignment -name PARTITION_NETLIST_TYPE SOURCE -section_id Top
+set_global_assignment -name PARTITION_FITTER_PRESERVATION_LEVEL PLACEMENT_AND_ROUTING -section_id Top
+set_global_assignment -name PARTITION_COLOR 16764057 -section_id Top
+set_global_assignment -name MIN_CORE_JUNCTION_TEMP 0
+set_global_assignment -name MAX_CORE_JUNCTION_TEMP 85
+set_global_assignment -name POWER_PRESET_COOLING_SOLUTION "23 MM HEAT SINK WITH 200 LFPM AIRFLOW"
+set_global_assignment -name POWER_BOARD_THERMAL_MODEL "NONE (CONSERVATIVE)"
+set_global_assignment -name OPTIMIZATION_MODE BALANCED
+
+set_global_assignment -name RESERVE_ALL_UNUSED_PINS_NO_OUTPUT_GND "AS INPUT TRI-STATED"
+set_instance_assignment -name PARTITION_HIERARCHY root_partition -to | -section_id Top

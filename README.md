@@ -2,13 +2,17 @@
 
 The active Quartus top is `dilithium` in `src/controller/dilithium.sv`.
 
+- [Quartus core project](FPGA/Quartus/dilithium/dilithium_full.qpf) for the Cyclone V core fit.
+- [Cyclone V board project](FPGA/Quartus/cyclone_v/README.md) for UART bench testing after pin assignment.
+- [Vivado projects](FPGA/Vivado/) for Xilinx builds.
+
 ## Historical Stage7B.9 baseline
 
 Stage7B.9 baseline complete: the production top at that milestone was
 `src/controller/dilithium_fpga.sv`. It wraps the unchanged controller with all
 three operations enabled;debug remains in the core and standalone tests.
 The production interface has51 signal groups/1027 bits including clock.
-Main UVM and `quartus/dilithium/dilithium_full.qpf` targeted this wrapper at that milestone.
+Main UVM and `FPGA/Quartus/dilithium/dilithium_full.qpf` targeted this wrapper at that milestone.
 Fresh main33 UVM and the corrupted-key/zero-credit gate pass. The full design
 now routes on the same Cyclone V at51,162 actual placed ALMs,62 M10Ks and27 DSPs.
 Timing remains far from target:Fmax23.97MHz,setup−34.965ns,hold+0.099ns at the
@@ -278,7 +282,7 @@ Functional coverage95.99%;raw DUT code coverage95.53%,with gaps left visible.
 
 ## Run it yourself
 
-1. Open `quartus/sampler/sampler.qpf` in Quartus; **Processing → Start Compilation**.
+1. Open `FPGA/Quartus/sampler/sampler.qpf` in Quartus; **Processing → Start Compilation**.
    No SDC/QSF edits are needed.
 2. In Questa GUI Transcript,from `sim/`: `do sampler/run_uvm.do`.
    Waves,functional coverage and DUT code coverage use the main UVM.
@@ -293,7 +297,7 @@ Functional coverage95.99%;raw DUT code coverage95.53%,with gaps left visible.
 | tb_uvm/tb_uvm_sampler | Main UVM and independent references |
 | tb_uvm/tb_uvm_reusable | Common reusable templates |
 | sim/sampler | Three .do launchers and current verification results |
-| quartus/sampler | Project,constraints,current fit/timing reports and database |
+| FPGA/Quartus/sampler | Project,constraints,current fit/timing reports and database |
 | FIPS204_SAMPLER | One Python reference/vector script and input/expected files |
 | docs/sampler_docs/post_midyear | Current design and verification documentation |
 

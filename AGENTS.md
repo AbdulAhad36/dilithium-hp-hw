@@ -5,7 +5,7 @@
 The superseded service/handle controller hierarchy and its dependent benches
 have been removed. Current RTL and focused benches have no `lighthd_` prefix;
 the main package is `dilithium_pkg`. Production sources are listed in
-`quartus/dilithium/dilithium_full.qsf`. `sim/dilithium/run.do` now defaults to
+`FPGA/Quartus/dilithium/dilithium_full.qsf`. `sim/dilithium/run.do` now defaults to
 the current main capture; obsolete Stage2-5 selectors are retired. Historical
 qualified scratch inputs, source freezes and evidence archives retain their
 original names and hashes. Their PPA results predate this nominal cleanup;
@@ -83,7 +83,7 @@ allow isolated tests without disturbing the user's running Questa session.
 
 Python:C:/Python314/python.exe;Questa:C:/questasim64_2024.1/win64;
 Quartus:F:/altera/quartus/bin64. Do not use the other unlicensed Questa install.
-Production project:quartus/dilithium/dilithium_full.qpf;top dilithium.
+Production project:FPGA/Quartus/dilithium/dilithium_full.qpf;top dilithium.
 Capture launcher:sim/dilithium/run.do;UVM:sim/dilithium/run_uvm.do.
 Reference CLI:sim/dilithium/dilithium_vectors.py. Reuse existing timing_screen
 scratch and report tools. A --post_map screen can accidentally load a placed

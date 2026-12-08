@@ -392,10 +392,12 @@ module keygen #(
   // Reduce each live bank to an error bit before selecting its result.
   // Upper halves already wait in the replay buffer, so store their check
   // with the payload and report it on the same replay edge as before.
-  for (genvar bank = 0; bank < 2; bank++) begin : g_compact_bank_check
+  genvar bank;
+  generate for (bank = 0; bank < 2; bank++) begin : g_compact_bank_check
     assign compact_low_bad[bank] = compact_secret_bad(service_i.bank.read_data[0][bank][31:0],
                                                       level_r == 1);
   end
+  endgenerate
 
   genvar compact_lane;
   generate for (compact_lane = 0; compact_lane < 8; compact_lane = compact_lane + 1) begin : g_secret_encode

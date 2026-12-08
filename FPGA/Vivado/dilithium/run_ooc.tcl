@@ -26,10 +26,7 @@ puts "Target part: $part"
 puts "Flow: out-of-context synthesis, placement, routing and timing"
 
 # Reuse the production Quartus file list so both tools see the same RTL.
-set qsf_path [file join $repo_root FPGA quartus dilithium dilithium_full.qsf]
-if {![file exists $qsf_path]} {
-    set qsf_path [file join $repo_root quartus dilithium dilithium_full.qsf]
-}
+set qsf_path [file join $repo_root FPGA Quartus dilithium dilithium_full.qsf]
 set qsf_dir [file dirname $qsf_path]
 set qsf_file [open $qsf_path r]
 set prefix {set_global_assignment -name SYSTEMVERILOG_FILE }

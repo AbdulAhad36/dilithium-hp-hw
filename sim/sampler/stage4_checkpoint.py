@@ -17,7 +17,13 @@ import zipfile
 R = Path(__file__).resolve().parents[2]
 D = R / 'docs/sampler_docs/post_midyear'
 S = R / 'sim/sampler'
-Q = R / 'quartus/sampler'
+Q = R / 'FPGA/Quartus/sampler'
+
+
+def current_path(name):
+    if name.startswith('quartus/sampler/'):
+        return 'FPGA/Quartus/' + name.removeprefix('quartus/')
+    return name
 
 
 def text(path):
@@ -168,7 +174,7 @@ def main():
         assert 'Evaluation of Tcl script report_paths.tcl was successful' in text(Q / 'critical_paths.log')
     result['physical_register_guard_passed'] = not guard_failure
     result['critical_path_summaries'] = {} if guard_failure else {p.name: [line.strip() for line in text(p).splitlines() if re.match(r';\s*-?\d+\.\d+\s*;', line)][:3] for p in (Q / 'critical_paths').glob('*setup.rpt')}
-    sources = {name: sha(R / name) for name in result['source_hashes']}
+    sources = {path: sha(R / path) for path in map(current_path, result['source_hashes'])}
     sources[Path(__file__).resolve().relative_to(R).as_posix()] = sha(Path(__file__))
     source_reuse = next((arg.split('=', 1)[1] for arg in sys.argv[2:] if arg.startswith('--source-reuse=')), None)
     if source_reuse:
@@ -200,12 +206,12 @@ def main():
     result['effective_physical_register_retiming'] = effective_retiming[1] if effective_retiming else 'Not reported'
     if retiming and retiming[1] == 'OFF':
         assert effective_retiming and effective_retiming[1] == 'Off'
-    evidence_names = set(result['evidence_hashes']) | {p.relative_to(R).as_posix() for p in (Q / 'critical_paths').glob('*.rpt')}
+    evidence_names = set(map(current_path, result['evidence_hashes'])) | {p.relative_to(R).as_posix() for p in (Q / 'critical_paths').glob('*.rpt')}
     if guard_failure:
         # The guard stopped before new family reports were generated. Never
         # archive the preceding candidate's path files as evidence of this fit.
         evidence_names = {name for name in evidence_names if '/critical_paths/' not in name or name.endswith('/secret_payload_registers.rpt')}
-        evidence_names.add('quartus/sampler/output_files/sampler.map.rpt')
+        evidence_names.add('FPGA/Quartus/sampler/output_files/sampler.map.rpt')
     if robustness:
         evidence_names |= {p.relative_to(R).as_posix() for p in S.glob('*_checked_robustness.csv')}
         evidence_names.add('sim/sampler/smoke_functional_misses.rpt')
@@ -250,7 +256,7 @@ def main():
         retained = json.loads(text(D / 'STAGE4_7S_RESULTS.json'))
         for name, digest in retained['source_hashes'].items():
             if name != 'sim/sampler/stage4_checkpoint.py':
-                assert sha(R / name) == digest, ('Restore identity mismatch', name)
+                assert sha(R / current_path(name)) == digest, ('Restore identity mismatch', name)
         result.update(selected_design='4.7s', selected_candidate=target_pass,
                       architecture='Exact4.7s RTL/UVM/build restored after rejected4.8a',
                       decision='Reject native4.8a;retain revalidated4.7s',
@@ -309,7 +315,7 @@ def main():
         ('SAMPLER_PLAN.md', 'SPECIFICATION.md', 'THROUGHPUT.md', 'COVERAGE.md', 'SAMPLER_VIRTUAL_PIN_CONFIG.md')]
     if robustness:
         documents.append('docs/sampler_docs/post_midyear/SAMPLER_VERIFICATION_TESTPLAN.md')
-        documents += ['sim/sampler/README.md', 'tb_uvm/tb_uvm_sampler/README.md', 'quartus/sampler/README.md']
+        documents += ['sim/sampler/README.md', 'tb_uvm/tb_uvm_sampler/README.md', 'FPGA/Quartus/sampler/README.md']
     result['documentation_hashes'] = {name: sha(R / name) for name in documents}
     hashes = {**sources, **result['evidence_hashes'], **result['documentation_hashes']}
     assert all(sha(R / name) == digest for name, digest in hashes.items())

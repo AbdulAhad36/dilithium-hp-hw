@@ -246,11 +246,13 @@ module keccak_sampler #(
   assign bridge_data_r = bridge_data_mem[bridge_slot];
   assign bridge_core_r = bridge_core_mem[bridge_slot];
   assign bridge_room = !(&bridge_used_r);
-  for (genvar k = 0; k < 2; k++) begin : g_hash_credit
+  genvar k;
+  generate for (k = 0; k < 2; k++) begin : g_hash_credit
     assign hash_output_allow[k] = raw_r[k] || drain_r[k] || !bridge_limit[k] ||
         !((bridge_used_r[0] && bridge_core_mem[0] == k) ||
           (bridge_used_r[1] && bridge_core_mem[1] == k));
   end
+  endgenerate
   assign discard = drain_r[hash_core];
   assign hash_ready = !rst && (raw_r[hash_core] ? raw_room : (discard || bridge_room));
   assign hash_fire = hash_valid && hash_ready;

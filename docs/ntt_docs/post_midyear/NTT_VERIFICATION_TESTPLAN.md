@@ -12,7 +12,7 @@ See [COVERAGE.md](COVERAGE.md) for exact definitions, all misses and evidence.
 Older dated counts below are historical checkpoints. Stage 6 has not begun.
 
 
-**Stage:** 5 functional netlist verification complete; source code holes remain documented. **DUT:** the self-contained `src/ntt/` RTL (`ntt_core.sv`, package, multiplier, butterfly, twiddle ROM, and serial wrapper). All candidate UVM and directed testbench `.sv` files are in `tb_uvm/tb_uvm_ntt_LightHD/`; Questa scripts and generated outputs are in `sim/ntt/`; the Quartus project is in `quartus/ntt/`. This is a reconstruction of LightHD's published four-butterfly, three-FIFO structure; it is not the authors' RTL. The saved four-bank design remains the comparison and rollback reference.
+**Stage:** 5 functional netlist verification complete; source code holes remain documented. **DUT:** the self-contained `src/ntt/` RTL (`ntt_core.sv`, package, multiplier, butterfly, twiddle ROM, and serial wrapper). All candidate UVM and directed testbench `.sv` files are in `tb_uvm/tb_uvm_ntt_LightHD/`; Questa scripts and generated outputs are in `sim/ntt/`; the Quartus project is in `FPGA/Quartus/ntt/`. This is a reconstruction of LightHD's published four-butterfly, three-FIFO structure; it is not the authors' RTL. The saved four-bank design remains the comparison and rollback reference.
 
 ## Meaning of a pass and a coverage hit
 
@@ -85,7 +85,7 @@ Run Questa DUT-only statement, branch, expression/condition, FSM, and toggle cov
 
 ## Reproducible execution and exit gate
 
-From `sim/`, run the candidate `run_uvm.do` with `NTT_MODE vectors` and the main UVM `run_uvm.do` commands listed in `sim/ntt/README.md`. Then run `py -3 FIPS204_NTT/ntt_vectors.py compare --observed sim/ntt/ntt_dut_outputs.txt` from the root. Require the explicit `NTT COMPARE PASS`, UVM 117/117 zero-failure summary, and assertion/coverage report; a simulator exit code alone is insufficient. After any RTL change, rerun these and `quartus_map`, `quartus_fit`, `quartus_sta`, and `report_paths.tcl` in `quartus/ntt/` before updating Fmax, ALMs, or slack.
+From `sim/`, run the candidate `run_uvm.do` with `NTT_MODE vectors` and the main UVM `run_uvm.do` commands listed in `sim/ntt/README.md`. Then run `py -3 FIPS204_NTT/ntt_vectors.py compare --observed sim/ntt/ntt_dut_outputs.txt` from the root. Require the explicit `NTT COMPARE PASS`, UVM 117/117 zero-failure summary, and assertion/coverage report; a simulator exit code alone is insufficient. After any RTL change, rerun these and `quartus_map`, `quartus_fit`, `quartus_sta`, and `report_paths.tcl` in `FPGA/Quartus/ntt/` before updating Fmax, ALMs, or slack.
 
 Stage 4 closes when the priority requirements above have passing checkers, the architecture-specific coverage bins are reviewed with documented exclusions, code-coverage holes are reviewed, and the user accepts the measured fit trade-off. The user approved operating timing near current Fmax (nominal 148 MHz). The 5 ns constraint remains a separate unmet benchmark; assess the timing gate at the approved operating clock using `build_operating.ps1` and all four corners. Stage 5 post-synthesis/post-fit functional checks now pass as recorded below; Stage 6 sampler integration has not begun.
 

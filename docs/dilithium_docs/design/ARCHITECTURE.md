@@ -75,7 +75,7 @@ full current port list are in [PIN_CONFIG.md](PIN_CONFIG.md).
 
 ## Current verification boundary
 
-The production source list is `quartus/dilithium/dilithium_full.qsf`.
+The production source list is `FPGA/Quartus/dilithium/dilithium_full.qsf`.
 `tb/tb_dilithium/tb_main.sv` exercises that production boundary for file capture;
 `tb_uvm/tb_uvm_dilithium/` contains the reusable full UVM environment. Focused
 unit benches and independent references remain under `tb/tb_dilithium/`.

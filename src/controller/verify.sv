@@ -234,7 +234,8 @@ module verify #(
   assign hash_write_data = take_raw_word ? service_i.raw.output_data : input_tr_data;
   assign hash_first_data = clear_hash_words ? 128'd0 : hash_write_data;
   assign hash_upper_data = clear_hash_words || first_digest_word ? 128'd0 : hash_write_data;
-  for (genvar word_index = 0; word_index < 4; word_index++) begin : g_hash_words
+  genvar word_index;
+  generate for (word_index = 0; word_index < 4; word_index++) begin : g_hash_words
     always_ff @(posedge clk or posedge rst) begin
       if (rst) mu_r[128*word_index+:128] <= 0;
       else if (clear_hash_words || first_digest_word ||
@@ -243,6 +244,7 @@ module verify #(
         mu_r[128*word_index+:128] <= word_index == 0 ? hash_first_data : hash_upper_data;
     end
   end
+  endgenerate
 
   verify_input #(.EXTERNAL_TR(1)) inputs (
       .clk(clk),

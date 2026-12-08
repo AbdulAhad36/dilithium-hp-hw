@@ -124,20 +124,23 @@ module verify_input #(
   assign take_rho = state == PK_HEADER && host_fire && !bad_frame;
   assign take_ctilde = state == SIG_HEADER && host_fire && !bad_frame;
   assign header_data = clear_headers ? 64'd0 : input_data_i;
-  for (genvar word_index = 0; word_index < 4; word_index++) begin : g_rho_words
+  genvar word_index;
+  generate
+  for (word_index = 0; word_index < 4; word_index++) begin : g_rho_words
     always_ff @(posedge clk or posedge rst) begin
       if (rst) rho_o[64*word_index+:64] <= 0;
       else if (clear_headers || (take_rho && word_r[1:0] == 2'(word_index)))
         rho_o[64*word_index+:64] <= header_data;
     end
   end
-  for (genvar word_index = 0; word_index < 8; word_index++) begin : g_ctilde_words
+  for (word_index = 0; word_index < 8; word_index++) begin : g_ctilde_words
     always_ff @(posedge clk or posedge rst) begin
       if (rst) ctilde_o[64*word_index+:64] <= 0;
       else if (clear_headers || (take_ctilde && word_r[2:0] == 3'(word_index)))
         ctilde_o[64*word_index+:64] <= header_data;
     end
   end
+  endgenerate
   assign hint_output_ready=state==HINT_RUN && bank_started_r && service_i.bank.write_ready[1][1] && !fault_o;
   assign hint_ready = service_i.hint_decode.ready;
   assign hint_input_ready = service_i.hint_decode.input_ready;

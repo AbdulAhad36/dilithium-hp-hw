@@ -1,6 +1,6 @@
 # Dilithium pin configuration
 
-The [live top-level module](../../../src/controller/dilithium.sv) has **52 named ports and 1,028 signal bits**. The [Quartus project](../../../quartus/dilithium/dilithium_full.qsf) assigns **1,027 bits to virtual pins**. A virtual pin represents one interface bit inside the fitted design. A 256-bit bus therefore counts as 256 virtual pins. Only `clk` uses a physical input pin in this fit.
+The [live top-level module](../../../src/controller/dilithium.sv) has **52 named ports and 1,028 signal bits**. The [Quartus project](../../../FPGA/Quartus/dilithium/dilithium_full.qsf) assigns **1,027 bits to virtual pins**. A virtual pin represents one interface bit inside the fitted design. A 256-bit bus therefore counts as 256 virtual pins. Only `clk` uses a physical input pin in this fit.
 
 ## Where the 1,027 virtual pins come from
 

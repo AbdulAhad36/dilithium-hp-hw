@@ -104,8 +104,8 @@ analyzed corners.
 
 “ALMs used in final placement” is the placed count. Quartus separately reports
 31,315 as logic utilization after its dense-packing estimate; that is not the
-placed count. The [TimeQuest report](../../../quartus/dilithium/output_full/dilithium_full.sta.rpt)
-and [Fitter report](../../../quartus/dilithium/output_full/dilithium_full.fit.rpt)
+placed count. The [TimeQuest report](../../../FPGA/Quartus/dilithium/output_full/dilithium_full.sta.rpt)
+and [Fitter report](../../../FPGA/Quartus/dilithium/output_full/dilithium_full.fit.rpt)
 contain the full results.
 
 The active SDC has an 8.500 ns clock and excludes reset, nonclock input, and

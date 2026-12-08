@@ -4,7 +4,7 @@ sim/work/
 sim/dilithium/work_guard/
 /sim/dilithium/work_uvm_keygen/
 /sim/dilithium/work_uvm_seed_patterns/
-quartus/dilithium/failed_stage7b2/
+FPGA/Quartus/dilithium/failed_stage7b2/
 sim/*_work/
 sim/transcript
 sim/vsim.wlf
@@ -33,32 +33,32 @@ modelsim.ini
 /FPGA/Vivado/dilithium/.Xil/
 /FPGA/Vivado/dilithium/dilithium_vivado.*/
 !/FPGA/Vivado/dilithium/dilithium_vivado.xpr
-quartus/output_files/
-quartus/db/
-quartus/incremental_db/
-quartus/c5_pin_model_dump.txt
-quartus/simulation/
-quartus/*.rpt
-quartus/*.smsg
-quartus/*.summary
-quartus/*.pin
-quartus/*.done
-quartus/*.jdi
-quartus/*.sof
-quartus/*.pof
-quartus/*.rbf
-quartus/*.svf
-quartus/*.ttf
-quartus/*.cdf
-quartus/*.qws
-quartus/*.bak
-quartus/dual_interleaved/db/
-quartus/dual_interleaved/incremental_db/
-quartus/dual_interleaved/output_files/
-quartus/dual_interleaved/simulation_postfit/
-quartus/dual_interleaved/simulation_postsynth/
-quartus/dual_interleaved/critical_paths/
-quartus/dual_interleaved/c5_pin_model_dump.txt
+FPGA/Quartus/output_files/
+FPGA/Quartus/db/
+FPGA/Quartus/incremental_db/
+FPGA/Quartus/c5_pin_model_dump.txt
+FPGA/Quartus/simulation/
+FPGA/Quartus/*.rpt
+FPGA/Quartus/*.smsg
+FPGA/Quartus/*.summary
+FPGA/Quartus/*.pin
+FPGA/Quartus/*.done
+FPGA/Quartus/*.jdi
+FPGA/Quartus/*.sof
+FPGA/Quartus/*.pof
+FPGA/Quartus/*.rbf
+FPGA/Quartus/*.svf
+FPGA/Quartus/*.ttf
+FPGA/Quartus/*.cdf
+FPGA/Quartus/*.qws
+FPGA/Quartus/*.bak
+FPGA/Quartus/dual_interleaved/db/
+FPGA/Quartus/dual_interleaved/incremental_db/
+FPGA/Quartus/dual_interleaved/output_files/
+FPGA/Quartus/dual_interleaved/simulation_postfit/
+FPGA/Quartus/dual_interleaved/simulation_postsynth/
+FPGA/Quartus/dual_interleaved/critical_paths/
+FPGA/Quartus/dual_interleaved/c5_pin_model_dump.txt
 
 # Claude Code local state (track CLAUDE.md; ignore everything else)
 .claude/*
@@ -91,16 +91,16 @@ sim/sampler/*_checked_outcomes.csv
 sim/sampler/*_checked_activity.csv
 sim/sampler/*_checked_protocol.csv
 sim/sampler/*_outcome_summary.csv
-quartus/sampler/db/
-quartus/sampler/incremental_db/
-quartus/sampler/output_files/
-quartus/sampler/simulation*/
-quartus/sampler/*.qws
-quartus/sampler/*.log
+FPGA/Quartus/sampler/db/
+FPGA/Quartus/sampler/incremental_db/
+FPGA/Quartus/sampler/output_files/
+FPGA/Quartus/sampler/simulation*/
+FPGA/Quartus/sampler/*.qws
+FPGA/Quartus/sampler/*.log
 
 # Local ignored artifacts left on disk by other module branches
 /sim/ntt_LightHD/
-/quartus/ntt_LightHD/
+/FPGA/Quartus/ntt_LightHD/
 /experiments/
 
 # Temporary local PDF inspection tools and rendered LightHD figures
@@ -111,14 +111,14 @@ quartus/sampler/*.log
 sim/sampler/reference_build/
 
 # Sampler timing and measurement reports (compact evidence is archived in docs)
-quartus/sampler/critical_paths/
-quartus/sampler/postsynth_build/
+FPGA/Quartus/sampler/critical_paths/
+FPGA/Quartus/sampler/postsynth_build/
 sim/sampler/performance.csv
 sim/sampler/performance_summary.json
-quartus/sampler/c5_pin_model_dump.txt
+FPGA/Quartus/sampler/c5_pin_model_dump.txt
 sim/sampler/*_checked_robustness.csv
 sim/sampler/transcript
 sim/sampler/*_console.log
-quartus/sampler/*.bak
-quartus/sampler/*.qsf.bak
-quartus/sampler/netlist_provenance.json
+FPGA/Quartus/sampler/*.bak
+FPGA/Quartus/sampler/*.qsf.bak
+FPGA/Quartus/sampler/netlist_provenance.json

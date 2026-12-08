@@ -1,6 +1,0 @@
-BEGIN 1:memory_router:fast:work
-    owner_r :  1:bank_fabric:fast:work
-END 
-BEGIN 1:sign_hash_message:fast:work
-    prefix_left_r :  1:sign:fast:work 1:verify:fast:work
-END 

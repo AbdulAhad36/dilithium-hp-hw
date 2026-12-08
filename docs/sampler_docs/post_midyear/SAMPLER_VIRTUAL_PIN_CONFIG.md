@@ -42,6 +42,6 @@ integration controller to stop/drain the old Keccak stream; no controller or
 Keccak/NTT RTL is imported here.
 
 See SPECIFICATION.md for the full protocol, ordering and routing contract.
-QSF: quartus/sampler/sampler.qsf. SDC: quartus/sampler/sampler.sdc.
+QSF: FPGA/Quartus/sampler/sampler.qsf. SDC: FPGA/Quartus/sampler/sampler.sdc.
 Data-input/output paths are intentionally excluded for standalone internal-core
 timing. Physical integration needs a real pin map and I/O timing constraints.

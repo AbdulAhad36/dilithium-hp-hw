@@ -296,9 +296,10 @@ module twiddle_rom #(
     endcase
   endfunction
 
-  if (PACKED_STAGES) begin : packed_read
+  genvar stripe;
+  generate if (PACKED_STAGES) begin : packed_read
     wire [91:0] result;
-    for (genvar stripe = 0; stripe < 3; stripe++) begin : stripe_rom
+    for (stripe = 0; stripe < 3; stripe++) begin : stripe_rom
       localparam int WIDTH = stripe == 2 ? 28 : 32;
       (* rom_style = "block" *) logic [WIDTH-1:0] words [0:255];
       logic [WIDTH-1:0] data;
@@ -315,5 +316,6 @@ module twiddle_rom #(
     always_ff @(posedge clk) tw_o <= rom[addr_i];
     assign stage_tw_o = '0;
   end
+  endgenerate
 
 endmodule : twiddle_rom

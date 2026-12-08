@@ -11,12 +11,12 @@ On the `integration` branch the current standalone paths are:
 | src/keccak_engine/ | src/keccak/ |
 | sim/run.do and other Keccak launchers | sim/keccak/ |
 | sim/nist_shake.py and its generated text files | sim/keccak/ |
-| quartus/dual_interleaved/ | quartus/keccak/ |
+| quartus/dual_interleaved/ | FPGA/Quartus/keccak/ |
 | tb_uvm/tb_uvm_keccak_v2/ | Unchanged |
 | NIST/ | Unchanged |
 
 Use [the current standalone simulation instructions](../../sim/keccak/README.md)
-and [Quartus instructions](../../quartus/keccak/README.md) for actual commands.
+and [Quartus instructions](../../FPGA/Quartus/keccak/README.md) for actual commands.
 Fresh relocation results and all subsequent integration milestones belong in
 [the universal Dilithium specification](../dilithium_docs/design/SPECIFICATION.md) and
 [roadmap](../dilithium_docs/design/DILITHIUM_PLAN.md).

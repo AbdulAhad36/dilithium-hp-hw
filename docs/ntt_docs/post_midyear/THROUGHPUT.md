@@ -134,7 +134,7 @@ work. Area superiority and full-system performance superiority are unproven.
   Section III polynomial architecture/cycles; Table II module resources;
   Table III full-accelerator clock and implementation results.
   DOI: [10.1109/TC.2026.3666457](https://doi.org/10.1109/TC.2026.3666457).
-- Current Quartus fit/timing: `quartus/ntt/output_files/ntt.fit.summary`,
+- Current Quartus fit/timing: `FPGA/Quartus/ntt/output_files/ntt.fit.summary`,
   `ntt.sta.summary`, and `ntt.sta.rpt`; selected copies under `results/`.
 - Current cycle capture: `sim/ntt/vector.log`.
 - Current UVM/code coverage: `sim/ntt/uvm_gui.log` and
@@ -180,7 +180,7 @@ Pre can replace a forward transform only for an eligible bounded-secret operand.
 Main UVM: `sim/ntt/run_uvm.do`; separate output capture:
 `run_uvm.do` with `NTT_MODE vectors`; Python final comparison as in [FIPS204_NTT.md](FIPS204_NTT.md).
 Fresh fitted resources, all-corner timing and critical paths are under
-`quartus/ntt/results/`. Retained changes and exact comparisons are in
+`FPGA/Quartus/ntt/results/`. Retained changes and exact comparisons are in
 [the plan](POST_MIDYEAR_VERIFICATION_PLAN.md).
 
 The 200 MHz benchmark still fails; operating timing is checked near Fmax. Future integration must

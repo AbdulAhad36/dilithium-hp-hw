@@ -230,10 +230,12 @@ module process_dma #(
   // The fused Sign command reads its unpacked w1 from bank 1 port A.
   // Carry only the four high parts and their encoding check through the queue.
   assign hint_read_data = memory_read_data_i[0][1];
-  for (genvar lane = 0; lane < 4; lane++) begin : g_hint_read
+  genvar lane;
+  generate for (lane = 0; lane < 4; lane++) begin : g_hint_read
     assign hint_read_high[lane] = hint_read_data[lane][5:0];
     assign hint_read_bad[lane] = |hint_read_data[lane][22:6];
   end
+  endgenerate
 
   always_comb begin
     selected_bank[0] = command_a_bank_i;
@@ -389,7 +391,7 @@ module process_dma #(
       // need separate storage and clock enables.
       assign offered = {arithmetic_result, arithmetic_high};
       assign result_head = head_r.result;
-      for (genvar lane = 0; lane < 4; lane++) begin : g_pack
+      for (lane = 0; lane < 4; lane++) begin : g_pack
         assign pack_data[lane] = pack_raw_r ? head_r.result.data[lane] :
                                  23'(head_r.high_fields[lane]);
       end

@@ -268,12 +268,14 @@ module bank_request_pipe (
   endgenerate
   // Compare fixed queue slots before selecting the head. Both ports share
   // the same comparison and keep the original age rule.
-  for (genvar a = 0; a < 2; a++) begin : g_a_conflict
-    for (genvar b = 0; b < 2; b++) begin : g_b_conflict
+  genvar a, b;
+  generate for (a = 0; a < 2; a++) begin : g_a_conflict
+    for (b = 0; b < 2; b++) begin : g_b_conflict
       assign conflicts[a][b] = metadata_r[0][a][9:0] == metadata_r[1][b][9:0] &&
                               (metadata_r[0][a][10] || metadata_r[1][b][10]);
     end
   end
+  endgenerate
   assign blocked[0] = |(conflicts[read_r[0]] & live[1] & ~a_older_r[read_r[0]]);
   assign blocked[1] = (conflicts[0][read_r[1]] && live[0][0] && a_older_r[0][read_r[1]]) ||
                       (conflicts[1][read_r[1]] && live[0][1] && a_older_r[1][read_r[1]]);

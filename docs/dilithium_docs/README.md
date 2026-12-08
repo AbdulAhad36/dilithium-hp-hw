@@ -41,7 +41,7 @@ The live target is 100 MHz, with 150+ MHz as the longer-term goal.
 | [VERIFIER_VERIFICATION_PLAN.md](verification/VERIFIER_VERIFICATION_PLAN.md) | Verify tests and expected behavior |
 
 Active simulation files have descriptive names in `sim/dilithium/`. Open
-`quartus/dilithium/dilithium_full.qpf` for the production Quartus project.
+`FPGA/Quartus/dilithium/dilithium_full.qpf` for the production Quartus project.
 Current source paths and reusable individual module packages remain unchanged.
 Historical reports and source freezes are separate from the current build and
 must not be presented as fresh measurements of it.

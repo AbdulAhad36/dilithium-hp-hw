@@ -285,7 +285,7 @@ def uvm_source_token(suite, inputs, expected):
     sources = [
         Path(__file__), HERE / 'bridge.c', REF / 'sign.c', *(REF / name for name in SOURCES),
         *(sim / name for name in ('run_uvm.do', 'report_uvm_coverage.tcl', 'setup_cyclonev.tcl')),
-        *(REPO / 'quartus/dilithium' / name for name in ('dilithium_full.qsf', 'dilithium.sdc')),
+        *(REPO / 'FPGA/Quartus/dilithium' / name for name in ('dilithium_full.qsf', 'dilithium.sdc')),
         *sorted(REF.glob('*.h')),
         *sorted((REPO / 'src').rglob('*.sv')),
         *sorted((REPO / 'tb_uvm/tb_uvm_dilithium').glob('*.sv')),

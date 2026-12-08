@@ -1,4 +1,4 @@
-6f3c32bc5f159640c4556f51782e336ab55f2f1f1127f1be999fd2afb7f4ac65 345
+3c50cb2fd4895182f129497494747190eceb2ce2352c5c6fb8674cab97f7f89f 345
 # First line: source token, number of cases. Each following data row is one command.
 # Op: 0=KeyGen, 1=Sign, 2=Verify. Level codes: 0=2, 1=3, 2=5.
 # Seed and randomness are hex bus values (first byte at the right). Frame data is in byte order.

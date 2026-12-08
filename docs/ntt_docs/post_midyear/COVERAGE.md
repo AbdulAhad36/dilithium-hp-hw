@@ -708,7 +708,7 @@ Fresh map/fit/STA and both slow critical-path reports show 2,937 ALMs,
 2,017 registers, 6 DSPs, 20 M10Ks, 101.28 MHz worst-corner Fmax,
 -4.874 ns worst setup and +0.121 ns worst hold at the unchanged 5 ns constraint.
 Setup and minimum pulse-width constraints still fail. See the plan's comparison
-table and `quartus/ntt/results/` for evidence; Stage 4 is not closed.
+table and `FPGA/Quartus/ntt/results/` for evidence; Stage 4 is not closed.
 
 ## Earlier carry-save/fixed-packing checkpoint (2026-10-09)
 

@@ -29,7 +29,7 @@ src/
 tb/tb_dilithium/                   capture benches; unit/reference/support
 tb_uvm/tb_uvm_dilithium/            reusable full-operation UVM
 sim/dilithium/                     current launchers, fixtures and captures
-quartus/dilithium/                 current production synthesis project
+FPGA/Quartus/dilithium/                 current production synthesis project
 docs/dilithium_docs/               universal current integration documents
 ```
 

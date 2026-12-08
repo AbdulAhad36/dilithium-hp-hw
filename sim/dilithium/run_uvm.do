@@ -132,11 +132,12 @@ set work_alias dilithium_uvm_work
 file mkdir [file dirname $workdir]
 if {![file exists $workdir]} {vlib $workdir}
 vmap $work_alias $workdir
-set fd [open [file join $repo quartus dilithium dilithium_full.qsf] r]
+set quartus_project_dir [file join $repo FPGA Quartus dilithium]
+set fd [open [file join $quartus_project_dir dilithium_full.qsf] r]
 set qsf [read $fd];close $fd
 foreach line [split $qsf "\n"] {
   if {[regexp {SYSTEMVERILOG_FILE\s+(.+)$} [string trim $line] -> source]} {
-    set source [file normalize [file join $repo quartus dilithium $source]]
+    set source [file normalize [file join $quartus_project_dir [string trim $source "\" "]]]
     if {(![llength $suites] && !$nist_code_coverage) ||
         [file tail $source] in {keccak_pkg.sv sampler_pkg.sv ntt_pkg.sv}} {
       vlog -sv -work $work_alias $source

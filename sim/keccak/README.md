@@ -37,7 +37,7 @@ Capture completion is not the NIST comparison verdict. Require the Python
 standalone cores; wrapper routing/arbitration is checked by the full regression.
 
 `run_post_synthesis.do` and `run_post_fit.do` retain standalone vendor-netlist
-flows. Generate fresh netlists for `quartus/keccak/` before using them; old
+flows. Generate fresh netlists for `FPGA/Quartus/keccak/` before using them; old
 generated netlists were not imported. `setup_cyclonev_libs.do` is their helper;
 `run_netlist_reference.do` is the focused source-reference suite. No new
 post-netlist verification is claimed merely by importing these scripts.

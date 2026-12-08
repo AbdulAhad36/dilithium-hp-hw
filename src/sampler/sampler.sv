@@ -72,11 +72,12 @@ module sampler #(
 
   // Count each group on the input capture edge. Reservation uses the
   // registered group counts, independent of the held core and lane muxes.
-  if (NATIVE_WORD && BANK_IO) begin : g_secret_credit
-    for (genvar lane = 0; lane < 4; lane++) begin : g_lane
+  genvar lane, nib;
+  generate if (NATIVE_WORD && BANK_IO) begin : g_secret_credit
+    for (lane = 0; lane < 4; lane++) begin : g_lane
       wire [15:0] data_word = input_data_i[16*lane+:16];
       wire [3:0] accepted;
-      for (genvar nib = 0; nib < 4; nib++) begin : g_nibble
+      for (nib = 0; nib < 4; nib++) begin : g_nibble
         wire [3:0] value = data_word[4*nib+:4];
         assign accepted[nib] = input_bytes_i > 5'(2*lane + nib/2) &&
             (eta4_flag_r[input_core_i] ? value < 4'd9 : value != 4'd15);
@@ -89,6 +90,7 @@ module sampler #(
   end else begin : g_no_secret_credit
     assign held_secret_counts = '0;
   end
+  endgenerate
   function automatic logic [4:0] mask_advance_bits(input logic [4:0] saved, bytes,
                                                    input logic wide);
     logic [4:0] offset;
@@ -455,7 +457,6 @@ module sampler #(
       else if (chunk_bytes == 2 * lane + 1) secret_nibbles[lane] = 2;
     end
   end
-  genvar lane;
   generate
     for (lane = 0; lane < 4; lane = lane + 1) begin : g_secret_lane
 
@@ -471,12 +472,14 @@ module sampler #(
   endgenerate
   // A secret word must be able to make progress before occupying the
   // shared holding slot when the other context is sampling the matrix.
-  for (genvar k = 0; k < 2; k++) begin : g_bridge_admit
+  genvar k;
+  generate for (k = 0; k < 2; k++) begin : g_bridge_admit
     assign bridge_limit_o[k] = eta2_secret_r[k] && active_r[1-k] &&
         mode_flags_r[1-k][SAMPLE_A];
     assign bridge_admit_o[k] = !bridge_limit_o[k] ||
         (chunk_capacity[k]);
   end
+  endgenerate
 
   assign prepare_accept=input_valid_i && input_ready_o && input_bytes_i>=1 &&
                         input_bytes_i<=INPUT_BYTES;
