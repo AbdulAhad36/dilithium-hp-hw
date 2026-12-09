@@ -6,43 +6,54 @@ This table follows LightHD’s Table III. Our entry uses the December 7, 2026 ti
 
 <table>
 <thead>
-<tr><th rowspan="2">Design</th><th rowspan="2">Security<br>level</th><th rowspan="2">Cycle counts<br>(k)</th><th rowspan="2">F.<br>(MHz)</th><th rowspan="2">Time (µs)<br>Key/Sign(B)<sup>1</sup>/Sign(A)<sup>1</sup>/Verify</th><th colspan="5">Area</th></tr>
+<tr><th rowspan="2">Design and publication</th><th rowspan="2">FPGA</th><th rowspan="2">Area scope</th><th rowspan="2">Security<br>level</th><th rowspan="2">Cycle counts<br>(k)</th><th rowspan="2">F.<br>(MHz)</th><th rowspan="2">Time (µs)<br>Key/Sign(B)<sup>1</sup>/Sign(A)<sup>1</sup>/Verify</th><th rowspan="2">Throughput<br>(ops/s)</th><th colspan="5">Area</th></tr>
 <tr><th>LUTs</th><th>FFs</th><th>DSPs</th><th>BRAMs</th><th>ENS<sup>2</sup></th></tr>
 </thead>
 <tbody>
-<tr><td rowspan="3">C. Zhao et al. [14]</td><td>2</td><td>4.2/8.3/31.6/4.4</td><td rowspan="3">96.9</td><td>43.3/85.6/326.1/45.4</td><td rowspan="3">29,998</td><td rowspan="3">10,366</td><td rowspan="3">10</td><td rowspan="3">11</td><td rowspan="3">11,995</td></tr>
-<tr><td>3</td><td>5.9/11.4/49.5/6.1</td><td>60.9/117.5/510.8/63.0</td></tr>
-<tr><td>5</td><td>8.8/15.8/55.3/9.0</td><td>90.1/163.0/570.7/92.6</td></tr>
-<tr><td rowspan="3">T. Wang et al. [25]<sup>3</sup></td><td>2</td><td>7.8/12.2/52.0/7.7</td><td rowspan="3">159</td><td>49/76.7/327/48</td><td>18,558</td><td>7,342</td><td>10</td><td>17</td><td>9,957</td></tr>
-<tr><td>3</td><td>13.0/17.5/89.2/11.2</td><td>82/110.1/561/71</td><td>19,614</td><td>8,466</td><td>10</td><td>21</td><td>11,162</td></tr>
-<tr><td>5</td><td>20.2/24.3/93.7/15.9</td><td>127/152.8/589.3/100</td><td>20,973</td><td>9,677</td><td>10</td><td>28</td><td>13,053</td></tr>
-<tr><td rowspan="3">X. Li et al. [22]</td><td>2</td><td>4.4/9.8/30.1/5.0</td><td rowspan="3">130</td><td>33.9/75.4/231.5/38.5</td><td rowspan="3">32,320</td><td rowspan="3">9,734</td><td rowspan="3">24</td><td rowspan="3">14</td><td rowspan="3">14,497</td></tr>
-<tr><td>3</td><td>7.3/14.8/49.5/8.0</td><td>56.1/113.8/380.7/61.6</td></tr>
-<tr><td>5</td><td>10.9/20.2/55.2/12.7</td><td>83.8/155.4/424.6/97.6</td></tr>
-<tr><td>N. Gupta et al. [24]</td><td>5</td><td>63.2/113.9/–/67.9</td><td>163</td><td>387.7/698.8/–/416.6</td><td>13,975</td><td>6,875</td><td>4</td><td>35</td><td>11,753</td></tr>
-<tr><td rowspan="3">H. Zhao et al. [21]</td><td>2</td><td>3.9/–/12.8/4.2</td><td rowspan="3">119</td><td>32.8/–/107.6/35.3</td><td rowspan="3">30,304</td><td rowspan="3">13,559</td><td rowspan="3">16</td><td rowspan="3">28</td><td rowspan="3">16,470</td></tr>
-<tr><td>3</td><td>6.5/–/21.4/6.9</td><td>54.6/–/179.8/58.0</td></tr>
-<tr><td>5</td><td>10.9/14.9/27.6/11.5</td><td>91.6/126.0/231.9/96.6</td></tr>
-<tr><td rowspan="3">Y. Cui et al. [23]</td><td>2</td><td>4.8/–/28.8/5.2</td><td rowspan="3">191</td><td>25.1/–/150.1/27.2</td><td rowspan="3">52,888</td><td rowspan="3">31,213</td><td rowspan="3">38</td><td rowspan="3">11</td><td rowspan="3">23,124</td></tr>
-<tr><td>3</td><td>7.9/–/48.6/8.5</td><td>41.4/–/254.5/44.5</td></tr>
-<tr><td>5</td><td>11.8/–/54.7/12.5</td><td>61.8/–/286.4/65.4</td></tr>
-<tr><td rowspan="3"><strong>LightHD (Z. Ni et al.)</strong><sup>4</sup></td><td>2</td><td>4.2/12.2/41.4/5.5</td><td rowspan="3">212.8</td><td>19.7/57.3/194.5/25.8</td><td rowspan="3">20,623</td><td rowspan="3">13,854</td><td rowspan="3">8</td><td rowspan="3">12</td><td rowspan="3">10,088</td></tr>
-<tr><td>3</td><td>6.4/17.8/68.6/8.2</td><td>30.1/83.6/322.4/38.5</td></tr>
-<tr><td>5</td><td>10.6/25.6/82.9/12.4</td><td>49.8/120.3/389.3/58.3</td></tr>
-<tr><td rowspan="3"><strong>My Dilithium accelerator</strong></td><td>2</td><td>4.9/13.1/41.2/7.3</td><td rowspan="3">170.068</td><td>28.9/76.8/242.4/43.1</td><td rowspan="3">45,680</td><td rowspan="3">22,992</td><td rowspan="3">8</td><td rowspan="3">18.5</td><td rowspan="3">18,794</td></tr>
-<tr><td>3</td><td>7.8/18.5/54.2/10.5</td><td>45.8/109.0/319.0/62.0</td></tr>
-<tr><td>5</td><td>12.0/26.1/72.8/14.0</td><td>70.4/153.2/427.9/82.4</td></tr>
+<tr><td rowspan="3">C. Zhao et al. [14]<br><a href="https://doi.org/10.46586/tches.v2022.i1.270-295">A Compact and High-Performance Hardware Architecture for CRYSTALS-Dilithium</a><br><em>IACR TCHES, 2022</em></td><td rowspan="3">Zynq-7000<br>XC7Z020</td><td rowspan="3">KeyGen, Sign, Verify</td><td>2</td><td>4.2/8.3/31.6/4.4</td><td rowspan="3">96.9</td><td>43.3/85.6/326.1/45.4</td><td>23,095 / 11,682 / 3,067 / 22,026</td><td rowspan="3">29,998</td><td rowspan="3">10,366</td><td rowspan="3">10</td><td rowspan="3">11</td><td rowspan="3">11,995</td></tr>
+<tr><td>3</td><td>5.9/11.4/49.5/6.1</td><td>60.9/117.5/510.8/63.0</td><td>16,420 / 8,511 / 1,958 / 15,873</td></tr>
+<tr><td>5</td><td>8.8/15.8/55.3/9.0</td><td>90.1/163.0/570.7/92.6</td><td>11,099 / 6,135 / 1,752 / 10,799</td></tr>
+<tr><td rowspan="3">T. Wang et al. [25]<br><a href="https://doi.org/10.1109/TVLSI.2022.3179459">Efficient Implementation of Dilithium Signature Scheme on FPGA SoC Platform</a><br><em>IEEE Transactions on VLSI Systems, 2022</em></td><td rowspan="3">Zynq-7000<br>Exact part unconfirmed</td><td rowspan="3">FPGA logic for all three operations<br>CPU handles pre- and postprocessing</td><td>2</td><td>7.8/12.2/52.0/7.7</td><td rowspan="3">159</td><td>49/76.7/327/48</td><td>20,408 / 13,038 / 3,058 / 20,833</td><td>18,558</td><td>7,342</td><td>10</td><td>17</td><td>9,957</td></tr>
+<tr><td>3</td><td>13.0/17.5/89.2/11.2</td><td>82/110.1/561/71</td><td>12,195 / 9,083 / 1,783 / 14,085</td><td>19,614</td><td>8,466</td><td>10</td><td>21</td><td>11,162</td></tr>
+<tr><td>5</td><td>20.2/24.3/93.7/15.9</td><td>127/152.8/589.3/100</td><td>7,874 / 6,545 / 1,697 / 10,000</td><td>20,973</td><td>9,677</td><td>10</td><td>28</td><td>13,053</td></tr>
+<tr><td rowspan="3">X. Li et al. [22]<br><a href="https://doi.org/10.1109/TCSII.2023.3304416">A High Speed Post-Quantum Crypto-Processor for Crystals-Dilithium</a><br><em>IEEE Transactions on Circuits and Systems II: Express Briefs, 2024</em></td><td rowspan="3">Artix-7<br>Exact part unconfirmed</td><td rowspan="3">Scope unconfirmed</td><td>2</td><td>4.4/9.8/30.1/5.0</td><td rowspan="3">130</td><td>33.9/75.4/231.5/38.5</td><td>29,499 / 13,263 / 4,320 / 25,974</td><td rowspan="3">32,320</td><td rowspan="3">9,734</td><td rowspan="3">24</td><td rowspan="3">14</td><td rowspan="3">14,497</td></tr>
+<tr><td>3</td><td>7.3/14.8/49.5/8.0</td><td>56.1/113.8/380.7/61.6</td><td>17,825 / 8,787 / 2,627 / 16,234</td></tr>
+<tr><td>5</td><td>10.9/20.2/55.2/12.7</td><td>83.8/155.4/424.6/97.6</td><td>11,933 / 6,435 / 2,355 / 10,246</td></tr>
+<tr><td>N. Gupta et al. [24]<br><a href="https://doi.org/10.1109/TCSI.2023.3274599">Lightweight Hardware Accelerator for Post-Quantum Digital Signature CRYSTALS-Dilithium</a><br><em>IEEE Transactions on Circuits and Systems I: Regular Papers, 2023</em></td><td>Artix-7<br>XC7A200T-2</td><td>KeyGen, Sign, Verify<br>Level 5</td><td>5</td><td>63.2/113.9/–/67.9</td><td>163</td><td>387.7/698.8/–/416.6</td><td>2,579 / 1,431 / – / 2,400</td><td>13,975</td><td>6,875</td><td>4</td><td>35</td><td>11,753</td></tr>
+<tr><td rowspan="3">H. Zhao et al. [21]<br><a href="https://doi.org/10.1109/HOST55342.2024.10545379">Sparse Polynomial Multiplication-Based High-Performance Hardware Implementation for CRYSTALS-Dilithium</a><br><em>IEEE HOST, 2024</em></td><td rowspan="3">Artix-7<br>Exact part unconfirmed</td><td rowspan="3">Scope unconfirmed</td><td>2</td><td>3.9/–/12.8/4.2</td><td rowspan="3">119</td><td>32.8/–/107.6/35.3</td><td>30,488 / – / 9,294 / 28,329</td><td rowspan="3">30,304</td><td rowspan="3">13,559</td><td rowspan="3">16</td><td rowspan="3">28</td><td rowspan="3">16,470</td></tr>
+<tr><td>3</td><td>6.5/–/21.4/6.9</td><td>54.6/–/179.8/58.0</td><td>18,315 / – / 5,562 / 17,241</td></tr>
+<tr><td>5</td><td>10.9/14.9/27.6/11.5</td><td>91.6/126.0/231.9/96.6</td><td>10,917 / 7,937 / 4,312 / 10,352</td></tr>
+<tr><td rowspan="3">Y. Cui et al. [23]<br><a href="https://doi.org/10.1109/TC.2025.3576934">High-Performance Hardware Implementation of Crystals-Dilithium Based on Improved MDC-NTT</a><br><em>IEEE Transactions on Computers, 2025</em></td><td rowspan="3">Artix-7<br>Exact part unconfirmed</td><td rowspan="3">KeyGen, Sign, Verify</td><td>2</td><td>4.8/–/28.8/5.2</td><td rowspan="3">191</td><td>25.1/–/150.1/27.2</td><td>39,841 / – / 6,662 / 36,765</td><td rowspan="3">52,888</td><td rowspan="3">31,213</td><td rowspan="3">38</td><td rowspan="3">11</td><td rowspan="3">23,124</td></tr>
+<tr><td>3</td><td>7.9/–/48.6/8.5</td><td>41.4/–/254.5/44.5</td><td>24,155 / – / 3,929 / 22,472</td></tr>
+<tr><td>5</td><td>11.8/–/54.7/12.5</td><td>61.8/–/286.4/65.4</td><td>16,181 / – / 3,492 / 15,291</td></tr>
+<tr><td rowspan="3"><strong>LightHD (Z. Ni et al.)</strong><br><a href="https://doi.org/10.1109/TC.2026.3666457">LightHD: A Lightweight and High-Performance Hardware Accelerator of CRYSTALS-Dilithium</a><br><em>IEEE Transactions on Computers, 2026</em></td><td rowspan="3">Artix-7<br>XC7A200T</td><td rowspan="3"><strong>Signer side only</strong><br>KeyGen and Sign</td><td>2</td><td>4.2/12.2/41.4/5.5</td><td rowspan="3">212.8</td><td>19.7/57.3/194.5/25.8</td><td>50,761 / 17,452 / 5,141 / 38,760</td><td rowspan="3">20,623</td><td rowspan="3">13,854</td><td rowspan="3">8</td><td rowspan="3">12</td><td rowspan="3">10,088</td></tr>
+<tr><td>3</td><td>6.4/17.8/68.6/8.2</td><td>30.1/83.6/322.4/38.5</td><td>33,223 / 11,962 / 3,102 / 25,974</td></tr>
+<tr><td>5</td><td>10.6/25.6/82.9/12.4</td><td>49.8/120.3/389.3/58.3</td><td>20,080 / 8,313 / 2,569 / 17,153</td></tr>
+<tr><td rowspan="3"><strong>My Dilithium accelerator</strong></td><td rowspan="3">Artix-7<br>XC7A200T-FBG484-3</td><td rowspan="3">KeyGen, Sign, Verify</td><td>2</td><td>4.9/13.1/41.2/7.3</td><td rowspan="3">170.068</td><td>28.9/76.8/242.4/43.1</td><td>34,602 / 13,021 / 4,125 / 23,202</td><td rowspan="3">45,680</td><td rowspan="3">22,992</td><td rowspan="3">8</td><td rowspan="3">18.5</td><td rowspan="3">18,794</td></tr>
+<tr><td>3</td><td>7.8/18.5/54.2/10.5</td><td>45.8/109.0/319.0/62.0</td><td>21,834 / 9,174 / 3,135 / 16,129</td></tr>
+<tr><td>5</td><td>12.0/26.1/72.8/14.0</td><td>70.4/153.2/427.9/82.4</td><td>14,205 / 6,527 / 2,337 / 12,136</td></tr>
 </tbody>
 </table>
 
 **Table key**
 
-- **Cycles and time** follow the order **KeyGen / Sign(B) / Sign(A) / Verify**. `k` means thousands of clocks. Time is in microseconds (`µs`).
-- **¹ Sign(B)** is the fastest Sign case per level. **Sign(A)** averages all 60 Sign cases per level, including retries.
+- **Cycles, time and throughput** follow the order **KeyGen / Sign(B) / Sign(A) / Verify**. `k` means thousands of clocks. `–` means the source table gives no value.
+- **¹ Sign(B)** uses best-case signing latency. **Sign(A)** uses average signing latency. Our Sign(A) averages 60 cases per level, including retries.
 - **Our averages** use 25 KeyGen cases and 6 valid Verify cases per level. Across all Verify cases the averages are 5,914.07 / 8,207.60 / 11,911.20 clocks at levels 2 / 3 / 5, or 8,677.62 clocks across all 90. The full NIST comparison passed 345/345 cases with all per-case cycles unchanged. [Full NIST cycle report](../../../sim/dilithium/results/NIST_full/cycles.txt)
 - **F.** is clock frequency in MHz. Our times use the timing-closed **170.068 MHz** constraint (**5.880 ns**). Final setup slack was **+0.002 ns**, hold slack was **+0.080 ns**, and both TNS and THS were **0.000 ns**, with zero failing setup or hold endpoints. Worst pulse-width slack was **+1.890 ns**, with zero failing endpoints. The setup-slack estimate is about **170.13 MHz**. This is an out-of-context core fit. [Final timing](../../../FPGA/Vivado/dilithium/dilithium_vivado.runs/impl_1/dilithium_timing_summary_postroute_physopted.rpt#L127)
-- **Area** uses the final post-route optimized checkpoint for LUTs, flip-flops, DSPs and BRAM36 tiles. Vivado counts `15 RAMB36 + 7 RAMB18 ÷ 2 = 18.5 tiles`. **² ENS** is LightHD’s weighted area score. [Final utilization](../../../FPGA/Vivado/dilithium/dilithium_vivado.runs/impl_1/dilithium_utilization_postroute_physopted.rpt)
-- **³** Wang et al. use Zynq-7000. **⁴** LightHD’s area covers its signer side. Our area covers KeyGen, Sign, and Verify together.
+- **Our area** uses the final post-route optimized checkpoint for LUTs, flip-flops, DSPs and BRAM36 tiles. Vivado counts `15 RAMB36 + 7 RAMB18 ÷ 2 = 18.5 tiles`. **² ENS** is LightHD’s weighted area score. [Final utilization](../../../FPGA/Vivado/dilithium/dilithium_vivado.runs/impl_1/dilithium_utilization_postroute_physopted.rpt)
+- **FPGA and area scope.** C. Zhao et al. identify the XC7Z020, a Zynq-7000 device with Artix-7-class programmable logic. The Li and H. Zhao rows follow the Artix-7 results cited by LightHD and Cui et al. Their original resource-table scope could not be confirmed. LightHD includes Verify timings from its verifier side. [C. Zhao et al., §5](https://pdfs.semanticscholar.org/f0a8/a66313c41a0b06659e2413fb8b185fe98998.pdf#page=18) · [AMD Zynq-7000 datasheet](https://www.amd.com/content/dam/xilinx/support/documents/data_sheets/ds190-Zynq-7000-Overview.pdf#page=3) · [Cui et al., Table IV](https://doi.org/10.1109/TC.2025.3576934)
+
+**Throughput calculation**
+
+```text
+Throughput (operations/s) = 1,000,000 ÷ latency (µs)
+                         = clock frequency (MHz) × 1,000,000 ÷ cycles per operation
+
+LightHD Level 2 KeyGen    = 1,000,000 ÷ 19.7 ≈ 50,761 operations/s
+```
+
+The table uses the displayed latency and rounds to the nearest whole operation per second. These rates describe one operation at a time under the timing conditions in each row.
 
 **Calculations**
 
