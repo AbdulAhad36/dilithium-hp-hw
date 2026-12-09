@@ -1,32 +1,99 @@
-# DE1-SoC Rev H Dilithium board project
+# DE1-SoC Rev G JTAG benchmark
 
-Open [dilithium_board.qpf](dilithium_board.qpf) in Quartus Prime Lite. This project wraps the same KeyGen, Sign, and Verify core used by the [core-only project](../dilithium/dilithium_full.qpf). It uses the existing UART packet format, so the same Python benchmark can send tests and check results.
+Use the onboard **USB-Blaster II** and the provided [programming file](output_files/dilithium_jtag.sof). In Quartus Programmer select **DE-SoC [USB-1]**, set **JTAG** mode, and use **Auto Detect**. Assign the file to the Cyclone V FPGA row, tick **Program/Configure**, and click **Start**. Keep the board powered and USB-Blaster connected. The supplied file is ready to program without compilation.
 
-## Board setup
+The core clock is nominally **85 MHz**. The build passed the on-board JTAG ping and 12 NIST checks across levels 2, 3, and 5. The saved TimeQuest summary reports **+1.806 ns setup** and **+0.074 ns hold** worst slack across the four corners. The board clock and JTAG clock are constrained. The timing report lists the external JTAG data and mode pins under unconstrained I/O. [Fitter summary](output_files/dilithium_jtag.fit.summary) · [TimeQuest report](output_files/dilithium_jtag.sta.rpt)
 
-- Confirm **H0** on the PCB. This project selects the Cyclone V `5CSEMA5F31C6` and uses the FPGA UART added in Rev H. [Terasic revision guide](https://www.terasic.com.tw/cgi-bin/page/archive.pl?Language=English&No=886)
-- The board's **50 MHz** `CLOCK_50` drives a PLL. The core and UART use its **100 MHz** output by default. `KEY0` resets the design. `LEDR0` indicates an active operation and `LEDR1` indicates a fault.
-- UART uses **460,800 baud, 8N1**, with no hardware flow control. The UART divider follows the PLL setting. [CP2105 datasheet](https://www.silabs.com/documents/public/data-sheets/CP2105.pdf#page=12)
+## Receiver and sender
 
-## Compile and program
-
-1. Open `dilithium_board.qpf`, run **Processing → Start Compilation**, and check setup and hold in Timing Analyzer.
-2. Power the board and connect a USB Type-B data cable to the onboard USB-Blaster II. Use Quartus Programmer to load `output_files_de1_soc/dilithium_board.sof` onto the Cyclone V FPGA. If the FPGA is missing from the JTAG chain, check that `SW17.1 = 1` and `SW17.2 = 0`. [Terasic Rev H manual](https://bytebucket.org/HR_ELEKTRO/hwp01/wiki/docs/DE1-SoC_User_manual_revh.pdf?rev=44bb7ee69ced902cfd8b63c8167a8c0ee27b2d81#page=18)
-3. Connect a USB Mini-B data cable to the board's UART port. In Windows Device Manager under **Ports (COM & LPT)**, use the CP2105 **Standard COM Port** for the FPGA benchmark. If the ports are missing, install the [Silicon Labs CP210x driver](https://www.silabs.com/developers/usb-to-uart-bridge-vcp-drivers). [Terasic UART pinout and COM ports](https://bytebucket.org/HR_ELEKTRO/hwp01/wiki/docs/DE1-SoC_User_manual_revh.pdf?rev=44bb7ee69ced902cfd8b63c8167a8c0ee27b2d81#page=47)
-
-If the 100 MHz fit misses timing, set `USE_85_MHZ` to `1` in [dilithium_board.qsf](dilithium_board.qsf) and recompile. Check the PLL output clock in Timing Analyzer's **Clocks** report. Add `--clock-mhz 85` to the benchmark listener when using the 85 MHz bitstream so the printed latency uses the correct frequency.
-
-## Run the benchmark
-
-From the repo root, install `pyserial` with `python -m pip install pyserial`. Replace `COM5` with the board's Standard COM number. In the first PowerShell terminal, start the listener.
+Run this from the repo root in the receiver terminal.
 
 ```powershell
-python FPGA/Quartus/cyclone_v/benchmark.py --listen --port COM5
+python FPGA/Quartus/cyclone_v/benchmark.py --listen
 ```
 
-In the second terminal, run `ping` and then `smoke`. The listener prints the FPGA cycle count and checks the returned keys against the expected bytes.
+In a second terminal, send one built-in example at a time. The receiver prints the actual FPGA public key and secret key, signature, or Verify verdict, along with cycles and elapsed time.
 
 ```powershell
-python FPGA/Quartus/cyclone_v/benchmark.py --send --suite ping
-python FPGA/Quartus/cyclone_v/benchmark.py --send --suite smoke
+$bench = 'FPGA/Quartus/cyclone_v/benchmark.py'
+python $bench --send --suite keygen --one
+python $bench --send --suite sign --one
+python $bench --send --suite verify --one
+```
+
+Each example uses its own NIST input. Use custom commands to pass the keys from your KeyGen into Sign and Verify.
+
+## Your own commands
+
+Save each command as a JSON object. The supported levels are `2`, `3`, and `5`. The receiver displays the FPGA output. Add `--reply` to save it as a new JSON file for the next command.
+
+```powershell
+@{ operation = 'keygen'; level = 2; job_id = 1 } |
+    ConvertTo-Json | Set-Content -Encoding utf8 keygen.json
+python $bench --send --request keygen.json --reply keys.json
+
+$keys = Get-Content keys.json -Raw | ConvertFrom-Json
+$message = 'My custom message'
+$context = 'DE1-SoC'
+@{ operation = 'sign'; level = 2; job_id = 2; sk = $keys.sk
+   message = $message; context = $context } |
+    ConvertTo-Json | Set-Content -Encoding utf8 sign.json
+python $bench --send --request sign.json --reply signature.json
+
+$signed = Get-Content signature.json -Raw | ConvertFrom-Json
+@{ operation = 'verify'; level = 2; job_id = 3
+   pk = $keys.pk; signature = $signed.signature
+   message = $message; context = $context } |
+    ConvertTo-Json | Set-Content -Encoding utf8 verify.json
+python $bench --send --request verify.json --reply verdict.json
+```
+
+KeyGen accepts an optional 32-byte hex `seed`. Sign accepts an optional 32-byte hex `rnd`. The runner generates random bytes for either omitted field. Use `message_hex` or `context_hex` for raw bytes. Text fields use UTF-8. Custom commands use the pure ML-DSA external message interface. The padded input frames must fit in 16,384 bytes. Use test keys because the receiver displays them and the reply file stores them in plaintext.
+
+## Benchmark all supported fixtures
+
+Open two PowerShell terminals at the repository root. If a receiver is already running, stop it with **Ctrl+C** before starting the receiver below.
+
+**Terminal 1 — Receiver**
+
+```powershell
+python FPGA/Quartus/cyclone_v/benchmark.py --listen --show-data --csv FPGA/Quartus/cyclone_v/output_files/board_cycles.csv
+```
+
+**Terminal 2 — Sender**
+
+Wait until the receiver prints `Listening on USB-Blaster JTAG`, then send the full suite.
+
+```powershell
+python FPGA/Quartus/cyclone_v/benchmark.py --send --suite all
+```
+
+The listener displays each case label and the returned keys or signature in hex, or the Verify verdict. The sender shows one `PASS` line with cycles and timings per case. Both terminals update as each case finishes. A successful run ends with `Board comparison passed 345/345 cases` in the sender. Each suite run replaces `board_cycles.csv`.
+
+### Standalone benchmark
+
+Stop the receiver with **Ctrl+C** to release the JTAG connection before running the suite in one terminal.
+
+```powershell
+python FPGA/Quartus/cyclone_v/benchmark.py --suite all --csv FPGA/Quartus/cyclone_v/output_files/board_cycles.csv
+```
+
+`cycles` counts core clocks. The core latency column converts cycles using 85 MHz. `usb_ms` measures the host request and reply over JTAG. Press **KEY0** to reset the interface if a transfer is interrupted.
+
+## Build after RTL changes
+
+Open [dilithium_jtag.qpf](dilithium_jtag.qpf) for the Rev G project. To rebuild from the repo root, use the installed Quartus Prime Lite tools.
+
+```powershell
+Push-Location FPGA/Quartus/cyclone_v
+try {
+    & "$env:QUARTUS_ROOTDIR/sopc_builder/bin/qsys-script.exe" --script=make_stream.tcl
+    if ($LASTEXITCODE -ne 0) { throw 'Platform Designer setup failed.' }
+    & "$env:QUARTUS_ROOTDIR/sopc_builder/bin/qsys-generate.exe" rev_g_stream.qsys --synthesis=VERILOG
+    if ($LASTEXITCODE -ne 0) { throw 'JTAG IP generation failed.' }
+    & "$env:QUARTUS_ROOTDIR/bin64/quartus_sh.exe" --flow compile dilithium_jtag
+    if ($LASTEXITCODE -ne 0) { throw 'Quartus compilation failed.' }
+} finally {
+    Pop-Location
+}
 ```
