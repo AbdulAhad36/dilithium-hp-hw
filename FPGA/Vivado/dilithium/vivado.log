@@ -2,10 +2,10 @@
 # Vivado v2018.2 (64-bit)
 # SW Build 2258646 on Thu Jun 14 20:03:12 MDT 2018
 # IP Build 2256618 on Thu Jun 14 22:10:49 MDT 2018
-# Start of session at: Mon Dec  7 16:02:28 2026
-# Process ID: 16252
+# Start of session at: Fri Dec 11 17:59:34 2026
+# Process ID: 10464
 # Current directory: D:/GitHub/dilithium-hp-hw/FPGA/Vivado/dilithium
-# Command line: vivado.exe -gui_launcher_event rodinguilauncherevent20772 D:\GitHub\dilithium-hp-hw\FPGA\Vivado\dilithium\dilithium_vivado.xpr
+# Command line: vivado.exe -gui_launcher_event rodinguilauncherevent18976 D:\GitHub\dilithium-hp-hw\FPGA\Vivado\dilithium\dilithium_vivado.xpr
 # Log file: D:/GitHub/dilithium-hp-hw/FPGA/Vivado/dilithium/vivado.log
 # Journal file: D:/GitHub/dilithium-hp-hw/FPGA/Vivado/dilithium\vivado.jou
 #-----------------------------------------------------------
@@ -17,18 +17,31 @@ WARNING: [filemgmt 56-3] IPUserFilesDir: Could not find the directory 'D:/GitHub
 INFO: [IP_Flow 19-234] Refreshing IP repositories
 INFO: [IP_Flow 19-1704] No user IP repositories specified
 INFO: [IP_Flow 19-2313] Loaded Vivado IP repository 'F:/Xilinx/Vivado/2018.2/data/ip'.
-open_project: Time (s): cpu = 00:00:11 ; elapsed = 00:00:07 . Memory (MB): peak = 841.855 ; gain = 127.719
-reset_run synth_quick
-launch_runs synth_quick impl_quick -jobs 6
-[Mon Dec  7 16:03:17 2026] Launched synth_quick...
-Run output will be captured here: D:/GitHub/dilithium-hp-hw/FPGA/Vivado/dilithium/dilithium_vivado.runs/synth_quick/runme.log
-[Mon Dec  7 16:03:17 2026] Launched synth_quick, impl_quick...
+open_project: Time (s): cpu = 00:00:11 ; elapsed = 00:00:05 . Memory (MB): peak = 876.602 ; gain = 166.426
+reset_run synth_1
+reset_run impl_1
+launch_runs synth_1 impl_1 -jobs 6
+[Fri Dec 11 18:00:02 2026] Launched synth_1...
+Run output will be captured here: D:/GitHub/dilithium-hp-hw/FPGA/Vivado/dilithium/dilithium_vivado.runs/synth_1/runme.log
+[Fri Dec 11 18:00:02 2026] Launched synth_1, impl_1...
 Run output will be captured here:
-synth_quick: D:/GitHub/dilithium-hp-hw/FPGA/Vivado/dilithium/dilithium_vivado.runs/synth_quick/runme.log
-impl_quick: D:/GitHub/dilithium-hp-hw/FPGA/Vivado/dilithium/dilithium_vivado.runs/impl_quick/runme.log
-current_run [get_runs synth_quick]
-open_run impl_quick
-INFO: [Netlist 29-17] Analyzing 2889 Unisim elements for replacement
+synth_1: D:/GitHub/dilithium-hp-hw/FPGA/Vivado/dilithium/dilithium_vivado.runs/synth_1/runme.log
+impl_1: D:/GitHub/dilithium-hp-hw/FPGA/Vivado/dilithium/dilithium_vivado.runs/impl_1/runme.log
+current_run [get_runs impl_1]
+reset_run impl_1
+launch_runs impl_1 -jobs 6
+[Tue Dec 15 00:35:22 2026] Launched impl_1...
+Run output will be captured here: D:/GitHub/dilithium-hp-hw/FPGA/Vivado/dilithium/dilithium_vivado.runs/impl_1/runme.log
+open_checkpoint D:/GitHub/dilithium-hp-hw/sim/dilithium/work_guard/clock_460_screen/local_control_screen/timing_closure/dilithium_post_route.dcp
+Command: open_checkpoint D:/GitHub/dilithium-hp-hw/sim/dilithium/work_guard/clock_460_screen/local_control_screen/timing_closure/dilithium_post_route.dcp
+
+Starting open_checkpoint Task
+
+Time (s): cpu = 00:00:00 ; elapsed = 00:00:00 . Memory (MB): peak = 953.918 ; gain = 0.000
+INFO: [IP_Flow 19-234] Refreshing IP repositories
+INFO: [IP_Flow 19-1704] No user IP repositories specified
+INFO: [IP_Flow 19-2313] Loaded Vivado IP repository 'F:/Xilinx/Vivado/2018.2/data/ip'.
+INFO: [Netlist 29-17] Analyzing 2918 Unisim elements for replacement
 INFO: [Netlist 29-28] Unisim Transformation completed in 1 CPU seconds
 INFO: [Project 1-479] Netlist was created with Vivado 2018.2
 INFO: [Device 21-403] Loading part xc7a200tfbg484-3
@@ -40,95 +53,28 @@ INFO: [Project 1-853] Binary constraint restore complete.
 Reading XDEF placement.
 Reading placer database...
 Reading XDEF routing.
-Read XDEF File: Time (s): cpu = 00:00:08 ; elapsed = 00:00:08 . Memory (MB): peak = 2143.730 ; gain = 45.957
+Read XDEF File: Time (s): cpu = 00:00:08 ; elapsed = 00:00:08 . Memory (MB): peak = 2218.250 ; gain = 44.730
 Restored from archive | CPU: 8.000000 secs | Memory: 0.000000 MB |
-Finished XDEF File Restore: Time (s): cpu = 00:00:08 ; elapsed = 00:00:08 . Memory (MB): peak = 2143.730 ; gain = 45.957
+Finished XDEF File Restore: Time (s): cpu = 00:00:08 ; elapsed = 00:00:08 . Memory (MB): peak = 2218.250 ; gain = 44.730
 INFO: [Project 1-111] Unisim Transformation Summary:
   A total of 345 instances were transformed.
   RAM16X1S => RAM32X1S (RAMS32): 160 instances
   RAM32M => RAM32M (RAMD32, RAMD32, RAMD32, RAMD32, RAMD32, RAMD32, RAMS32, RAMS32): 169 instances
   RAM64M => RAM64M (RAMD64E, RAMD64E, RAMD64E, RAMD64E): 16 instances
 
-open_run: Time (s): cpu = 00:00:49 ; elapsed = 00:00:46 . Memory (MB): peak = 2226.859 ; gain = 1336.113
-open_report: Time (s): cpu = 00:00:20 ; elapsed = 00:00:07 . Memory (MB): peak = 2365.559 ; gain = 138.699
-CRITICAL WARNING: [Timing 38-282] The design failed to meet the timing requirements. Please see the timing summary report for details on the timing violations.
-reset_run synth_quick
-launch_runs impl_quick -jobs 6
-[Mon Dec  7 17:10:09 2026] Launched synth_quick...
-Run output will be captured here: D:/GitHub/dilithium-hp-hw/FPGA/Vivado/dilithium/dilithium_vivado.runs/synth_quick/runme.log
-[Mon Dec  7 17:10:09 2026] Launched impl_quick...
-Run output will be captured here: D:/GitHub/dilithium-hp-hw/FPGA/Vivado/dilithium/dilithium_vivado.runs/impl_quick/runme.log
-refresh_design
-INFO: [Netlist 29-17] Analyzing 2889 Unisim elements for replacement
-INFO: [Netlist 29-28] Unisim Transformation completed in 0 CPU seconds
-INFO: [Project 1-479] Netlist was created with Vivado 2018.2
-INFO: [Project 1-570] Preparing netlist for logic optimization
-INFO: [Timing 38-478] Restoring timing data from binary archive.
-INFO: [Timing 38-479] Binary timing data restore complete.
-INFO: [Project 1-856] Restoring constraints from binary archive.
-INFO: [Project 1-853] Binary constraint restore complete.
-Reading XDEF placement.
-Reading placer database...
-Reading XDEF routing.
-Read XDEF File: Time (s): cpu = 00:00:07 ; elapsed = 00:00:08 . Memory (MB): peak = 2497.684 ; gain = 0.000
-Restored from archive | CPU: 7.000000 secs | Memory: 0.000000 MB |
-Finished XDEF File Restore: Time (s): cpu = 00:00:07 ; elapsed = 00:00:08 . Memory (MB): peak = 2497.684 ; gain = 0.000
-refresh_design: Time (s): cpu = 00:00:31 ; elapsed = 00:00:24 . Memory (MB): peak = 2497.684 ; gain = 112.523
-open_report: Time (s): cpu = 00:00:19 ; elapsed = 00:00:07 . Memory (MB): peak = 2517.652 ; gain = 19.969
-CRITICAL WARNING: [Timing 38-282] The design failed to meet the timing requirements. Please see the timing summary report for details on the timing violations.
-reset_run synth_quick
-launch_runs impl_quick -jobs 6
-[Mon Dec  7 18:25:45 2026] Launched synth_quick...
-Run output will be captured here: D:/GitHub/dilithium-hp-hw/FPGA/Vivado/dilithium/dilithium_vivado.runs/synth_quick/runme.log
-[Mon Dec  7 18:25:45 2026] Launched impl_quick...
-Run output will be captured here: D:/GitHub/dilithium-hp-hw/FPGA/Vivado/dilithium/dilithium_vivado.runs/impl_quick/runme.log
-refresh_design
-INFO: [Netlist 29-17] Analyzing 3041 Unisim elements for replacement
-INFO: [Netlist 29-28] Unisim Transformation completed in 0 CPU seconds
-INFO: [Project 1-479] Netlist was created with Vivado 2018.2
-INFO: [Project 1-570] Preparing netlist for logic optimization
-INFO: [Timing 38-478] Restoring timing data from binary archive.
-INFO: [Timing 38-479] Binary timing data restore complete.
-INFO: [Project 1-856] Restoring constraints from binary archive.
-INFO: [Project 1-853] Binary constraint restore complete.
-Reading XDEF placement.
-Reading placer database...
-Reading XDEF routing.
-Read XDEF File: Time (s): cpu = 00:00:08 ; elapsed = 00:00:09 . Memory (MB): peak = 2620.645 ; gain = 0.000
-Restored from archive | CPU: 8.000000 secs | Memory: 0.000000 MB |
-Finished XDEF File Restore: Time (s): cpu = 00:00:08 ; elapsed = 00:00:09 . Memory (MB): peak = 2620.645 ; gain = 0.000
-refresh_design: Time (s): cpu = 00:00:29 ; elapsed = 00:00:33 . Memory (MB): peak = 2620.645 ; gain = 98.402
-open_report: Time (s): cpu = 00:00:21 ; elapsed = 00:00:07 . Memory (MB): peak = 2620.645 ; gain = 0.000
-CRITICAL WARNING: [Timing 38-282] The design failed to meet the timing requirements. Please see the timing summary report for details on the timing violations.
-reset_run synth_quick
-launch_runs impl_quick -jobs 6
-[Mon Dec  7 18:59:58 2026] Launched synth_quick...
-Run output will be captured here: D:/GitHub/dilithium-hp-hw/FPGA/Vivado/dilithium/dilithium_vivado.runs/synth_quick/runme.log
-[Mon Dec  7 18:59:58 2026] Launched impl_quick...
-Run output will be captured here: D:/GitHub/dilithium-hp-hw/FPGA/Vivado/dilithium/dilithium_vivado.runs/impl_quick/runme.log
-reset_run synth_1
-reset_run impl_1
-launch_runs synth_1 impl_1 -jobs 6
-[Mon Dec  7 19:24:02 2026] Launched synth_1...
-Run output will be captured here: D:/GitHub/dilithium-hp-hw/FPGA/Vivado/dilithium/dilithium_vivado.runs/synth_1/runme.log
-[Mon Dec  7 19:24:02 2026] Launched synth_1, impl_1...
-Run output will be captured here:
-synth_1: D:/GitHub/dilithium-hp-hw/FPGA/Vivado/dilithium/dilithium_vivado.runs/synth_1/runme.log
-impl_1: D:/GitHub/dilithium-hp-hw/FPGA/Vivado/dilithium/dilithium_vivado.runs/impl_1/runme.log
-current_run [get_runs synth_1]
-open_hw
-connect_hw_server
-INFO: [Labtools 27-2285] Connecting to hw_server url TCP:localhost:3121
-INFO: [Labtools 27-2222] Launching hw_server...
-INFO: [Labtools 27-2221] Launch Output:
-
-****** Xilinx hw_server v2018.2
-  **** Build date : Jun 14 2018-20:42:52
-    ** Copyright 1986-2018 Xilinx, Inc. All Rights Reserved.
-
-
-disconnect_hw_server localhost:3121
-connect_hw_server
-INFO: [Labtools 27-2285] Connecting to hw_server url TCP:localhost:3121
+INFO: [Project 1-604] Checkpoint was created with Vivado v2018.2 (64-bit) build 2258646
+open_checkpoint: Time (s): cpu = 00:01:04 ; elapsed = 00:01:05 . Memory (MB): peak = 2342.602 ; gain = 1388.684
+checkpoint_dilithium_post_route
+current_project dilithium_vivado
+report_timing_summary -name thesis_timing
+ERROR: [Common 17-53] User Exception: No open design. Please open an elaborated, synthesized or implemented design before executing this command.
+report_utilization
+ERROR: [Common 17-53] User Exception: No open design. Please open an elaborated, synthesized or implemented design before executing this command.
+report_timing_summary -name thesis_timing
+ERROR: [Common 17-53] User Exception: No open design. Please open an elaborated, synthesized or implemented design before executing this command.
+current_project checkpoint_dilithium_post_route
+ERROR: [Coretcl 2-27] Can't find specified project.
+current_project project_dilithium_post_route
+close_design
 exit
-INFO: [Common 17-206] Exiting Vivado at Tue Dec  8 18:14:01 2026...
+INFO: [Common 17-206] Exiting Vivado at Tue Dec 15 02:54:51 2026...

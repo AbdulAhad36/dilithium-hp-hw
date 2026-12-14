@@ -22,6 +22,7 @@ module process_dma #(
     command_low_enable_i,
     command_pack_high_i,
     input wire logic command_pack_store_i,
+    input tri0 command_alternate_port_i,
     input wire logic [2:0] command_pack_op_i,
     input wire logic command_hint_enable_i,
     input wire logic [1:0] command_a_bank_i,
@@ -262,24 +263,29 @@ module process_dma #(
       bad_command |= !command_b_enable_i || !command_hint_enable_i || command_low_enable_i ||
                      command_pack_high_i || command_a_compact_i || command_b_compact_i ||
                      command_h_bank_i != 1 || command_a_bank_i == 1 || command_b_bank_i == 1;
-    // Direct phase controls:low result ->B,packed result ->A. Each read
-    // takes its bank's remaining port. No search/variable-index allocator.
-    a_busy_a = enabled[3] && selected_bank[0] == selected_bank[3];
-    a_busy_b = enabled[2] && selected_bank[0] == selected_bank[2];
+    // Sign can put packed w1 or the w0 input on B, leaving A for NTT reads.
+    port_next[3] = command_alternate_port_i && command_pack_store_i;
+    a_busy_a = (enabled[3] && !port_next[3] && selected_bank[0] == selected_bank[3]) ||
+               (command_alternate_port_i && !command_pack_store_i);
+    a_busy_b = (enabled[2] && selected_bank[0] == selected_bank[2]) ||
+               (enabled[3] && port_next[3] && selected_bank[0] == selected_bank[3]);
     a_accepted = !(a_busy_a && a_busy_b);
     port_next[2] = enabled[2];
     port_next[0] = a_busy_a && !a_busy_b;
-    b_busy_a=(enabled[3] && selected_bank[1]==selected_bank[3]) ||
+    b_busy_a=(enabled[3] && !port_next[3] && selected_bank[1]==selected_bank[3]) ||
       (a_accepted && !port_next[0] && selected_bank[1]==selected_bank[0]);
     b_busy_b=(enabled[2] && selected_bank[1]==selected_bank[2]) ||
+      (enabled[3] && port_next[3] && selected_bank[1]==selected_bank[3]) ||
       (a_accepted && port_next[0] && selected_bank[1]==selected_bank[0]);
     b_accepted = enabled[1] && !(b_busy_a && b_busy_b);
     port_next[1] = enabled[1] && b_busy_a && !b_busy_b;
-    bad_command |= !a_accepted || (enabled[1] && b_busy_a && b_busy_b);
+    bad_command |= !a_accepted || (enabled[1] && b_busy_a && b_busy_b) ||
+                   (port_next[3] && (selected_bank[3] != 2 ||
+                                    (enabled[2] && selected_bank[2] == 2)));
     for (int p = 0; p < 2; p++)
     for (int b = 0; b < 4; b++) begin
       write_next[p][b]=(p==1 && enabled[2] && selected_bank[2]==b) ||
-                       (p==0 && enabled[3] && !fused_hint_command && selected_bank[3]==b);
+                       (p==port_next[3] && enabled[3] && !fused_hint_command && selected_bank[3]==b);
       mask_next[p][b]=write_next[p][b] ||
         (p==0 && fused_hint_command && selected_bank[3]==b) ||
         (a_accepted && port_next[0]==p && selected_bank[0]==b) ||
@@ -344,10 +350,18 @@ module process_dma #(
       memory_write_data_o[port_r[2]][bank_r[2]]  = result_data;
     end
     if (pack_r && pack_store_r) begin
-      memory_write_valid_o[port_r[3]][bank_r[3]] = pack_output_valid;
-      memory_write_data_o[port_r[3]][bank_r[3]]  = {28'd0, packed_data};
+      if (port_r[3]) begin
+        // Only the Sign w1 region uses the alternate port. Keep the packed
+        // data out of the other three B-port write selectors.
+        memory_write_valid_o[1][2] = pack_output_valid;
+        memory_write_data_o[1][2] = {28'd0, packed_data};
+      end else begin
+        memory_write_valid_o[0][bank_r[3]] = pack_output_valid;
+        memory_write_data_o[0][bank_r[3]] = {28'd0, packed_data};
+      end
     end
-    pack_output_ready=pack_r && (pack_store_r?memory_write_ready_i[port_r[3]][bank_r[3]]:packed_ready_i);
+    pack_output_ready = pack_r && (pack_store_r ?
+        (port_r[3] ? memory_write_ready_i[1][2] : memory_write_ready_i[0][bank_r[3]]) : packed_ready_i);
     low_fire=low_enable_r && result_valid && !low_sent_r && memory_write_ready_i[port_r[2]][bank_r[2]];  high_fire = pack_input_valid && pack_input_ready;
     low_blocked = low_enable_r && !low_sent_r && !memory_write_ready_i[port_r[2]][bank_r[2]];
     pack_blocked = pack_r && !high_sent_r && !pack_input_ready;

@@ -1,0 +1,217 @@
+# set DILITHIUM_UVM_SUITE KG-A06
+# KG-A06
+#  set DILITHIUM_UVM_OUT {D:/GitHub/dilithium-hp-hw/sim/dilithium/work_guard/verification_coverage/keygen_uvm_audit_final}
+# D:/GitHub/dilithium-hp-hw/sim/dilithium/work_guard/verification_coverage/keygen_uvm_audit_final
+#  do sim/dilithium/run_uvm.do
+# D:/GitHub/dilithium-hp-hw
+# D:/GitHub/dilithium-hp-hw/sim/dilithium
+# D:/GitHub/dilithium-hp-hw
+# verification
+# 1
+# 0
+# full
+# all
+# KG-A04 KG-A05 KG-A06 KG-A10 KG-A18
+# KG-A07 KG-A11 KG-A16 KG-A17 KG-M04 KG-M05 KG-M06 KG-M08
+# 0
+# keygen seed-patterns same-seed-levels invalid-command seed-input seed-expansion key-switch completion-stall command-latch ntt-terms unused-inputs public-key-hash job-ids key-fields t1-memory inverse-add early-ready reset-start repeat-keygen key-word-stalls memory-reuse matrix-ring busy-start key-bit-boundaries pre-ntt pk-host-stall pk-hash-stall pk-both-stall memory-roles matrix-coefficients rounding-boundaries
+# D:/GitHub/dilithium-hp-hw/sim/dilithium/results
+# D:/GitHub/dilithium-hp-hw/sim/dilithium/work
+# D:/GitHub/dilithium-hp-hw/sim/dilithium/work_guard/verification_coverage/keygen_uvm_audit_final/work
+# D:/GitHub/dilithium-hp-hw/sim/dilithium/prepare_nist.py
+# D:/GitHub/dilithium-hp-hw/sim/dilithium/compare_nist_outputs.py
+# D:/GitHub/dilithium-hp-hw/dilithium-sw-model/golden/golden.py
+# 0
+# keygen KG-C01 seed-patterns KG-C02 same-seed-levels KG-C05 invalid-command KG-C09 seed-input KG-A01 seed-expansion KG-A02 key-switch KG-P02 completion-stall KG-P09 command-latch KG-C08 ntt-terms KG-A12 unused-inputs KG-C10 public-key-hash KG-P07 job-ids KG-C06 key-fields KG-P03 t1-memory KG-M03 inverse-add KG-A14 early-ready KG-P10 reset-start KG-C11 repeat-keygen KG-C04 key-word-stalls KG-P08 memory-reuse KG-M07 matrix-ring KG-M02 busy-start KG-C07 key-bit-boundaries KG-P01 pre-ntt KG-A09 pk-host-stall KG-P04 pk-hash-stall KG-P05 pk-both-stall KG-P06 memory-roles KG-M01 matrix-coefficients KG-A03 rounding-boundaries KG-A15 SG-R02 SG-R02 SG-R03 SG-R03 SG-R01 SG-R01 KG-R03 KG-R03 KG-R04 KG-R04 SG-A05 SG-A05 SG-A06 SG-A06 SG-A09 SG-A09 VF-A02 VF-A02 VF-C02 VF-C02 VF-C09 VF-C09 VF-C12 VF-C12 KG-C12 KG-C12 SG-C03 SG-C03 SG-C04 SG-C04 SG-C06 SG-C06 SG-C10 SG-C10 SG-C11 SG-C11 SG-I04 SG-I04 SG-I05 SG-I05 SG-I06 SG-I06 SG-I07 SG-I07 SG-I08 SG-I08 SG-C14 SG-C14 SG-I09 SG-I09 SG-P01 SG-P01 SG-P04 SG-P04 SG-P06 SG-P06 SG-P07 SG-P07 SG-Z03 SG-Z03 SG-C15 SG-C15 SG-C12 SG-C12 SG-C01 SG-C01 VF-C01 VF-C01
+# QuestaSim-64 vlog 2024.1 Compiler 2024.02 Feb  1 2024
+# Start time: 02:42:52 on Dec 13,2026
+# vlog -sv -work keygen_sampler_work D:/GitHub/dilithium-hp-hw/src/sampler/sampler_pkg.sv 
+# -- Compiling package sampler_pkg
+# 
+# Top level modules:
+# 	--none--
+# End time: 02:42:52 on Dec 13,2026, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# QuestaSim-64 vlog 2024.1 Compiler 2024.02 Feb  1 2024
+# Start time: 02:42:52 on Dec 13,2026
+# vlog -sv -work keygen_sampler_work D:/GitHub/dilithium-hp-hw/src/sampler/sampler_secret_lane.sv 
+# -- Compiling module sampler_secret_lane
+# 
+# Top level modules:
+# 	sampler_secret_lane
+# End time: 02:42:52 on Dec 13,2026, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# QuestaSim-64 vlog 2024.1 Compiler 2024.02 Feb  1 2024
+# Start time: 02:42:52 on Dec 13,2026
+# vlog -sv -work keygen_sampler_work D:/GitHub/dilithium-hp-hw/src/sampler/sampler_mask_unpack.sv 
+# -- Compiling module sampler_mask_unpack
+# 
+# Top level modules:
+# 	sampler_mask_unpack
+# End time: 02:42:53 on Dec 13,2026, Elapsed time: 0:00:01
+# Errors: 0, Warnings: 0
+# QuestaSim-64 vlog 2024.1 Compiler 2024.02 Feb  1 2024
+# Start time: 02:42:53 on Dec 13,2026
+# vlog -sv -work keygen_sampler_work D:/GitHub/dilithium-hp-hw/src/sampler/sampler_input_prepare.sv 
+# -- Compiling module sampler_input_prepare
+# 
+# Top level modules:
+# 	sampler_input_prepare
+# End time: 02:42:53 on Dec 13,2026, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# QuestaSim-64 vlog 2024.1 Compiler 2024.02 Feb  1 2024
+# Start time: 02:42:53 on Dec 13,2026
+# vlog -sv -work keygen_sampler_work D:/GitHub/dilithium-hp-hw/src/sampler/sampler_ball.sv 
+# -- Compiling module sampler_ball
+# -- Importing package sampler_pkg
+# 
+# Top level modules:
+# 	sampler_ball
+# End time: 02:42:53 on Dec 13,2026, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# QuestaSim-64 vlog 2024.1 Compiler 2024.02 Feb  1 2024
+# Start time: 02:42:53 on Dec 13,2026
+# vlog -sv -work keygen_sampler_work D:/GitHub/dilithium-hp-hw/src/sampler/sampler_compact.sv 
+# -- Compiling module sampler_compact
+# ** Warning: D:/GitHub/dilithium-hp-hw/src/sampler/sampler_compact.sv(8): (vlog-13314) Defaulting port 'data_i' kind to 'var' rather than 'wire' due to default compile option setting of -svinputport=relaxed.
+# 
+# Top level modules:
+# 	sampler_compact
+# End time: 02:42:53 on Dec 13,2026, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 1
+# QuestaSim-64 vlog 2024.1 Compiler 2024.02 Feb  1 2024
+# Start time: 02:42:53 on Dec 13,2026
+# vlog -sv -work keygen_sampler_work D:/GitHub/dilithium-hp-hw/src/sampler/sampler.sv 
+# -- Compiling module sampler
+# -- Importing package sampler_pkg
+# 
+# Top level modules:
+# 	sampler
+# End time: 02:42:53 on Dec 13,2026, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# QuestaSim-64 vlog 2024.1 Compiler 2024.02 Feb  1 2024
+# Start time: 02:42:53 on Dec 13,2026
+# vlog -sv -work keygen_sampler_work D:/GitHub/dilithium-hp-hw/src/controller/helpers/dilithium_pkg.sv 
+# -- Compiling package dilithium_pkg
+# 
+# Top level modules:
+# 	--none--
+# End time: 02:42:53 on Dec 13,2026, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# QuestaSim-64 vlog 2024.1 Compiler 2024.02 Feb  1 2024
+# Start time: 02:42:53 on Dec 13,2026
+# vlog -sv -work keygen_sampler_work D:/GitHub/dilithium-hp-hw/src/controller/keygen.sv 
+# -- Compiling module keygen
+# -- Importing package dilithium_pkg
+# 
+# Top level modules:
+# 	keygen
+# End time: 02:42:53 on Dec 13,2026, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# QuestaSim-64 vlog 2024.1 Compiler 2024.02 Feb  1 2024
+# Start time: 02:42:53 on Dec 13,2026
+# vlog -sv -work keygen_sampler_work D:/GitHub/dilithium-hp-hw/src/controller/datapath/sampler_writer.sv 
+# -- Compiling module sampler_writer
+# -- Compiling module secret_regroup
+# 
+# Top level modules:
+# 	sampler_writer
+# End time: 02:42:53 on Dec 13,2026, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# QuestaSim-64 vlog 2024.1 Compiler 2024.02 Feb  1 2024
+# Start time: 02:42:53 on Dec 13,2026
+# vlog -sv -L mtiUvm "+define+KEYGEN_SAMPLER_UVM" -work keygen_sampler_work D:/GitHub/dilithium-hp-hw/tb_uvm/tb_uvm_dilithium/tb_top.sv 
+# ** Note: (vlog-2286) D:/GitHub/dilithium-hp-hw/tb_uvm/tb_uvm_dilithium/tb_top.sv(347): Using implicit +incdir+C:/questasim64_2024.1/uvm-1.1d/../verilog_src/uvm-1.1d/src from import uvm_pkg
+# -- Compiling module tb_keygen_sampler
+# -- Importing package mtiUvm.uvm_pkg (uvm-1.1d Built-in)
+# -- Importing package dilithium_pkg
+# 
+# Top level modules:
+# 	tb_keygen_sampler
+# End time: 02:42:54 on Dec 13,2026, Elapsed time: 0:00:01
+# Errors: 0, Warnings: 0
+# vsim -coverage -voptargs="+acc" keygen_sampler_work.tb_keygen_sampler "+KG_SAMPLER_SUITE=KG-A06" "+KG_SAMPLER_CSV=D:/GitHub/dilithium-hp-hw/sim/dilithium/work_guard/verification_coverage/keygen_uvm_audit_final/uvm/KG-A06/uvm_checked.csv" "+KG_REGROUP_CAPTURE=D:/GitHub/dilithium-hp-hw/sim/dilithium/work_guard/verification_coverage/keygen_uvm_audit_final/uvm/KG-A06/regroup_words.txt" 
+# Start time: 02:42:54 on Dec 13,2026
+# ** Note: (vsim-8009) Loading existing optimized design _opt
+# //  Questa Sim-64
+# //  Version 2024.1 win64 Feb  1 2024
+# //
+# // Unpublished work. Copyright 2024 Siemens
+# //
+# // This material contains trade secrets or otherwise confidential information
+# // owned by Siemens Industry Software Inc. or its affiliates (collectively,
+# // "SISW"), or its licensors. Access to and use of this information is strictly
+# // limited as set forth in the Customer's applicable agreements with SISW.
+# //
+# // This material may not be copied, distributed, or otherwise disclosed outside
+# // of the Customer's facilities without the express written permission of SISW,
+# // and may not be used in any way not expressly authorized by SISW.
+# //
+# Loading sv_std.std
+# Loading work.dilithium_pkg(fast)
+# Loading mtiUvm.uvm_pkg(fast)
+# Loading mtiUvm.questa_uvm_pkg(fast)
+# Loading work.tb_keygen_sampler(fast)
+# Loading work.keygen(fast)
+# Loading work.sampler_pkg(fast)
+# Loading work.sampler(fast)
+# Loading work.sampler_compact(fast)
+# Loading work.sampler_compact(fast__1)
+# Loading work.sampler_ball(fast)
+# Loading work.sampler_secret_lane(fast)
+# Loading work.sampler_mask_unpack(fast)
+# Loading work.secret_regroup(fast)
+# Loading C:/questasim64_2024.1/uvm-1.1d\win64\uvm_dpi.dll
+# ** Warning: (vsim-8634) Code was not compiled with coverage options.
+# ----------------------------------------------------------------
+# UVM-1.1d
+# (C) 2007-2013 Mentor Graphics Corporation
+# (C) 2007-2013 Cadence Design Systems, Inc.
+# (C) 2006-2013 Synopsys, Inc.
+# (C) 2011-2013 Cypress Semiconductor Corp.
+# ----------------------------------------------------------------
+# 
+#   ***********       IMPORTANT RELEASE NOTES         ************
+# 
+#   You are using a version of the UVM library that has been compiled
+#   with `UVM_NO_DEPRECATED undefined.
+#   See http://www.eda.org/svdb/view.php?id=3313 for more details.
+# 
+#   You are using a version of the UVM library that has been compiled
+#   with `UVM_OBJECT_MUST_HAVE_CONSTRUCTOR undefined.
+#   See http://www.eda.org/svdb/view.php?id=3770 for more details.
+# 
+#       (Specify +UVM_NO_RELNOTES to turn off this notice)
+# 
+# UVM_INFO verilog_src/questa_uvm_pkg-1.2/src/questa_uvm_pkg.sv(277) @ 0: reporter [Questa UVM] QUESTA_UVM-1.2.3
+# UVM_INFO verilog_src/questa_uvm_pkg-1.2/src/questa_uvm_pkg.sv(278) @ 0: reporter [Questa UVM]  questa_uvm::init(+struct)
+# UVM_INFO @ 0: reporter [RNTST] Running test keygen_sampler_test...
+# KG-A06 [CHECKED] job 0 core 0, 256 coefficients, 0 regroup words
+# KG-A06 [CHECKED] job 1 core 1, 256 coefficients, 0 regroup words
+# KG-A06 [CHECKED] job 3 core 0, 256 coefficients, 16 regroup words
+# KG-A06 [CHECKED] job 2 core 1, 256 coefficients, 0 regroup words
+# KG-A06 [CHECKED] job 5 core 1, 256 coefficients, 16 regroup words
+# KG-A06 [CHECKED] job 4 core 0, 256 coefficients, 0 regroup words
+# UVM_INFO D:/GitHub/dilithium-hp-hw/tb_uvm/tb_uvm_dilithium/tb_top.sv(798) @ 5670000: uvm_test_top [KG-A06] KG-A06 PASS   6 jobs, 4/4 bins
+# UVM_INFO verilog_src/uvm-1.1d/src/base/uvm_objection.svh(1267) @ 5670000: reporter [TEST_DONE] 'run' phase is ready to proceed to the 'extract' phase
+# 
+# --- UVM Report Summary ---
+# 
+# ** Report counts by severity
+# UVM_INFO :    5
+# UVM_WARNING :    0
+# UVM_ERROR :    0
+# UVM_FATAL :    0
+# ** Report counts by id
+# [KG-A06]     1
+# [Questa UVM]     2
+# [RNTST]     1
+# [TEST_DONE]     1
+# ** Note: $finish    : C:/questasim64_2024.1/win64/../verilog_src/uvm-1.1d/src/base/uvm_root.svh(430)
+#    Time: 5670 ns  Iteration: 55  Instance: /tb_keygen_sampler
+# Break in Task uvm_pkg/uvm_root::run_test at C:/questasim64_2024.1/win64/../verilog_src/uvm-1.1d/src/base/uvm_root.svh line 430
+# Stopped at C:/questasim64_2024.1/win64/../verilog_src/uvm-1.1d/src/base/uvm_root.svh line 430
+# KeyGen sampler results: D:/GitHub/dilithium-hp-hw/sim/dilithium/work_guard/verification_coverage/keygen_uvm_audit_final/uvm/KG-A06
+#  quit -f
+# End time: 02:42:55 on Dec 13,2026, Elapsed time: 0:00:01
+# Errors: 0, Warnings: 1

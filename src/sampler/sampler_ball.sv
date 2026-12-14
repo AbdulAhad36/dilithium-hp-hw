@@ -2,7 +2,10 @@
 // but not its cycle schedule. This single-port schedule is our reconstruction.
 // Compact entries: 00=zero, 01=+1, 10=-1. Copy and sign writes remain
 // separate, including j==i. Ordered consumers may clear RAM during readout.
-module sampler_ball #(parameter bit CLEAR_ON_READ = 0) (
+module sampler_ball #(
+    parameter bit CLEAR_ON_READ = 0,
+    parameter bit GROUP_READ = 0
+) (
     input logic clk,
     rst,
     input logic start_i,
@@ -22,7 +25,8 @@ module sampler_ball #(parameter bit CLEAR_ON_READ = 0) (
     output logic read_ready_o,
     result_valid_o,
     result_core_o,
-    output logic [22:0] result_o
+    output logic [22:0] result_o,
+    output logic [3:0][1:0] result_codes_o
 );
   import sampler_pkg::*;
   typedef enum logic [2:0] {
@@ -30,10 +34,10 @@ module sampler_ball #(parameter bit CLEAR_ON_READ = 0) (
     CLEAR,
     COPY,
     SIGN,
-    READ_OUT
+    READ_OUT,
+    COPY_WRITE
   } state_t;
   state_t state;
-  logic [1:0] memory[0:511];
   logic [1:0] read_value;
   logic [8:0] memory_address;
   logic [1:0] memory_write_data;
@@ -46,6 +50,7 @@ module sampler_ball #(parameter bit CLEAR_ON_READ = 0) (
   logic [7:0] clear_index, saved_j;
   logic saved_last;
   logic [1:0] clean_r;
+  wire [1:0] scrub_needed = ~initialized & ~clean_r & ~abort_i;
   wire  idle = state == IDLE && pending == 0;
   wire taking_read = read_valid_i && read_ready_o;
 
@@ -77,7 +82,7 @@ module sampler_ball #(parameter bit CLEAR_ON_READ = 0) (
         memory_address = {clear_core, clear_index};
         memory_write   = !rst && !abort_i[clear_core];
       end
-      COPY: begin
+      COPY, COPY_WRITE: begin
         memory_address = {selected, position[selected]};
         memory_write_data = read_value;
         memory_write = !rst && !abort_i[selected];
@@ -93,9 +98,51 @@ module sampler_ball #(parameter bit CLEAR_ON_READ = 0) (
     endcase
     if (CLEAR_ON_READ && taking_read) memory_write = 1'b1;
   end
-  always_ff @(posedge clk) begin
-    if (memory_write) memory[memory_address] <= memory_write_data;
-    read_value <= memory[memory_address];
+  if (GROUP_READ) begin : group_ram
+    // Four codes per address, with the same total storage as scalar mode.
+    // Keep the single read-first RAM port. A shuffle reads the destination
+    // word before updating one lane and keeps the source word for the sign.
+    logic [7:0] memory[0:127];
+    logic [3:0][1:0] read_word_r, source_word_r, write_word;
+    logic [6:0] address;
+    logic write_enable;
+    wire [7:0] destination = position[selected];
+
+    assign result_codes_o = read_word_r;
+    assign read_value = read_word_r[saved_j[1:0]];
+
+    always_comb begin
+      address = memory_address[8:2];
+      write_enable = memory_write;
+      write_word = '0;
+      case (state)
+        COPY: write_enable = 0;
+        COPY_WRITE: begin
+          write_word = read_word_r;
+          write_word[destination[1:0]] = source_word_r[saved_j[1:0]];
+        end
+        SIGN: begin
+          write_word = source_word_r;
+          if (destination[7:2] == saved_j[7:2])
+            write_word[destination[1:0]] = source_word_r[saved_j[1:0]];
+          write_word[saved_j[1:0]] = memory_write_data;
+        end
+        default: ;
+      endcase
+    end
+
+    always_ff @(posedge clk) begin
+      if (write_enable) memory[address] <= write_word;
+      read_word_r <= memory[address];
+      if (state == COPY) source_word_r <= read_word_r;
+    end
+  end else begin : scalar_ram
+    logic [1:0] memory[0:511];
+    assign result_codes_o = {6'd0, read_value};
+    always_ff @(posedge clk) begin
+      if (memory_write) memory[memory_address] <= memory_write_data;
+      read_value <= memory[memory_address];
+    end
   end
 
   always_ff @(posedge clk) begin
@@ -140,18 +187,26 @@ module sampler_ball #(parameter bit CLEAR_ON_READ = 0) (
               selected <= byte_core_i;
               state <= COPY;
             end
+          end else if (CLEAR_ON_READ && !start_i && |scrub_needed && !(|(initialized & ~clean_r))) begin
+            // Clear a cold context while other engines work. Never start a
+            // scrub while a challenge still owns or is draining this RAM.
+            clear_core <= !scrub_needed[0];
+            clear_index <= 0;
+            state <= CLEAR;
           end
         end
         CLEAR: begin
-          if (clear_index == 255) begin
+          if (clear_index == (GROUP_READ ? 8'hfc : 8'hff)) begin
             pending[clear_core] <= 0;
-            initialized[clear_core] <= 1;
+            initialized[clear_core] <= pending[clear_core];
+            if (CLEAR_ON_READ && !pending[clear_core]) clean_r[clear_core] <= 1;
             state <= IDLE;
-          end else clear_index <= clear_index + 1'b1;
+          end else clear_index <= clear_index + (GROUP_READ ? 8'd4 : 8'd1);
         end
         COPY: begin
-          state <= SIGN;
+          state <= GROUP_READ ? COPY_WRITE : SIGN;
         end
+        COPY_WRITE: state <= SIGN;
         SIGN: begin
           signs[selected] <= signs[selected] >> 1;
           if (position[selected] == 255) done_o[selected] <= 1;
@@ -168,7 +223,7 @@ module sampler_ball #(parameter bit CLEAR_ON_READ = 0) (
         end else state <= IDLE;
         default:  state <= IDLE;
       endcase
-      if (CLEAR_ON_READ && taking_read && read_index_i == 8'hff)
+      if (CLEAR_ON_READ && taking_read && read_index_i == (GROUP_READ ? 8'hfc : 8'hff))
         clean_r[read_core_i] <= 1'b1;
       // Stage4.9b: preload only the NEXT,unowned sign byte while idle. Earlier
       // accepted bytes are untouched;after all8 bytes no preload is permitted.
@@ -190,7 +245,7 @@ module sampler_ball #(parameter bit CLEAR_ON_READ = 0) (
         done_o[k] <= 0;
         exhausted_o[k] <= 0;
         if((state==CLEAR && clear_core==k) ||
-           ((state==COPY || state==SIGN || state==READ_OUT) && selected==k))
+           ((state==COPY || state==COPY_WRITE || state==SIGN || state==READ_OUT) && selected==k))
           state <= IDLE;
       end
       if (start_i) begin
@@ -215,9 +270,12 @@ module sampler_ball #(parameter bit CLEAR_ON_READ = 0) (
       for (int k = 0; k < 2; k++)
       assert (sign_bytes[k] <= 8)
       else $fatal(1, "Challenge sign-byte ownership count overflow");
-      if ((state == COPY || state == SIGN) && !abort_i[selected])
+      if ((state == COPY || state == COPY_WRITE || state == SIGN) && !abort_i[selected])
         assert (initialized[selected] && sign_bytes[selected] == 8)
         else $fatal(1, "Challenge consumed speculative sign payload before8 accepted bytes");
+      if (GROUP_READ && taking_read)
+        assert (read_index_i[1:0] == 0)
+        else $fatal(1, "Challenge word read was not aligned to four coefficients");
     end
   // synthesis translate_on
 endmodule

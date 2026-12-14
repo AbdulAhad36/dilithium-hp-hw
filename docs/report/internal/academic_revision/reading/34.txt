@@ -1,0 +1,894 @@
+PAGE1
+IEEE TRANSACTIONS ON VERY LARGE SCALE INTEGRATION (VLSI) SYSTEMS 1
+ParaPM: Eﬃcient Hardware Accelerator
+for Postquantum Signature
+With High-Performance
+Polynomial Multiplier
+Yumeng Zhao
+ , Gaoming Du
+ , Xiaolei Wang, Yongsheng Yin
+ , Member, IEEE, Duoli Zhang
+ ,
+and Zhenmin Li
+Abstract—During the Institute of Standards and Technology
+(NIST) postquantum cryptography standardization process, the
+lattice-based Dilithium scheme was selected as one of the three
+third-round ﬁnalists for digital signature algorithms. Although
+numerous hardware implementations of Dilithium have been
+proposed, there remains substantial room for performance
+optimization, particularly in terms of computational speed. In
+this work, we target the two most time-consuming operations,
+namely the coe ﬃcient generation and polynomial multiplica-
+tion. We propose a high-speed hardware architecture that fully
+exploits hardware parallelism. Our design introduces a fully
+pipelined radix-2 multipath delay commutator (R2MDC) struc-
+ture supporting both NTT and inverse NTT (INTT) modes, a
+throughput-matched polynomial multiplier enabling on-the-ﬂy
+pointwise multiplication (PWM) without bu ﬀering, and a low-
+resource Keccak. These optimizations collectively eliminate the
+throughput mismatch bottleneck and maximize hardware uti-
+lization through task-level parallelism. We implement coe ﬃcient
+generation, signing, and veriﬁcation for three security levels on
+the A7 and Z7 platforms. Experimental results demonstrate that
+our current design achieves the optimal area-time product (ATP)
+across all three security levels.
+Index Terms —Coeﬃcient generation, CRYSTALS-Dilithium,
+ﬁeld-programmable gate array (FPGA), hardware, high speed,
+polynomial multiplier, postquantum cryptography.
+I. I NTRODUCTION
+W
+ITH the rapid development of quantum computers,
+Accenture predicts that by 2028, Shor’s algorithm
+[1], [2] will be deployed on quantum computing platforms,
+signaling that existing cryptographic systems will no longer be
+suﬃcient to protect data security [3]. In response, the National
+Institute of Standards and Technology (NIST) began a process
+to select postquantum cryptographic algorithms in 2017 [4].
+By 2022, NIST had standardized four algorithms—Dilithium,
+Falcon, SPHINCS +, and Kyber [5]—and in March 2025,
+HQC was announced as the ﬁfth postquantum algorithm for
+encryption [6].
+Received 16 December 2025; revised 18 February 2026 and 18 March
+2026; accepted 18 March 2026. This work was supported in part by Hefei
+University of Technology under Grant W2025JSKF0152. (Corresponding
+authors: Zhenmin Li; Xiaolei Wang.)
+The authors are with the School of Microelectronics, Hefei Univer-
+sity of Technology, Hefei 230009, China (e-mail: zhenmin.li@hfut.edu.cn;
+wangxiaolei@hfut.edu.cn).
+Digital Object Identiﬁer 10.1109 /TVLSI.2026.3678026
+However, eﬃcient hardware implementation of Dilithium
+remains a signiﬁcant challenge. Computational proﬁling
+reveals that the signature-generation phase is the primary
+bottleneck, accounting for approximately 74% of the total
+execution time. This latency is dominated by the high-
+frequency polynomial multiplications required inside the
+rejection-sampling loop. Speciﬁcally, Dilithium involves inten-
+sive matrix–vector operations where a single polynomial
+vector is sequentially multiplied by a matrix.
+Despite the urgency, existing hardware architectures fail
+to fully exploit the potential parallelism in this process. The
+fundamental limitation lies in the “tightly coupled” design of
+the number theoretic transform (NTT) and pointwise multipli-
+cation (PWM) units. In conventional designs, these units are
+often scheduled sequentially or matched with static throughput
+ratios. This leads to two critical ine ﬃciencies as follows.
+1) Underutilized Parallelism: Software-oriented workﬂows
+serialize the NTT and PWM steps, ignoring the ﬁeld-
+programmable gate array (FPGA’s) capability for deep
+pipelining.
+2) Throughput Mismatch : The volume of PWMs in the
+rejection loop vastly exceeds the number of required
+NTT operations. Existing designs often lack a mecha-
+nism to balance these unequal workloads, causing either
+the NTT unit to stall or the PWM unit to become a
+bottleneck, resulting in signiﬁcant bu ﬀering overhead
+and structural ine ﬃciency.
+To bridge this gap, this work proposes a throughput-
+matched hardware architecture that harmonizes the algorithmic
+workﬂow with hardware acceleration. Building on our prior
+component-level work [7], which validated a pipelined radix-2
+multipath delay commutator (R2MDC) polynomial multiplier,
+we extend this foundation to a complete, system-level imple-
+mentation of Dilithium. Our design features a decoupled
+datapath that enables “on-the-ﬂy” PWM, e ﬀectively eliminat-
+ing the throughput mismatch and minimizing the latency of
+the critical rejection loop.
+In our prior work [7], we proposed a fully pipelined
+R2MDC structure for high-speed processing, enabling concur-
+rent support for both NTT and inverse NTT (INTT) modes,
+and a fully pipelined polynomial multiplication architecture
+that overlaps PWM with NTT /INTT. At Security Level V , the
+design reduces latency by 33% relative to the fastest prior
+1063-8210 © 2026 IEEE. All rights reserved, including rights for text and data mining, and training of artiﬁcial intelligence and
+similar technologies. Personal use is permitted, but republication /redistribution requires IEEE permission.
+See https://www.ieee.org/publications/rights/index.html for more information.
+This article has been accepted for inclusion in a future issue of this journal. Content is final as presented, with the exception of pagination. 
+Authorized licensed use limited to: NED UNIV OF ENGINEERING AND TECHNOLOGY. Downloaded on May 06,2026 at 18:55:05 UTC from IEEE Xplore.  Restrictions apply. 
+PAGE2
+2 IEEE TRANSACTIONS ON VERY LARGE SCALE INTEGRATION (VLSI) SYSTEMS
+Fig. 1. Motivation example. (a) Memory-based architecture employs reused
+BF units for NTT /INTT and PWM operations, leading to extended cycles.
+(b) Sequential connection of BF units results in reduced clock frequency
+for pipeline-based conﬁguration. (c) This work integrates an independently
+developed PWM unit to shorten cycle times, and pipeline structure enhance-
+ments increase clock frequency. (d) Cycle reduction. (e) Comparison of the
+fundamental frequencies between the two structures.
+design and improves area-time product (ATP) by 20% over
+top benchmarks (Fig. 1). Building on these foundations, our
+work extends the high-performance polynomial multiplier to
+a complete hardware implementation of the Dilithium digital-
+signature algorithm.
+A. Related Work
+Postquantum cryptography spans lattice-based, code-based,
+multivariate-based, and hash-based schemes. Hardware imple-
+mentations of Dilithium, a lattice-based signature scheme
+reliant on M-LWE [8], and SIS [9] problems, have been
+actively researched. Existing works can be broadly categorized
+into resource-intensive parallel designs, compact co-designs,
+and algorithmic optimizations.
+Early implementations prioritized throughput by instan-
+tiating massive parallelism. For instance, Beckwith et al.
+[10] employed three concurrent KECCAK units and mul-
+tiple sampling units to accelerate coe ﬃcient generation.
+Similarly, Ricci et al. [11] utilized independent hardware
+modules for SHAKE128/256 and matrix expansion. However,
+this approach incurs prohibitive hardware resource overhead,
+making deployment on resource-constrained edge devices
+impractical.
+To optimize area e ﬃciency, recent works have shifted
+toward hardware-software co-design. Wang et al. [12] pro-
+posed a compact architecture using a single KECCAK unit,
+where matrix A and vectors s1, s2 are generated sequentially.
+Mao et al. [13] adopted a uniﬁed sampler to process data for
+rejection sampling. While these designs improve integration,
+they often su ﬀer from limited parallelism. For example, the
+sequential generation of polynomial coeﬃcients in [12] creates
+a long latency path as vector dimensions grow. Similarly, in
+[13], the overall latency remains high (at least 168 cycles for
+permutation) due to the serialization of data dependencies.
+Several works focus on optimizing speciﬁc arithmetic ker-
+nels. Zhao et al. [14] reduced the KECCAK permutation
+to 12 cycles, yet the parallelism of the rejection sampling
+remained low. More recently, Li et al. [15] proposed a mul-
+tiinstruction architecture to partition processes into parallel
+instructions, and Zhao et al. [16] introduced a sparse multipli-
+cation technique to reduce bit-level complexity. Cui et al. [17]
+further reﬁned the modular multiplication scaling and opti-
+mized the radix-2 MDC-NTT architecture to reduce BRAM
+usage. Bisheh-Niasar et al. [18] proposed a parametric NTT
+design that improved e ﬃciency by 44% with over 25% fewer
+Slices and 80% fewer BRAMs. Consequently, they realized
+a compact and high-speed ASIC implementation within the
+same year [19].
+Despite these advancements, a critical gap remains in
+system-level scheduling. Most state-of-the-art designs focus on
+optimizing individual modules (NTT or Keccak) in isolation
+but overlook the throughput mismatch between the coe ﬃcient
+generation and the intensive polynomial multiplication in the
+signing phase. They either couple these stages too tightly
+(causing stalls) or serialize them (increasing latency). There
+is a lack of a uniﬁed architecture that dynamically matches
+the throughput of NTT and PWM to fully exploit task-
+level parallelism without excessive resource consumption. This
+work aims to address this speciﬁc limitation.
+B. Contribution
+This work combines our previously reported high-
+performance polynomial multiplier architecture (Du et al.
+[7]) with the development of a complete Dilithium hardware
+architecture. The main contributions of this work can be
+summarized as follows.
+1) We design a fully pipelined R2MDC NTT /INTT archi-
+tecture incorporating a ﬁve-stage pipelined butterﬂy (BF)
+unit, which supports both NTT and INTT. By inserting
+strategically placed pipeline registers and replacing the
+register-based sort bu ﬀer with BRAM, the proposed
+design mitigates the frequency degradation caused by
+the long combinational paths in traditional serial BF
+connections, thereby achieving high clock rates without
+incurring excessive resource overhead.
+2) We decouple the NTT and PWM into independent
+modules, enabling true parallel execution. The pro-
+posed throughput-matching multiplier performs point-
+wise operations immediately once the NTT outputs are
+ready, thereby eliminating the need to store the NTT
+results. To execute PWM, four conﬁgurable process-
+ing elements (PEs) are instantiated, allowing the NTT
+outputs to be processed concurrently with multiple vec-
+tors. This design achieves dynamic throughput matching
+according to computational demands.
+3) Building upon the parallel polynomial multiplier in (2),
+we restructure the software workﬂow of the Dilithium
+algorithm to enable concurrent execution of independent
+polynomial multiplications (e.g., c× s1, c× s2, and
+c× t0). This approach eliminates unnecessary serializa-
+tion, with the most signiﬁcant improvement observed in
+the sign stage, where it reduces the rejection loop delay
+and shortens the overall signature computation time by
+20%–40%.
+4) We introduce mathematical factorization techniques
+for large-constant multiplications, breaking down
+28× 23-bit operations into smaller DSP-friendly units,
+and using shift-and-add operations for selected twiddle
+factors. These optimizations reduce DSP usage while
+improving maximum operating frequency.
+This article has been accepted for inclusion in a future issue of this journal. Content is final as presented, with the exception of pagination. 
+Authorized licensed use limited to: NED UNIV OF ENGINEERING AND TECHNOLOGY. Downloaded on May 06,2026 at 18:55:05 UTC from IEEE Xplore.  Restrictions apply. 
+PAGE3
+ZHAO et al.: ParaPM: EFFICIENT HARDW ARE ACCELERATOR FOR POSTQUANTUM SIGNATURE 3
+5) We optimize the SHA-3 Keccak unit by eliminating
+redundant XOR operations unnecessary for hardware
+execution, leading to signiﬁcant logic resource savings
+without aﬀecting functionality or speed.
+II. P RELIMINARIES
+A. Crystals-Dilithium Overview
+Dilithium uses a rejection sampling approach within a
+lattice-based Fiat–Shamir framework derived from MLWE and
+employs Gaussian sampling to produce signatures. Among
+lattice-based signature schemes that rely solely on uniform
+sampling, Dilithium o ﬀers the smallest public-key and sig-
+nature sizes. The key generation, signing, and veriﬁcation
+procedures are described in [20, Algorithms 1–3].
+Algorithm 1 Key Generation
+01: ξ←{ 0, 1}256; ⊿ Generate a 256-bit random number( ξ)
+02: (ρ,ζ, k)∈{ 0, 1}256×3 = SHAKE256(ξ);
+03: (s1, s2)∈ S𝓁η× Skη = SHAKE128(ζ);
+04: A∈ Rk×𝓁 = SHAKE128(ρ);
+05: t = A× s1 + s2;
+06: (t1, t0) = Power2Roundq(t, d);
+07: tr ∈ {0, 1}384 = CRH(ρ||tr); ⊿ CRH is instantiated as
+SHAKE256
+08: return(pk = (ρ, t1), sk = (ρ, k, tr, s1, s2, t0));
+Algorithm 2 Signing
+01: A∈ Rk×lq := ExpandA(ρ)
+02: µ∈{ 0, 1}384 := CRH(tr‖M);
+03: κ = 0, (z, h) :=⊥;
+04: ρ′∈{ 0, 1}384 := CRH(K‖µ);
+05: while(z, h) =⊥ do;
+06: y∈ ˜Slγ1 := ExpandMask(ρ′,κ );
+07: w := Ay
+08: w1 := HighBitsq(w, 2γ2);
+09: ˜c∈{ 0, 1}256 := H(µ‖w1);
+10: c∈ Bτ := S ampleInBall(˜c);
+11: z := y + cs1;
+12: r0 := LowBitsq(w− cs2, 2γ2);
+13: if‖z‖∞≥γ1−βor‖r0‖∞≥γ2−β then;
+14: (z, h) :=⊥;
+15: else
+16: h := MakeHintq(−ct0, w− cs2 + ct0, 2γ2);
+17: if‖ct0‖∞≥γ2 or the # of 1′s in h is greater than ω then
+18: (z, h) :=⊥
+19: end if
+20: end if
+21: κ :=κ + l
+22: end while
+23: return σ = (z, h, ˜c)
+Table I summarizes the parameters across the three NIST
+security levels. The modulus q, polynomial degree n, and the
+number of dropped bits from t remain ﬁxed across levels.
+In contrast, the dimension of the matrix A increases with
+higher security levels, reﬂecting stronger security guarantees
+Algorithm 3 Veriﬁcation
+01: A∈ Rk×lq := ExpandA(ρ)
+02: µ∈{ 0, 1}384 := CRH(CRH(ρ‖t1)‖M);
+03: c := SampleInBall(˜c);
+04: w′1 := UseHintq(h, Az− ct1· 2d, 2γ2);
+05: if‖z‖∞ <γ 1−β and ˜c = H(µ‖w′1) and # of 1’s in h is≤ω
+then
+06: return Valid;
+07: else;
+08: return Invalid;
+08: end if;
+and greater computational complexity. This parameter scaling
+also results in changes to η and γ1. The generation of A
+incurs substantial latency, and producing the column vectors
+s1 and s2 requires a nontrivial number of cycles. Consequently,
+the eﬃcient generation of polynomial coe ﬃcients becomes a
+critical factor in optimizing overall performance.
+B. Number Theoretic Transform
+NTT [21], [22] serves as the number–theoretic counterpart
+to the discrete Fourier transform (DFT) [23], [24]. Among
+existing methodologies, both the fast Fourier transform (FFT)
+[25] and the NTT achieve the optimal asymptotic time com-
+plexity of O(n log n). However, unlike the FFT, which relies
+on ﬂoating-point arithmetic and consequently su ﬀers from
+precision loss, NTT operates within the integer coe ﬃcient
+polynomial ringRq = Zq[x]/(xN + 1). This reliance on exact
+integer arithmetic has established NTT as the predominant
+approach for contemporary polynomial multiplication. In the
+context of lattice-based cryptography, polynomial multipli-
+cation over the ring is typically implemented via negative
+wrapped convolution (NWC). This process involves trans-
+forming the polynomials via NTT, performing point-wise
+multiplication, and reconstructing the result via the INTT.
+Formally, the NTT is deﬁned as ˆai = PN−1j=0 a jωi j mod q, and
+the INTT is expressed as ai = N−1 PN−1j=0 ˆa jω−i j mod q.
+Two standard BF structures are used to implement
+NTT/INTT: the Cooley–Tukey (CT) BF and the
+Gentleman–Sande (GS) BF. The CT BF follows a decimation-
+in-time (DIT) approach, taking inputs in standard order and
+producing outputs in bit-reversed order. The GS BF follows
+a decimation-in-frequency (DIF) approach, taking inputs in
+bit-reversed order and producing outputs in standard order.
+Combining CT for the forward NTT and GS for the INTT
+eliminates the need for explicit bit-reversal.
+III. P ROPOSED ARCHITECTURE
+A. Top-Level Architecture of Dilithium
+1) Timing Scheduling: To illustrate how the proposed
+architecture improves parallelism, the signing-phase timing
+schedule is shown in Fig. 2. Our optimization targets the
+polynomial multiplications inside the rejection loop. In the
+traditional design, after the NTT, the polynomial c is multi-
+plied sequentially with the independent polynomials s1, s2,
+and t0 in a strictly serial fashion. However, s1, s2, and t0
+This article has been accepted for inclusion in a future issue of this journal. Content is final as presented, with the exception of pagination. 
+Authorized licensed use limited to: NED UNIV OF ENGINEERING AND TECHNOLOGY. Downloaded on May 06,2026 at 18:55:05 UTC from IEEE Xplore.  Restrictions apply. 
+PAGE4
+4 IEEE TRANSACTIONS ON VERY LARGE SCALE INTEGRATION (VLSI) SYSTEMS
+Fig. 2. Flowchart of the optimized signing stage, demonstrating a 40%
+reduction in clock cycles compared with conventional implementations.
+Fig. 3. Hardware architecture of Dilithium.
+are all precomputed and mutually independent, permitting
+their corresponding multiplications to be executed in parallel.
+Although this improvement may appear modest, it yields a
+substantial performance gain: our experimental results indicate
+that this optimization translates to a 20% to 40% reduction
+in the overall signing latency across di ﬀerent security lev-
+els. This improvement becomes increasingly pronounced at
+higher security levels, where vector dimensions are larger,
+and the rejection probability necessitates more frequent loop
+executions.
+2) Architecture of Dilithium: The overall hardware archi-
+tecture of the Dilithium implementation is illustrated in
+Fig. 3, and comprises the following components: a ﬁnite
+state machine (FSM), coe ﬃcient generation unit, polyno-
+mial multiplier, coeﬃcient operation unit, signature peripheral
+circuitry, veriﬁcation peripheral circuitry, Power2Round, com-
+pression/decompression unit, and data storage.
+The FSM serves as the status control module, coordinat-
+ing all functional units. The coe ﬃcient generator (CoeGen)
+supplies the random values required at each stage of the
+algorithm. The polynomial multiplier performs all polynomial
+multiplication tasks. The coe ﬃcient operation unit primarily
+carries out polynomial addition and subtraction following
+the INTT stage. The data storage module holds intermediate
+results produced by various computational units.
+The signature peripheral circuitry handles operations such
+as mask generation, MakeHint, rejection loop, SampleInBall,
+index decomposition, and packing. The veriﬁcation peripheral
+circuitry manages timing and control ﬂow for veriﬁcation
+operations, including value comparisons. The Power2Round
+module remaps out-of-range data back into the modular
+domain while compressing the public-key element t to improve
+hardware area eﬃciency. The compression/decompression unit
+compresses the public key during key generation and decom-
+presses it during signing and veriﬁcation.
+B. Polynomial Multiplier
+To eﬃciently execute the parallel scheduling strategy pro-
+posed in Section III-A, the hardware architecture must support
+high-throughput, decoupled operations. We adopt the high-
+performance R2MDC NTT kernel and the pipelined BF unit
+(BFU) structure from our previous work [7]. This kernel
+provides the fundamental arithmetic capability for separate
+NTT and PWM operations.
+Polynomial multiplication consists of two main compo-
+nents: NTT and PWM. Most existing designs integrate these
+two functions, reusing DSP resources within the NTT to
+perform polynomial point-wise multiplication. In contrast,
+we separate these functions and design them independently.
+This approach is motivated by the following reasons: when
+restructuring the software ﬂow, we parallelize the triple poly-
+nomial point-wise multiplication. To meet this parallelization
+requirement, the PWM module must have su ﬃcient resources;
+relying solely on the internal resources of the NTT mod-
+ule is insu ﬃcient. Additionally, introducing dedicated PWM
+modules can further increase the polynomial multiplication
+throughput.
+To ﬁnalize the NTT architecture, we evaluate two preva-
+lent design paradigms: memory-based implementations and
+pipelined implementations. We adopt the pipelined architec-
+ture for the following reasons: our design aims to decouple
+the computation rates of the PWM and NTT to enable
+parallel computation. Simply increasing the resources of the
+PWM leads to excessive hardware consumption. Therefore,
+we reduce the PWM computation rate. However, reducing the
+NTT’s computation rate increases its processing latency. Thus,
+we instead reduce the NTT’s output rate, that is, the number
+of outputs generated per cycle.
+In summary, memory-based implementations have output
+rates that match their computation rates. Designing a stan-
+dalone PWM module requires instantiating N PWM units
+(where N is the number of BFUs) to process NTT out-
+puts, which wastes hardware resources. Reducing the number
+of BFUs to match PWM units prolongs NTT computation,
+increasing overall latency. Conversely, pipelined NTT archi-
+tectures have output rates signiﬁcantly lower than computation
+rates, allowing for optimal PWM quantity conﬁguration and
+reduced hardware consumption.
+However, pipelined architectures introduce a major draw-
+back: pipeline bu ﬀering cycles. For example, processing a
+256-term polynomial with the R2MDC NTT structure results
+in a total latency of 379 clock cycles, with pipeline bu ﬀering
+accounting for 66.2% of this time. In the Dilithium algorithm,
+serial input of multiple polynomials to the NTT reduces the
+This article has been accepted for inclusion in a future issue of this journal. Content is final as presented, with the exception of pagination. 
+Authorized licensed use limited to: NED UNIV OF ENGINEERING AND TECHNOLOGY. Downloaded on May 06,2026 at 18:55:05 UTC from IEEE Xplore.  Restrictions apply. 
+PAGE5
+ZHAO et al.: ParaPM: EFFICIENT HARDW ARE ACCELERATOR FOR POSTQUANTUM SIGNATURE 5
+Fig. 4. Proportion of pipeline bu ﬀering cycles within the total NTT computa-
+tion cycles. The proportion decreases as the security level increases, reaching
+11.5% at Security Level V , indicating that the cycle overhead of the MDC
+structure becomes progressively less signiﬁcant at higher security levels.
+relative buﬀering overhead. Higher security levels require pro-
+cessing more polynomials, but the pipeline bu ﬀering latency
+remains constant at 251 clock cycles. Hence, the bu ﬀering
+proportion is
+Buﬀering Proportion = 251128× (k + l) + 251
+indicating that as security levels increase, the relative overhead
+of buﬀering decreases, demonstrating the practical viability of
+this architecture. This behavior is illustrated in Fig. 4.
+Therefore, although the conventional MDC NTT architec-
+ture requires slightly more computation cycles than memory-
+based methods, our customized PWM module enables parallel
+execution of polynomial multiplication with NTT /INTT
+operations, reducing clock cycle overhead by 30%–40% com-
+pared to traditional memory architectures. Furthermore, while
+memory-based designs require additional storage and complex
+addressing, the proposed MDC NTT architecture o ﬀers sig-
+niﬁcant advantages in both temporal e ﬃciency and hardware
+resource utilization, as shown in Fig. 1.
+1) Top-Level Structure of Polynomial Multipliers: The top-
+level architecture of our design is illustrated in Fig. 5 and
+comprises two main components: NTT /INTT and PWM,
+which completes the polynomial multiplication.
+Based on the pipelined R2MDC NTT architecture, we
+designed a dedicated polynomial multiplication unit compris-
+ing four PEs. After the ﬁrst two datasets complete eight
+rounds of NTT, two of the PEs directly perform polynomial
+multiplication with previously computed data. When the NTT
+output needs to be multiplied with multiple data sets—such
+as during the sign phase where the output c′ is multiplied
+separately with s1, s2, and t0—all four PEs are utilized. This
+design enables dynamic throughput matching, eliminates the
+need for bu ﬀering NTT outputs, and signiﬁcantly reduces
+computational latency.
+2) NTT /INTT: The NTT module, depicted in Fig. 5, inte-
+grates pipeline registers within the BF and sort units to
+mitigate the frequency bottlenecks inherent in traditional
+R2MDC designs. For data bu ﬀering, a hybrid storage strategy
+is employed to optimize resource allocation. Since the bu ﬀer-
+ing depths across the eight NTT rounds decrease geometrically
+from 64 to 1, BRAMs are utilized for the deeper Sort1 and
+Sort2 stages, while registers are allocated for the shallower
+Sort3 through Sort7 stages. This depth-aware conﬁguration
+maximizes resource e ﬃciency.
+3) BF Unit: The ﬁve-stage pipelined BF unit (Fig. 6) is
+designed to support both GS and CT conﬁgurations, enabling
+NTT and INTT execution at high frequencies. Modular arith-
+metic is implemented via Montgomery reduction [26]. To
+optimize resource usage, multiplications by the ﬁxed Mont-
+gomery constants (5 87 28 449 and 83 80 417) are converted
+into shift-and-add operations. Speciﬁcally, to minimize the
+number of required adders, we exploit that 83 80 416 +
+8, 192 = 83 88 608 (where 83 88 608 = 223), which has a
+single “1” bit in binary. The same optimization applies to the
+constant 5 87 28 449, further saving hardware resources.
+Furthermore, the 28 × 23-bit multiplication required prior
+to reduction exceeds the native 25× 18-bit capacity of Xilinx
+7-series DSP slices. To prevent automatic DSP cascading,
+which degrades operating frequency, we explicitly decompose
+the operation into parallel 11 × 23-bit and 17 × 13-bit
+multiplications [Fig. 6(c)]. Although this manual partitioning
+slightly increases logic usage, it yields substantial timing
+improvements. Additionally, shift-and-add optimizations are
+selectively applied to the ﬁxed twiddle factors in BF1 and
+BF2 to save DSP resources, whereas standard multipliers are
+retained for subsequent stages due to the large volume of
+distinct factors.
+4) Multiplication Calculation Example: Fig. 7 exempli-
+ﬁes the vector–matrix multiplication workﬂow under Security
+Level II. To synchronize with the NTT output throughput,
+two PEs are activated to process the ﬁrst two matrix rows in
+parallel. Valid output from the ﬁnal BF stage (BF8) emerges
+after 132 cycles, triggering immediate polynomial multipli-
+cation. By cycle 686, the ﬁrst two rows are processed, and
+computation transitions to the subsequent rows. Crucially, a
+synchronization delay is introduced prior to the dot product
+operation. Since the INTT processing rate exceeds that of the
+polynomial multiplication, this delay compensates for the rate
+mismatch, thereby preventing data interruptions and ensuring
+seamless pipeline continuity.
+C. Coe ﬃcient Generator
+The CoeGen is pivotal across key generation, signing,
+and veriﬁcation phases, responsible for deriving matrix A
+and vectors s1, s2, y, and w. Software proﬁling (Fig. 8)
+reveals that CoeGen dominates the computation, accounting
+for approximately 55% of the total execution time during key
+generation, thereby necessitating a high-performance hardware
+implementation.
+To ensure a compact and complete hardware implemen-
+tation, we adopt a straightforward system architecture based
+on the foundational works of [11] and [12]. Speciﬁcally, we
+utilize the uniﬁed SHAKE128 /256 structure [12] to support
+multimode operation. However, our speciﬁc implementation
+choices are driven by the system-level “Throughput-Matching”
+constraint.
+We deliberately chose the 24-cycle per round scheme [11]
+over the faster 12-cycle alternative. While a 12-cycle core
+oﬀers higher raw throughput, it would impose excessive
+pressure on the downstream sampling module ( >4.6 data
+sets/cycle), necessitating complex and resource-heavy parallel
+This article has been accepted for inclusion in a future issue of this journal. Content is final as presented, with the exception of pagination. 
+Authorized licensed use limited to: NED UNIV OF ENGINEERING AND TECHNOLOGY. Downloaded on May 06,2026 at 18:55:05 UTC from IEEE Xplore.  Restrictions apply. 
+PAGE6
+6 IEEE TRANSACTIONS ON VERY LARGE SCALE INTEGRATION (VLSI) SYSTEMS
+Fig. 5. Structure of fully pipelined R2MDC module.
+Fig. 6. Five-stage pipelined low-area BF structure.
+Fig. 7. Illustration of the vector–matrix multiplication process for Security
+Level II, showing the timing relationship between the NTT pipeline and the
+polynomial multiplication unit. The ﬁrst data batch enters BF1 at cycle 0, with
+BF8 producing its ﬁrst output at cycle 132, enabling the parallel computation
+of the ﬁrst and second matrix rows using two PEs. By cycle 686, the ﬁrst
+and second rows are complete, and computation proceeds to the third and
+fourth rows.
+samplers. The 24-cycle conﬁguration provides a data rate that
+perfectly matches our pipelined sampler, achieving the optimal
+balance between area and throughput.
+To further optimize this standard core, we analyzed the Kec-
+cak round constants (RC) and identiﬁed that 75% are zero. We
+pruned the corresponding redundant XOR operations (Table II),
+reducing the logic footprint beyond standard implementations.
+Fig. 8. Dilithium’s time share for each part of the software.
+TABLE I
+DILITHIUM PARAMETER SET
+For vector y, we mitigate the 64-bit to 18-bit width mis-
+match via an LCM-based partitioning strategy (576 bits).
+By processing ﬁxed 9 × 64-bit blocks, this approach enables
+continuous data ﬂow with minimal bu ﬀering, signiﬁcantly
+reducing the area and latency overhead associated with full
+intermediate storage.
+1) Top-Level Architecture of CoeGen: The uniﬁed CoeGen
+architecture, illustrated in Fig. 9, supports all three Dilithium
+security levels. It comprises ﬁve functional stages: a pseudo-
+random number generator (PRNG), a SHAKE128 /256 core, a
+data preparation unit, an FSM, and a sampling module.
+The process initiates in the PRNG, which employs two
+parallel 32-bit linear feedback shift registers (LFSRs). By
+concatenating their outputs, the module achieves a 64-bit
+throughput, generating the requisite 256-bit initial seed within
+This article has been accepted for inclusion in a future issue of this journal. Content is final as presented, with the exception of pagination. 
+Authorized licensed use limited to: NED UNIV OF ENGINEERING AND TECHNOLOGY. Downloaded on May 06,2026 at 18:55:05 UTC from IEEE Xplore.  Restrictions apply. 
+PAGE7
+ZHAO et al.: ParaPM: EFFICIENT HARDW ARE ACCELERATOR FOR POSTQUANTUM SIGNATURE 7
+TABLE II
+OPTIMIZATION OF RC[ I]
+Fig. 9. CoeGen architecture.
+Fig. 10. Data ﬂow and architecture of SHAKE128 /256.
+four clock cycles. This seed drives the SHAKE core, which
+ﬁrst operates in SHAKE256 mode. From the initial output,
+the middle 32 bytes of the ﬁrst 96 bytes are extracted to seed
+the subsequent SHAKE128 operation. The data preparation
+unit then adapts the 64-bit SHAKE output to align with the
+24-bit input width required downstream. Finally, the sampling
+module executes ETA and rejection sampling sequentially to
+derive the coe ﬃcients for vectors s1, s2, and matrix A.
+2) SHAKE128 /256 and Sampling: The SHAKE128 /256
+module (Fig. 10) features a uniﬁed architecture supporting dual
+modes via conﬁgurable ( r, c) parameters ( r = 1344, c = 256
+for SHAKE128; r = 1088, c = 512 for SHAKE256). Despite
+diﬀering valid output lengths, both modes execute 24 identical
+permutation rounds comprising the standard sequence: θ,ρ,π,
+χ, and ι.
+The sampling module is employed to ﬁlter the output of the
+SHAKE128/256 generator to ensure data validity. During the
+generation of matrix A and vectors s1 and s2, the input data
+is zero-padded by extending the most signiﬁcant bit. Upon
+successful sampling, the MSB of the qualiﬁed data is asserted
+(set to 1). Subsequently, the validated data is transmitted to the
+storage module with the MSB concatenated. This transmission
+strategy, based on concatenation, optimizes storage e ﬃciency
+and reduces BRAM resource consumption by a factor of
+at least two. Speciﬁcally, for matrix A, four parallel 24-bit
+input streams are ﬁltered, and valid samples are bu ﬀered in
+temporary registers until a full 48-bit word is assembled for
+downstream storage.
+A speciﬁc challenge arises during vector y generation due to
+the bit-width mismatch between the 64-bit Keccak output and
+the target 18-bit coe ﬃcients. Storing the entire intermediate
+output (85 × 64 bits) would impose signiﬁcant latency
+and register overhead. To address this, we partition the data
+processing based on the least common multiple of 64 and
+18, which is 576 bits. This alignment allows the data to
+be processed in ﬁxed 9 × 64-bit blocks. Consequently, the
+splitting operation is completed using only two hardware units
+with a minimal internal bu ﬀer, eliminating the need for bulky
+intermediate storage and redundant dismantling cycles.
+IV. E XPERIMENTAL RESULTS AND COMPARISON
+The proposed architecture was implemented in Verilog and
+synthesized using Vivado 2019.2 on the Xilinx Zynq-7000
+system-on-chip (SoC). We present comprehensive resource
+utilization and performance metrics across all three NIST secu-
+rity levels. Furthermore, to facilitate equitable benchmarking
+against prior art, implementation results for Artix-7, Kintex-7,
+and Virtex Ultrascale+ platforms are included.
+A. Implementation Results
+Table III details the hardware resource utilization for the
+critical components of the proposed architecture. With the
+escalation of security levels, the corresponding expansion in
+vector dimensions necessitates increased computational cycles
+and larger storage capacity, whereas the resource footprint of
+the remaining components remains constant.
+The polynomial multiplier exhibits a constant footprint
+across all security levels, consuming 5837 LUTs, 4304 FFs,
+44 DSPs, and four BRAMs. The speciﬁc DSP allocation is
+attributed to its dual functionality: NTT/INTT utilizes 12 DSPs
+for twiddle factor multiplication in rounds 3–8, while the
+dedicated PWM unit employs 32 DSPs (distributed as eight
+DSPs per PE). Additionally, the four BRAMs are dedicated to
+storing twiddle factors for the ﬁnal three NTT rounds.
+The CoeGen module, comprising the uniﬁed
+SHAKE128/256 core and the sampling unit, utilizes 6486
+This article has been accepted for inclusion in a future issue of this journal. Content is final as presented, with the exception of pagination. 
+Authorized licensed use limited to: NED UNIV OF ENGINEERING AND TECHNOLOGY. Downloaded on May 06,2026 at 18:55:05 UTC from IEEE Xplore.  Restrictions apply. 
+PAGE8
+8 IEEE TRANSACTIONS ON VERY LARGE SCALE INTEGRATION (VLSI) SYSTEMS
+TABLE III
+RESOURCE UTILIZATION OF THE HARDWARE MODULE FOR DILITHIUM .
+NOTATION FOR PLATFORM : Z YNQ -7000 (Z7)
+TABLE IV
+ASIC P OWER AND ENERGY ESTIMATION FOR THREE SECURITY LEVELS
+OF DILITHIUM (SMIC 55 NM, 166.6 MH Z)
+LUTs and 4192 FFs. This utilization reﬂects the complexity
+of supporting dual SHAKE modes and integrating both
+rejection and ETA sampling mechanisms. In contrast, the
+resource usage of the other modules (including FSM and data
+storage) scales with the security level. Speciﬁcally, BRAM
+consumption increases to 14, 18, and 22 blocks for levels II,
+III, and V , respectively, necessitated by the growth in vector
+and matrix dimensions.
+To provide a comprehensive evaluation of the proposed
+architecture, we performed an ASIC-based power estimation.
+The design was synthesized using the SMIC 55nm low-leakage
+(LL) high-density (HD) standard cell library via Synopsys
+Design Compiler. To evaluate the design under stringent
+operating conditions, the physical setup was constrained at
+the slow–slow (SS) corner with a supply voltage of 1.08 V
+and an operating temperature of 125 ◦C.
+The design was synthesized at an operating frequency of
+166.6 MHz (clock period of 6.0 ns). The dynamic power
+calculation was performed using the tool’s default switching
+activity propagation. The estimated power consumption and
+the corresponding energy required per operation across di ﬀer-
+ent security levels are summarized in Table IV. Furthermore,
+since total energy consumption is directly proportional to exe-
+cution latency, the signiﬁcant reduction in computation cycles
+achieved by our proposed decoupled architecture translates
+directly into a highly optimized energy footprint.
+B. Comparison With the State-of-the-Art Works
+Table V compares the NTT /INTT modules of our design
+against related works. To ensure equitable benchmark-
+ing, we employ the ATP metric. Resource utilization is
+normalized to equivalent slices (ENS) via the formula:
+ENS = Slices + 100 × DSP + 196 × BRAM, where
+Fig. 11. ATP comparison across three stages under three security levels.
+At Security Level III, our ATP is comparable to that of [16], while at
+Security Level V , our design achieves the smallest ATP among all compared
+implementations.
+slices are deﬁned as LUT/4 (7-series) or LUT/8 (UltraScale+)
+[29], [30].
+Zhao et al. [14] utilized a folding transformation to merge
+adjacent BFUs. While this halved DSP usage, it increased
+latency and limited operating frequency due to a lack of
+internal optimization. Wang et al. [12] adopted a Radix-4 NTT
+structure with a single BFU. However, limited pipeline depth
+restricted their frequency to 217 MHz (versus our 270 MHz).
+Although their compact design o ﬀers a lower ATP at Security
+Level II, our higher frequency yields superior ATP at Levels
+III and V . Li et al. [28] employed a memory-based architecture
+with internal BF pipelining; however, extensive BRAM usage
+and a lower frequency (220 MHz) resulted in a higher ATP.
+Cui et al. [17] proposed an optimized modular multiplication
+algorithm integrated with a fully pipelined Radix-2 MDC-NTT
+architecture, which streamlines the overall hardware design
+and mitigates the resource overhead of the NTT module. To
+further reduce computation latency, their design employs dual
+parallel NTT units. Although the fully pipelined structure
+enhances the operating frequency, the aggregate computa-
+tion latency remains relatively high. Furthermore, [17] lacks
+explicit detail regarding the utilization of BRAM for twiddle
+factor storage within the NTT module, reporting only the
+system-level BRAM usage. Consequently, the NTT component
+in their implementation exhibits reduced Slice utilization,
+yielding a lower ATP.
+In contrast, our NTT design prioritizes computational speed,
+achieving the lowest ATP on Z7, K7, and VUS + platforms
+(Table V), with the A7 platform being the sole exception where
+[17] performs marginally better. However, at the system level,
+our integration of dedicated point-wise multiplication modules
+and parallelized dataﬂow signiﬁcantly reduces global cycle
+counts, ensuring superior overall execution time and ATP.
+Table VI benchmarks the proposed comprehensive
+Dilithium hardware implementation against state-of-the-art
+designs. To facilitate a clearer visualization of ATP, Fig. 11
+presents bar charts contrasting these metrics across the three
+distinct cryptographic phases as well as the overall system
+performance, evaluated on the A7 FPGA platform.
+Li et al. [15] aggregate hardware resources to acceler-
+ate the sampling and polynomial multiplication stages to
+reduce latency. Speciﬁcally, their sampling module occupies
+a larger area to achieve higher throughput. Consequently, in
+This article has been accepted for inclusion in a future issue of this journal. Content is final as presented, with the exception of pagination. 
+Authorized licensed use limited to: NED UNIV OF ENGINEERING AND TECHNOLOGY. Downloaded on May 06,2026 at 18:55:05 UTC from IEEE Xplore.  Restrictions apply. 
+PAGE9
+ZHAO et al.: ParaPM: EFFICIENT HARDW ARE ACCELERATOR FOR POSTQUANTUM SIGNATURE 9
+TABLE V
+FPGA I MPLEMENTATION RESULTS OF NTT/INTT M ODULE . N OTATION FOR PLATFORM : Z YNQ -7000 (Z7),
+ARTIX -7 (A7), K INTEX 7 (K7), VUS+ (U LTRA SCALE +)
+TABLE VI
+FPGA I MPLEMENTATION RESULTS OF DILITHIUM. N OTATION FOR PLATFORM : A RTIX -7 (A7), Z YNQ -7000 (Z7)
+the CoeGen stage at Security Level III, their design achieves a
+slightly better ATP than ours. However, due to our optimized
+pipeline and resource management, our design demonstrates a
+lower ATP across all other security levels and stages.
+Wu et al. [31] dynamically compute the polynomial
+matrix A, thereby eliminating the need for static storage.
+This strategy reduced BRAM usage to 16, 20, and 24 across
+the three security levels, respectively—two fewer blocks than
+required by our design. However, this memory e ﬃciency
+comes at the cost of logic complexity. Our architecture con-
+sumes fewer LUTs, which counterbalances the higher DSP
+usage inherent to our dedicated multipliers, resulting in a
+comparable overall ENS performance.
+Cui et al. [17] adopted a parallel strategy, deploying two
+NTT-based multipliers and three Keccak cores to accelerate the
+CoeGen phase. While this reduces the coe ﬃcient generation
+time, the execution times for the sign and verify phases remain
+largely unchanged. Furthermore, the signiﬁcant hardware over-
+head associated with instantiating multiple cores leads to a
+higher overall ATP compared to our solution.
+Zhao et al. [16] introduced a hybrid architecture replac-
+ing standard NTT-based multiplication with a sparse
+This article has been accepted for inclusion in a future issue of this journal. Content is final as presented, with the exception of pagination. 
+Authorized licensed use limited to: NED UNIV OF ENGINEERING AND TECHNOLOGY. Downloaded on May 06,2026 at 18:55:05 UTC from IEEE Xplore.  Restrictions apply. 
+PAGE10
+10 IEEE TRANSACTIONS ON VERY LARGE SCALE INTEGRATION (VLSI) SYSTEMS
+multiplication core. This sparse core supports concurrent
+processing of multiple sparse polynomial multiplications, sig-
+niﬁcantly shortening computation cycles in the sign and verify
+phases. As a result, at Security Levels II and III, their design
+achieves lower total execution time and ATP. However, the
+advantage of our dedicated polynomial multiplier lies in its
+scalability. At Security Level V , where computational demands
+peak, our design outperforms [16] and all other existing works
+in both execution time and ATP, utilizing 35% fewer LUTs
+while maintaining comparable ENS due to DSP substitution.
+Finally, on the Zynq-7000 platform, our design achieves
+optimal performance in terms of frequency, execution time,
+and ATP among existing studies. Although employing a ded-
+icated point-wise multiplication module increases DSP and
+ENS consumption compared to single-unit designs like [12],
+this tradeo ﬀ is justiﬁed. The resulting reduction in computa-
+tion cycles and the increase in operating frequency ultimately
+yield the most favorable ATP results.
+V. C ONCLUSION
+We propose a high-speed Dilithium hardware architecture
+featuring a polynomial multiplier with dynamic throughput
+matching. By employing independent polynomial multipli-
+cation units, the design aligns the throughput of NTT
+outputs with subsequent polynomial multiplication operations,
+enabling multistep parallelism. This approach signiﬁcantly
+reduces intermediate data bu ﬀering, thereby saving substan-
+tial computation time. Across all three security levels, the
+proposed Dilithium architecture demonstrates superior perfor-
+mance relative to state-of-the-art designs, achieving an optimal
+ATP.
+VI. F UTURE WORK
+Future work will focus on implementing higher radix
+pipelined NTT structures to further boost throughput and
+reduce latency. Furthermore, we intend to extend our
+Dilithium-speciﬁc optimizations to develop a uniﬁed, recon-
+ﬁgurable polynomial multiplier capable of supporting Kyber
+and FALCON, achieving a versatile hardware solution for the
+postquantum era.
+REFERENCES
+[1] P. W. Shor, “Algorithms for quantum computation: Discrete logarithms
+and factoring,” in Proc., 35th Annu. Symp. Found. Comput. Sci. , 1994,
+pp. 124–134.
+[2] P. W. Shor, “Polynomial-time algorithms for prime factorization and
+discrete logarithms on a quantum computer,” SIAM Rev., vol. 41, no. 2,
+pp. 303–332, 1999.
+[3] L. O’Connor et al., “Cryptography in a postquantum world: Preparing
+intelligent enterprises now for a secure future,” Accenture Labs, Dublin,
+Ireland, 2018.
+[4] L. Chen et al., “Report on post-quantum cryptography,” U.S. Dept.
+Commerce, Nat. Inst. Standards Technol., USA, 2016, vol. 12.
+[5] G. Alagic et al., “Status report on the third round of the NIST post-
+quantum cryptography standardization process,” National Institute of
+Standards and Technology, USA, Tech. Rep. 8413, 2022.
+[6] G. Alagic et al., “Status report on the fourth round of the NIST post-
+quantum cryptography standardization process,” National Institute of
+Standards and Technology, USA, Tech. Rep. 8545, 2025.
+[7] G. Du, Z. P. Chen, Z. Li, X. Wang, and D. Zhang, “A low-
+latency polynomial multiplier accelerator for CRYSTALS-dilithium
+digital signature,” in Proc. Great Lakes Symp. VLSI, 2024, pp. 258–262.
+[8] A. Langlois and D. Stehl ´e, “Worst-case to average-case reductions for
+module lattices,” Designs, Codes Cryptogr., vol. 75, no. 3, pp. 565–599,
+Jun. 2015.
+[9] M. Ajtai, “Generating hard instances of the short basis problem,” in
+Proc. 26th Int. Colloq., Automata, Lang. Program. Cham, Switzerland:
+Springer, 1999, pp. 1–9.
+[10] L. Beckwith, D. T. Nguyen, and K. Gaj, “High-performance hardware
+implementation of CRYSTALS-Dilithium,” in Proc. Int. Conf. Field-
+Program. Technol. (ICFPT), Dec. 2021, pp. 1–10.
+[11] S. Ricci et al., “Implementing CRYSTALS-Dilithium signature scheme
+on FPGAs,” in Proc. 16th Int. Conf. Availability, Rel. Secur., Aug. 2021,
+pp. 1–11.
+[12] T. Wang, C. Zhang, P. Cao, and D. Gu, “E ﬃcient implementation of
+dilithium signature scheme on FPGA SoC platform,” IEEE Trans. Very
+Large Scale Integr. (VLSI) Syst. , vol. 30, no. 9, pp. 1158–1171, Sep.
+2022.
+[13] G. Mao et al., “High-performance and conﬁgurable SW /HW co-design
+of post-quantum signature CRYSTALS-dilithium,” ACM Trans. Recon-
+ﬁgurable Technol. Syst., vol. 16, no. 3, pp. 1–28, Sep. 2023.
+[14] C. Zhao et al., “A compact and high-performance hardware architecture
+for CRYSTALS-dilithium,” in Proc. IACR Trans. Cryptograph. Hardw.
+Embedded Syst., Nov. 2021, pp. 270–295.
+[15] X. Li, J. Lu, D. Liu, A. Li, S. Yang, and T. Huang, “A high speed post-
+quantum crypto-processor for crystals-dilithium,” IEEE Trans. Circuits
+Syst. II, Exp. Briefs , vol. 71, no. 1, pp. 435–439, Jan. 2023.
+[16] H. Zhao, C. Zhao, W. Zhu, B. Yang, S. Wei, and L. Liu, “Sparse poly-
+nomial multiplication-based high-performance hardware implementation
+for CRYSTALS-dilithium,” in Proc. IEEE Int. Symp. Hardw. Oriented
+Secur. Trust (HOST), May 2024, pp. 150–159.
+[17] Y . Cui, J. Zhong, B. Wang, T. Xu, C. Wang, and W. Liu, “High-
+performance hardware implementation of crystals-dilithium based
+on improved MDC-NTT,” IEEE Trans. Comput. , vol. 74, no. 9,
+pp. 2896–2908, Sep. 2025.
+[18] M. Bisheh-Niasar, R. Azarderakhsh, and M. Moza ﬀari-Kermani,
+“High-speed NTT-based polynomial multiplication accelerator for post-
+quantum cryptography,” in Proc. IEEE 28th Symp. Comput. Arithmetic
+(ARITH), Jun. 2021, pp. 94–101.
+[19] M. Bisheh-Niasar, R. Azarderakhsh, and M. Moza ﬀari-Kermani, “A
+monolithic hardware implementation of Kyber: Comparing apples to
+apples in PQC candidates,” in Proc. Int. Conf. Cryptol. Inf. Secur. Latin
+Amer. Bogot´a, Colombia: Springer, 2021, pp. 108–126.
+[20] D. Soni, K. Basu, M. Nabeel, N. Aaraj, M. Manzano, and
+R. Karri, “CRYSTALS-dilithium,” in Hardware Architectures for Post-
+Quantum Digital Signature Schemes . Cham, Switzerland: Springer,
+2021, pp. 13–30.
+[21] R. C. Agarwal and C. S. Burrus, “Number theoretic transforms to imple-
+ment fast digital convolution,” Proc. IEEE, vol. 63, no. 4, pp. 550–560,
+Apr. 2005.
+[22] Z. Liang and Y . Zhao, “Number theoretic transform and its applications
+in lattice-based cryptosystems: A survey,” 2022, arXiv:2211.13546.
+[23] E. Chu and A. George, Inside the FFT Black Box: Serial and Parallel
+Fast Fourier Transform Algorithms. Boca Raton, FL, USA: CRC Press,
+1999.
+[24] R. E. Hufnagel and N. R. Stanley, “An algorithm for the machine
+calculation of complex Fourier series,” J. Opt. Soc. Amer., vol. 54, no. 1,
+pp. 52–61, 1964.
+[25] W. M. Gentleman and G. Sande, “Fast Fourier transforms: For fun and
+proﬁt,” in Proc. Amer. Fed. Inf. Process. Societies Joint Comput. Conf.
+(AFIPS), vol. 29, Nov. 1966, pp. 563–578.
+[26] M. Knezevic, F. Vercauteren, and I. Verbauwhede, “Faster interleaved
+modular multiplication based on Barrett and Montgomery reduction
+methods,” IEEE Trans. Comput. , vol. 59, no. 12, pp. 1715–1721, Dec.
+2010.
+[27] X. Chen, B. Yang, Y . Lu, S. Yin, S. Wei, and L. Liu, “E ﬃcient access
+scheme for multi-bank based NTT architecture through conﬂict graph,”
+in Proc. 59th ACM/IEEE Design Autom. Conf. , Jul. 2022, pp. 91–96.
+[28] B. Li, Y . Yan, Y . Wei, and H. Han, “Scalable and parallel optimization
+of the number theoretic transform based on FPGA,” IEEE Trans. Very
+Large Scale Integr. (VLSI) Syst., vol. 32, no. 2, pp. 291–304, Feb. 2024.
+[29] 7 Series FPGAs Conﬁgurable Logic Block User Guide , AMD Xilinx,
+Santa Clara, CA, USA, Apr. 2025.
+[30] UltraScale Architecture Conﬁgurable Logic Block User Guide , AMD
+Xilinx, Santa Clara, CA, USA, Jan. 2025.
+[31] Z. Wu, R. Chen, Y . Wang, Q. Wang, and W. Peng, “An eﬃcient hardware
+implementation of CRYSTAL-dilithium on FPGA,” in Proc. Australas.
+Conf. Inf. Secur. Privacy. Cham, Switzerland: Springer, 2024, pp. 64–83.
+[32] N. Gupta, A. Jati, A. Chattopadhyay, and G. Jha, “Lightweight hardware
+accelerator for post-quantum digital signature CRYSTALS-dilithium,”
+IEEE Trans. Circuits Syst. I, Reg. Papers, vol. 70, no. 8, pp. 3234–3243,
+Aug. 2023.
+This article has been accepted for inclusion in a future issue of this journal. Content is final as presented, with the exception of pagination. 
+Authorized licensed use limited to: NED UNIV OF ENGINEERING AND TECHNOLOGY. Downloaded on May 06,2026 at 18:55:05 UTC from IEEE Xplore.  Restrictions apply. 

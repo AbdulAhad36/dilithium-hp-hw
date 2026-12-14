@@ -103,7 +103,8 @@ standalone smoke test, set `DILITHIUM_NIST_CASES diagnostic`. The option
 Fast mode is the default for both the standalone NIST test and UVM. Add
 `set DILITHIUM_FAST 0;` inside the quoted `-do` argument to enable GUI waveforms.
 
-Full, diagnostic and protocol captures share `sim/dilithium/results/NIST_full/`.
+Full and diagnostic captures use board pacing and write to `sim/dilithium/results/NIST_board_match/`.
+Protocol captures go to `sim/dilithium/results/NIST_full/`.
 
 | File | Purpose |
 |---|---|
@@ -131,7 +132,7 @@ software side, and `DILITHIUM_OPERATION all` on hardware.
 Then run in PowerShell from the repository root:
 
 ```powershell
-python sim/dilithium/compare_nist_outputs.py --sw dilithium-sw-model/golden/output_compare/outputs_sw.txt --hw sim/dilithium/results/NIST_full/outputs_hw.txt
+python sim/dilithium/compare_nist_outputs.py --sw dilithium-sw-model/golden/output_compare/outputs_sw.txt --hw sim/dilithium/results/NIST_board_match/outputs_hw.txt
 ```
 
 The script works automatically when both files contain only KeyGen, only Sign,
@@ -141,7 +142,7 @@ file order does not matter. By default, missing or extra cases fail.
 To compare one operation from mixed files:
 
 ```powershell
-python sim/dilithium/compare_nist_outputs.py --sw dilithium-sw-model/golden/output_compare/outputs_sw.txt --hw sim/dilithium/results/NIST_full/outputs_hw.txt --operation keygen
+python sim/dilithium/compare_nist_outputs.py --sw dilithium-sw-model/golden/output_compare/outputs_sw.txt --hw sim/dilithium/results/NIST_board_match/outputs_hw.txt --operation keygen
 ```
 
 Use `--operation sign` or `--operation verify` similarly. The option filters

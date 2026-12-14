@@ -84,7 +84,8 @@ module ntt_dma (
   logic [5:0] pwm_index, result_index_a, result_index_b;
   logic [91:0] result_a, result_b, source_data[3];
   logic all_sources, source_pop, commands_accepted, all_done, read_done, stream_fault;
-  logic [2:0] command_errors, command_errors_r;
+  logic [1:0] command_errors, command_errors_r;
+  logic [3:0] row_errors_r;
   logic rejected_command;
   logic [1:0][3:0] source_mask_next;
   logic [2:0] source_port_next;
@@ -101,9 +102,10 @@ module ntt_dma (
   logic [1:0][3:0] active_mask;
 
   assign command_ready_o = !rst && state == IDLE;
-  // Check independent errors in parallel at the launch edge. An invalid
-  // descriptor reports on the first clock and never reserves a bank.
-  assign rejected_command = state == READ_COMMAND && |command_errors_r;
+  // Combine the captured checks before reserving RAM. The row checks run
+  // independently at launch so no single register needs their full reduction.
+  assign rejected_command = state == READ_COMMAND && (|command_errors_r ||
+                            (row_r && |row_errors_r));
   assign done_valid_o = !rst && (state == REPORT || state == HALT || rejected_command);
   assign done_code_o = rejected_command ? 2'd1 : code_r;
 
@@ -164,18 +166,7 @@ module ntt_dma (
     source_port_next = 0;
     write_mask_next = 0;
     command_errors[0] = command_d_base_i[5:0] != 0;
-    command_errors[1] = 0;
-    command_errors[2] = command_accumulate_i && !pwm;
-    // The row stream uses A for each read and keeps the accumulator B write
-    // reservation. KeyGen supplies consecutive ring slots and secret columns.
-    if (command_row_terms_i != 0)
-      command_errors[1] = !pwm || command_accumulate_i || command_row_terms_i > 7 ||
-                     command_a_bank_i != 3 || command_b_bank_i != 2 ||
-                     command_c_bank_i != 1 || command_d_bank_i != 1 ||
-                     // PWM alignment below already rejects partial slots.
-                     (!command_row_wide_ring_i && command_a_base_i[9] && |command_a_base_i[8:6]) ||
-                     (command_b_base_i != 0 && command_b_base_i != 448) ||
-                     command_c_base_i != command_d_base_i;
+    command_errors[1] = command_accumulate_i && !pwm;
     if (pwm) begin
       command_errors[0] |= command_a_base_i[5:0] != 0 || command_b_base_i[5:0] != 0 ||
                      (command_accumulate_i && command_c_base_i[5:0] != 0);
@@ -201,7 +192,7 @@ module ntt_dma (
       write_mask_next[1][bank] = write_d;
       source_mask_next[0][bank] = read_a || (pwm && (read_b || read_c));
       source_mask_next[1][bank] = pwm ? multiple_reads && !write_d : read_a;
-      command_errors[2] |= pwm && ((multiple_reads && write_d) || (read_a && read_b && read_c));
+      command_errors[1] |= pwm && ((multiple_reads && write_d) || (read_a && read_b && read_c));
     end
   end
   always_comb begin
@@ -374,6 +365,7 @@ module ntt_dma (
       outputs_r <= 0;
       code_r <= 0;
       command_errors_r <= 0;
+      row_errors_r <= 0;
       destination_r <= 0;
       destination_base_r <= 0;
       source_released_r <= 0;
@@ -418,6 +410,14 @@ module ntt_dma (
           destination_base_r <= command_d_base_i;
           code_r <= 0;
           command_errors_r <= command_errors;
+          row_errors_r[0] <= command_op_i != OP_PWM || command_accumulate_i ||
+                             command_row_terms_i[3];
+          row_errors_r[1] <= command_a_bank_i != 2'd3 || command_b_bank_i != 2'd2 ||
+                             command_c_bank_i != 2'd1 || command_d_bank_i != 2'd1;
+          row_errors_r[2] <= (!command_row_wide_ring_i && command_a_base_i[9] &&
+                             |command_a_base_i[8:6]) ||
+                             (command_b_base_i != 10'd0 && command_b_base_i != 10'd448);
+          row_errors_r[3] <= command_c_base_i != command_d_base_i;
           source_port_r <= source_port_next;
           source_mask_r <= source_mask_next;
           write_mask_r <= write_mask_next;

@@ -93,6 +93,7 @@ package dilithium_pkg;
     process_op_e op;
     logic [1:0] param, kind;
     logic a_compact, b_enable, b_compact, low_enable, pack_enable, pack_store;
+    logic alternate_port;
     logic [2:0] pack_op;
     logic [1:0] a_bank, b_bank, d_bank, h_bank;
     logic [9:0] a_base, b_base, d_base, h_base;

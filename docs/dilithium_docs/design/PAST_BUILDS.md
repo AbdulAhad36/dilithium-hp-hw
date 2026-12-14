@@ -661,6 +661,46 @@ The earlier RTL and its area reductions were restored. The saved quick
 checkpoint and reports are in
 `sim/dilithium/work_guard/core_area/format_share/previous_quick/`.
 
+### Sign row decomposition overlap (10 December 2026)
+
+Moved the low coefficients into retired `y` slots and used an alternate Process RAM port to overlap decomposition with the next matrix row. With earlier matrix sampling, the nine focused Sign cases matched NIST signatures and rejection sequences. The fastest Level 2, 3 and 5 cases saved 253, 422 and 192 clocks. Isolated Process synthesis added 205 LUTs and 7 registers, with no BRAM or DSP increase. The changes were initially set aside after the area screen. The user later approved restoring them alongside the challenge RAM change for full evaluation. The source diff, trace and synthesis reports are in `sim/dilithium/work_guard/sign_schedule/row_overlap_*`.
+
+### Sampler regroup bank predecode (11 December 2026, reverted)
+
+Captured the destination bank when the writer formed a secret pair and
+moved secret-packet padding to the sampler's output register. All 15
+diagnostic cases matched the baseline cycles. At 5.880 ns, the routed
+`impl_quick` estimate fell from 155.88 to 153.96 MHz. Setup WNS fell from
+−0.535 to −0.615 ns, TNS fell from −190.081 to −233.416 ns, and the build
+added 793 LUTs and 3 registers. The new worst path crossed from Verify's
+input state to Sign's challenge-word register enable. The RTL was reverted
+and the routed checkpoint and reports were kept in
+`sim/dilithium/work_guard/clock_460_screen/rejected_regroup_ready_impl_quick_588/`.
+
+### Sign challenge preload and decoder completion check (11 December 2026, reverted)
+
+Sign preloaded the first challenge word before command acceptance, and the
+decoder checked terminal occupancy without computing the next count. The
+full 345-case NIST comparison passed. At 5.880 ns, the routed `impl_quick`
+estimate fell from 155.88 to 144.86 MHz, with −1.023 ns WNS and −781.467 ns
+TNS. The worst path crossed from Sign state to the Verify input state
+enable. Both changes were reverted. The checkpoint, reports, changed
+sources, and transcript are in
+`sim/dilithium/work_guard/clock_460_screen/rejected_sign_decoder_impl_quick_588/`.
+
+### Decoder, formatter and KeyGen register enables (11 December 2026, reverted)
+
+The decoder staged incoming words before publishing them, the message
+formatter updated its buffer before acceptance, and KeyGen cleared its
+matrix read cursor locally in IDLE. Focused simulation and the 15-case
+NIST diagnostic passed. At 5.880 ns, the latest `impl_quick` fit reported
+-0.602 ns setup WNS and -161.950 ns TNS across 1,229 failing endpoints,
+with 44,987 LUTs and 22,946 registers. Timing regressed from the 160.77 MHz
+baseline, so all three RTL changes were reverted. The rejected checkpoint,
+reports, and changed sources are saved in
+`sim/dilithium/work_guard/clock_460_screen/local_control_screen/frame_ready/routed/`.
+The restored source token matches the baseline's 345-case NIST capture.
+
 When an improved design is accepted, move its predecessor's meaningful source,
 constraints, source-bound reports and captures into evidence under its build
 identity. Summarize the change, failed/passed gates and keep/reject decision

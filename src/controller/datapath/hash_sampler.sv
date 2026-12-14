@@ -109,9 +109,8 @@ module hash_sampler #(
   logic [ 7:0] manual_packet_index;
   logic [ 4:0] manual_packet_count;
   logic [91:0] manual_packet_data;
-  logic manual_status_valid, manual_status_core, writer_status_ready, manual_done_ready;
+  logic manual_status_valid, writer_status_ready, manual_done_valid, manual_done_ready;
   logic [15:0] manual_status_id;
-  logic [ 2:0] manual_status_code;
 
   assign fault_o = writer_fault || load_fault;
   assign idle_o=!rst && !load_owned_r && !bad_pending_r && !completion_valid_r && writer_idle && engine_active==0 && decoder_ready;
@@ -124,7 +123,7 @@ module hash_sampler #(
   assign done_id_o = bad_pending_r ? bad_id_r : completion_id_r;
   assign done_core_o = bad_pending_r ? 1'b0 : completion_core_r;
   assign done_code_o = bad_pending_r ? 3'd3 : completion_code_r;
-  assign writer_done_ready=load_owned_r?manual_done_ready:!completion_valid_r && !bad_pending_r;
+  assign writer_done_ready = !load_owned_r && !completion_valid_r && !bad_pending_r;
   assign status_ready = !load_owned_r && writer_status_ready;
 
   keccak_sampler #(
@@ -193,15 +192,19 @@ module hash_sampler #(
       .packet_index_i(load_owned_r ? manual_packet_index : packet_index),
       .packet_data_i(load_owned_r ? manual_packet_data : packet_data),
       .packet_count_i(load_owned_r ? manual_packet_count : packet_count),
-      .status_valid_i(load_owned_r ? manual_status_valid : status_valid),
-      .status_core_i(load_owned_r ? manual_status_core : status_core),
-      .status_id_i(load_owned_r ? manual_status_id : status_id),
-      .status_code_i(load_owned_r ? manual_status_code : status_code),
+      .status_valid_i(!load_owned_r && status_valid),
+      .status_core_i(status_core),
+      .status_id_i(status_id),
+      .status_code_i(status_code),
       .status_ready_o(writer_status_ready),
       .done_valid_o(writer_done_valid),  .done_ready_i(writer_done_ready),
       .done_core_o(writer_done_core),
       .done_id_o(writer_done_id),
       .done_code_o(writer_done_code),
+      .manual_status_valid_i(load_owned_r && manual_status_valid),
+      .manual_status_id_i(manual_status_id),
+      .manual_done_valid_o(manual_done_valid),
+      .manual_done_ready_i(manual_done_ready),
       .fault_o(writer_fault),
       .active_o(active_o),
       .idle_o(writer_idle),
@@ -252,14 +255,14 @@ module hash_sampler #(
       .packet_index_o(manual_packet_index),
       .packet_count_o(manual_packet_count),
       .packet_data_o(manual_packet_data),
-      .status_valid_o(manual_status_valid),  .status_ready_i(writer_status_ready && load_owned_r),
-      .status_core_o(manual_status_core),
+      .status_valid_o(manual_status_valid),  .status_ready_i(manual_done_valid && manual_done_ready),
+      .status_core_o(),
       .status_id_o(manual_status_id),
-      .status_code_o(manual_status_code),
-      .writer_done_valid_i(writer_done_valid && load_owned_r),
-      .writer_done_core_i(writer_done_core),
-      .writer_done_id_i(writer_done_id),
-      .writer_done_code_i(writer_done_code),
+      .status_code_o(),
+      .writer_done_valid_i(manual_done_valid),
+      .writer_done_core_i(1'b0),
+      .writer_done_id_i(manual_status_id),
+      .writer_done_code_i(3'd0),
       .writer_done_ready_o(manual_done_ready)
   );
 

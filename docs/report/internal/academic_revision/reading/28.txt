@@ -1,0 +1,746 @@
+PAGE1
+ML-DSA-OSH: An Efficient, Open-Source
+Hardware Implementation of ML-DSA (Full
+Version)
+Quinten Norga
+COSIC
+KU Leuven
+Leuven, Belgium
+quinten.norga@esat.kuleuven.be
+Suparna Kundu
+COSIC
+KU Leuven
+Leuven, Belgium
+suparna.kundu@esat.kuleuven.be
+Ingrid Verbauwhede
+COSIC
+KU Leuven
+Leuven, Belgium
+ingrid.verbauwhede@esat.kuleuven.be
+Abstract—ML-DSA is a post-quantum lattice-based digital
+signature algorithm (DSA) that the National Institute of Stan-
+dards and Technology (NIST) recently standardized as FIPS
+204. Remarkably, there are only a handful of published hard-
+ware designs and no open-source hardware implementations of
+complete ML-DSA. In this work, we present an efficient open-
+source hardware (OSH) design of ML-DSA, based on a Dilithium
+implementation by Beckwith et al. (FPT 2021). We discuss
+the required modifications for migrating existing CRYSTALS-
+Dilithium implementations to match FIPS 204. In addition,
+we evaluate and compare the performance of our design with
+the prior art. Through optimized instruction scheduling in the
+ML-DSA rejection loop, which enables the pre-computation of
+critical variables, the average signing latency is improved by
+16−36%. Finally, we extensively discuss potential applications
+and directions of research, further enabled through ML-DSA-
+OSH.
+Index Terms—PQC, ML-DSA, FPGA, Open-Source Hardware
+I. INTRODUCTION
+Most of the widely deployed public-key cryptographic al-
+gorithms are based on RSA [1] and elliptic-curve cryptogra-
+phy (ECC) [2]. However, classical public-key cryptographic
+schemes are vulnerable against an adversary with large-scale
+quantum computers due to Shor’s algorithm [3]. Therefore, the
+National Institute of Standards and Technology (NIST) orga-
+nized the Post-Quantum Cryptography (PQC) standardization
+procedure in 2016. After several rounds, NIST’s first PQC
+standardization effort officially concluded recently with three
+Digital Signature Algorithms (DSAs): CRYSTALS-Dilithium
+(Dilithium v3) [4], Falcon [5], and Sphincs+ [6], and two Key-
+Encapsulation Mechanisms (KEMs): CRYSTALS-Kyber [7]
+and HQC [8]. CRYSTALS-Dilithium and CRYSTALS-Kyber
+are lattice-based schemes and are based on the Module
+Learning with Errors (MLWE) hard problem. They provide a
+nice balance between performance, key sizes, and bandwidth
+requirements. Therefore, CRYSTALS-Dilithium is selected as
+the primary standard for post-quantum DSA, and CRYSTALS-
+Kyber is selected as the primary standard for post-quantum
+KEM. Very recently, NIST published Federal Information
+Processing Standard (FIPS) specifications for CRYSTALS-
+Dilithium (FIPS 204) and CRYSTALS-Kyber (FIPS 203) and
+renamed them ML-DSA [9] and ML-KEM [10], respectively.
+Although ML-DSA and Dilithium v3 share most of the prim-
+itive components, there are some differences between them.
+This is also the case for ML-KEM and Kyber. However,
+compared to ML-KEM, significantly less research has been
+performed on the implementation aspects of ML-DSA.
+As the standard has been selected, the industry is encour-
+aged to migrate rapidly towards quantum-resistant cryptog-
+raphy. The real-world applications of digital signature algo-
+rithms are enormous. It is used in all applications where the
+authenticity and integrity of service providers, users, or data
+are necessary. It is deployed in Transport Layer Security (TLS)
+to verify the identity of the server, in blockchain to attain
+integrity of the transaction and non-repudiation, in the finan-
+cial/ banking sector for security, in the government and public
+sector to provide trust and maintain integrity, in software
+libraries, firmware, or software operating systems to secure
+integrity, in secure emailing for authentication, in health care
+for providing privacy and integrity, and many more [11]. These
+applications have different requirements; some have execu-
+tion time constraints, some have limited hardware resources,
+and some have limited bandwidth. Although several software
+implementations of ML-DSA are available and made open-
+source, only a handful of the Field Programmable Gate Array
+(FPGA) designs of ML-DSA are published, and almost no
+FPGA (RTL) implementations of complete ML-DSA are open-
+source. Open-source FPGA implementations will be beneficial
+in prototyping or optimizing the implementation of ML-DSA
+for specific cryptographic applications. Additionally, side-
+channel attacks and fault-injection attacks are potential threats
+for an implementation of ML-DSA when it is implemented on
+a resource-constrained device and if that device is physically
+accessible by an adversary. An open-source hardware imple-
+mentation aids in research on side-channel attack analysis and
+allows for the direct integration countermeasures to prevent
+them.
+PAGE2
+A. Related Work
+Open-source hardware implementations of Dilithium were
+presented by Beckwith et al. [12] and Land et al. [13].
+The first one proposes a high-performance design, whereas
+the latter presents a low-area design, at the cost of reduced
+performance. Additionally, the CHIPS Alliance project has
+released their PQC IP core (Adam’s Bridge), containing an
+ML-DSA implementation [14] which suffers from a high
+memory (BRAM + FF) and area footprint. Alternatively,
+several designs were proposed for which the source code is not
+made available. A unified, low-area design was presented by
+Zhao et al. [15]. A lightweight HW implementation supporting
+only NIST-V was proposed by Gupta et al. [16]. More recently,
+an implementation balancing performance and area utilization
+was proposed by Wu et al. [17]. A masked ML-DSA hardware
+design was proposed in [18], but the source-code is not made
+publicly available.
+B. Contribution
+We propose an efficient hardware implementation of the
+NIST DSA standard: ML-DSA (FIPS 204). First, carefully
+analyze its algorithms and parameters and show how and
+where they differ from its Round 3 version (CRYSTALS-
+Dilithium). Our analysis serves as a guide for anyone im-
+plementing/upgrading an existing Dilithium implementation to
+align with FIPS 204. We present a ‘combined’ implementation,
+which supports all ML-DSA operations (KeyGen,SigGen
+andSigVer) for all parameter sets (NIST II, III & V).
+The total utilization of our design is 54,942/29,309/29/16
+LUTs/FFs/BRAMs/DSPs. Our source code (RTL) is available
+open-source1. We reduce the latency (clock cycles, average)
+for signature generation (NIST II, III & V) by16%-36%
+compared to prior work through optimized operation schedul-
+ing. Finally, we lay out a wide range of directions for future
+work, including proto-typing and evaluation of (side-channel)
+countermeasures & attacks and performance optimizations.
+II. PRELIMINARIES
+This section gives an overview of the three main functions in
+ML-DSA: key generation, signature generation and signature
+verification. For a description of all subfunctions, we refer to
+FIPS 204 [9]. Additionally, we highlight the main differences
+between the CRYSTALS-Dilithium Round 3 (v3.1) [4] speci-
+fication and ML-DSA (FIPS 204) [9].
+A. Notation and Parameters
+qdenotes the ML-DSA prime2 23 −2 13 + 1 = 8380417.
+A byte, representing the set of integers{0,1, ...,255}is
+represented byB. The ring of integers modulomwhose set of
+elements is{0,1, ..., m−1}is represented byZ m. The ringQ255
+j=0 Zq is denoted byT q and a multiplication ofa, b∈T q
+is denoted bya◦b. The ring of single-variable polynomials
+over the ring of integersZmoduloX 256 + 1is represented by
+R. The ring of single-variable polynomials overZ m modulo
+1https://github.com/KULeuven-COSIC/ML-DSA-OSH
+X 256 + 1is represented byR m. All vectors and matrices with
+elements inRorR m are denoted by bold lowercase letters
+(e.g.,v) and bold upper case letters (e.g.,A), respectively.
+The amount of elementsLin a vector/matrix are indicated in
+superscript (e.g.,v L). In pseudocode,s←xdenotes a variable
+sis assigned the value ofx. The sampling oflrandom bytes is
+represented bys←B l. Following the notation in FIPS 204, a
+temporary value that stores the output of a computationf(x)is
+written as≪f(x)≫. The symbol⊥indicates the execution
+of an algorithm failed or there is no output. Additionally, a
+variable in its NTT form is denoted by a circumflex (e.g., ˆA.
+Computing the infinity norm of an integer is represented by
+||·||∞ and a comparison operator inside double square brackets
+means the expression should be evaluated as a Boolean (T rue
+orF alse). The use of symmetric primitive SHAKE256 is
+represented by the functionH(str, l), with inputstrandl-
+byte output.
+All three parameter sets of ML-DSA are given in Table I.
+TABLE I
+ML-DSAPARAMETER SETS FORNISTSECURITY LEVELSII, IIIANDV
+Parameters ML-DSA-44 ML-DSA-65 ML-DSA-87
+q- modulus 8380417 8380417 8380417
+η- private key range 2 4 2
+(k, l)- dimensions ofA (4,4) (6,5) (8,7)
+d- # dropped bits fromt 13 13 13
+τ- # of±1 ′s inc 39 49 60
+λ- collision strength of˜c 128 192 256
+γ1 - coefficient range ofy 217 219 219
+γ2 - low-order rounding range (q−1)/88 (q−1)/32 (q−1)/32
+β=τ·η 78 196 120
+ω- max # 1’s inh 80 55 75
+B. ML-DSA Key Generation
+The (internal) key generation algorithm (Alg. 1) generates
+a public-private keypair (pk, sk) from a 32-byte random seed
+(ξ). The external algorithm checks the validity of the random
+seed, before calling the internal algorithm and performing the
+actual key generation. The seed is first extended using a XOF
+(SHAKE256) to (ρ,ρ ′,K), a public random seed, and two
+private random seeds, respectively.ρis used to sample the
+(polynomial) matrix ˆAAA (in NTT form),ρ ′ is used to sample
+polynomialss 1 ands 2, andKis part of the secret key and
+used during signing. Further, the public valuetis computed
+as
+t=AAAs1 +s 2
+which is part of the public key in its compressed formt 1. The
+dleast significant bits, which are dropped here, are included
+(encoded form) in the secret key ast 0.
+C. ML-DSA Signature Generation
+The signature generation algorithm (Alg. 2 & 3) generates
+a signatureσfrom a secret keysk, messageMand optional
+context stringctx. The message is first formatted toM ′, before
+the actual signing procedure commences.
+NIST specifies both a hedged (default) and deterministic
+variant of the signing: either a 32-byte random valuernd
+is generated and used during signing or it is kept zero,
+PAGE3
+Algorithm 1ML-DSA.KeyGen internal(ξ)
+Generates a public-private key pair from a seed.
+Input:Seedξ∈B 32
+Output:Public keypk∈B 32+32k(bitlen(q−1)−d)
+Output:Private keysk∈B 32+32+64+32((l+k)bitlen(2η)+dk)
+1:(ρ, ρ′, K)∈B 32 ×B 64 ×B 32 ←
+H(ξ||IntegerToBytes(k,1)||IntegerToBytes(l,1),128)
+2: ˆA←ExpandA(ρ)
+3:(s 1,s 2)←ExpandS(ρ ′)
+4:t←NTT −1( ˆA◦NTT(s 1)) +s2
+5:(t 1,t 0)←Power2Round(t)
+6:pk←pkEncode(ρ,t 1)
+7:tr←H(pk,64)
+8:sk←skEncode(ρ, K, tr,s 1,s 2,t 0)
+9:return(pk, sk)
+respectively [9, Section 3.4]. This fresh randomness can be
+used during signing, and helps ensure a signer’s commitment
+valueyis not used to sign more than one message and cannot
+be easily guessed. The lack of randomness in the deterministic
+variant increases the risk of active side-channel attacks and
+thus this scenario prefers the hedged variant. Interestingly, a
+message signed by either the hedged or deterministic signing
+procedure can be verified using the same verification algo-
+rithm.
+Algorithm 2ML-DSA.Sign(sk, M, ctx)
+Generates an ML-DSA signature.
+Input:Private keysk∈B 32+32+64+32((l+k)bitlen(2η)+dk)
+Input:MessageM∈ {0,1} ∗
+Input:Context stringctx∈B x with1≤x≤255
+Output:Signatureσ∈B λ/4+32l(1+bitlen(γ1−1))+ω+k
+1:if|ctx|>255then
+2:return⊥
+3:end if
+4:rnd←B 32 or{0} 32
+5:ifrnd=NULLthen
+6:return⊥
+7:end if
+8:M ′ ←BytesToBits(IntegerToBytes(0,1)||
+IntegerToBytes(|ctx|,1)||ctx)||M
+9:σ←ML-DSA.Sign internal(sk, M′, rnd)
+10:returnσ
+We now describe the signing algorithm in more detail
+(Alg. 3). Before the (formatted) messageM ′ is signed, the
+message representativeµis computed by hashing the public
+key hashtrand the message. Additionally, a private random
+seedρ ′′ is computed using the random (or constant) value
+rnd,µand secretK. A valid signature is generated through
+rejection sampling: a commitmentw 1 is computed, a pseudo-
+random challengecis derived, and a responsezis computed.
+Together with a hinth, they are used to compose a signature
+σ, which is released when it is valid. On average, the signing
+algorithm will require4.25,5.1and3.85loop iterations for all
+three variants, respectively.
+Algorithm 3ML-DSA.Sign internal(sk, M′, rnd)
+Deterministic algorithm to generate a signature for a format-
+ted messageM ′.
+Input:Private keysk∈B 32+32+64+32((l+k)bitlen(2η)+dk)
+Input:Formatted messageM ′ ∈ {0,1}∗
+Input:Random (or dummy) stringrnd∈B 32
+Output:Signatureσ∈B λ/4+32l(1+bitlen(γ1−1))+ω+k
+1:(ρ, K, tr,s1,s 2,t 0)←skDecode(sk)
+2: ˆs1 ←NTT(s 1)
+3: ˆs2 ←NTT(s 2)
+4: ˆt0 ←NTT(t 0)
+5: ˆA←ExpandA(ρ)
+6:µ←H(BytesToBits(tr)||M ′,64)
+7:ρ ′′ ←H(K||rnd||µ,64)
+8:κ←0
+9:(z,h)← ⊥
+10:while(z,h) =⊥do
+11:y∈R lq ←ExpandMask(ρ ′′, κ)
+12:w←NTT −1( ˆA◦NTT(y)))
+13:w 1 ←HighBits(w)
+14:˜c←H(µ||w1Encode(w 1), λ/4)
+15:c∈R q ←SampleInBall(˜c)
+16:ˆc←NTT(c)
+17:≪cs 1 ≫←NTT −1(ˆc◦ˆs1)
+18:≪cs 2 ≫←NTT −1(ˆc◦ˆs2)
+19:z←y+≪cs 1 ≫
+20:r 0 ←LowBits(w− ≪cs2 ≫)
+21:if||z|| ∞ ≥γ 1 −βor||r 0||∞ ≥γ 2 −βthen
+22:(z,h)← ⊥
+23:else
+24:≪ct 0 ≫←NTT −1(ˆc◦ˆt0)
+25:h←MakeHint(− ≪ct 0 ≫,w− ≪cs2 ≫+≪
+ct0 ≫)
+26:if|| ≪ct 0 ≫ ||∞ ≥γ 2 or#1’s inh> ωthen
+27:(z,h)← ⊥
+28:end if
+29:end if
+30:κ←κ+l
+31:end while
+32:σ←sigEncode(˜c,zmod ±q,h)
+33:returnσ
+Additionally, FIPS 204 specifies a Pre-Hash sign (and
+verification) variant in case the messageMto be signed is
+large. Instead of signing the message itself, a digest of the
+message is computed and signed, improving performance.
+D. ML-DSA Signature Verification
+The signature verification algorithm in FIPS 204 consists
+of an external and internal function (Alg. 4 & 5). The algo-
+rithm checks if the provided signatureσof messageMwas
+PAGE4
+generated using the secret key corresponding topk. Similarly
+to signing, the message is formatted with a provided context
+stringctx.
+Algorithm 4ML-DSA.Verify(pk, M, σ, ctx)
+Verifies a signatureσfor a messageM.
+Input:Public keypk∈B 32+32k(bitlen(q−1)−d)
+Input:MessageM∈ {0,1} ∗
+Input:Signatureσ∈B λ/4+32l(1+bitlen(γ1−1))+ω+k
+Input:Context stringctx∈B x with1≤x≤255
+Output:T rueorF alse
+1:if|ctx|>255then
+2:return⊥
+3:end if
+4:M ′ ←BytesToBits(IntegerToBytes(0,1)||
+IntegerToBytes(|ctx|,1)||ctx)||M
+5:returnML-DSA.Verify internal(pk, M′, σ)
+In the internal verification algorithm, the verifier extracts all
+components frompkandσ. They attempt to reconstruct the
+signer’s commitmentw 1 from the public key and signature, by
+roundingw=A AAy. Only if the signer’s hinthis valid and the
+commitment hashes˜cand˜c′ match, the verification algorithm
+returns true.
+Algorithm 5ML-DSA.Verify internal(pk, M′, σ)
+Internal function to verify a signatureσfor a formatted
+messageM ′.
+Input:Public keypk∈B 32+32k(bitlen(q−1)−d)
+Input:Formatted messageM ′ ∈ {0,1}∗
+Input:Signatureσ∈B λ/4+32l(1+bitlen(γ1−1))+ω+k
+Output:T rueorF alse
+1:(ρ,t 1)←pkDecode(pk)
+2:(˜c,z,h)←SigDecode(σ)
+3:ifh=⊥then
+4:returnF alse
+5:end if
+6: ˆA←ExpandA(ρ)
+7:tr←H(pk,64)
+8:µ←H(BytesToBits(tr)||M ′,64)
+9:c∈R q ←SampleInBall(˜c)
+10:w ′Approx ←NTT −1( ˆA◦NTT(z)−NTT(c)◦NTT(t 1 ·2 d))
+11:w ′1 ←UseHint(h,w ′Approx)
+12:˜c′ ←H(µ||w1Encode(w ′1), λ/4)
+13:return[[||z|| ∞ ≤γ 1 −β]]and[[˜c= ˜c ′]]
+E. Differences with CRYSTALS-Dilithium
+This following list could serve as a starting point when up-
+grading an implementation of Dilithium to align with the NIST
+standardized ML-DSA. All changes are explicitly highlighted
+in the colour red.
+1) Domain Separation:To ensure independence between
+difference instantiations of some functions, domain separation
+was added to several algorithms in FIPS 204.
+a) Seed Expansion (KeyGen):To ensure no misuse when
+keys for different parameter sets are expanded from the same
+seed, the seed expansion includes domain separation (old: [4,
+Fig. 4 (Line 2)], new: [9, Alg. 6 (Line 1)]):
+(ρ, ρ′, K)∈B 32 ×B 64 ×B 32 ←H(ξ∥IntegerToBytes(k,1)∥
+IntegerToBytes(l,1),128)
+As a result, the hash function H (SHAKE256) has to absorb a string
+of 34 bytes, instead of 32 bytes previously.
+b) Context Stringctx& Formatted MessageM ′ (Sign):
+NIST specifies the signing algorithm can include a context string,
+which is empty by default but may be used in some applications as
+a domain separator in the used hash functions [9, Alg. 2 (Line 1-3)].
+As a result, the internal signing procedure uses a formatted message
+M ′ instead of the messageMdirectly [9, Alg. 2 (Line 10)], as was
+the case in Dilithium 3.1.
+M ′ ←IntegerToBytes(0,1)∥IntegerToBytes(|ctx|,1)∥ctx)∥M
+2) Parameters and Variables:The length (and naming) of
+several parameters were changed between the release of Dilithium
+3.1 and ML-DSA. Below, we list those that impact the functionality
+of the implementation.
+a) Public Key Hashtr(KeyGen, Sign & Verify):To ensure
+the properties beyond strong unforgeability [19], a 64-byte hash of
+the public key (tr) [9, Alg. 6 (Line 9)] is added to the secret keysk
+(instead of 32-byte [4, Fig. 4 (Line 9)]). This message representative
+is used during signing, instead of directly signing the message.
+tr←H(pk,64)
+b) Commitment hash˜c(Sign & Verify):The message
+representativeµand commitmentw 1 are concatenated and hashed to
+obtain the commitment hash. For ML-DSA-65 and ML-DSA-87, the
+length of˜cis increased to 384 and 512 bits, respectively [9, Alg.7
+(Line 15)]. In the Dilithium specification, this value was fixed for all
+parameter sets at 256 bits [4, Fig. 4 (Line 17)].
+˜c←H(µ,w1Encode(w 1), λ/4)
+3) Hedged and Deterministic Signing:FIPS 204 specifies a
+hedged and deterministic variant of the signing procedure [9, Alg.
+2 (Line 5)] (see Section II-C). The hedged variant requires the
+generation of a 32-byte random string during signing:
+rnd←B 32
+Alternatively, it is set to a constant (zero) string for the deterministic
+variant:
+rnd← {0}32
+a) Private Random Seedρ ′′ (Sign):This private seed is
+used in the generation ofy, which is used by the signer to generate
+the commitmentw 1 and must not be used to sign more than one
+message. In order to ensure it cannot be guessed easy by an adversary
+(exploiting side-channels),ρ ′′ is generated from the secretK, the
+message representationµand a random stringrnd. This value
+is either randomly generated or zero (constant), for hedged and
+deterministic signing, respectively.
+ρ′′ ←H(K∥rnd∥µ,64)
+III. PROPOSEDARCHITECTURE ANDOPTIMIZATIONS
+The following section covers the hardware architecture and design
+of all main sub-modules of our implementation. They are combined to
+construct a unified architecture that supports key generation, signature
+generation, and signature verification at all three NIST levels.
+PAGE5
+Fig. 1. High-level architecture for ML-DSA, based on [12]. The main
+arithmetic units and storage elements (BRAM) are shown.
+A. High-level Architecture
+Our implementation is modified from the high-speed CRYSTALS-
+Dilithium design proposed by Beckwith et al. [12]. We integrate
+all modifications presented in Section II-E, as well as increase the
+robustness of the design to support the signing of a wider range of
+message lengths. A high-level overview of the architecture is shown
+in Figure 1.
+The authors optimize performance by: (1) optimizing polynomial
+arithmetic operators and (2) splitting the rejection sampling loop
+in the signature generation operation into a two-stage pipeline. To
+store intermediate results, the authors propose to use (true dual port)
+BRAM units, which can access four polynomial samples per cycle
+(4×24 = 96bits), ensuring all arithmetic units are not stalled.
+B. Arithmetic Operators
+The arithmetic operator modules are used to compute all polyno-
+mial arithmetic: addition, subtraction, and Number Theoretic Trans-
+form (NTT)-based multiplication. The modular multiplier uses Barrett
+reduction, requiring only shifts and additions in hardware. The
+butterfly units support both Cooley-Tukey and Gentlemen-Sande
+operations for NTT and INTT operations. The authors rely on a
+2×2butterfly arrangement, which can process four coefficients in
+parallel, per clock cycle. Such a configuration was proposed in [20]
+and provides a trade-off between memory access stalls by processing
+two NTT layers at once, on the one hand. On the other hand not
+instantiating 16 butterfly units in a4×4configuration would come
+with a large penalty in area overhead. In the proposed design, the total
+latency is reduced by minimizing the number of write-back conflicts
+and appropriately ordering the coefficients. The butterfly units are
+implemented on the FPGA using DSP units to ensure a sufficiently
+high operating clock frequency. We refer to the original work [12]
+for an in-depth description of the coefficient ordering, using a custom
+address resolver, and memory architecture.
+C. Polynomial Sampler
+Being a costly operation in lattice-based schemes, the authors
+in [12] propose to instantiate three Keccak (SHAKE256) cores for
+the polynomial sampling and hashing. Two units are dedicated to
+sampling the public matrixA, and the third one is for all other
+sampling and hashing operations. Sufficient memory (BRAM) is
+instantiated to ensure the public matrix can be fully stored, minimiz-
+ing stalling during the signing procedure. We modify the design to
+follow ML-DSA specs, and include domain separators where needed.
+Additionally, we ensure the random stringrndis used during the
+generation of the private random seedρ ′′ during signing.
+D. Operation Scheduling
+ML-DSA-OSH follows a centralized processor architecture, in
+which most of the operation scheduling is controlled through a single
+state machine. The operations are scheduled such that the arithmetic
+units are maximally occupied (minimal stalling) and consume the
+data (inputs) as soon as possible.
+1) Key Generation:The generation oftrequires the sampling
+of matrixA,s 1 &s 2, as well as anNTT, multiplication,INTT
+and addition (Section II-B). The sampling is immediate, followed by
+the polynomial arithmetic and subsequently the encoding and hash
+operation to generatetr.
+2) Signature Generation:The authors of [12] propose to
+split the signature generation into three stages: a pre-computation
+phase (stage 1) and two rejection loop stages (stage 2-3). The pre-
+computation phase decodes the secret key components and transforms
+them to the NTT domain, the first rejection loop stage generates the
+commitmentw, and the second computes the responsezand hint
+h. The pre-computation stage runs in parallel with the first rejection
+loop stage, after which that result is used in the final rejection loop
+stage. Simultaneously, the first rejection loop stage starts computing
+a new commitment early, in case not all conditions are met in the
+final stage (reject). This corresponds to the while loop in Section II-C
+skipping to the next iteration. We optimize the total latency of the
+signature generation by ensuring the the polynomial multiplication
+between public matrixAandy(stage 2) starts as soon as both
+components have been generated in the first stage. Previously, for
+the medium and high-security version of Dilithium, the architecture
+would unnecessarily stall when theNTTcomputation ofyexceeded
+the sampling ofA.
+IV. PERFORMANCEEVALUATION
+We now present the performance results of our ML-DSA hardware
+(FPGA) implementation which support key generation, signature
+generation and signature verification for all three NIST security cat-
+egories. We verify the functional correctness of our implementation
+using the NIST ACVP testvectors and deterministic signing variant
+(see Section II-C). This allows for a fair comparison with prior art and
+only minor modifications are required to support the hedged variant.
+A. Area Results
+All results are generated using the Xilinx Vivado 2021.1 tool,
+targeting the ZCU102 Ultrascale+ platform. We present the results for
+ourcombineddesign, which supports all parameter sets at runtime.
+As shown in Table II, the Keccak cores and NTT modules are the
+largest components (50% of total utilization). As they contribute
+most to total latency, the operations can be sped up by parallelizing
+them and investing in hardware resources. Our combined, high-speed
+implementation requires 54,942 LUTs and 29,309 FFs. To store
+intermediate results, 29 BRAMs (36 Kb) are used, and the arithmetic
+units use 16 DSP blocks.
+TABLE II
+RESOURCE UTILIZATION OFML-DSAAND ITS SUB-MODULES ONFPGA.
+Sub-module LUTs FFs DSPs BRAMs
+Samplers{A,s,y,c} 8,241 3,230 0 0
+MakeHint & UseHint 8,837 3,772 0 0
+PolyArith (NTT) 8,794 5,889 16 0
+Keccak 18,678 13,394 0 0
+(D)e(n)code & Decompose 6,889 1,368 0 0
+Data Memory 2,317 0 0 29
+Control & Other 1,186 1,656 0 0
+Total 54,942 29,309 16 29
+B. Performance Comparison
+Table III provides the area and performance results of our de-
+signs and prior work. We note that different works target different
+optimization goals (low-area, high-performance, ...) and use different
+PAGE6
+TABLE III
+OVERVIEW AND COMPARISON OFPQC DSAHARDWARE IMPLEMENTATIONS.
+Latency[cc &µs] Area
+[LUT/FF/DSP/BRAM]Scheme Works Platform KeyGen SigGen SigVer (ormm 2 for ASIC)
+Dilithium-II (v3.1)
+[13] A7 @ 163 MHz 18,761 76,613 19,687 27,433/10,681/45/15115 470 121
+[17] A7 @ 114.6 MHz 5,251 33,503 4,936 20,621/8,104/16/846 293 43
+Dilithium-III (v3.1)
+[13] A7 @ 145 MHz 33,102 123,218 32,050 30,900/11,372/45/21228 850 221
+[17] A7 @ 109 MHz 7,871 53,577 7,610 23,378/9,079/8/2072 491 70
+Dilithium-V (v3.1)
+[13] A7 @ 140 MHz 50,982 145,192 52,712 44,653/13,814/45/31363 1,042 377
+[17] A7 @ 114.3 MHz 12,483 72,179 11,825 28,791/11,338/24/8109 632 103
+[16] US+ @ 391 MHz 63,200 113,900 67,900 13,975/6,845/35/4161 291 173
+ML-DSA-87[14]5nm @ 600 MHz 15,600 106,400 18,800 0.036626 177 31
+Dilithium (v3.1)
+[12] US+ @ 256 MHz 4,875/8,291/14,037 29,876/49,437/55,070 6,582/9,724/13,642 53,907/28,435/16/2919/32/55 117/193/215 26/38/53
+[15] A7 @ 96.9 MHz 4,172/5,851/8,765 28,091/44,706/48,996 4,422/6,181/9,039 29,998/10,366/11/1043/60/90 290/461/506 46/64/93
+ML-DSAOursUS+ @ 230 MHz 4,872/8,291/14,033 24,283/32,800/37,592 6,637/9,730/14,642 54,942/29,309/16/2921/36/61 106/143/160 29/42/64
+target platforms when reporting performance. As a result, a direct
+and fair comparison between different hardware implementations is
+not always possible.
+We list the performance of designs supporting the different NIST
+security levels at compile time. Land et al. [13] propose designs
+for all NIST security levels, which our design outperforms for all
+operations with only minor area overhead, supporting all security
+levels at runtime. The lightweight design by Gupta et al. [16] only
+supports the highest security version (V) at low area cost. Our
+design has lower latency for key generation, signature generation,
+and signature verification. The Adam’s Bridge IP core [14], which
+supports the highest ML-DSA security variant, is a high-performance
+design for ASIC and has a high area utilization and worse latency for
+all operations compared to ours. However, this is due to high levels
+of pipelining, ensuring the design can run at upwards of 600 MHz
+when synthesized in 5nmtechnology. As a result, their execution
+time is significantly lower for all operations.
+Additionally, we compare allcombineddesigns, which support
+all parameter sets at runtime. As expected, the modifications pre-
+sented in Section II-E results in a minor (±1%) increase in area
+overhead, compared to the Dilithium (v3.1) version [12]. Compared
+to the low-area design by Zhao et al. [15], our designs require
+1.83/2.82/1.45/2.9×more LUT/FF/DSP/BRAM. We also present
+the timing results (latency) of all three signature algorithm routines,
+for security levels II, III, and V . All our results are obtained when set-
+ting the clock constraint to 230 MHz, whereas [12] reports a maximal
+clock frequency of 256 MHz. For medium security parameters, our
+design requires 36.05/142.61/63.66µs for key generation, signature
+generation (avg.), and signature verification, respectively. Interest-
+ingly, our modifications and improvements result in a reduction of
+16%-36%in (average) clock cycles for the signature generation
+(NIST II, III and V) operation. A contributing factor is ensuring the
+multiplication ˆA◦NTT(y)starts as soon as both multiplicands are
+computed.
+V. CONCLUSION ANDFUTUREWORK
+In this work, we presented an efficient, open-source hardware
+implementation (ML-DSA-OSH) of the new NIST PQC standard
+ML-DSA. We achieved this through a thorough analysis of FIPS 204
+and by comparing it to the Round 3 specification of CRYSTALS-
+Dilithium. Our design is highly flexible, supporting all three security
+levels and digital signature routines. Our improved signature genera-
+tion instruction scheduling results in signature generation latency of
+106/143/160µs for NIST II, III and V variants.
+ML-DSA-OSH, an open-source (RTL) hardware implementation
+of NIST standardized ML-DSA, directly enables different avenues
+of future research. While optimized designs of (stand-alone) sub-
+modules have been proposed in literature, their implementations are
+rarely open-sourced. This limited access for the wider community
+reduces the opportunity for follow-up work and hinders the explo-
+ration of optimal ML-DSA HW architectures. Our implementation
+allows for the direct integration (and cost evaluation) of optimized
+sub-modules, such as: NTT, Sampler and Lightweight Hash/PRNG.
+Additionally, different high-level architectures can be explored, start-
+ing from ML-DSA-OSH, which could suit different use-cases for
+real-world deployment. This includes extremely high-throughput de-
+signs (streaming architectures) or implementations targeting resource-
+constrained environments/platforms (low-power, low-area).
+In addition, many side-channel and fault-injection attacks on
+Dilithium have been proposed on the Cortex-M4 implementation due
+to the lack of open-source hardware implementations [21]–[23]. This
+work enables extending this work to the hardware domain and real-
+world implementations.
+Finally, shuffling and masking are well-known countermeasures
+for protecting against power analysis attacks, whereas duplication and
+repetition can be used to prevent the exploitation of fault attacks. A
+necessary (next) step is the hardening ofhardwareimplementations.
+In the context of Dilithium & ML-DSA, (optimized) masked gadgets
+have been proposed by Coron et al. [24], [25] and prototyped
+through software implementations. Compared to ML-KEM/Kyber, for
+which several optimized hardware countermeasures have been pro-
+posed [26], [27], this is not the case for ML-DSA. Similarly, several
+fault attack countermeasures have been proposed and implemented
+on Cortex-M4 [28], [29]. An open-question is how well these protect
+against fault attacks when implemented hardware and how costly
+their overhead is on these platforms.
+ACKNOWLEDGMENT
+This work was partially supported by Horizon 2020 ERC Ad-
+vanced Grant (101020005 Belfort), Cybersecurity Research Program
+Flanders (CRPF) with reference number VOEWICS02, Belgian-QCI
+(3E230370) (see beqci.eu) and Intel Corporation.
+PAGE7
+REFERENCES
+[1] R. L. Rivest, A. Shamir, and L. M. Adleman, “A method for obtain-
+ing digital signatures and public-key cryptosystems,”Commun. ACM,
+vol. 21, no. 2, pp. 120–126, 1978.
+[2] V . S. Miller, “Use of elliptic curves in cryptography,” inAdvances in
+Cryptology — CRYPTO ’85 Proceedings, H. C. Williams, Ed. Berlin,
+Heidelberg: Springer Berlin Heidelberg, 1986, pp. 417–426.
+[3] P. W. Shor, “Algorithms for quantum computation: Discrete logarithms
+and factoring,” in35th Annual Symposium on Foundations of Computer
+Science, Santa Fe, New Mexico, USA, 20-22 November 1994.
+IEEE Computer Society, 1994, pp. 124–134. [Online]. Available:
+https://doi.org/10.1109/SFCS.1994.365700
+[4] S. Bai, L. Ducas, E. Kiltz, T. Lepoint, V . Lyubashevsky,
+P. Schwabe, G. Seiler, and D. Stehle, “CRYSTALS-Dilithium:
+Algorithm Specifications and Supporting Documentation (Version 3.1),”
+Online. Accessed 10th February, 2025, 2021. [Online]. Available:
+https://pq-crystals.org/dilithium/data/dilithium-specification-round3-2
+0210208.pdf
+[5] P.-A. Fouque, J. Hoffstein, P. Kirchner, V . Lyubashevsky, T. Pornin,
+T. Prest, T. Ricosset, G. Seiler, W. Whyte, and Z. Zhang, “Falcon: Fast-
+Fourier Lattice-based Compact Signatures over NTRU,” 2018, https:
+//falcon-sign.info/.
+[6] J.-P. Aumasson, D. J. Bernstein, W. Beullens, C. Dobraunig,
+M. Eichlseder, S. Fluhrer, S.-L. Gazdag, A. H ¨ulsing, P. Kampanakis,
+S. K ¨olbl, T. Lange, M. M. Lauridsen, F. Mendel, R. Niederha-
+gen, C. Rechberger, J. Rijneveld, P. Schwabe, and B. Westerbaan,
+“SPHINCS+ Submission to the NIST post-quantum project, v.3.1,” 2018,
+https://sphincs.org/data/sphincs+-r3.1-specification.pdf.
+[7] R. Avanzi, J. Bos, L. Ducas, E. Kiltz, T. Lepoint, V . Lyubashevsky, J. M.
+Schanck, P. Schwabe, G. Seiler, and D. Stehle, “CRYSTALS-Kyber Al-
+gorithm Specifications And Supporting Documentation (version 3.02),”
+2021, https://pq-crystals.org/kyber/data/kyber-specification-round3-202
+10804.pdf.
+[8] C. A. Melchor, N. Aragon, S. Bettaieb, and O. Blazy, “Hamming quasi-
+cyclic (HQC),” 2018, https://pqc-hqc.org/doc/hqc-specification 2023-0
+4-30.pdf.
+[9] NIST, “FIPS 204 Module-Lattice-Based Digital Signature Standard,”
+Online. Accessed 10th February, 2025, 2024. [Online]. Available:
+https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.204.pdf
+[10] ——, “Module-Lattice-Based Key-Encapsulation Mechanism Standard,”
+Online. Accessed 10th April, 2025, 2024. [Online]. Available:
+https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.203.pdf
+[11] T. G. Tan, P. Szalachowski, and J. Zhou, “Challenges of post-
+quantum digital signing in real-world applications: a survey,”Int. J.
+Inf. Sec., vol. 21, no. 4, pp. 937–952, 2022. [Online]. Available:
+https://doi.org/10.1007/s10207-022-00587-6
+[12] L. Beckwith, D. T. Nguyen, and K. Gaj, “High-performance hardware
+implementation of crystals-dilithium,” in2021 International Conference
+on Field-Programmable Technology (ICFPT), 2021, pp. 1–10.
+[13] G. Land, P. Sasdrich, and T. G ¨uneysu, “A hard crystal - implementing
+dilithium on reconfigurable hardware,” inSmart Card Research and
+Advanced Applications, V . Grosso and T. P ¨oppelmann, Eds. Cham:
+Springer International Publishing, 2022, pp. 210–230.
+[14] CHIPS Alliance, “Adam’s bridge,” Online. Accessed 18th February,
+2025. [Online]. Available: https://github.com/chipsalliance/adams-bridg
+e
+[15] C. Zhao, N. Zhang, H. Wang, B. Yang, W. Zhu, Z. Li, M. Zhu,
+S. Yin, S. Wei, and L. Liu, “A compact and high-performance
+hardware architecture for crystals-dilithium,”IACR Transactions on
+Cryptographic Hardware and Embedded Systems, vol. 2022, no. 1, p.
+270–295, Nov. 2021. [Online]. Available: https://tches.iacr.org/index.p
+hp/TCHES/article/view/9297
+[16] N. Gupta, A. Jati, A. Chattopadhyay, and G. Jha, “Lightweight hardware
+accelerator for post-quantum digital signature crystals-dilithium,”IEEE
+Transactions on Circuits and Systems I: Regular Papers, vol. 70, no. 8,
+pp. 3234–3243, 2023.
+[17] Z. Wu, R. Chen, Y . Wang, Q. Wang, and W. Peng, “An efficient hardware
+implementation of crystal-dilithium on fpga,” inInformation Security
+and Privacy, T. Zhu and Y . Li, Eds. Singapore: Springer Nature
+Singapore, 2024, pp. 64–83.
+[18] K. Raj, P. Ravi, T. K. Chia, and A. Chattopadhyay, “Improved ML-DSA
+hardware implementation with first order masking countermeasure,”
+Cryptology ePrint Archive, Paper 2024/1817, 2024. [Online]. Available:
+https://eprint.iacr.org/2024/1817
+[19] C. Cremers, S. D ¨uzl¨u, R. Fiedler, M. Fischlin, and C. Janson, “Buffing
+signature schemes beyond unforgeability and the case of post-quantum
+signatures,” in2021 IEEE Symposium on Security and Privacy (SP),
+2021, pp. 1696–1714.
+[20] D. T. Nguyen, V . B. Dang, and K. Gaj, “A high-level synthesis
+approach to the software/hardware codesign of ntt-based post-quantum
+cryptography algorithms,” in2019 International Conference on Field-
+Programmable Technology (ICFPT), 2019, pp. 371–374.
+[21] Z. Chen, E. Karabulut, A. Aysu, Y . Ma, and J. Jing, “An
+efficient non-profiled side-channel attack on the crystals-dilithium
+post-quantum signature,” in39th IEEE International Conference
+on Computer Design, ICCD 2021, Storrs, CT, USA, October
+24-27, 2021. IEEE, 2021, pp. 583–590. [Online]. Available:
+https://doi.org/10.1109/ICCD53106.2021.00094
+[22] Z. Qiao, Y . Liu, Y . Zhou, J. Ming, C. Jin, and H. Li, “Practical
+public template attack attacks on crystals-dilithium with randomness
+leakages,”IEEE Trans. Inf. Forensics Secur., vol. 18, pp. 1–14, 2023.
+[Online]. Available: https://doi.org/10.1109/TIFS.2022.3215913
+[23] E. Krahmer, P. Pessl, G. Land, and T. G ¨uneysu, “Correction fault
+attacks on randomized crystals-dilithium,”IACR Trans. Cryptogr.
+Hardw. Embed. Syst., vol. 2024, no. 3, pp. 174–199, 2024. [Online].
+Available: https://doi.org/10.46586/tches.v2024.i3.174-199
+[24] J.-S. Coron, F. G ´erard, M. Trannoy, and R. Zeitoun, “Improved
+gadgets for the high-order masking of dilithium,”IACR Transactions
+on Cryptographic Hardware and Embedded Systems, vol. 2023, no. 4,
+p. 110–145, Aug. 2023. [Online]. Available: https://tches.iacr.org/index
+.php/TCHES/article/view/11160
+[25] J.-S. Coron, F. G ´erard, T. Lepoint, M. Trannoy, and R. Zeitoun,
+“Improved high-order masked generation of masking vector and
+rejection sampling in dilithium,”IACR Transactions on Cryptographic
+Hardware and Embedded Systems, vol. 2024, no. 4, p. 335–354, Sep.
+2024. [Online]. Available: https://tches.iacr.org/index.php/TCHES/artic
+le/view/11795
+[26] Q. Norga, J.-P. D’Anvers, S. Kundu, and I. Verbauwhede, “X2X:
+Low-randomness and high-throughput A2B and B2A conversions for
+d+ 1shares in hardware,” Cryptology ePrint Archive, Paper 2024/114,
+2024. [Online]. Available: https://eprint.iacr.org/2024/114
+[27] R. C. Rodriguez, E. Valea, F. Bruguier, and P. Benoit, “Hardware
+implementation and security analysis of local-masked NTT for
+CRYSTALS-kyber,” Cryptology ePrint Archive, Paper 2024/1194,
+2024. [Online]. Available: https://eprint.iacr.org/2024/1194
+[28] S. Bauer, F. D. Santis, K. Koleci, and A. Aghaie, “A fault-
+resistant NTT by polynomial evaluation and interpolation,” Cryptology
+ePrint Archive, Paper 2024/788, 2024. [Online]. Available: https:
+//eprint.iacr.org/2024/788
+[29] M. Duparc and M. Taha, “Improved NTT and CRT-based RNR
+blinding for side-channel and fault resistant kyber,” Cryptology
+ePrint Archive, Paper 2025/181, 2025. [Online]. Available: https:
+//eprint.iacr.org/2025/181

@@ -1,0 +1,2015 @@
+m255
+K4
+z2
+!s12c _opt
+Z0 !s99 nomlopt
+!s11f vlog 2024.1 2024.02, Feb  1 2024
+13
+!s112 1.1
+!i10d 8192
+!i10e 25
+!i10f 100
+cModel Technology
+Z1 dD:/GitHub/dilithium-hp-hw/docs/report/internal/academic_revision/measure
+T_opt
+!s110 1797240077
+Vf_7bO@S_cRME96fXg:Ai:0
+04 7 4 work tb_main fast 0
+=1-b42e9911f333-6b1fb50c-94-7c64
+R0
+!s12f OEM100
+!s12b OEM100
+!s124 OEM100
+o-quiet -auto_acc_if_foreign -work candidate -L cyclonev_ver -g DIAGNOSTIC=1
+Z2 tCvgOpt 0
+n@_opt
+OL;O;2024.1;79
+vbank_fabric
+Z3 2D:/GitHub/dilithium-hp-hw/src/controller/memory/memory.sv
+Z4 DXx6 sv_std 3 std 0 22 9oUSJO;AeEaW`l:M@^WG92
+Z5 !s110 1797240049
+!i10b 1
+!s100 mzK1?lmNm?I^R_^P?mWeI0
+Ihz^e`ZW1Th]4d_XA4IeBE0
+S1
+R1
+Z6 w1796938815
+Z7 8D:/GitHub/dilithium-hp-hw/src/controller/memory/memory.sv
+Z8 FD:/GitHub/dilithium-hp-hw/src/controller/memory/memory.sv
+!i122 27
+L0 96 76
+Z9 VDg1SIo80bB@j0V0VzS_@n1
+Z10 OL;L;2024.1;79
+r1
+!s85 0
+31
+Z11 !s108 1797240049.000000
+Z12 !s107 D:/GitHub/dilithium-hp-hw/src/controller/memory/memory.sv|
+Z13 !s90 -sv|-work|candidate|D:/GitHub/dilithium-hp-hw/src/controller/memory/memory.sv|
+!i113 0
+Z14 o-sv -work candidate -L mtiAvm -L mtiRnm -L mtiOvm -L mtiUvm -L mtiUPF -L infact
+R2
+vbank_request_pipe
+Z15 2D:/GitHub/dilithium-hp-hw/src/controller/memory/memory_banks.sv
+R4
+R5
+!i10b 1
+!s100 E=iG75n0:?]AZL4bOjQL90
+Id1ooZAF1o=eN75c^e01f[1
+S1
+R1
+Z16 w1796728590
+Z17 8D:/GitHub/dilithium-hp-hw/src/controller/memory/memory_banks.sv
+Z18 FD:/GitHub/dilithium-hp-hw/src/controller/memory/memory_banks.sv
+!i122 26
+L0 209 93
+R9
+R10
+r1
+!s85 0
+31
+R11
+Z19 !s107 D:/GitHub/dilithium-hp-hw/src/controller/memory/memory_banks.sv|
+Z20 !s90 -sv|-work|candidate|D:/GitHub/dilithium-hp-hw/src/controller/memory/memory_banks.sv|
+!i113 0
+R14
+R2
+vbitpkg
+Z21 2D:/GitHub/dilithium-hp-hw/src/controller/process/bitpkg.sv
+R4
+Z22 !s110 1797240050
+!i10b 1
+!s100 9[PY@hSB2HB9Mhb:IVSzz3
+IHCLW1O3GniNih8n[PbFg22
+S1
+R1
+Z23 w1796986305
+Z24 8D:/GitHub/dilithium-hp-hw/src/controller/process/bitpkg.sv
+Z25 FD:/GitHub/dilithium-hp-hw/src/controller/process/bitpkg.sv
+!i122 30
+L0 6 280
+R9
+R10
+r1
+!s85 0
+31
+Z26 !s108 1797240050.000000
+Z27 !s107 D:/GitHub/dilithium-hp-hw/src/controller/process/bitpkg.sv|
+Z28 !s90 -sv|-work|candidate|D:/GitHub/dilithium-hp-hw/src/controller/process/bitpkg.sv|
+!i113 0
+R14
+R2
+vbitunpkg
+R21
+R4
+R22
+!i10b 1
+!s100 m<n1f9RGNhjFzV3z5HB_i3
+IlYg<kOoJX`QF]@SQnbj0?3
+S1
+R1
+R23
+R24
+R25
+!i122 30
+L0 298 350
+R9
+R10
+r1
+!s85 0
+31
+R26
+R27
+R28
+!i113 0
+R14
+R2
+vbutterfly_fused
+Z29 2D:/GitHub/dilithium-hp-hw/src/ntt/butterfly_fused.sv
+R4
+Z30 DXx4 work 7 ntt_pkg 0 22 0OiJKlAhfnQE4[gM=cHB83
+R5
+!i10b 1
+!s100 ;Y<6FBT=4YzN_D?GT7MAW1
+IV`?HVU<BGMQJnBaI9a?[72
+S1
+R1
+Z31 w1796056639
+Z32 8D:/GitHub/dilithium-hp-hw/src/ntt/butterfly_fused.sv
+Z33 FD:/GitHub/dilithium-hp-hw/src/ntt/butterfly_fused.sv
+!i122 21
+L0 7 111
+R9
+R10
+r1
+!s85 0
+31
+Z34 !s108 1797240048.000000
+Z35 !s107 D:/GitHub/dilithium-hp-hw/src/ntt/butterfly_fused.sv|
+Z36 !s90 -sv|-work|candidate|D:/GitHub/dilithium-hp-hw/src/ntt/butterfly_fused.sv|
+!i113 0
+R14
+R2
+vbutterfly_reduce
+R29
+R4
+R5
+!i10b 1
+!s100 ]bE_IIcK]cM3I`<bQO8Q40
+IEen5N6ba1VA?7I5]5Z@>S3
+S1
+R1
+R31
+R32
+R33
+!i122 21
+L0 209 50
+R9
+R10
+r1
+!s85 0
+31
+R34
+R35
+R36
+!i113 0
+R14
+R2
+vbutterfly_unit
+Z37 2D:/GitHub/dilithium-hp-hw/src/ntt/butterfly_unit.sv
+R4
+R30
+DXx4 work 22 butterfly_unit_sv_unit 0 22 2nPce@VODkVoWNA4C9e0R1
+R5
+R9
+r1
+!s85 0
+!i10b 1
+!s100 FkO_9Lj9C>z9ciWj>GX4H0
+IIm`D^`Ih;a7S`a<7BYcYn3
+!s105 butterfly_unit_sv_unit
+S1
+R1
+Z38 w1795705476
+Z39 8D:/GitHub/dilithium-hp-hw/src/ntt/butterfly_unit.sv
+Z40 FD:/GitHub/dilithium-hp-hw/src/ntt/butterfly_unit.sv
+!i122 22
+L0 4 23
+R10
+31
+R11
+Z41 !s107 D:/GitHub/dilithium-hp-hw/src/ntt/butterfly_unit.sv|
+Z42 !s90 -sv|-work|candidate|D:/GitHub/dilithium-hp-hw/src/ntt/butterfly_unit.sv|
+!i113 0
+R14
+R2
+Xbutterfly_unit_sv_unit
+R37
+R4
+R30
+R5
+V2nPce@VODkVoWNA4C9e0R1
+r1
+!s85 0
+!i10b 1
+!s100 Yz=JE;FbU2P^3:?RlFABf0
+I2nPce@VODkVoWNA4C9e0R1
+!i103 1
+S1
+R1
+R38
+R39
+R40
+!i122 22
+Z43 L0 3 0
+R10
+31
+R11
+R41
+R42
+!i113 0
+R14
+R2
+vchi_step
+Z44 2D:/GitHub/dilithium-hp-hw/src/keccak/chi_step.sv
+R4
+Z45 DXx4 work 10 keccak_pkg 0 22 lRoGDJhkgh^nCVB1V0naO0
+DXx4 work 16 chi_step_sv_unit 0 22 X3`5J@H2DESGe[Wd4d4l43
+Z46 !s110 1797240047
+R9
+r1
+!s85 0
+!i10b 1
+!s100 8E[jFRbb]BZ4E9L[8GU0W3
+I_hCzch:DQ>0P2d9T@<_gJ2
+!s105 chi_step_sv_unit
+S1
+R1
+R38
+Z47 8D:/GitHub/dilithium-hp-hw/src/keccak/chi_step.sv
+Z48 FD:/GitHub/dilithium-hp-hw/src/keccak/chi_step.sv
+!i122 6
+L0 18 16
+R10
+31
+Z49 !s108 1797240047.000000
+Z50 !s107 D:/GitHub/dilithium-hp-hw/src/keccak/chi_step.sv|
+Z51 !s90 -sv|-work|candidate|D:/GitHub/dilithium-hp-hw/src/keccak/chi_step.sv|
+!i113 0
+R14
+R2
+Xchi_step_sv_unit
+R44
+R4
+R45
+R46
+VX3`5J@H2DESGe[Wd4d4l43
+r1
+!s85 0
+!i10b 1
+!s100 X1ZjHmhD7aMA1^`@R:f<F0
+IX3`5J@H2DESGe[Wd4d4l43
+!i103 1
+S1
+R1
+R38
+R47
+R48
+!i122 6
+L0 16 0
+R10
+31
+R49
+R50
+R51
+!i113 0
+R14
+R2
+vcnb
+Z52 2D:/GitHub/dilithium-hp-hw/src/controller/process/poly_process.sv
+R4
+R5
+!i10b 1
+!s100 _CGKL_`C:TY9>zN[fGZ^?1
+IWOm15DC6c^VzVQ2dXfYZW3
+S1
+R1
+Z53 w1796353725
+Z54 8D:/GitHub/dilithium-hp-hw/src/controller/process/poly_process.sv
+Z55 FD:/GitHub/dilithium-hp-hw/src/controller/process/poly_process.sv
+!i122 29
+L0 305 64
+R9
+R10
+r1
+!s85 0
+31
+R11
+Z56 !s107 D:/GitHub/dilithium-hp-hw/src/controller/process/poly_process.sv|
+Z57 !s90 -sv|-work|candidate|D:/GitHub/dilithium-hp-hw/src/controller/process/poly_process.sv|
+!i113 0
+R14
+R2
+vdatapath
+2D:/GitHub/dilithium-hp-hw/src/controller/datapath/datapath.sv
+R4
+Z58 DXx4 work 13 dilithium_pkg 0 22 IlKk5M^e=04Z5P5?MjJab0
+R30
+R22
+!i10b 1
+!s100 O?]j282P6D?amNo;KZW4k3
+IjMN]f0D9;Y^eUMB_LNn>63
+S1
+R1
+w1796904235
+8D:/GitHub/dilithium-hp-hw/src/controller/datapath/datapath.sv
+FD:/GitHub/dilithium-hp-hw/src/controller/datapath/datapath.sv
+!i122 36
+L0 4 254
+R9
+R10
+r1
+!s85 0
+31
+R26
+!s107 D:/GitHub/dilithium-hp-hw/src/controller/datapath/datapath.sv|
+!s90 -sv|-work|candidate|D:/GitHub/dilithium-hp-hw/src/controller/datapath/datapath.sv|
+!i113 0
+R14
+R2
+vdilithium
+2D:/GitHub/dilithium-hp-hw/src/controller/dilithium.sv
+R4
+R58
+Z59 !s110 1797240051
+!i10b 1
+!s100 ]MYcO^dblWK7a7X<KgbU23
+I5hL0k;]KOMT=OT1U_>20`3
+S1
+R1
+w1796904237
+8D:/GitHub/dilithium-hp-hw/src/controller/dilithium.sv
+FD:/GitHub/dilithium-hp-hw/src/controller/dilithium.sv
+!i122 44
+L0 4 341
+R9
+R10
+r1
+!s85 0
+31
+Z60 !s108 1797240051.000000
+!s107 D:/GitHub/dilithium-hp-hw/src/controller/dilithium.sv|
+!s90 -sv|-work|candidate|D:/GitHub/dilithium-hp-hw/src/controller/dilithium.sv|
+!i113 0
+R14
+R2
+Xdilithium_pkg
+2D:/GitHub/dilithium-hp-hw/src/controller/helpers/dilithium_pkg.sv
+R4
+R5
+!i10b 1
+!s100 03X5ViRm61<2ZeBYNDVRn2
+IIlKk5M^e=04Z5P5?MjJab0
+S1
+R1
+w1796904238
+8D:/GitHub/dilithium-hp-hw/src/controller/helpers/dilithium_pkg.sv
+FD:/GitHub/dilithium-hp-hw/src/controller/helpers/dilithium_pkg.sv
+!i122 25
+R43
+VIlKk5M^e=04Z5P5?MjJab0
+R10
+r1
+!s85 0
+31
+R11
+!s107 D:/GitHub/dilithium-hp-hw/src/controller/helpers/dilithium_pkg.sv|
+!s90 -sv|-work|candidate|D:/GitHub/dilithium-hp-hw/src/controller/helpers/dilithium_pkg.sv|
+!i113 0
+R14
+R2
+vdsp_fused_chain
+R29
+R4
+R5
+!i10b 1
+!s100 47O2OS13@mn_0lG@lS6zA1
+I]93VRdaRifTi4aI[>QHb;3
+S1
+R1
+R31
+R32
+R33
+!i122 21
+L0 126 78
+R9
+R10
+r1
+!s85 0
+31
+R34
+R35
+R36
+!i113 0
+R14
+R2
+vhash_sampler
+2D:/GitHub/dilithium-hp-hw/src/controller/datapath/hash_sampler.sv
+R4
+R22
+!i10b 1
+!s100 cZii;nMoS72HF>j]14_1k1
+IPCHCH@;7<TdSelU]OIzKZ1
+S1
+R1
+w1796981615
+8D:/GitHub/dilithium-hp-hw/src/controller/datapath/hash_sampler.sv
+FD:/GitHub/dilithium-hp-hw/src/controller/datapath/hash_sampler.sv
+!i122 33
+L0 5 295
+R9
+R10
+r1
+!s85 0
+31
+R26
+!s107 D:/GitHub/dilithium-hp-hw/src/controller/datapath/hash_sampler.sv|
+!s90 -sv|-work|candidate|D:/GitHub/dilithium-hp-hw/src/controller/datapath/hash_sampler.sv|
+!i113 0
+R14
+R2
+vhint_codec
+Z61 2D:/GitHub/dilithium-hp-hw/src/controller/process/hint_codec.sv
+R4
+R22
+!i10b 1
+!s100 9J?B7SWgk0PdVK;hoM^LC2
+IPbJdFMig9f:f50z7k6Q7K2
+S1
+R1
+Z62 w1796640102
+Z63 8D:/GitHub/dilithium-hp-hw/src/controller/process/hint_codec.sv
+Z64 FD:/GitHub/dilithium-hp-hw/src/controller/process/hint_codec.sv
+!i122 37
+L0 6 662
+R9
+R10
+r1
+!s85 0
+31
+R26
+Z65 !s107 D:/GitHub/dilithium-hp-hw/src/controller/process/hint_codec.sv|
+Z66 !s90 -sv|-work|candidate|D:/GitHub/dilithium-hp-hw/src/controller/process/hint_codec.sv|
+!i113 0
+R14
+R2
+vhintpkg
+R61
+R4
+R22
+!i10b 1
+!s100 1ai[ok;^UzSbLmI:BSABT3
+Id:MBU`M37j_3z8f:D;mX[2
+S1
+R1
+R62
+R63
+R64
+!i122 37
+L0 676 152
+R9
+R10
+r1
+!s85 0
+31
+R26
+R65
+R66
+!i113 0
+R14
+R2
+vhintunpkg
+R61
+R4
+R22
+!i10b 1
+!s100 [n3i>I_]6fi_U0[PC7c072
+I3=66=?nA[dR03N9ifMh660
+S1
+R1
+R62
+R63
+R64
+!i122 37
+L0 834 192
+R9
+R10
+r1
+!s85 0
+31
+R26
+R65
+R66
+!i113 0
+R14
+R2
+viota_step
+Z67 2D:/GitHub/dilithium-hp-hw/src/keccak/iota_step.sv
+R4
+R45
+DXx4 work 17 iota_step_sv_unit 0 22 U25U0F4@P0[XG9agdTHo22
+R46
+R9
+r1
+!s85 0
+!i10b 1
+!s100 Gg6^z<anFRR]2Z[KB4k:X1
+IMaLcaCPM5HE2JYW_26T613
+!s105 iota_step_sv_unit
+S1
+R1
+Z68 w1795704700
+Z69 8D:/GitHub/dilithium-hp-hw/src/keccak/iota_step.sv
+Z70 FD:/GitHub/dilithium-hp-hw/src/keccak/iota_step.sv
+!i122 7
+L0 19 72
+R10
+31
+R49
+Z71 !s107 D:/GitHub/dilithium-hp-hw/src/keccak/iota_step.sv|
+Z72 !s90 -sv|-work|candidate|D:/GitHub/dilithium-hp-hw/src/keccak/iota_step.sv|
+!i113 0
+R14
+R2
+Xiota_step_sv_unit
+R67
+R4
+R45
+R46
+VU25U0F4@P0[XG9agdTHo22
+r1
+!s85 0
+!i10b 1
+!s100 I`7L^GDTYP?Ee68J;7Nm^1
+IU25U0F4@P0[XG9agdTHo22
+!i103 1
+S1
+R1
+R68
+R69
+R70
+!i122 7
+L0 17 0
+R10
+31
+R49
+R71
+R72
+!i113 0
+R14
+R2
+vkeccak_absorb_unit
+Z73 2D:/GitHub/dilithium-hp-hw/src/keccak/keccak_absorb_unit.sv
+R4
+R45
+DXx4 work 26 keccak_absorb_unit_sv_unit 0 22 Wj_1EQCdMDg5a=1>eDXQh1
+Z74 !s110 1797240046
+R9
+r1
+!s85 0
+!i10b 1
+!s100 >ke>;1FGB9P9R6^hL7HmF1
+IddS^GWl?f@UlVAFkAO0h=1
+!s105 keccak_absorb_unit_sv_unit
+S1
+R1
+R38
+Z75 8D:/GitHub/dilithium-hp-hw/src/keccak/keccak_absorb_unit.sv
+Z76 FD:/GitHub/dilithium-hp-hw/src/keccak/keccak_absorb_unit.sv
+!i122 2
+L0 21 124
+R10
+31
+Z77 !s108 1797240046.000000
+Z78 !s107 D:/GitHub/dilithium-hp-hw/src/keccak/keccak_absorb_unit.sv|
+Z79 !s90 -sv|-work|candidate|D:/GitHub/dilithium-hp-hw/src/keccak/keccak_absorb_unit.sv|
+!i113 0
+R14
+R2
+Xkeccak_absorb_unit_sv_unit
+R73
+R4
+R45
+R74
+VWj_1EQCdMDg5a=1>eDXQh1
+r1
+!s85 0
+!i10b 1
+!s100 MIIVadG6OaU5OR^]YQEVW3
+IWj_1EQCdMDg5a=1>eDXQh1
+!i103 1
+S1
+R1
+R38
+R75
+R76
+!i122 2
+Z80 L0 18 0
+R10
+31
+R77
+R78
+R79
+!i113 0
+R14
+R2
+vkeccak_core
+Z81 2D:/GitHub/dilithium-hp-hw/src/keccak/keccak_core.sv
+R4
+R45
+DXx4 work 19 keccak_core_sv_unit 0 22 o;Jf=V`engi_nnBo=lm@[3
+R46
+R9
+r1
+!s85 0
+!i10b 1
+!s100 JmT^G^j^eLU>ODU<[zl5A3
+I180L7IXJ2STUc<YRmfWaK3
+!s105 keccak_core_sv_unit
+S1
+R1
+Z82 w1796029441
+Z83 8D:/GitHub/dilithium-hp-hw/src/keccak/keccak_core.sv
+Z84 FD:/GitHub/dilithium-hp-hw/src/keccak/keccak_core.sv
+!i122 10
+L0 35 640
+R10
+31
+R49
+Z85 !s107 D:/GitHub/dilithium-hp-hw/src/keccak/keccak_core.sv|
+Z86 !s90 -sv|-work|candidate|D:/GitHub/dilithium-hp-hw/src/keccak/keccak_core.sv|
+!i113 0
+R14
+R2
+Xkeccak_core_sv_unit
+R81
+R4
+R45
+R46
+Vo;Jf=V`engi_nnBo=lm@[3
+r1
+!s85 0
+!i10b 1
+!s100 Ao8g916RM?bHiR^HcEHLK1
+Io;Jf=V`engi_nnBo=lm@[3
+!i103 1
+S1
+R1
+R82
+R83
+R84
+!i122 10
+L0 33 0
+R10
+31
+R49
+R85
+R86
+!i113 0
+R14
+R2
+vkeccak_dual_interleaved
+Z87 2D:/GitHub/dilithium-hp-hw/src/keccak/keccak_dual_interleaved.sv
+R4
+R45
+DXx4 work 31 keccak_dual_interleaved_sv_unit 0 22 oQ;EM?<LfEB12K>mgNT_n0
+R46
+R9
+r1
+!s85 0
+!i10b 1
+!s100 `lVfe4i=Ti9n>MP1:fcSo3
+IP754zQA6<JXF^4<c_kS2e0
+!s105 keccak_dual_interleaved_sv_unit
+S1
+R1
+Z88 w1796217953
+Z89 8D:/GitHub/dilithium-hp-hw/src/keccak/keccak_dual_interleaved.sv
+Z90 FD:/GitHub/dilithium-hp-hw/src/keccak/keccak_dual_interleaved.sv
+!i122 11
+L0 15 213
+R10
+31
+R49
+Z91 !s107 D:/GitHub/dilithium-hp-hw/src/keccak/keccak_dual_interleaved.sv|
+Z92 !s90 -sv|-work|candidate|D:/GitHub/dilithium-hp-hw/src/keccak/keccak_dual_interleaved.sv|
+!i113 0
+R14
+R2
+Xkeccak_dual_interleaved_sv_unit
+R87
+R4
+R45
+R46
+VoQ;EM?<LfEB12K>mgNT_n0
+r1
+!s85 0
+!i10b 1
+!s100 8_JhCin[`;c>DAl:ma_CA1
+IoQ;EM?<LfEB12K>mgNT_n0
+!i103 1
+S1
+R1
+R88
+R89
+R90
+!i122 11
+L0 13 0
+R10
+31
+R49
+R91
+R92
+!i113 0
+R14
+R2
+vkeccak_output_unit
+Z93 2D:/GitHub/dilithium-hp-hw/src/keccak/keccak_output_unit.sv
+R4
+R45
+DXx4 work 26 keccak_output_unit_sv_unit 0 22 nDI=kZA7f`h`Ak^lA:d=Z1
+R46
+R9
+r1
+!s85 0
+!i10b 1
+!s100 IZE:EnRGg@li1A7SRezkF1
+Il;A<4Z1ZZ>0?O4an`fLGM2
+!s105 keccak_output_unit_sv_unit
+S1
+R1
+Z94 w1796231579
+Z95 8D:/GitHub/dilithium-hp-hw/src/keccak/keccak_output_unit.sv
+Z96 FD:/GitHub/dilithium-hp-hw/src/keccak/keccak_output_unit.sv
+!i122 9
+L0 12 95
+R10
+31
+R49
+Z97 !s107 D:/GitHub/dilithium-hp-hw/src/keccak/keccak_output_unit.sv|
+Z98 !s90 -sv|-work|candidate|D:/GitHub/dilithium-hp-hw/src/keccak/keccak_output_unit.sv|
+!i113 0
+R14
+R2
+Xkeccak_output_unit_sv_unit
+R93
+R4
+R45
+R46
+VnDI=kZA7f`h`Ak^lA:d=Z1
+r1
+!s85 0
+!i10b 1
+!s100 ofk8<SAh1RJJ`Uj:OQSbW2
+InDI=kZA7f`h`Ak^lA:d=Z1
+!i103 1
+S1
+R1
+R94
+R95
+R96
+!i122 9
+L0 10 0
+R10
+31
+R49
+R97
+R98
+!i113 0
+R14
+R2
+vkeccak_param_unit
+Z99 2D:/GitHub/dilithium-hp-hw/src/keccak/keccak_param_unit.sv
+R4
+R45
+DXx4 work 25 keccak_param_unit_sv_unit 0 22 TQR69O20GCP@=NGMHPW@62
+R74
+R9
+r1
+!s85 0
+!i10b 1
+!s100 g4;Z?HNWg[l?Y[E9_Y46j3
+IcP=8aoaZTX@:EQnPfYKNV3
+!s105 keccak_param_unit_sv_unit
+S1
+R1
+R68
+Z100 8D:/GitHub/dilithium-hp-hw/src/keccak/keccak_param_unit.sv
+Z101 FD:/GitHub/dilithium-hp-hw/src/keccak/keccak_param_unit.sv
+!i122 1
+L0 20 31
+R10
+31
+R77
+Z102 !s107 D:/GitHub/dilithium-hp-hw/src/keccak/keccak_param_unit.sv|
+Z103 !s90 -sv|-work|candidate|D:/GitHub/dilithium-hp-hw/src/keccak/keccak_param_unit.sv|
+!i113 0
+R14
+R2
+Xkeccak_param_unit_sv_unit
+R99
+R4
+R45
+R74
+VTQR69O20GCP@=NGMHPW@62
+r1
+!s85 0
+!i10b 1
+!s100 :fN[^[8G3zko6ZjPlZ20K0
+ITQR69O20GCP@=NGMHPW@62
+!i103 1
+S1
+R1
+R68
+R100
+R101
+!i122 1
+R80
+R10
+31
+R77
+R102
+R103
+!i113 0
+R14
+R2
+Xkeccak_pkg
+2D:/GitHub/dilithium-hp-hw/src/keccak/keccak_pkg.sv
+R4
+R74
+!i10b 1
+!s100 Rg9`]dccoI7SATn;6_@9c2
+IlRoGDJhkgh^nCVB1V0naO0
+S1
+R1
+R68
+8D:/GitHub/dilithium-hp-hw/src/keccak/keccak_pkg.sv
+FD:/GitHub/dilithium-hp-hw/src/keccak/keccak_pkg.sv
+!i122 0
+Z104 L0 1 0
+VlRoGDJhkgh^nCVB1V0naO0
+R10
+r1
+!s85 0
+31
+!s108 1797240045.000000
+!s107 D:/GitHub/dilithium-hp-hw/src/keccak/keccak_pkg.sv|
+!s90 -sv|-work|candidate|D:/GitHub/dilithium-hp-hw/src/keccak/keccak_pkg.sv|
+!i113 0
+R14
+R2
+vkeccak_sampler
+2D:/GitHub/dilithium-hp-hw/src/controller/datapath/keccak_sampler.sv
+R4
+R22
+!i10b 1
+!s100 UHGclF^lKXB9X770TNRK?1
+I8QP2WJTnV:4Woh_;NAi^W2
+S1
+R1
+w1796728592
+8D:/GitHub/dilithium-hp-hw/src/controller/datapath/keccak_sampler.sv
+FD:/GitHub/dilithium-hp-hw/src/controller/datapath/keccak_sampler.sv
+!i122 31
+L0 4 542
+R9
+R10
+r1
+!s85 0
+31
+R26
+!s107 D:/GitHub/dilithium-hp-hw/src/controller/datapath/keccak_sampler.sv|
+!s90 -sv|-work|candidate|D:/GitHub/dilithium-hp-hw/src/controller/datapath/keccak_sampler.sv|
+!i113 0
+R14
+R2
+vkeccak_step_unit
+Z105 2D:/GitHub/dilithium-hp-hw/src/keccak/keccak_step_unit.sv
+R4
+R45
+DXx4 work 24 keccak_step_unit_sv_unit 0 22 8Qb[X`2AX^6>nRNZ]GB`Q2
+R46
+R9
+r1
+!s85 0
+!i10b 1
+!s100 4Xbcce4Cg<ifY;gX^cB_H1
+IE[zOGTS9TRFMe]jAAB4We1
+!s105 keccak_step_unit_sv_unit
+S1
+R1
+Z106 w1795705763
+Z107 8D:/GitHub/dilithium-hp-hw/src/keccak/keccak_step_unit.sv
+Z108 FD:/GitHub/dilithium-hp-hw/src/keccak/keccak_step_unit.sv
+!i122 8
+L0 14 35
+R10
+31
+R49
+Z109 !s107 D:/GitHub/dilithium-hp-hw/src/keccak/keccak_step_unit.sv|
+Z110 !s90 -sv|-work|candidate|D:/GitHub/dilithium-hp-hw/src/keccak/keccak_step_unit.sv|
+!i113 0
+R14
+R2
+Xkeccak_step_unit_sv_unit
+R105
+R4
+R45
+R46
+V8Qb[X`2AX^6>nRNZ]GB`Q2
+r1
+!s85 0
+!i10b 1
+!s100 Z5jDeSF`B7:PN2K?E[MmL0
+I8Qb[X`2AX^6>nRNZ]GB`Q2
+!i103 1
+S1
+R1
+R106
+R107
+R108
+!i122 8
+Z111 L0 12 0
+R10
+31
+R49
+R109
+R110
+!i113 0
+R14
+R2
+vkeygen
+2D:/GitHub/dilithium-hp-hw/src/controller/keygen.sv
+R4
+R58
+R59
+!i10b 1
+!s100 c6BhjD4znC^_ZV>zzWkOh1
+I2<=6f3_zZ=doi0JiCjaB;1
+S1
+R1
+Z112 w1796993923
+8D:/GitHub/dilithium-hp-hw/src/controller/keygen.sv
+FD:/GitHub/dilithium-hp-hw/src/controller/keygen.sv
+!i122 41
+L0 5 935
+R9
+R10
+r1
+!s85 0
+31
+R60
+!s107 D:/GitHub/dilithium-hp-hw/src/controller/keygen.sv|
+!s90 -sv|-work|candidate|D:/GitHub/dilithium-hp-hw/src/controller/keygen.sv|
+!i113 0
+R14
+R2
+vload_decode
+2D:/GitHub/dilithium-hp-hw/src/controller/datapath/load_decode.sv
+R4
+R22
+!i10b 1
+!s100 mBf96510JHC:?MY2m9<CF2
+I_cl;:kdZ?W7U[h_VUkWj`3
+S1
+R1
+w1796993922
+8D:/GitHub/dilithium-hp-hw/src/controller/datapath/load_decode.sv
+FD:/GitHub/dilithium-hp-hw/src/controller/datapath/load_decode.sv
+!i122 32
+L0 6 287
+R9
+R10
+r1
+!s85 0
+31
+R26
+!s107 D:/GitHub/dilithium-hp-hw/src/controller/datapath/load_decode.sv|
+!s90 -sv|-work|candidate|D:/GitHub/dilithium-hp-hw/src/controller/datapath/load_decode.sv|
+!i113 0
+R14
+R2
+vmemory
+R3
+R4
+R5
+!i10b 1
+!s100 JHalbefHWRYdXTGXD;_ac1
+Ij6UVY9K29DH7YP[X[bTAU2
+S1
+R1
+R6
+R7
+R8
+!i122 27
+L0 4 87
+R9
+R10
+r1
+!s85 0
+31
+R11
+R12
+R13
+!i113 0
+R14
+R2
+vmemory_banks
+R15
+R4
+R5
+!i10b 1
+!s100 T_?;bVS>^[>IO=[Jg6WR32
+ITY>7GDEe0Q<TmjD32P<P[3
+S1
+R1
+R16
+R17
+R18
+!i122 26
+L0 5 66
+R9
+R10
+r1
+!s85 0
+31
+R11
+R19
+R20
+!i113 0
+R14
+R2
+vmemory_port
+R3
+R4
+R5
+!i10b 1
+!s100 mhBE^HTJG]hJH0k_N`g>P2
+I6HG2]>bmhbaY1n93^bAMm1
+S1
+R1
+R6
+R7
+R8
+!i122 27
+L0 178 212
+R9
+R10
+r1
+!s85 0
+31
+R11
+R12
+R13
+!i113 0
+R14
+R2
+vmemory_router
+R3
+R4
+R5
+!i10b 1
+!s100 SP3jH64;TVm?KM[dY6OQH1
+IV2l<QE:`gC@eeRQF?_Mk13
+S1
+R1
+R6
+R7
+R8
+!i122 27
+L0 397 309
+R9
+R10
+r1
+!s85 0
+31
+R11
+R12
+R13
+!i113 0
+R14
+R2
+vmhint
+R52
+R4
+R5
+!i10b 1
+!s100 ID6Afzi`LF]IU>^zCF47;2
+IHOoKXcTZ9n<zG6Kez;?YQ1
+S1
+R1
+R53
+R54
+R55
+!i122 29
+L0 374 28
+R9
+R10
+r1
+!s85 0
+31
+R11
+R56
+R57
+!i113 0
+R14
+R2
+vmod_mul
+Z113 2D:/GitHub/dilithium-hp-hw/src/ntt/mod_mul.sv
+R4
+R30
+DXx4 work 15 mod_mul_sv_unit 0 22 5QAICISU7iY_2S[Ia308N1
+Z114 !s110 1797240048
+R9
+r1
+!s85 0
+!i10b 1
+!s100 IUBX[c19dgQPmhVO_o>^g1
+IDkee9;a4iD8<W:kKb`Z0c1
+!s105 mod_mul_sv_unit
+S1
+R1
+R68
+Z115 8D:/GitHub/dilithium-hp-hw/src/ntt/mod_mul.sv
+Z116 FD:/GitHub/dilithium-hp-hw/src/ntt/mod_mul.sv
+!i122 20
+L0 27 114
+R10
+31
+R34
+Z117 !s107 D:/GitHub/dilithium-hp-hw/src/ntt/mod_mul.sv|
+Z118 !s90 -sv|-work|candidate|D:/GitHub/dilithium-hp-hw/src/ntt/mod_mul.sv|
+!i113 0
+R14
+R2
+Xmod_mul_sv_unit
+R113
+R4
+R30
+R114
+V5QAICISU7iY_2S[Ia308N1
+r1
+!s85 0
+!i10b 1
+!s100 hkhaEH>olE]5Fk9@lViWT3
+I5QAICISU7iY_2S[Ia308N1
+!i103 1
+S1
+R1
+R68
+R115
+R116
+!i122 20
+L0 25 0
+R10
+31
+R34
+R117
+R118
+!i113 0
+R14
+R2
+vntt_core
+Z119 2D:/GitHub/dilithium-hp-hw/src/ntt/ntt_core.sv
+R4
+R30
+DXx4 work 16 ntt_core_sv_unit 0 22 g;1bD@8lFBiFihIkERDko3
+R5
+R9
+r1
+!s85 0
+!i10b 1
+!s100 AdQT=U4VYz45386oL]fTM3
+IB6aOzzo[>SZnTAXzAkRNb3
+!s105 ntt_core_sv_unit
+S1
+R1
+Z120 w1796644651
+Z121 8D:/GitHub/dilithium-hp-hw/src/ntt/ntt_core.sv
+Z122 FD:/GitHub/dilithium-hp-hw/src/ntt/ntt_core.sv
+!i122 24
+L0 7 906
+R10
+31
+R11
+Z123 !s107 D:/GitHub/dilithium-hp-hw/src/ntt/ntt_core.sv|
+Z124 !s90 -sv|-work|candidate|D:/GitHub/dilithium-hp-hw/src/ntt/ntt_core.sv|
+!i113 0
+R14
+R2
+Xntt_core_sv_unit
+R119
+R4
+R30
+R5
+Vg;1bD@8lFBiFihIkERDko3
+r1
+!s85 0
+!i10b 1
+!s100 O4VeEPMOg_E=BW7J];;D82
+Ig;1bD@8lFBiFihIkERDko3
+!i103 1
+S1
+R1
+R120
+R121
+R122
+!i122 24
+L0 5 0
+R10
+31
+R11
+R123
+R124
+!i113 0
+R14
+R2
+vntt_dma
+2D:/GitHub/dilithium-hp-hw/src/controller/datapath/ntt_dma.sv
+R4
+R30
+R22
+!i10b 1
+!s100 :n3RI@RIzVVAb@kX>P=WQ0
+IATOQ>noWd1G2imUN3660m0
+S1
+R1
+w1796984243
+8D:/GitHub/dilithium-hp-hw/src/controller/datapath/ntt_dma.sv
+FD:/GitHub/dilithium-hp-hw/src/controller/datapath/ntt_dma.sv
+!i122 34
+L0 5 515
+R9
+R10
+r1
+!s85 0
+31
+R26
+!s107 D:/GitHub/dilithium-hp-hw/src/controller/datapath/ntt_dma.sv|
+!s90 -sv|-work|candidate|D:/GitHub/dilithium-hp-hw/src/controller/datapath/ntt_dma.sv|
+!i113 0
+R14
+R2
+Xntt_pkg
+2D:/GitHub/dilithium-hp-hw/src/ntt/ntt_pkg.sv
+R4
+R114
+!i10b 1
+!s100 CHTA3@Ig^6?cD6jM4=1_42
+I0OiJKlAhfnQE4[gM=cHB83
+S1
+R1
+R68
+8D:/GitHub/dilithium-hp-hw/src/ntt/ntt_pkg.sv
+FD:/GitHub/dilithium-hp-hw/src/ntt/ntt_pkg.sv
+!i122 19
+R111
+V0OiJKlAhfnQE4[gM=cHB83
+R10
+r1
+!s85 0
+31
+R34
+!s107 D:/GitHub/dilithium-hp-hw/src/ntt/ntt_pkg.sv|
+!s90 -sv|-work|candidate|D:/GitHub/dilithium-hp-hw/src/ntt/ntt_pkg.sv|
+!i113 0
+R14
+R2
+vpi_step
+Z125 2D:/GitHub/dilithium-hp-hw/src/keccak/pi_step.sv
+R4
+R45
+DXx4 work 15 pi_step_sv_unit 0 22 lF1GWMLlP[WbCC@mhT=3n0
+R46
+R9
+r1
+!s85 0
+!i10b 1
+!s100 WgN891MSM6k]o4z^ii4Ef1
+I_Mz92YIm=C:hVlZoV@NCQ1
+!s105 pi_step_sv_unit
+S1
+R1
+R38
+Z126 8D:/GitHub/dilithium-hp-hw/src/keccak/pi_step.sv
+Z127 FD:/GitHub/dilithium-hp-hw/src/keccak/pi_step.sv
+!i122 5
+L0 20 22
+R10
+31
+R49
+Z128 !s107 D:/GitHub/dilithium-hp-hw/src/keccak/pi_step.sv|
+Z129 !s90 -sv|-work|candidate|D:/GitHub/dilithium-hp-hw/src/keccak/pi_step.sv|
+!i113 0
+R14
+R2
+Xpi_step_sv_unit
+R125
+R4
+R45
+R46
+VlF1GWMLlP[WbCC@mhT=3n0
+r1
+!s85 0
+!i10b 1
+!s100 lO3oXHShN42Gzkgad`j=;0
+IlF1GWMLlP[WbCC@mhT=3n0
+!i103 1
+S1
+R1
+R38
+R126
+R127
+!i122 5
+R80
+R10
+31
+R49
+R128
+R129
+!i113 0
+R14
+R2
+vpoly_bram
+R15
+R4
+R5
+!i10b 1
+!s100 HKOIbLD3dlHF0US[UJPah0
+I8WXW_X]jL>91nMgzC7ZLg3
+S1
+R1
+R16
+R17
+R18
+!i122 26
+L0 78 123
+R9
+R10
+r1
+!s85 0
+31
+R11
+R19
+R20
+!i113 0
+R14
+R2
+vpoly_process
+R52
+R4
+R58
+R5
+!i10b 1
+!s100 [NO=PRcK>[W4K^kQ01H=F3
+I_IT3M>d2EkmWezF?D6WNm1
+S1
+R1
+R53
+R54
+R55
+!i122 29
+L0 9 271
+R9
+R10
+r1
+!s85 0
+31
+R11
+R56
+R57
+!i113 0
+R14
+R2
+vpower2round
+R52
+R4
+R5
+!i10b 1
+!s100 aAhA^_BYf^=lO]baHYibj3
+IRI^HMfgYVOQCSS8<X]US_2
+S1
+R1
+R53
+R54
+R55
+!i122 29
+L0 285 15
+R9
+R10
+r1
+!s85 0
+31
+R11
+R56
+R57
+!i113 0
+R14
+R2
+vprocess_dma
+2D:/GitHub/dilithium-hp-hw/src/controller/datapath/process_dma.sv
+R4
+R58
+R22
+!i10b 1
+!s100 fFiY?_fNYVX6]l?ZNQda;3
+IQGZL;03oUJO5l;Yc[6QzD0
+S1
+R1
+w1796904236
+8D:/GitHub/dilithium-hp-hw/src/controller/datapath/process_dma.sv
+FD:/GitHub/dilithium-hp-hw/src/controller/datapath/process_dma.sv
+!i122 35
+L0 6 689
+R9
+R10
+r1
+!s85 0
+31
+R26
+!s107 D:/GitHub/dilithium-hp-hw/src/controller/datapath/process_dma.sv|
+!s90 -sv|-work|candidate|D:/GitHub/dilithium-hp-hw/src/controller/datapath/process_dma.sv|
+!i113 0
+R14
+R2
+vrho_step
+Z130 2D:/GitHub/dilithium-hp-hw/src/keccak/rho_step.sv
+R4
+R45
+DXx4 work 16 rho_step_sv_unit 0 22 @::1IElj@I2Mb[e:_IC?^2
+R46
+R9
+r1
+!s85 0
+!i10b 1
+!s100 LikbCa90k[SnTKcR5zVeQ2
+I5WAZ3QJ5gJmUNZ1z;nWPW2
+!s105 rho_step_sv_unit
+S1
+R1
+R68
+Z131 8D:/GitHub/dilithium-hp-hw/src/keccak/rho_step.sv
+Z132 FD:/GitHub/dilithium-hp-hw/src/keccak/rho_step.sv
+!i122 4
+L0 20 37
+R10
+31
+R77
+Z133 !s107 D:/GitHub/dilithium-hp-hw/src/keccak/rho_step.sv|
+Z134 !s90 -sv|-work|candidate|D:/GitHub/dilithium-hp-hw/src/keccak/rho_step.sv|
+!i113 0
+R14
+R2
+Xrho_step_sv_unit
+R130
+R4
+R45
+R46
+V@::1IElj@I2Mb[e:_IC?^2
+r1
+!s85 0
+!i10b 1
+!s100 U`:4LhY0?hE2_Zlo;1QYR1
+I@::1IElj@I2Mb[e:_IC?^2
+!i103 1
+S1
+R1
+R68
+R131
+R132
+!i122 4
+R80
+R10
+31
+R77
+R133
+R134
+!i113 0
+R14
+R2
+vsampler
+2D:/GitHub/dilithium-hp-hw/src/sampler/sampler.sv
+R4
+Z135 DXx4 work 11 sampler_pkg 0 22 zE52M]7Z0_I6H;bKG[WZW3
+R114
+!i10b 1
+!s100 ea:iWaS9E9aD^4Im>;f;E2
+IKbc`<D=g0izQGZYZSAbTG0
+S1
+R1
+w1796944274
+8D:/GitHub/dilithium-hp-hw/src/sampler/sampler.sv
+FD:/GitHub/dilithium-hp-hw/src/sampler/sampler.sv
+!i122 18
+L0 4 1374
+R9
+R10
+r1
+!s85 0
+31
+R34
+!s107 D:/GitHub/dilithium-hp-hw/src/sampler/sampler.sv|
+!s90 -sv|-work|candidate|D:/GitHub/dilithium-hp-hw/src/sampler/sampler.sv|
+!i113 0
+R14
+R2
+vsampler_ball
+2D:/GitHub/dilithium-hp-hw/src/sampler/sampler_ball.sv
+R4
+R135
+R114
+!i10b 1
+!s100 QD0D_9FO_DiK4McKVUL]T0
+I[n7fUBEAFi3z]hz1mW56G0
+S1
+R1
+w1796908470
+8D:/GitHub/dilithium-hp-hw/src/sampler/sampler_ball.sv
+FD:/GitHub/dilithium-hp-hw/src/sampler/sampler_ball.sv
+!i122 17
+L0 5 277
+R9
+R10
+r1
+!s85 0
+31
+R34
+!s107 D:/GitHub/dilithium-hp-hw/src/sampler/sampler_ball.sv|
+!s90 -sv|-work|candidate|D:/GitHub/dilithium-hp-hw/src/sampler/sampler_ball.sv|
+!i113 0
+R14
+R2
+vsampler_compact
+2D:/GitHub/dilithium-hp-hw/src/sampler/sampler_compact.sv
+R4
+R114
+!i10b 1
+!s100 bjb1IFIlB1mGVF_:c^Agd0
+ICVg>>LON^fWEDcLkU?>OU2
+S1
+R1
+R38
+8D:/GitHub/dilithium-hp-hw/src/sampler/sampler_compact.sv
+FD:/GitHub/dilithium-hp-hw/src/sampler/sampler_compact.sv
+!i122 16
+L0 3 36
+R9
+R10
+r1
+!s85 0
+31
+R34
+!s107 D:/GitHub/dilithium-hp-hw/src/sampler/sampler_compact.sv|
+!s90 -sv|-work|candidate|D:/GitHub/dilithium-hp-hw/src/sampler/sampler_compact.sv|
+!i113 0
+R14
+R2
+vsampler_input_prepare
+2D:/GitHub/dilithium-hp-hw/src/sampler/sampler_input_prepare.sv
+R4
+R114
+!i10b 1
+!s100 Iio`Khe:1fNG]zi7IgbF^2
+IH5bn[:>Y=kW9VQ7^V83[Y3
+S1
+R1
+R68
+8D:/GitHub/dilithium-hp-hw/src/sampler/sampler_input_prepare.sv
+FD:/GitHub/dilithium-hp-hw/src/sampler/sampler_input_prepare.sv
+!i122 13
+L0 4 231
+R9
+R10
+r1
+!s85 0
+31
+R49
+!s107 D:/GitHub/dilithium-hp-hw/src/sampler/sampler_input_prepare.sv|
+!s90 -sv|-work|candidate|D:/GitHub/dilithium-hp-hw/src/sampler/sampler_input_prepare.sv|
+!i113 0
+R14
+R2
+vsampler_mask_unpack
+2D:/GitHub/dilithium-hp-hw/src/sampler/sampler_mask_unpack.sv
+R4
+R114
+!i10b 1
+!s100 fcG2C=U<<z70fdb?LU`2;3
+Ic`df^@3UJ7zIiZIkld:S[3
+S1
+R1
+R68
+8D:/GitHub/dilithium-hp-hw/src/sampler/sampler_mask_unpack.sv
+FD:/GitHub/dilithium-hp-hw/src/sampler/sampler_mask_unpack.sv
+!i122 14
+L0 4 66
+R9
+R10
+r1
+!s85 0
+31
+R34
+!s107 D:/GitHub/dilithium-hp-hw/src/sampler/sampler_mask_unpack.sv|
+!s90 -sv|-work|candidate|D:/GitHub/dilithium-hp-hw/src/sampler/sampler_mask_unpack.sv|
+!i113 0
+R14
+R2
+Xsampler_pkg
+2D:/GitHub/dilithium-hp-hw/src/sampler/sampler_pkg.sv
+R4
+R46
+!i10b 1
+!s100 AHTg[=K;`hi<KS6jG=iP:0
+IzE52M]7Z0_I6H;bKG[WZW3
+S1
+R1
+R68
+8D:/GitHub/dilithium-hp-hw/src/sampler/sampler_pkg.sv
+FD:/GitHub/dilithium-hp-hw/src/sampler/sampler_pkg.sv
+!i122 12
+R104
+VzE52M]7Z0_I6H;bKG[WZW3
+R10
+r1
+!s85 0
+31
+R49
+!s107 D:/GitHub/dilithium-hp-hw/src/sampler/sampler_pkg.sv|
+!s90 -sv|-work|candidate|D:/GitHub/dilithium-hp-hw/src/sampler/sampler_pkg.sv|
+!i113 0
+R14
+R2
+vsampler_secret_lane
+2D:/GitHub/dilithium-hp-hw/src/sampler/sampler_secret_lane.sv
+R4
+R114
+!i10b 1
+!s100 eXA5cXH5lkQ1X=lkUFkWA0
+IRa[3GeVkhL0IU]lKod;0a2
+S1
+R1
+R68
+8D:/GitHub/dilithium-hp-hw/src/sampler/sampler_secret_lane.sv
+FD:/GitHub/dilithium-hp-hw/src/sampler/sampler_secret_lane.sv
+!i122 15
+L0 3 30
+R9
+R10
+r1
+!s85 0
+31
+R34
+!s107 D:/GitHub/dilithium-hp-hw/src/sampler/sampler_secret_lane.sv|
+!s90 -sv|-work|candidate|D:/GitHub/dilithium-hp-hw/src/sampler/sampler_secret_lane.sv|
+!i113 0
+R14
+R2
+vsampler_writer
+Z136 2D:/GitHub/dilithium-hp-hw/src/controller/datapath/sampler_writer.sv
+R4
+R5
+!i10b 1
+!s100 kBBHENB86LADD:j1dDSkB3
+IA2g@PWAg8b?^O8hi[n`=X1
+S1
+R1
+Z137 w1796986303
+Z138 8D:/GitHub/dilithium-hp-hw/src/controller/datapath/sampler_writer.sv
+Z139 FD:/GitHub/dilithium-hp-hw/src/controller/datapath/sampler_writer.sv
+!i122 28
+L0 5 353
+R9
+R10
+r1
+!s85 0
+31
+R11
+Z140 !s107 D:/GitHub/dilithium-hp-hw/src/controller/datapath/sampler_writer.sv|
+Z141 !s90 -sv|-work|candidate|D:/GitHub/dilithium-hp-hw/src/controller/datapath/sampler_writer.sv|
+!i113 0
+R14
+R2
+vsecret_regroup
+R136
+R4
+R5
+!i10b 1
+!s100 1>OOTzDd0amY]YgX76ebe0
+IHl0OFTj74V4]KJmzKKSJ<2
+S1
+R1
+R137
+R138
+R139
+!i122 28
+L0 364 82
+R9
+R10
+r1
+!s85 0
+31
+R11
+R140
+R141
+!i113 0
+R14
+R2
+vsign
+2D:/GitHub/dilithium-hp-hw/src/controller/sign.sv
+R4
+R58
+R59
+!i10b 1
+!s100 dkcm3jkG[Om:@XM:_?QXD0
+IGEoXLGENUFmo>5B_X0LZ]0
+S1
+R1
+w1796947122
+8D:/GitHub/dilithium-hp-hw/src/controller/sign.sv
+FD:/GitHub/dilithium-hp-hw/src/controller/sign.sv
+!i122 43
+L0 4 1480
+R9
+R10
+r1
+!s85 0
+31
+R60
+!s107 D:/GitHub/dilithium-hp-hw/src/controller/sign.sv|
+!s90 -sv|-work|candidate|D:/GitHub/dilithium-hp-hw/src/controller/sign.sv|
+!i113 0
+R14
+R2
+vsign_hash_message
+2D:/GitHub/dilithium-hp-hw/src/controller/process/sign_hash_message.sv
+R4
+R59
+!i10b 1
+!s100 _4g?>UL=@K:i1KVNS[jeZ3
+I_mCCnlg:D_9IiGRK>V3P02
+S1
+R1
+R112
+8D:/GitHub/dilithium-hp-hw/src/controller/process/sign_hash_message.sv
+FD:/GitHub/dilithium-hp-hw/src/controller/process/sign_hash_message.sv
+!i122 39
+L0 8 268
+R9
+R10
+r1
+!s85 0
+31
+R60
+!s107 D:/GitHub/dilithium-hp-hw/src/controller/process/sign_hash_message.sv|
+!s90 -sv|-work|candidate|D:/GitHub/dilithium-hp-hw/src/controller/process/sign_hash_message.sv|
+!i113 0
+R14
+R2
+vsign_input
+2D:/GitHub/dilithium-hp-hw/src/controller/sign_input.sv
+R4
+R59
+!i10b 1
+!s100 ]6bZcf35b>MgRe1FDi:Vc1
+IafhVGb?1c85?;WXHnUVN;0
+S1
+R1
+w1796311328
+8D:/GitHub/dilithium-hp-hw/src/controller/sign_input.sv
+FD:/GitHub/dilithium-hp-hw/src/controller/sign_input.sv
+!i122 42
+L0 8 197
+R9
+R10
+r1
+!s85 0
+31
+R60
+!s107 D:/GitHub/dilithium-hp-hw/src/controller/sign_input.sv|
+!s90 -sv|-work|candidate|D:/GitHub/dilithium-hp-hw/src/controller/sign_input.sv|
+!i113 0
+R14
+R2
+vtb_main
+Z142 2tb_main_profile.sv
+R4
+R58
+R59
+!i10b 1
+!s100 :bje[RO9TL`R49SM6@5lH2
+I:5eh6cT=VFnY9fk<:0Ec^1
+S1
+R1
+Z143 w1797240038
+Z144 8tb_main_profile.sv
+Z145 Ftb_main_profile.sv
+!i122 45
+L0 2 1229
+R9
+R10
+r1
+!s85 0
+31
+R60
+Z146 !s107 tb_main_profile.sv|
+Z147 !s90 -sv|-work|candidate|tb_main_profile.sv|
+!i113 0
+R14
+R2
+vtb_sampler_prepare_timing
+R142
+R4
+R59
+!i10b 1
+!s100 =MYZa:2J2A9Tdm0ILi96:3
+IFG?BBgm^nKIe2SE;8URFd0
+S1
+R1
+R143
+R144
+R145
+!i122 45
+L0 1234 140
+R9
+R10
+r1
+!s85 0
+31
+R60
+R146
+R147
+!i113 0
+R14
+R2
+vtheta_step
+Z148 2D:/GitHub/dilithium-hp-hw/src/keccak/theta_step.sv
+R4
+R45
+DXx4 work 18 theta_step_sv_unit 0 22 5<[Hh?Aa<?IFm^^_H:zaJ2
+R74
+R9
+r1
+!s85 0
+!i10b 1
+!s100 __lejmkT=5dYU^Qbc0fAe3
+I=4DaPF7:_<ifl^G<_hzA_3
+!s105 theta_step_sv_unit
+S1
+R1
+Z149 w1796644537
+Z150 8D:/GitHub/dilithium-hp-hw/src/keccak/theta_step.sv
+Z151 FD:/GitHub/dilithium-hp-hw/src/keccak/theta_step.sv
+!i122 3
+L0 13 58
+R10
+31
+R77
+Z152 !s107 D:/GitHub/dilithium-hp-hw/src/keccak/theta_step.sv|
+Z153 !s90 -sv|-work|candidate|D:/GitHub/dilithium-hp-hw/src/keccak/theta_step.sv|
+!i113 0
+R14
+R2
+Xtheta_step_sv_unit
+R148
+R4
+R45
+R74
+V5<[Hh?Aa<?IFm^^_H:zaJ2
+r1
+!s85 0
+!i10b 1
+!s100 OlVVnH6C2b1dnOR[P4O4S0
+I5<[Hh?Aa<?IFm^^_H:zaJ2
+!i103 1
+S1
+R1
+R149
+R150
+R151
+!i122 3
+L0 11 0
+R10
+31
+R77
+R152
+R153
+!i113 0
+R14
+R2
+vtwiddle_rom
+Z154 2D:/GitHub/dilithium-hp-hw/src/ntt/twiddle_rom.sv
+R4
+R30
+DXx4 work 19 twiddle_rom_sv_unit 0 22 FN^]DcNCbV41BZMP_5U7]3
+R5
+R9
+r1
+!s85 0
+!i10b 1
+!s100 QQJ[EOlhc9HWc`BBWlo`Y1
+IE`hKgdZhJPm=XmhG2>^:A1
+!s105 twiddle_rom_sv_unit
+S1
+R1
+R16
+Z155 8D:/GitHub/dilithium-hp-hw/src/ntt/twiddle_rom.sv
+Z156 FD:/GitHub/dilithium-hp-hw/src/ntt/twiddle_rom.sv
+!i122 23
+L0 16 306
+R10
+31
+R11
+Z157 !s107 D:/GitHub/dilithium-hp-hw/src/ntt/twiddle_rom.sv|
+Z158 !s90 -sv|-work|candidate|D:/GitHub/dilithium-hp-hw/src/ntt/twiddle_rom.sv|
+!i113 0
+R14
+R2
+Xtwiddle_rom_sv_unit
+R154
+R4
+R30
+R5
+VFN^]DcNCbV41BZMP_5U7]3
+r1
+!s85 0
+!i10b 1
+!s100 WX0n@YEdXQj;7f7FKZ[G01
+IFN^]DcNCbV41BZMP_5U7]3
+!i103 1
+S1
+R1
+R16
+R155
+R156
+!i122 23
+L0 14 0
+R10
+31
+R11
+R157
+R158
+!i113 0
+R14
+R2
+vverify
+2D:/GitHub/dilithium-hp-hw/src/controller/verify.sv
+R4
+R58
+R59
+!i10b 1
+!s100 fGO=dWlDnaDGM6iBBYi?o2
+Izf1`cFnmh?UXAgoFo];D[2
+S1
+R1
+w1796728594
+8D:/GitHub/dilithium-hp-hw/src/controller/verify.sv
+FD:/GitHub/dilithium-hp-hw/src/controller/verify.sv
+!i122 40
+L0 5 738
+R9
+R10
+r1
+!s85 0
+31
+R60
+!s107 D:/GitHub/dilithium-hp-hw/src/controller/verify.sv|
+!s90 -sv|-work|candidate|D:/GitHub/dilithium-hp-hw/src/controller/verify.sv|
+!i113 0
+R14
+R2
+vverify_input
+2D:/GitHub/dilithium-hp-hw/src/controller/verify_input.sv
+R4
+R58
+R59
+!i10b 1
+!s100 :eXLO^czhR;kf8>AlBP@T2
+I_3TADLUeBIB727V420M6S3
+S1
+R1
+w1796938816
+8D:/GitHub/dilithium-hp-hw/src/controller/verify_input.sv
+FD:/GitHub/dilithium-hp-hw/src/controller/verify_input.sv
+!i122 38
+L0 6 426
+R9
+R10
+r1
+!s85 0
+31
+R26
+!s107 D:/GitHub/dilithium-hp-hw/src/controller/verify_input.sv|
+!s90 -sv|-work|candidate|D:/GitHub/dilithium-hp-hw/src/controller/verify_input.sv|
+!i113 0
+R14
+R2

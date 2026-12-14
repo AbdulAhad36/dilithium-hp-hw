@@ -1,0 +1,89 @@
+#-----------------------------------------------------------
+# Vivado v2018.2 (64-bit)
+# SW Build 2258646 on Thu Jun 14 20:03:12 MDT 2018
+# IP Build 2256618 on Thu Jun 14 22:10:49 MDT 2018
+# Start of session at: Thu Dec 10 17:26:57 2026
+# Process ID: 16860
+# Current directory: D:/GitHub/dilithium-hp-hw/FPGA/Vivado/dilithium
+# Command line: vivado.exe -gui_launcher_event rodinguilauncherevent9648 D:\GitHub\dilithium-hp-hw\FPGA\Vivado\dilithium\dilithium_vivado.xpr
+# Log file: D:/GitHub/dilithium-hp-hw/FPGA/Vivado/dilithium/vivado.log
+# Journal file: D:/GitHub/dilithium-hp-hw/FPGA/Vivado/dilithium\vivado.jou
+#-----------------------------------------------------------
+start_gui
+open_project D:/GitHub/dilithium-hp-hw/FPGA/Vivado/dilithium/dilithium_vivado.xpr
+Scanning sources...
+Finished scanning sources
+WARNING: [filemgmt 56-3] IPUserFilesDir: Could not find the directory 'D:/GitHub/dilithium-hp-hw/FPGA/Vivado/dilithium/dilithium_vivado.ip_user_files'.
+INFO: [IP_Flow 19-234] Refreshing IP repositories
+INFO: [IP_Flow 19-1704] No user IP repositories specified
+INFO: [IP_Flow 19-2313] Loaded Vivado IP repository 'F:/Xilinx/Vivado/2018.2/data/ip'.
+open_project: Time (s): cpu = 00:00:12 ; elapsed = 00:00:07 . Memory (MB): peak = 883.254 ; gain = 178.949
+reset_run synth_quick
+reset_run impl_quick
+launch_runs synth_quick impl_quick -jobs 6
+[Thu Dec 10 17:29:50 2026] Launched synth_quick...
+Run output will be captured here: D:/GitHub/dilithium-hp-hw/FPGA/Vivado/dilithium/dilithium_vivado.runs/synth_quick/runme.log
+[Thu Dec 10 17:29:50 2026] Launched synth_quick, impl_quick...
+Run output will be captured here:
+synth_quick: D:/GitHub/dilithium-hp-hw/FPGA/Vivado/dilithium/dilithium_vivado.runs/synth_quick/runme.log
+impl_quick: D:/GitHub/dilithium-hp-hw/FPGA/Vivado/dilithium/dilithium_vivado.runs/impl_quick/runme.log
+current_run [get_runs synth_quick]
+reset_run synth_quick
+launch_runs impl_quick -jobs 6
+[Thu Dec 10 18:32:22 2026] Launched synth_quick...
+Run output will be captured here: D:/GitHub/dilithium-hp-hw/FPGA/Vivado/dilithium/dilithium_vivado.runs/synth_quick/runme.log
+[Thu Dec 10 18:32:22 2026] Launched impl_quick...
+Run output will be captured here: D:/GitHub/dilithium-hp-hw/FPGA/Vivado/dilithium/dilithium_vivado.runs/impl_quick/runme.log
+reset_run synth_1
+reset_run impl_1
+launch_runs synth_1 impl_1 -jobs 6
+[Thu Dec 10 19:04:30 2026] Launched synth_1...
+Run output will be captured here: D:/GitHub/dilithium-hp-hw/FPGA/Vivado/dilithium/dilithium_vivado.runs/synth_1/runme.log
+[Thu Dec 10 19:04:30 2026] Launched synth_1, impl_1...
+Run output will be captured here:
+synth_1: D:/GitHub/dilithium-hp-hw/FPGA/Vivado/dilithium/dilithium_vivado.runs/synth_1/runme.log
+impl_1: D:/GitHub/dilithium-hp-hw/FPGA/Vivado/dilithium/dilithium_vivado.runs/impl_1/runme.log
+reset_run synth_1
+reset_run impl_1
+launch_runs synth_1 impl_1 -jobs 6
+[Thu Dec 10 20:07:08 2026] Launched synth_1...
+Run output will be captured here: D:/GitHub/dilithium-hp-hw/FPGA/Vivado/dilithium/dilithium_vivado.runs/synth_1/runme.log
+[Thu Dec 10 20:07:08 2026] Launched synth_1, impl_1...
+Run output will be captured here:
+synth_1: D:/GitHub/dilithium-hp-hw/FPGA/Vivado/dilithium/dilithium_vivado.runs/synth_1/runme.log
+impl_1: D:/GitHub/dilithium-hp-hw/FPGA/Vivado/dilithium/dilithium_vivado.runs/impl_1/runme.log
+reset_run synth_1
+reset_run impl_1
+launch_runs synth_1 impl_1 -jobs 6
+[Thu Dec 10 22:27:49 2026] Launched synth_1...
+Run output will be captured here: D:/GitHub/dilithium-hp-hw/FPGA/Vivado/dilithium/dilithium_vivado.runs/synth_1/runme.log
+[Thu Dec 10 22:27:49 2026] Launched synth_1, impl_1...
+Run output will be captured here:
+synth_1: D:/GitHub/dilithium-hp-hw/FPGA/Vivado/dilithium/dilithium_vivado.runs/synth_1/runme.log
+impl_1: D:/GitHub/dilithium-hp-hw/FPGA/Vivado/dilithium/dilithium_vivado.runs/impl_1/runme.log
+reset_run synth_quick
+launch_runs impl_quick -jobs 6
+[Fri Dec 11 02:09:47 2026] Launched synth_quick...
+Run output will be captured here: D:/GitHub/dilithium-hp-hw/FPGA/Vivado/dilithium/dilithium_vivado.runs/synth_quick/runme.log
+[Fri Dec 11 02:09:47 2026] Launched impl_quick...
+Run output will be captured here: D:/GitHub/dilithium-hp-hw/FPGA/Vivado/dilithium/dilithium_vivado.runs/impl_quick/runme.log
+reset_run synth_quick
+launch_runs impl_quick -jobs 6
+[Fri Dec 11 02:45:19 2026] Launched synth_quick...
+Run output will be captured here: D:/GitHub/dilithium-hp-hw/FPGA/Vivado/dilithium/dilithium_vivado.runs/synth_quick/runme.log
+[Fri Dec 11 02:45:19 2026] Launched impl_quick...
+Run output will be captured here: D:/GitHub/dilithium-hp-hw/FPGA/Vivado/dilithium/dilithium_vivado.runs/impl_quick/runme.log
+reset_run synth_quick
+launch_runs impl_quick -jobs 6
+[Fri Dec 11 03:35:18 2026] Launched synth_quick...
+Run output will be captured here: D:/GitHub/dilithium-hp-hw/FPGA/Vivado/dilithium/dilithium_vivado.runs/synth_quick/runme.log
+[Fri Dec 11 03:35:18 2026] Launched impl_quick...
+Run output will be captured here: D:/GitHub/dilithium-hp-hw/FPGA/Vivado/dilithium/dilithium_vivado.runs/impl_quick/runme.log
+reset_run synth_quick
+launch_runs impl_quick -jobs 6
+[Fri Dec 11 04:16:12 2026] Launched synth_quick...
+Run output will be captured here: D:/GitHub/dilithium-hp-hw/FPGA/Vivado/dilithium/dilithium_vivado.runs/synth_quick/runme.log
+[Fri Dec 11 04:16:12 2026] Launched impl_quick...
+Run output will be captured here: D:/GitHub/dilithium-hp-hw/FPGA/Vivado/dilithium/dilithium_vivado.runs/impl_quick/runme.log
+exit
+INFO: [Common 17-206] Exiting Vivado at Fri Dec 11 14:41:14 2026...

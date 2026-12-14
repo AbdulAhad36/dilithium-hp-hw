@@ -2,6 +2,10 @@ class dilithium_transaction extends uvm_sequence_item;
 
   event_e kind;
   int serial, op, p, id, ctx, mlen, siglen, profile, abort_cycles;
+  // SG-I04 / SG-I07: Alter one accepted word index in the selected frame.
+  int frame_variant, bad_frame = -1, bad_frame_word, bad_wire_index = -1;
+  int bad_wire_bytes = -1, bad_wire_last = -1;
+  bit extra_key_word;
   bit [255:0] seed, rnd;
   string first, second, body;
   bit [63:0] data;
@@ -18,6 +22,11 @@ class dilithium_transaction extends uvm_sequence_item;
   // Only the scoreboard publishes these after a fully checked retirement.
   int checked_tail_bytes[$], checked_tail_channels[$];
   int recovered_from_op = -1;
+  int sign_reset_frame = -1;
+  int sign_reset_level = -1;
+  int keygen_reset_level = -1;
+  logic [2:0] keygen_reset_snapshot;
+  longint unsigned reset_wait;
   string plan_test, checked_origin, checked_suite;
   `uvm_object_utils_begin(dilithium_transaction)
     `uvm_field_enum(event_e, kind, UVM_DEFAULT)

@@ -72,7 +72,8 @@ vectors. Unsupported prehash/external-mu cases must be reported as skipped.
 Use the working Questa at `C:/questasim64_2024.1/win64`. The
 [full NIST PowerShell command](../../../sim/dilithium/README.md#full-nist-test)
 prepares, captures and automatically checks the selected operations.
-The output folder is `sim/dilithium/results/NIST_full/`.
+Full and diagnostic runs use board pacing and write to `sim/dilithium/results/NIST_board_match/`.
+The protocol campaign writes to `sim/dilithium/results/NIST_full/`.
 Do not overwrite capture headers to bypass source-freshness checks.
 
 The normal complete capture is `main_outputs.txt`; the fast focused subset is

@@ -1,0 +1,392 @@
+PAGE1
+A GPU-Accelerated High-Performance Design for
+CRYSTALS-Dilithium Digital Signature
+Hien Nguyen, Bertrand Cambou, and Tuy Tan Nguyen ∗
+School of Informatics, Computing, and Cyber Systems, Northern Arizona University, USA
+{tn598, bertrand.cambou, tuy.nguyen}@nau.edu
+Abstract—Our approach leverages the massive parallelism
+and computational power of a modern Graphics Processing
+Unit (GPU) to accelerate CRYSTALS-Dilithium’s key operations.
+While post-quantum cryptographic algorithms like Dilithium
+offer robust security, they face computational challenges in
+high-throughput scenarios. Dilithium’s performance bottlenecks,
+particularly in polynomial arithmetic and random sampling, have
+limited its practical deployment. To address these challenges, we
+leverage GPU acceleration as a promising solution to enhance
+efficiency. Our approach develops novel GPU-centric algorithms
+and data structures tailored to Dilithium’s requirements. We
+focus on optimizing Number Theoretic Transforms (NTT), poly-
+nomial arithmetic, and random sampling, with an emphasis on
+batch processing and efficient memory management to maximize
+throughput. Experimental results demonstrate significant perfor-
+mance improvements over existing implementations. Our GPU-
+accelerated version consistently outperforms reference implemen-
+tations, achieving speed-ups ranging from 53.7% to 59.9% for
+signature generation and 20.0% to 63.8% for verification across
+various security levels. These results highlight the potential of
+our approach in enabling efficient post-quantum cryptography
+for high-performance applications.
+Index Terms—CRYSTALS-Dilithium, digital signatures, post-
+quantum cryptography, NTT, GPU, parallel processing
+I. I NTRODUCTION
+The emergence of quantum computing poses a significant
+threat to existing cryptographic systems; particularly those
+relying on the hardness of integer factorization and discrete
+logarithm problems [1], [2]. In response to this challenge the
+field of post-quantum cryptography has emerged, where cryp-
+tographic systems that can withstand attacks from both clas-
+sical and quantum computers have been developed. Lattice-
+based cryptography, with its robust security properties and
+relatively efficient implementations, has emerged as a leading
+contender among various post-quantum schemes.
+CRYSTALS-Dilithium (Dilithium) [3], a lattice-based dig-
+ital signature scheme, has recently been selected by the Na-
+tional Institute of Standards and Technology (NIST) as a stan-
+dard for post-quantum digital signatures. This selection under-
+scores its importance in the future of secure communications.
+However, as is typical for post-quantum algorithms, Dilithium
+faces challenges in terms of computational efficiency and
+practical deployment; especially in high-throughput scenar-
+ios. The increasing demand for secure digital transactions,
+coupled with the computational intensity of post-quantum
+algorithms, necessitates innovative approaches to implemen-
+tation. The massive parallel processing capabilities of the
+Graphics Processing Unit (GPU) present a promising platform
+for accelerating cryptographic operations. GPU acceleration
+has the potential to significantly enhance the performance of
+Dilithium; rendering it more viable for real-world applications
+that require high-speed signature generation and verification.
+Dilithium has gained significant traction across various
+platforms in recent years. While previous software implemen-
+tations [4]–[6] made notable progress in optimizing Dilithium,
+they were often hindered by limitations such as suboptimal
+parallelism, memory management or platform-specific con-
+straints. Our GPU-based implementation addresses these chal-
+lenges by fully exploiting GPU parallelism; thus employing
+advanced memory management techniques and optimizing
+polynomial arithmetic for enhanced performance across di-
+verse environments. This approach offers a compelling alterna-
+tive to dedicated hardware or Field Programmable Gate Array
+(FPGA) implementations [7]–[9]; which can be constrained by
+scalability, flexibility, or resource utilization. By leveraging the
+scalability and adaptability of modern GPU architectures, our
+solution is well-suited for large-scale and high-performance
+applications such as blockchain systems and quantum-resistant
+communication protocols.
+The remaining parts of the paper are structured as follows:
+Section II covers preliminary knowledge of Dilithium and
+computational challenges. Section III outlines our proposed
+developments and implementations. In Section IV, we describe
+the result of this proposal and compare it with related work.
+Lastly, the paper concludes in Section V.
+II. B ACKGROUND
+A. Dilithium
+Dilithium is a lattice-based digital signature scheme that
+bases its security on the difficulty level of problems in module
+lattices. It is designed to provide post-quantum security while
+maintaining efficiency in terms of key and signature sizes.
+The scheme consists of three main algorithms: key genera-
+tion, signing and verification. Dilithium’s operations primarily
+involve polynomial arithmetic in a ring Rq = Zq[X]/(X n +1)
+where q is a prime modulus and n is a power of 2. Table I lists
+the parameters of Dilithium for three NIST security levels.
+B. Computational Challenges
+Dilithium offers strong security in post-quantum cryptog-
+raphy but faces notable computational challenges. A primary
+issue is the high cost of polynomial multiplication, which is
+979-8-3315-2116-5/25/$31.00 ©2025 IEEE979-8-3315-2116-5/25/$31.00 ©2025 IEEE979-8-3315-2116-5/25/$31.00 ©2025 IEEE979-8-3315-2116-5/25/$31.00 ©2025 IEEE979-8-3315-2116-5/25/$31.00 ©2025 IEEE979-8-3315-2116-5/25/$31.00 ©2025 IEEE
+2025 IEEE International Conference on Consumer Electronics (ICCE)
+979-8-3315-2116-5
+2025 IEEE International Conference on Consumer Electronics (ICCE) | 979-8-3315-2116-5/25/$31.00 ©2025 IEEE | DOI: 10.1109/ICCE63647.2025.10929968
+Authorized licensed use limited to: NED UNIV OF ENGINEERING AND TECHNOLOGY. Downloaded on May 06,2026 at 19:13:52 UTC from IEEE Xplore.  Restrictions apply. 
+PAGE2
+TABLE I
+DILITHIUM PARAMETERS FOR THREE NIST S ECURITY LEVELS [1]
+Security level n q (k, ℓ) d τ γ1 γ2 η β ω L1 L2
+2 256 8380417 (4,4) 13 39 217 95232 2 78 80 256 512
+3 256 8380417 (6,5) 13 49 219 261888 4 196 55 256 512
+5 256 8380417 (8,7) 13 60 219 261888 2 120 75 256 512
+essential to the scheme. While the number theoretic transforms
+(NTT) speed up this process, it remains resource-intensive;
+especially at higher security levels. Additional polynomial op-
+erations also contribute to this computational overhead which
+extends processing times [6].
+Managing large matrices and vectors of polynomials in
+three main algorithms leads to substantial memory usage
+which can be problematic in constrained environments [5],
+[10]. The signing process may require multiple attempts
+due to rejection sampling which introduces unpredictability
+in signing times (particularly in real-time applications) [4].
+In high-traffic server environments, the large size of keys
+and signatures may cause input/output bottlenecks thereby
+necessitating optimizations to handle this overhead [1], [2].
+GPUs significantly accelerate cryptographic tasks; particu-
+larly polynomial multiplication, due to their parallel processing
+capabilities and higher memory bandwidth [1], [11]. They
+also feature specialized arithmetic units for modular operations
+which enhances performance for post-quantum algorithms [7],
+[8]. However effective GPU utilization presents challenges that
+include efficient memory management and data transfer over-
+head between the Central Processing Unit (CPU) and GPU.
+Poor management limits performance gains while optimizing
+data transfers is crucial for improving the efficiency of GPU-
+accelerated cryptographic operations [1], [4]. By addressing
+these challenges and leveraging the strengths of GPU architec-
+ture it is possible to create a high-performance implementation
+of Dilithium that significantly accelerates post-quantum digital
+signature operations.
+III. GPU A CCELERATION OF DILITHIUM
+Our GPU implementation of Dilithium utilizes the substan-
+tial parallel processing capabilities of modern GPUs. This sec-
+tion details the proposed parallelization strategy, key optimiza-
+tions, and the implementation of core Dilithium operations.
+A. Parallelization Strategy
+GPUs are specialized hardware designed for parallel pro-
+cessing tasks. In our implementation, we leverage the power
+of GPUs to perform multiple signing and verification processes
+simultaneously which significantly enhances performance.
+To optimize our implementation we employ a fine-grain
+technique that allows multiple threads to collaborate on a
+single task. This approach takes advantage of the vast number
+of threads available in a GPU which leads to a more efficient
+resource utilization and improved overall throughput. By dis-
+tributing smaller sub-tasks among several threads we achieve
+Fig. 1. Parallel signature operation design in a GPU environment.
+faster execution times and better scalability. In our GPU im-
+plementation of Dilithium, we adopt a hybrid approach. Each
+GPU block comprises a group of threads that independently
+executes a single signing and verification process. Within
+each block, the threads work together to efficiently complete
+these tasks. This process is illustrated in Fig. 1 which shows
+our batch processing method for signing operations. Signing
+tasks are divided into batches of b tasks; with each block in
+the thread block processing one task. This approach allows
+for simultaneous execution of multiple signing tasks across
+different blocks in the GPU grid which effectively utilizes
+GPU resources and minimizes thread idle time.
+By implementing this batch processing strategy we sig-
+nificantly enhance the performance of Dilithium in a GPU
+environment. This approach enables faster cryptographic op-
+erations and improved scalability (particularly for applications
+requiring high throughput). The batch size, (b), may be tuned
+to optimize performance based on the specific GPU architec-
+ture and the requirements of the application.
+B. Optimizations
+Our implementation incorporates several optimizations
+across different aspects of the algorithm. We have developed
+a highly optimized implementation of the NTT that is specif-
+ically tailored for execution on a GPU. The NTT is a key
+component in many cryptographic algorithms; optimizing its
+performance leads to significant improvements in the overall
+system efficiency. We focus on two primary areas of optimiza-
+tion. First, we utilize butterfly operations which are essential
+for the NTT. These operations have been specifically optimized
+to align with the architecture of modern GPUs. Each butterfly
+operation transforms a pair of elements (u, v) using the twid-
+dle factor, (w), represented mathematically as u = (u + wv)
+mod Q and v = (u − wv) mod Q where Q is a large prime
+modulus and w is a primitive N-th root of unity. By optimizing
+Authorized licensed use limited to: NED UNIV OF ENGINEERING AND TECHNOLOGY. Downloaded on May 06,2026 at 19:13:52 UTC from IEEE Xplore.  Restrictions apply. 
+PAGE3
+these operations for the GPU’s parallel processing capabilities
+we ensure that multiple butterfly operations may be executed
+simultaneously, thus maximizing throughput.
+The second area of optimization involves the pre-
+computation and caching of twiddle factors in constant mem-
+ory. This is crucial since the twiddle factors, (w), are used
+repeatedly throughout the NTT stages. Fig. 2 illustrates the
+representation of the NTT stages execution in a GPU block.
+This flowchart effectively demonstrates the parallel execution
+of butterfly operations by multiple threads in a GPU block,
+highlighting their access to shared memory and the twiddle
+factors stored in constant memory. Algorithm 1 provides an
+in-depth overview of the kernel function’s structure. By pre-
+computing these factors and storing them in constant memory
+we eliminate the need for recalculating them during the trans-
+form; which not only reduces computational overhead but also
+enhances memory access speed. This results in a more efficient
+execution of the NTT thus allowing for faster processing of
+polynomial multiplications and other related operations.
+By combining these design elements and optimizations
+our GPU implementation significantly accelerates Dilithium
+Fig. 2. Example flowchart of 1-stage NTT in a block of GPUs.
+Algorithm 1 NTT Kernel and Calling Function
+1: function NTT KERNEL (a, twiddles)
+2: Calculate thread and block indices
+3: if index < a.size then
+4: for each stage in NTT do
+5: Calculate butterfly indices
+6: Perform butterfly operation:
+7: u ← a[u index]
+8: v ← a[v index]
+9: u ← (u + twiddle · v) modQ
+10: v ← (u − twiddle · v) modQ
+11: Synchronize threads
+12: end for
+13: end if
+14: end function
+15: function NTT(a, twiddles)
+16: Calculate grid and block dimensions
+17: Call ntt kernel with calculated dimensions
+18: end function
+operations, rendering it suitable for high-performance, post-
+quantum-secure applications.
+IV. E XPERIMENTAL RESULTS
+Our approach to accelerating Dilithium utilized Python to
+leverage its extensive libraries and GPU acceleration capabil-
+ities. We employed CUDA Python bindings to interface with
+the NVIDIA GPU thereby harnessing the full potential of the
+RTX 3090 Ti for our cryptographic operations.
+Table II offers a comprehensive comparison between our
+approach and a reference implementation of Dilithium across
+three security levels; presenting average execution times mea-
+sured in microseconds ( µs) for three critical operations: key
+gen, signature, and verification. The comparison spans three
+distinct security levels: 2, 3, and 5; with each higher level
+representing increased security, computational complexity, and
+data size requirements. To ensure statistical reliability these re-
+sults are derived from 10,000 iterations of each operation; thus
+providing a robust and accurate assessment of the algorithm’s
+performance across different security configurations. For sig-
+nature performance, our approach consistently outperforms
+the reference (with improvements ranging from approximately
+53.7% to 59.9% faster across security levels). For verification,
+similar efficiencies are observed (with performance enhance-
+ments between 20.0% and 63.8% faster than the reference).
+Overall the proposed algorithms exhibit notable efficiency in
+both signature generation and verification rendering them suit-
+able for applications requiring rapid cryptographic operations.
+Table III compares the performance of various Dilithium
+implementations across three security levels. Lower Clock
+Cycle Counts (CCC) indicate better performance. Our method
+demonstrates consistently strong performance across all se-
+curity levels and operations; excelling particularly in key gen
+and signature. In key gen our implementation achieves superior
+efficiency with CCC ranging from 4.1 thousand CCC (KCCC)
+to 4.7 KCCC across all security levels (significantly outper-
+forming most related methods). For instance, at security level
+5, our approach (4.5 KCCC) is dramatically faster than [11]
+(108 KCCC) and [8] (124.8 KCCC). For signature generation,
+our method maintains consistent efficiency with CCC between
+24.1 KCCC and 26.5 KCCC across all security levels. This
+performance surpasses most competitors (especially at higher
+security levels). For example, at security level 3, our imple-
+mentation (26.5 KCCC) outperforms [11] (49.5 KCCC) and
+[8] (230.2 KCCC). In verification, our implementation shows
+consistent performance across all security levels (14.5 KCCC
+TABLE II
+PERFORMANCE COMPARISON BETWEEN OUR RESULTS AND [12]
+Security Key Gen [ µs] Signature [ µs] Verification [µs]
+Level Our Results [12] Our Results [12] Our Results [12]
+2 24 - 82 178 44 55
+3 39 - 115 287 47 90
+5 69 - 170 371 53 144
+Authorized licensed use limited to: NED UNIV OF ENGINEERING AND TECHNOLOGY. Downloaded on May 06,2026 at 19:13:52 UTC from IEEE Xplore.  Restrictions apply. 
+PAGE4
+TABLE III
+PERFORMANCE COMPARISON OF DILITHIUM IMPLEMENTATIONS : CCC ( IN THOUSANDS )
+Security Level 2 3 5
+Work Key Gen Signature Verification Key Gen Signature Verification Key Gen Signature Verification
+Our Results 4.1 24.1 14.5 4.7 26.5 15 4.5 25.8 15.7
+[11] 4.3 30.1 4.9 7.3 49.5 7.9 108 55.2 12.6
+[9] 18.2 22.5 33.2 22.9 24.5 44.9 - - -
+[8] 41.7 143.5 19.5 72.5 230.2 26.5 124.8 274.7 40.3
+[13] 165 345 165 225 465 240 330 675 345
+to 15.7 KCCC). While not always the fastest for verification
+our method offers balanced performance and outperforms most
+competitors at higher security levels. For instance, at security
+level 5, our implementation (15.7 KCCC) is more efficient
+than [8] (40.3 KCCC) and [13] (345 KCCC). Note that our
+method significantly outperforms [8] across all operations and
+security levels. We also show substantial improvements over
+[13] (especially in key generation and signature generation
+at higher security levels). The implementation by [11] shows
+competitive performance in verification; particularly at lower
+security levels. However, our implementation maintains more
+consistent performance across all operations and security lev-
+els. The result in [9] shows competitive performance at lower
+security levels; particularly in signature generation. These
+results indicate that our implementation is well-optimized;
+thereby offering a good balance of performance across various
+cryptographic operations and security levels. This consistent
+performance across all aspects makes our implementation
+particularly suitable for applications requiring high efficiency
+in post-quantum cryptography on GPU platforms.
+V. C ONCLUSION
+We highlighted the potential of GPU acceleration to signifi-
+cantly enhance the performance of Dilithium digital signatures,
+a critical step towards efficient post-quantum cryptography.
+Our evaluation results demonstrate that our GPU-accelerated
+Dilithium implementation achieves a better performance com-
+pared to existing CPU-based methods. This improved per-
+formance could be beneficial in high-throughput applications
+such as IoT devices, cloud computing, and blockchain sys-
+tems. Future efforts will focus on optimizing verification
+processes and assessing their application in real-world and
+high-throughput systems.
+ACKNOWLEDGMENT
+Research was sponsored by the Army Research Laboratory
+and was accomplished under Cooperative Agreement Number
+W911NF-23-2-0014. The views and conclusions contained
+in this document are those of the authors and should not
+be interpreted as representing the official policies, either
+expressed or implied, of the Army Research Laboratory or
+the U.S. Government. The U.S. Government is authorized
+to reproduce and distribute reprints for Government purposes
+notwithstanding any copyright notation herein.
+REFERENCES
+[1] S. Shen, H. Yang, W. Dai, H. Zhang, Z. Liu, and Y . Zhao, “High-
+throughput GPU implementation of dilithium post-quantum digital sig-
+nature,” IEEE Transactions on Parallel and Distributed Systems, vol. 35,
+no. 11, pp. 1964–1976, Nov. 2024.
+[2] L. Beckwith, D. T. Nguyen, and K. Gaj, “High-Performance Hardware
+Implementation of CRYSTALS-Dilithium,” in 2021 International Con-
+ference on Field-Programmable Technology (ICFPT) , Auckland, New
+Zealand, 06–10 Dec. 2021, pp. 1–10.
+[3] NIST, “Module-lattice-based digital signature standard,” Federal
+Information Processing Standards Publication – FIPS 204, Aug. 2024.
+[Online]. Available: https://doi.org/10.6028/NIST.FIPS.204
+[4] P. V . Ravi, S. S. Gupta, A. Chattopadhyay, and S. Bhasin, “Improving
+speed of Dilithium’s signing procedure,” in Smart Card Research and
+Advanced Applications, Prague, Czech Republic, 11–13 Nov. 2019, pp.
+57–73.
+[5] D. O. C. Greconici, M. J. Kannwischer, and A. Sprenkels, “Compact
+Dilithium implementations on Cortex-M3 and Cortex-M4,” IACR Trans-
+actions on Cryptographic Hardware and Embedded Systems , vol. 2021,
+no. 3, pp. 1–24, Dec. 2020.
+[6] H. Becker, V . Hwang, M. Kannwischer, B.-Y . Yang, and S.-Y . Yang,
+“Neon NTT: Faster Dilithium, Kyber, and Saber on Cortex-A72 and
+Apple M1,” IACR Transactions on Cryptographic Hardware and Em-
+bedded Systems, vol. 2022, pp. 221–244, Nov. 2021.
+[7] A. P. C. Utsav Banerjee, Tenzin S. Ukyab, “Sapphire: A configurable
+crypto-processor for post-quantum lattice-based protocols,” IACR Trans-
+actions on Cryptographic Hardware and Embedded Systems , no. 4, pp.
+17–61, Aug. 2019.
+[8] G. Land, P. Sasdrich, and T. G ¨uneysu, “A Hard Crystal - Implementing
+dilithium on reconfigurable hardware,” in Smart Card Research and
+Advanced Applications: 20th International Conference, CARDIS 2021,
+L¨ubeck, Germany , vol. 13173, no. 21, L ¨ubeck, Germany, 11–12 Nov.
+2021, pp. 210–230.
+[9] S. Ricci, L. Malina, P. Jedlicka, D. Smekal, J. Hajny, P. Cibik, and
+P. Dobias, “Implementing CRYSTALS-Dilithium signature scheme on
+FPGAs,” in Proceedings of the 16th International Conference on Avail-
+ability, Reliability and Security , no. 1, Vienna, Austria, 17–20 Aug.
+2021, pp. 1–11.
+[10] C. Zhao, N. Zhang, H. Wang, B. Yang, W. Zhu, Z. Li, M. Zhu,
+S. Yin, S. Wei, and L. Liu, “A compact and high-performance hardware
+architecture for CRYSTALS-Dilithium,” IACR Transactions on Crypto-
+graphic Hardware and Embedded Systems , vol. 2022, no. 1, pp. 270–
+295, Nov. 2021.
+[11] X. Li, J. Lu, D. Liu, A. Li, S. Yang, and T. Huang, “A high speed post-
+quantum crypto-processor for Crystals-Dilithium,” IEEE Transactions
+on Circuits and Systems II: Express Briefs , vol. 71, no. 1, pp. 435–439,
+Jan. 2024.
+[12] S. Kudo, Y . Nogami, S. Huda, and Y . Kodera, “Optimizing CRYSTALS-
+Dilithium in Rust: Radix-4 NTT and assembly-level comparison with
+official C implementation,” in 2024 International Conference on Con-
+sumer Electronics, Taichung, Taiwan, 09–11 Jul. 2024, pp. 395–396.
+[13] G. Mao, D. Chen, G. Li, W. Dai, A. I. Sanka, C. K. Koc ¸, and
+R. C. C. Cheung, “High-performance and configurable SW/HW co-
+design of post-quantum signature CRYSTALS-Dilithium,” ACM Trans.
+Reconfigurable Technol. Syst., vol. 16, no. 44, pp. 1–28, Jun. 2023.
+Authorized licensed use limited to: NED UNIV OF ENGINEERING AND TECHNOLOGY. Downloaded on May 06,2026 at 19:13:52 UTC from IEEE Xplore.  Restrictions apply. 

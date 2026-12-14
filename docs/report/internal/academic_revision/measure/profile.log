@@ -1,0 +1,2200 @@
+# do profile.do
+# D:/GitHub/dilithium-hp-hw
+# D:/GitHub/dilithium-hp-hw/sim/dilithium
+# QuestaSim-64 vmap 2024.1 Lib Mapping Utility 2024.02 Feb  1 2024
+# vmap cyclonev_ver D:/GitHub/dilithium-hp-hw/sim/dilithium/cyclonev_sim_libs/questasim64_2024_1/cyclonev_ver 
+# Copying C:/questasim64_2024.1/win64/../modelsim.ini to modelsim.ini
+# Modifying modelsim.ini
+# QuestaSim-64 vlog 2024.1 Compiler 2024.02 Feb  1 2024
+# Start time: 14:20:45 on Dec 14,2026
+# vlog -sv -work candidate D:/GitHub/dilithium-hp-hw/src/keccak/keccak_pkg.sv 
+# -- Compiling package keccak_pkg
+# 
+# Top level modules:
+# 	--none--
+# End time: 14:20:46 on Dec 14,2026, Elapsed time: 0:00:01
+# Errors: 0, Warnings: 0
+# QuestaSim-64 vlog 2024.1 Compiler 2024.02 Feb  1 2024
+# Start time: 14:20:46 on Dec 14,2026
+# vlog -sv -work candidate D:/GitHub/dilithium-hp-hw/src/keccak/keccak_param_unit.sv 
+# -- Compiling package keccak_param_unit_sv_unit
+# -- Importing package keccak_pkg
+# -- Compiling module keccak_param_unit
+# 
+# Top level modules:
+# 	keccak_param_unit
+# End time: 14:20:46 on Dec 14,2026, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# QuestaSim-64 vlog 2024.1 Compiler 2024.02 Feb  1 2024
+# Start time: 14:20:46 on Dec 14,2026
+# vlog -sv -work candidate D:/GitHub/dilithium-hp-hw/src/keccak/keccak_absorb_unit.sv 
+# -- Compiling package keccak_absorb_unit_sv_unit
+# -- Importing package keccak_pkg
+# -- Compiling module keccak_absorb_unit
+# 
+# Top level modules:
+# 	keccak_absorb_unit
+# End time: 14:20:46 on Dec 14,2026, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# QuestaSim-64 vlog 2024.1 Compiler 2024.02 Feb  1 2024
+# Start time: 14:20:46 on Dec 14,2026
+# vlog -sv -work candidate D:/GitHub/dilithium-hp-hw/src/keccak/theta_step.sv 
+# -- Compiling package theta_step_sv_unit
+# -- Importing package keccak_pkg
+# -- Compiling module theta_step
+# 
+# Top level modules:
+# 	theta_step
+# End time: 14:20:46 on Dec 14,2026, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# QuestaSim-64 vlog 2024.1 Compiler 2024.02 Feb  1 2024
+# Start time: 14:20:46 on Dec 14,2026
+# vlog -sv -work candidate D:/GitHub/dilithium-hp-hw/src/keccak/rho_step.sv 
+# -- Compiling package rho_step_sv_unit
+# -- Importing package keccak_pkg
+# -- Compiling module rho_step
+# 
+# Top level modules:
+# 	rho_step
+# End time: 14:20:47 on Dec 14,2026, Elapsed time: 0:00:01
+# Errors: 0, Warnings: 0
+# QuestaSim-64 vlog 2024.1 Compiler 2024.02 Feb  1 2024
+# Start time: 14:20:47 on Dec 14,2026
+# vlog -sv -work candidate D:/GitHub/dilithium-hp-hw/src/keccak/pi_step.sv 
+# -- Compiling package pi_step_sv_unit
+# -- Importing package keccak_pkg
+# -- Compiling module pi_step
+# 
+# Top level modules:
+# 	pi_step
+# End time: 14:20:47 on Dec 14,2026, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# QuestaSim-64 vlog 2024.1 Compiler 2024.02 Feb  1 2024
+# Start time: 14:20:47 on Dec 14,2026
+# vlog -sv -work candidate D:/GitHub/dilithium-hp-hw/src/keccak/chi_step.sv 
+# -- Compiling package chi_step_sv_unit
+# -- Importing package keccak_pkg
+# -- Compiling module chi_step
+# 
+# Top level modules:
+# 	chi_step
+# End time: 14:20:47 on Dec 14,2026, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# QuestaSim-64 vlog 2024.1 Compiler 2024.02 Feb  1 2024
+# Start time: 14:20:47 on Dec 14,2026
+# vlog -sv -work candidate D:/GitHub/dilithium-hp-hw/src/keccak/iota_step.sv 
+# -- Compiling package iota_step_sv_unit
+# -- Importing package keccak_pkg
+# -- Compiling module iota_step
+# 
+# Top level modules:
+# 	iota_step
+# End time: 14:20:47 on Dec 14,2026, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# QuestaSim-64 vlog 2024.1 Compiler 2024.02 Feb  1 2024
+# Start time: 14:20:47 on Dec 14,2026
+# vlog -sv -work candidate D:/GitHub/dilithium-hp-hw/src/keccak/keccak_step_unit.sv 
+# ** Warning: D:/GitHub/dilithium-hp-hw/src/keccak/keccak_step_unit.sv(15): (vlog-13314) Defaulting port 'state_array_i' kind to 'var' rather than 'wire' due to default compile option setting of -svinputport=relaxed.
+# -- Compiling package keccak_step_unit_sv_unit
+# -- Importing package keccak_pkg
+# -- Compiling module keccak_step_unit
+# ** Warning: D:/GitHub/dilithium-hp-hw/src/keccak/keccak_step_unit.sv(15): (vlog-13314) Defaulting port 'state_array_i' kind to 'var' rather than 'wire' due to default compile option setting of -svinputport=relaxed.
+# 
+# Top level modules:
+# 	keccak_step_unit
+# End time: 14:20:47 on Dec 14,2026, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 2
+# QuestaSim-64 vlog 2024.1 Compiler 2024.02 Feb  1 2024
+# Start time: 14:20:47 on Dec 14,2026
+# vlog -sv -work candidate D:/GitHub/dilithium-hp-hw/src/keccak/keccak_output_unit.sv 
+# ** Warning: D:/GitHub/dilithium-hp-hw/src/keccak/keccak_output_unit.sv(19): (vlog-13314) Defaulting port 'state_array_i' kind to 'var' rather than 'wire' due to default compile option setting of -svinputport=relaxed.
+# -- Compiling package keccak_output_unit_sv_unit
+# -- Importing package keccak_pkg
+# -- Compiling module keccak_output_unit
+# ** Warning: D:/GitHub/dilithium-hp-hw/src/keccak/keccak_output_unit.sv(19): (vlog-13314) Defaulting port 'state_array_i' kind to 'var' rather than 'wire' due to default compile option setting of -svinputport=relaxed.
+# 
+# Top level modules:
+# 	keccak_output_unit
+# End time: 14:20:47 on Dec 14,2026, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 2
+# QuestaSim-64 vlog 2024.1 Compiler 2024.02 Feb  1 2024
+# Start time: 14:20:47 on Dec 14,2026
+# vlog -sv -work candidate D:/GitHub/dilithium-hp-hw/src/keccak/keccak_core.sv 
+# -- Compiling package keccak_core_sv_unit
+# -- Importing package keccak_pkg
+# -- Compiling module keccak_core
+# 
+# Top level modules:
+# 	keccak_core
+# End time: 14:20:47 on Dec 14,2026, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# QuestaSim-64 vlog 2024.1 Compiler 2024.02 Feb  1 2024
+# Start time: 14:20:47 on Dec 14,2026
+# vlog -sv -work candidate D:/GitHub/dilithium-hp-hw/src/keccak/keccak_dual_interleaved.sv 
+# -- Compiling package keccak_dual_interleaved_sv_unit
+# -- Importing package keccak_pkg
+# -- Compiling module keccak_dual_interleaved
+# 
+# Top level modules:
+# 	keccak_dual_interleaved
+# End time: 14:20:47 on Dec 14,2026, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# QuestaSim-64 vlog 2024.1 Compiler 2024.02 Feb  1 2024
+# Start time: 14:20:47 on Dec 14,2026
+# vlog -sv -work candidate D:/GitHub/dilithium-hp-hw/src/sampler/sampler_pkg.sv 
+# -- Compiling package sampler_pkg
+# 
+# Top level modules:
+# 	--none--
+# End time: 14:20:47 on Dec 14,2026, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# QuestaSim-64 vlog 2024.1 Compiler 2024.02 Feb  1 2024
+# Start time: 14:20:47 on Dec 14,2026
+# vlog -sv -work candidate D:/GitHub/dilithium-hp-hw/src/sampler/sampler_input_prepare.sv 
+# -- Compiling module sampler_input_prepare
+# 
+# Top level modules:
+# 	sampler_input_prepare
+# End time: 14:20:48 on Dec 14,2026, Elapsed time: 0:00:01
+# Errors: 0, Warnings: 0
+# QuestaSim-64 vlog 2024.1 Compiler 2024.02 Feb  1 2024
+# Start time: 14:20:48 on Dec 14,2026
+# vlog -sv -work candidate D:/GitHub/dilithium-hp-hw/src/sampler/sampler_mask_unpack.sv 
+# -- Compiling module sampler_mask_unpack
+# 
+# Top level modules:
+# 	sampler_mask_unpack
+# End time: 14:20:48 on Dec 14,2026, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# QuestaSim-64 vlog 2024.1 Compiler 2024.02 Feb  1 2024
+# Start time: 14:20:48 on Dec 14,2026
+# vlog -sv -work candidate D:/GitHub/dilithium-hp-hw/src/sampler/sampler_secret_lane.sv 
+# -- Compiling module sampler_secret_lane
+# 
+# Top level modules:
+# 	sampler_secret_lane
+# End time: 14:20:48 on Dec 14,2026, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# QuestaSim-64 vlog 2024.1 Compiler 2024.02 Feb  1 2024
+# Start time: 14:20:48 on Dec 14,2026
+# vlog -sv -work candidate D:/GitHub/dilithium-hp-hw/src/sampler/sampler_compact.sv 
+# -- Compiling module sampler_compact
+# ** Warning: D:/GitHub/dilithium-hp-hw/src/sampler/sampler_compact.sv(8): (vlog-13314) Defaulting port 'data_i' kind to 'var' rather than 'wire' due to default compile option setting of -svinputport=relaxed.
+# 
+# Top level modules:
+# 	sampler_compact
+# End time: 14:20:48 on Dec 14,2026, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 1
+# QuestaSim-64 vlog 2024.1 Compiler 2024.02 Feb  1 2024
+# Start time: 14:20:48 on Dec 14,2026
+# vlog -sv -work candidate D:/GitHub/dilithium-hp-hw/src/sampler/sampler_ball.sv 
+# -- Compiling module sampler_ball
+# -- Importing package sampler_pkg
+# 
+# Top level modules:
+# 	sampler_ball
+# End time: 14:20:48 on Dec 14,2026, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# QuestaSim-64 vlog 2024.1 Compiler 2024.02 Feb  1 2024
+# Start time: 14:20:48 on Dec 14,2026
+# vlog -sv -work candidate D:/GitHub/dilithium-hp-hw/src/sampler/sampler.sv 
+# -- Compiling module sampler
+# -- Importing package sampler_pkg
+# 
+# Top level modules:
+# 	sampler
+# End time: 14:20:48 on Dec 14,2026, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# QuestaSim-64 vlog 2024.1 Compiler 2024.02 Feb  1 2024
+# Start time: 14:20:48 on Dec 14,2026
+# vlog -sv -work candidate D:/GitHub/dilithium-hp-hw/src/ntt/ntt_pkg.sv 
+# -- Compiling package ntt_pkg
+# 
+# Top level modules:
+# 	--none--
+# End time: 14:20:48 on Dec 14,2026, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# QuestaSim-64 vlog 2024.1 Compiler 2024.02 Feb  1 2024
+# Start time: 14:20:48 on Dec 14,2026
+# vlog -sv -work candidate D:/GitHub/dilithium-hp-hw/src/ntt/mod_mul.sv 
+# -- Compiling package mod_mul_sv_unit
+# -- Importing package ntt_pkg
+# -- Compiling module mod_mul
+# 
+# Top level modules:
+# 	mod_mul
+# End time: 14:20:48 on Dec 14,2026, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# QuestaSim-64 vlog 2024.1 Compiler 2024.02 Feb  1 2024
+# Start time: 14:20:48 on Dec 14,2026
+# vlog -sv -work candidate D:/GitHub/dilithium-hp-hw/src/ntt/butterfly_fused.sv 
+# -- Compiling module butterfly_fused
+# -- Importing package ntt_pkg
+# -- Compiling module dsp_fused_chain
+# -- Compiling module butterfly_reduce
+# 
+# Top level modules:
+# 	butterfly_fused
+# End time: 14:20:49 on Dec 14,2026, Elapsed time: 0:00:01
+# Errors: 0, Warnings: 0
+# QuestaSim-64 vlog 2024.1 Compiler 2024.02 Feb  1 2024
+# Start time: 14:20:49 on Dec 14,2026
+# vlog -sv -work candidate D:/GitHub/dilithium-hp-hw/src/ntt/butterfly_unit.sv 
+# -- Compiling package butterfly_unit_sv_unit
+# -- Importing package ntt_pkg
+# -- Compiling module butterfly_unit
+# 
+# Top level modules:
+# 	butterfly_unit
+# End time: 14:20:49 on Dec 14,2026, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# QuestaSim-64 vlog 2024.1 Compiler 2024.02 Feb  1 2024
+# Start time: 14:20:49 on Dec 14,2026
+# vlog -sv -work candidate D:/GitHub/dilithium-hp-hw/src/ntt/twiddle_rom.sv 
+# -- Compiling package twiddle_rom_sv_unit
+# -- Importing package ntt_pkg
+# -- Compiling module twiddle_rom
+# 
+# Top level modules:
+# 	twiddle_rom
+# End time: 14:20:49 on Dec 14,2026, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# QuestaSim-64 vlog 2024.1 Compiler 2024.02 Feb  1 2024
+# Start time: 14:20:49 on Dec 14,2026
+# vlog -sv -work candidate D:/GitHub/dilithium-hp-hw/src/ntt/ntt_core.sv 
+# -- Compiling package ntt_core_sv_unit
+# -- Importing package ntt_pkg
+# -- Compiling module ntt_core
+# 
+# Top level modules:
+# 	ntt_core
+# End time: 14:20:49 on Dec 14,2026, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# QuestaSim-64 vlog 2024.1 Compiler 2024.02 Feb  1 2024
+# Start time: 14:20:49 on Dec 14,2026
+# vlog -sv -work candidate D:/GitHub/dilithium-hp-hw/src/controller/helpers/dilithium_pkg.sv 
+# -- Compiling package dilithium_pkg
+# 
+# Top level modules:
+# 	--none--
+# End time: 14:20:49 on Dec 14,2026, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# QuestaSim-64 vlog 2024.1 Compiler 2024.02 Feb  1 2024
+# Start time: 14:20:49 on Dec 14,2026
+# vlog -sv -work candidate D:/GitHub/dilithium-hp-hw/src/controller/memory/memory_banks.sv 
+# -- Compiling module memory_banks
+# -- Compiling module poly_bram
+# -- Compiling module bank_request_pipe
+# 
+# Top level modules:
+# 	memory_banks
+# End time: 14:20:49 on Dec 14,2026, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# QuestaSim-64 vlog 2024.1 Compiler 2024.02 Feb  1 2024
+# Start time: 14:20:49 on Dec 14,2026
+# vlog -sv -work candidate D:/GitHub/dilithium-hp-hw/src/controller/memory/memory.sv 
+# -- Compiling module memory
+# -- Compiling module bank_fabric
+# -- Compiling module memory_port
+# -- Compiling module memory_router
+# 
+# Top level modules:
+# 	bank_fabric
+# End time: 14:20:49 on Dec 14,2026, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# QuestaSim-64 vlog 2024.1 Compiler 2024.02 Feb  1 2024
+# Start time: 14:20:49 on Dec 14,2026
+# vlog -sv -work candidate D:/GitHub/dilithium-hp-hw/src/controller/datapath/sampler_writer.sv 
+# -- Compiling module sampler_writer
+# -- Compiling module secret_regroup
+# 
+# Top level modules:
+# 	sampler_writer
+# End time: 14:20:49 on Dec 14,2026, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# QuestaSim-64 vlog 2024.1 Compiler 2024.02 Feb  1 2024
+# Start time: 14:20:49 on Dec 14,2026
+# vlog -sv -work candidate D:/GitHub/dilithium-hp-hw/src/controller/process/poly_process.sv 
+# -- Compiling module poly_process
+# -- Importing package dilithium_pkg
+# -- Compiling module power2round
+# -- Compiling module cnb
+# -- Compiling module mhint
+# 
+# Top level modules:
+# 	poly_process
+# End time: 14:20:49 on Dec 14,2026, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# QuestaSim-64 vlog 2024.1 Compiler 2024.02 Feb  1 2024
+# Start time: 14:20:50 on Dec 14,2026
+# vlog -sv -work candidate D:/GitHub/dilithium-hp-hw/src/controller/process/bitpkg.sv 
+# -- Compiling module bitpkg
+# -- Compiling module bitunpkg
+# 
+# Top level modules:
+# 	bitpkg
+# 	bitunpkg
+# End time: 14:20:50 on Dec 14,2026, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# QuestaSim-64 vlog 2024.1 Compiler 2024.02 Feb  1 2024
+# Start time: 14:20:50 on Dec 14,2026
+# vlog -sv -work candidate D:/GitHub/dilithium-hp-hw/src/controller/datapath/keccak_sampler.sv 
+# -- Compiling module keccak_sampler
+# 
+# Top level modules:
+# 	keccak_sampler
+# End time: 14:20:50 on Dec 14,2026, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# QuestaSim-64 vlog 2024.1 Compiler 2024.02 Feb  1 2024
+# Start time: 14:20:50 on Dec 14,2026
+# vlog -sv -work candidate D:/GitHub/dilithium-hp-hw/src/controller/datapath/load_decode.sv 
+# -- Compiling module load_decode
+# 
+# Top level modules:
+# 	load_decode
+# End time: 14:20:50 on Dec 14,2026, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# QuestaSim-64 vlog 2024.1 Compiler 2024.02 Feb  1 2024
+# Start time: 14:20:50 on Dec 14,2026
+# vlog -sv -work candidate D:/GitHub/dilithium-hp-hw/src/controller/datapath/hash_sampler.sv 
+# -- Compiling module hash_sampler
+# 
+# Top level modules:
+# 	hash_sampler
+# End time: 14:20:50 on Dec 14,2026, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# QuestaSim-64 vlog 2024.1 Compiler 2024.02 Feb  1 2024
+# Start time: 14:20:50 on Dec 14,2026
+# vlog -sv -work candidate D:/GitHub/dilithium-hp-hw/src/controller/datapath/ntt_dma.sv 
+# -- Compiling module ntt_dma
+# -- Importing package ntt_pkg
+# 
+# Top level modules:
+# 	ntt_dma
+# End time: 14:20:50 on Dec 14,2026, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# QuestaSim-64 vlog 2024.1 Compiler 2024.02 Feb  1 2024
+# Start time: 14:20:50 on Dec 14,2026
+# vlog -sv -work candidate D:/GitHub/dilithium-hp-hw/src/controller/datapath/process_dma.sv 
+# -- Compiling module process_dma
+# -- Importing package dilithium_pkg
+# 
+# Top level modules:
+# 	process_dma
+# End time: 14:20:50 on Dec 14,2026, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# QuestaSim-64 vlog 2024.1 Compiler 2024.02 Feb  1 2024
+# Start time: 14:20:50 on Dec 14,2026
+# vlog -sv -work candidate D:/GitHub/dilithium-hp-hw/src/controller/datapath/datapath.sv 
+# -- Compiling module datapath
+# -- Importing package dilithium_pkg
+# -- Importing package ntt_pkg
+# 
+# Top level modules:
+# 	datapath
+# End time: 14:20:50 on Dec 14,2026, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# QuestaSim-64 vlog 2024.1 Compiler 2024.02 Feb  1 2024
+# Start time: 14:20:50 on Dec 14,2026
+# vlog -sv -work candidate D:/GitHub/dilithium-hp-hw/src/controller/process/hint_codec.sv 
+# -- Compiling module hint_codec
+# -- Compiling module hintpkg
+# -- Compiling module hintunpkg
+# 
+# Top level modules:
+# 	hint_codec
+# 	hintpkg
+# 	hintunpkg
+# End time: 14:20:50 on Dec 14,2026, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# QuestaSim-64 vlog 2024.1 Compiler 2024.02 Feb  1 2024
+# Start time: 14:20:50 on Dec 14,2026
+# vlog -sv -work candidate D:/GitHub/dilithium-hp-hw/src/controller/verify_input.sv 
+# -- Compiling module verify_input
+# -- Importing package dilithium_pkg
+# 
+# Top level modules:
+# 	verify_input
+# End time: 14:20:51 on Dec 14,2026, Elapsed time: 0:00:01
+# Errors: 0, Warnings: 0
+# QuestaSim-64 vlog 2024.1 Compiler 2024.02 Feb  1 2024
+# Start time: 14:20:51 on Dec 14,2026
+# vlog -sv -work candidate D:/GitHub/dilithium-hp-hw/src/controller/process/sign_hash_message.sv 
+# -- Compiling module sign_hash_message
+# 
+# Top level modules:
+# 	sign_hash_message
+# End time: 14:20:51 on Dec 14,2026, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# QuestaSim-64 vlog 2024.1 Compiler 2024.02 Feb  1 2024
+# Start time: 14:20:51 on Dec 14,2026
+# vlog -sv -work candidate D:/GitHub/dilithium-hp-hw/src/controller/verify.sv 
+# -- Compiling module verify
+# -- Importing package dilithium_pkg
+# 
+# Top level modules:
+# 	verify
+# End time: 14:20:51 on Dec 14,2026, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# QuestaSim-64 vlog 2024.1 Compiler 2024.02 Feb  1 2024
+# Start time: 14:20:51 on Dec 14,2026
+# vlog -sv -work candidate D:/GitHub/dilithium-hp-hw/src/controller/keygen.sv 
+# -- Compiling module keygen
+# -- Importing package dilithium_pkg
+# 
+# Top level modules:
+# 	keygen
+# End time: 14:20:51 on Dec 14,2026, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# QuestaSim-64 vlog 2024.1 Compiler 2024.02 Feb  1 2024
+# Start time: 14:20:51 on Dec 14,2026
+# vlog -sv -work candidate D:/GitHub/dilithium-hp-hw/src/controller/sign_input.sv 
+# -- Compiling module sign_input
+# 
+# Top level modules:
+# 	sign_input
+# End time: 14:20:51 on Dec 14,2026, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# QuestaSim-64 vlog 2024.1 Compiler 2024.02 Feb  1 2024
+# Start time: 14:20:51 on Dec 14,2026
+# vlog -sv -work candidate D:/GitHub/dilithium-hp-hw/src/controller/sign.sv 
+# -- Compiling module sign
+# -- Importing package dilithium_pkg
+# 
+# Top level modules:
+# 	sign
+# End time: 14:20:51 on Dec 14,2026, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# QuestaSim-64 vlog 2024.1 Compiler 2024.02 Feb  1 2024
+# Start time: 14:20:51 on Dec 14,2026
+# vlog -sv -work candidate D:/GitHub/dilithium-hp-hw/src/controller/dilithium.sv 
+# -- Compiling module dilithium
+# -- Importing package dilithium_pkg
+# 
+# Top level modules:
+# 	dilithium
+# End time: 14:20:51 on Dec 14,2026, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# QuestaSim-64 vlog 2024.1 Compiler 2024.02 Feb  1 2024
+# Start time: 14:20:51 on Dec 14,2026
+# vlog -sv -work candidate tb_main_profile.sv 
+# -- Compiling module tb_main
+# -- Importing package dilithium_pkg
+# -- Compiling module tb_sampler_prepare_timing
+# 
+# Top level modules:
+# 	tb_main
+# 	tb_sampler_prepare_timing
+# End time: 14:20:51 on Dec 14,2026, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# C:/Python314/python.exe
+# D:/GitHub/dilithium-hp-hw/docs/report/internal/academic_revision/measure/diagnostic
+# D:/GitHub/dilithium-hp-hw/docs/report/internal/academic_revision/measure/base_capture
+# vsim -L cyclonev_ver candidate.tb_main "+SCHEDULE_AUDIT" "+SIGN_SCHEDULE_AUDIT" "+DILITHIUM_DATA_DIR=D:/GitHub/dilithium-hp-hw/docs/report/internal/academic_revision/measure/diagnostic" -gDIAGNOSTIC=1 
+# Start time: 14:21:15 on Dec 14,2026
+# ** Note: (vsim-3812) Design is being optimized...
+# Support of the MGLS_LICENSE_FILE and LM_LICENSE_FILE licensing environment variables will be discontinued starting with the 2025.1 release. Please update to using the SALT_LICENSE_SERVER variable.
+# Please contact Siemens EDA Customer Support (https://support.sw.siemens.com/) for assistance.
+# ** Warning: F:/altera/quartus/eda/sim_lib/mentor/cyclonev_atoms_ncrypt.v(38): (vopt-2241) Connection width does not match width of port '<protected>'.<protected>
+# ** Warning: F:/altera/quartus/eda/sim_lib/mentor/cyclonev_atoms_ncrypt.v(38): (vopt-2241) Connection width does not match width of port '<protected>'.<protected>
+# ** Warning: F:/altera/quartus/eda/sim_lib/mentor/cyclonev_atoms_ncrypt.v(38): (vopt-2241) Connection width does not match width of port '<protected>'.<protected>
+# ** Warning: F:/altera/quartus/eda/sim_lib/mentor/cyclonev_atoms_ncrypt.v(38): (vopt-2241) Connection width does not match width of port '<protected>'.<protected>
+# ** Warning: D:/GitHub/dilithium-hp-hw/src/keccak/keccak_step_unit.sv(15): (vopt-13314) Defaulting port 'state_array_i' kind to 'var' rather than 'wire' due to default compile option setting of -svinputport=relaxed.
+# ** Warning: D:/GitHub/dilithium-hp-hw/src/keccak/keccak_output_unit.sv(19): (vopt-13314) Defaulting port 'state_array_i' kind to 'var' rather than 'wire' due to default compile option setting of -svinputport=relaxed.
+# ** Warning: D:/GitHub/dilithium-hp-hw/src/sampler/sampler_compact.sv(8): (vopt-13314) Defaulting port 'data_i' kind to 'var' rather than 'wire' due to default compile option setting of -svinputport=relaxed.
+# ** Warning: D:/GitHub/dilithium-hp-hw/src/sampler/sampler_compact.sv(8): (vopt-13314) Defaulting port 'data_i' kind to 'var' rather than 'wire' due to default compile option setting of -svinputport=relaxed.
+# ** Warning: D:/GitHub/dilithium-hp-hw/src/ntt/butterfly_fused.sv(182): (vopt-2685) [TFMPC] - Too few port connections for 'product_dsp'.  Expected 22, found 7.
+# ** Warning: D:/GitHub/dilithium-hp-hw/src/ntt/butterfly_fused.sv(182): (vopt-2718) [TFMPC] - Missing connection for port 'dftout'.
+# ** Warning: D:/GitHub/dilithium-hp-hw/src/ntt/butterfly_fused.sv(182): (vopt-2718) [TFMPC] - Missing connection for port 'scanout'.
+# ** Warning: D:/GitHub/dilithium-hp-hw/src/ntt/butterfly_fused.sv(182): (vopt-2718) [TFMPC] - Missing connection for port 'resultb'.
+# ** Warning: D:/GitHub/dilithium-hp-hw/src/ntt/butterfly_fused.sv(182): (vopt-2718) [TFMPC] - Missing connection for port 'resulta'.
+# ** Warning: D:/GitHub/dilithium-hp-hw/src/ntt/butterfly_fused.sv(182): (vopt-2718) [TFMPC] - Missing connection for port 'sub'.
+# ** Warning: D:/GitHub/dilithium-hp-hw/src/ntt/butterfly_fused.sv(182): (vopt-2718) [TFMPC] - Missing connection for port 'negate'.
+# ** Warning: D:/GitHub/dilithium-hp-hw/src/ntt/butterfly_fused.sv(182): (vopt-2718) [TFMPC] - Missing connection for port 'accumulate'.
+# ** Warning: D:/GitHub/dilithium-hp-hw/src/ntt/butterfly_fused.sv(182): (vopt-2718) [TFMPC] - Missing connection for port 'loadconst'.
+# ** Warning: D:/GitHub/dilithium-hp-hw/src/ntt/butterfly_fused.sv(182): (vopt-2718) [TFMPC] - Missing connection for port 'chainin'.
+# ** Warning: D:/GitHub/dilithium-hp-hw/src/ntt/butterfly_fused.sv(182): (vopt-2718) [TFMPC] - Missing connection for port 'scanin'.
+# ** Warning: D:/GitHub/dilithium-hp-hw/src/ntt/butterfly_fused.sv(182): (vopt-2718) [TFMPC] - Missing connection for port 'coefselb'.
+# ** Warning: D:/GitHub/dilithium-hp-hw/src/ntt/butterfly_fused.sv(182): (vopt-2718) [TFMPC] - Missing connection for port 'bz'.
+# ** Warning: D:/GitHub/dilithium-hp-hw/src/ntt/butterfly_fused.sv(182): (vopt-2718) [TFMPC] - Missing connection for port 'by'.
+# ** Warning: D:/GitHub/dilithium-hp-hw/src/ntt/butterfly_fused.sv(182): (vopt-2718) [TFMPC] - Missing connection for port 'bx'.
+# ** Warning: D:/GitHub/dilithium-hp-hw/src/ntt/butterfly_fused.sv(182): (vopt-2718) [TFMPC] - Missing connection for port 'coefsela'.
+# ** Warning: D:/GitHub/dilithium-hp-hw/src/ntt/butterfly_fused.sv(192): (vopt-2685) [TFMPC] - Too few port connections for 'add_dsp'.  Expected 22, found 7.
+# ** Warning: D:/GitHub/dilithium-hp-hw/src/ntt/butterfly_fused.sv(192): (vopt-2718) [TFMPC] - Missing connection for port 'dftout'.
+# ** Warning: D:/GitHub/dilithium-hp-hw/src/ntt/butterfly_fused.sv(192): (vopt-2718) [TFMPC] - Missing connection for port 'chainout'.
+# ** Warning: D:/GitHub/dilithium-hp-hw/src/ntt/butterfly_fused.sv(192): (vopt-2718) [TFMPC] - Missing connection for port 'scanout'.
+# ** Warning: D:/GitHub/dilithium-hp-hw/src/ntt/butterfly_fused.sv(192): (vopt-2718) [TFMPC] - Missing connection for port 'resultb'.
+# ** Warning: D:/GitHub/dilithium-hp-hw/src/ntt/butterfly_fused.sv(192): (vopt-2718) [TFMPC] - Missing connection for port 'sub'.
+# ** Warning: D:/GitHub/dilithium-hp-hw/src/ntt/butterfly_fused.sv(192): (vopt-2718) [TFMPC] - Missing connection for port 'negate'.
+# ** Warning: D:/GitHub/dilithium-hp-hw/src/ntt/butterfly_fused.sv(192): (vopt-2718) [TFMPC] - Missing connection for port 'accumulate'.
+# ** Warning: D:/GitHub/dilithium-hp-hw/src/ntt/butterfly_fused.sv(192): (vopt-2718) [TFMPC] - Missing connection for port 'loadconst'.
+# ** Warning: D:/GitHub/dilithium-hp-hw/src/ntt/butterfly_fused.sv(192): (vopt-2718) [TFMPC] - Missing connection for port 'scanin'.
+# ** Warning: D:/GitHub/dilithium-hp-hw/src/ntt/butterfly_fused.sv(192): (vopt-2718) [TFMPC] - Missing connection for port 'coefselb'.
+# ** Warning: D:/GitHub/dilithium-hp-hw/src/ntt/butterfly_fused.sv(192): (vopt-2718) [TFMPC] - Missing connection for port 'bz'.
+# ** Warning: D:/GitHub/dilithium-hp-hw/src/ntt/butterfly_fused.sv(192): (vopt-2718) [TFMPC] - Missing connection for port 'by'.
+# ** Warning: D:/GitHub/dilithium-hp-hw/src/ntt/butterfly_fused.sv(192): (vopt-2718) [TFMPC] - Missing connection for port 'bx'.
+# ** Warning: D:/GitHub/dilithium-hp-hw/src/ntt/butterfly_fused.sv(192): (vopt-2718) [TFMPC] - Missing connection for port 'coefsela'.
+# ** Warning: D:/GitHub/dilithium-hp-hw/src/ntt/butterfly_fused.sv(192): (vopt-2718) [TFMPC] - Missing connection for port 'az'.
+# ** Note: (vsim-12126) Error and warning message counts have been restored: Errors=0, Warnings=40.
+# //  Questa Sim-64
+# //  Version 2024.1 win64 Feb  1 2024
+# //
+# // Unpublished work. Copyright 2024 Siemens
+# //
+# // This material contains trade secrets or otherwise confidential information
+# // owned by Siemens Industry Software Inc. or its affiliates (collectively,
+# // "SISW"), or its licensors. Access to and use of this information is strictly
+# // limited as set forth in the Customer's applicable agreements with SISW.
+# //
+# // This material may not be copied, distributed, or otherwise disclosed outside
+# // of the Customer's facilities without the express written permission of SISW,
+# // and may not be used in any way not expressly authorized by SISW.
+# //
+# Loading sv_std.std
+# Loading work.ntt_pkg(fast)
+# Loading work.twiddle_rom_sv_unit(fast)
+# Loading work.ntt_core_sv_unit(fast)
+# Loading work.sampler_pkg(fast)
+# Loading work.keccak_pkg(fast)
+# Loading work.keccak_output_unit_sv_unit(fast)
+# Loading work.keccak_absorb_unit_sv_unit(fast)
+# Loading work.iota_step_sv_unit(fast)
+# Loading work.chi_step_sv_unit(fast)
+# Loading work.pi_step_sv_unit(fast)
+# Loading work.rho_step_sv_unit(fast)
+# Loading work.theta_step_sv_unit(fast)
+# Loading work.keccak_step_unit_sv_unit(fast)
+# Loading work.keccak_param_unit_sv_unit(fast)
+# Loading work.keccak_core_sv_unit(fast)
+# Loading work.keccak_dual_interleaved_sv_unit(fast)
+# Loading work.dilithium_pkg(fast)
+# Loading work.tb_main(fast)
+# COMPARE_SAMPLER_JOB mode=1 clocks=159
+# COMPARE_SAMPLER_JOB mode=1 clocks=183
+# COMPARE_SAMPLER_JOB mode=1 clocks=195
+# COMPARE_SAMPLER_JOB mode=1 clocks=196
+# COMPARE_SAMPLER_JOB mode=1 clocks=178
+# COMPARE_SAMPLER_JOB mode=0 clocks=285
+# COMPARE_SAMPLER_JOB mode=0 clocks=253
+# COMPARE_SAMPLER_JOB mode=0 clocks=254
+# COMPARE_SAMPLER_JOB mode=0 clocks=254
+# COMPARE_SAMPLER_JOB mode=0 clocks=253
+# COMPARE_SAMPLER_JOB mode=0 clocks=260
+# COMPARE_SAMPLER_JOB mode=0 clocks=259
+# COMPARE_SAMPLER_JOB mode=0 clocks=264
+# COMPARE_SAMPLER_JOB mode=0 clocks=262
+# COMPARE_SAMPLER_JOB mode=0 clocks=265
+# COMPARE_SAMPLER_JOB mode=0 clocks=265
+# COMPARE_SAMPLER_JOB mode=0 clocks=486
+# COMPARE_SAMPLER_JOB mode=1 clocks=411
+# COMPARE_SAMPLER_JOB mode=0 clocks=250
+# COMPARE_SAMPLER_JOB mode=0 clocks=246
+# COMPARE_SAMPLER_JOB mode=1 clocks=341
+# COMPARE_SAMPLER_JOB mode=0 clocks=435
+# COMPARE_SAMPLER_JOB mode=1 clocks=184
+# COMPARE_SAMPLER_JOB mode=0 clocks=281
+# COMPARE_BLOCK_CLOCKS keygen_L2_tg1_tc1 4741 3884 3469 3318 1545
+# SCHEDULE_KEYGEN case=0 level=0 cycles=4741 cores_idle=856 core0_only=205 core1_only=684 both=2995 ntt_busy=3300 overlap=3135 hash_output_stall=671 sample_commands=24 batch_wait=13 batch_wait_one_core=0 no_hash_or_ntt=691
+# SCHEDULE_SAMPLER beats=1743 chunks=1743 prepare_wait=0 capacity_wait=583 writer_stall=754 packets=1152
+# SCHEDULE_ROW_PROCESS active=518 ntt_overlap=354
+# SCHEDULE_KEYGEN_STATE state=1 clocks=1
+# SCHEDULE_KEYGEN_STATE state=2 clocks=5
+# SCHEDULE_KEYGEN_STATE state=3 clocks=48
+# SCHEDULE_KEYGEN_STATE state=4 clocks=168
+# SCHEDULE_KEYGEN_STATE state=5 clocks=4
+# SCHEDULE_KEYGEN_STATE state=6 clocks=1032
+# SCHEDULE_KEYGEN_STATE state=7 clocks=4
+# SCHEDULE_KEYGEN_STATE state=8 clocks=4
+# SCHEDULE_KEYGEN_STATE state=9 clocks=1337
+# SCHEDULE_KEYGEN_STATE state=10 clocks=73
+# SCHEDULE_KEYGEN_STATE state=11 clocks=1112
+# SCHEDULE_KEYGEN_STATE state=12 clocks=86
+# SCHEDULE_KEYGEN_STATE state=13 clocks=2
+# SCHEDULE_KEYGEN_STATE state=16 clocks=167
+# SCHEDULE_KEYGEN_STATE state=17 clocks=41
+# SCHEDULE_KEYGEN_STATE state=18 clocks=16
+# SCHEDULE_KEYGEN_STATE state=19 clocks=20
+# SCHEDULE_KEYGEN_STATE state=20 clocks=620
+# SCHEDULE_NTT_DMA_STATE state=0 clocks=1259
+# SCHEDULE_NTT_DMA_STATE state=1 clocks=73
+# SCHEDULE_NTT_DMA_STATE state=2 clocks=48
+# SCHEDULE_NTT_DMA_STATE state=3 clocks=3096
+# SCHEDULE_NTT_DMA_STATE state=4 clocks=16
+# SCHEDULE_NTT_DMA_STATE state=6 clocks=48
+# SCHEDULE_NTT_DMA_STATE state=7 clocks=12
+# SCHEDULE_NTT_DMA_STATE state=9 clocks=84
+# SCHEDULE_NTT_DMA_STATE state=10 clocks=104
+# COMPACT_MAIN_CASE_PASS:case0 op0 level0 cycles4741
+# COMPARE_SAMPLER_JOB mode=1 clocks=204
+# COMPARE_SAMPLER_JOB mode=1 clocks=217
+# COMPARE_SAMPLER_JOB mode=1 clocks=202
+# COMPARE_SAMPLER_JOB mode=1 clocks=216
+# COMPARE_SAMPLER_JOB mode=1 clocks=184
+# COMPARE_SAMPLER_JOB mode=0 clocks=358
+# COMPARE_SAMPLER_JOB mode=0 clocks=290
+# COMPARE_SAMPLER_JOB mode=0 clocks=299
+# COMPARE_SAMPLER_JOB mode=0 clocks=293
+# COMPARE_SAMPLER_JOB mode=1 clocks=198
+# COMPARE_SAMPLER_JOB mode=0 clocks=351
+# COMPARE_SAMPLER_JOB mode=0 clocks=273
+# COMPARE_SAMPLER_JOB mode=0 clocks=283
+# COMPARE_SAMPLER_JOB mode=0 clocks=268
+# COMPARE_SAMPLER_JOB mode=0 clocks=270
+# COMPARE_SAMPLER_JOB mode=1 clocks=189
+# COMPARE_SAMPLER_JOB mode=0 clocks=339
+# COMPARE_SAMPLER_JOB mode=0 clocks=268
+# COMPARE_SAMPLER_JOB mode=0 clocks=272
+# COMPARE_SAMPLER_JOB mode=0 clocks=267
+# COMPARE_SAMPLER_JOB mode=0 clocks=268
+# COMPARE_SAMPLER_JOB mode=1 clocks=184
+# COMPARE_SAMPLER_JOB mode=0 clocks=335
+# COMPARE_SAMPLER_JOB mode=0 clocks=270
+# COMPARE_SAMPLER_JOB mode=0 clocks=272
+# COMPARE_SAMPLER_JOB mode=0 clocks=267
+# COMPARE_SAMPLER_JOB mode=0 clocks=268
+# COMPARE_SAMPLER_JOB mode=1 clocks=197
+# COMPARE_SAMPLER_JOB mode=0 clocks=340
+# COMPARE_SAMPLER_JOB mode=0 clocks=273
+# COMPARE_SAMPLER_JOB mode=0 clocks=283
+# COMPARE_SAMPLER_JOB mode=0 clocks=267
+# COMPARE_SAMPLER_JOB mode=0 clocks=268
+# COMPARE_SAMPLER_JOB mode=1 clocks=186
+# COMPARE_SAMPLER_JOB mode=0 clocks=337
+# COMPARE_SAMPLER_JOB mode=0 clocks=270
+# COMPARE_SAMPLER_JOB mode=0 clocks=272
+# COMPARE_SAMPLER_JOB mode=0 clocks=267
+# COMPARE_SAMPLER_JOB mode=0 clocks=268
+# COMPARE_SAMPLER_JOB mode=1 clocks=182
+# COMPARE_SAMPLER_JOB mode=0 clocks=317
+# COMPARE_BLOCK_CLOCKS keygen_L3_tg2_tc26 7490 6346 5743 5576 2005
+# SCHEDULE_KEYGEN case=1 level=1 cycles=7490 cores_idle=1143 core0_only=279 core1_only=1031 both=5036 ntt_busy=5531 overlap=5360 hash_output_stall=837 sample_commands=41 batch_wait=21 batch_wait_one_core=1 no_hash_or_ntt=972
+# SCHEDULE_SAMPLER beats=3302 chunks=3302 prepare_wait=0 capacity_wait=845 writer_stall=615 packets=2096
+# SCHEDULE_ROW_PROCESS active=498 ntt_overlap=380
+# SCHEDULE_KEYGEN_STATE state=1 clocks=1
+# SCHEDULE_KEYGEN_STATE state=2 clocks=5
+# SCHEDULE_KEYGEN_STATE state=3 clocks=48
+# SCHEDULE_KEYGEN_STATE state=4 clocks=214
+# SCHEDULE_KEYGEN_STATE state=5 clocks=5
+# SCHEDULE_KEYGEN_STATE state=6 clocks=1267
+# SCHEDULE_KEYGEN_STATE state=7 clocks=6
+# SCHEDULE_KEYGEN_STATE state=8 clocks=6
+# SCHEDULE_KEYGEN_STATE state=9 clocks=2825
+# SCHEDULE_KEYGEN_STATE state=10 clocks=6
+# SCHEDULE_KEYGEN_STATE state=11 clocks=1668
+# SCHEDULE_KEYGEN_STATE state=12 clocks=86
+# SCHEDULE_KEYGEN_STATE state=13 clocks=2
+# SCHEDULE_KEYGEN_STATE state=16 clocks=372
+# SCHEDULE_KEYGEN_STATE state=17 clocks=41
+# SCHEDULE_KEYGEN_STATE state=18 clocks=16
+# SCHEDULE_KEYGEN_STATE state=19 clocks=28
+# SCHEDULE_KEYGEN_STATE state=20 clocks=893
+# SCHEDULE_NTT_DMA_STATE state=0 clocks=1729
+# SCHEDULE_NTT_DMA_STATE state=1 clocks=76
+# SCHEDULE_NTT_DMA_STATE state=2 clocks=68
+# SCHEDULE_NTT_DMA_STATE state=3 clocks=4813
+# SCHEDULE_NTT_DMA_STATE state=4 clocks=22
+# SCHEDULE_NTT_DMA_STATE state=6 clocks=68
+# SCHEDULE_NTT_DMA_STATE state=7 clocks=17
+# SCHEDULE_NTT_DMA_STATE state=9 clocks=622
+# SCHEDULE_NTT_DMA_STATE state=10 clocks=74
+# COMPACT_MAIN_CASE_PASS:case1 op0 level1 cycles7490
+# COMPARE_SAMPLER_JOB mode=1 clocks=159
+# COMPARE_SAMPLER_JOB mode=1 clocks=183
+# COMPARE_SAMPLER_JOB mode=1 clocks=159
+# COMPARE_SAMPLER_JOB mode=1 clocks=181
+# COMPARE_SAMPLER_JOB mode=1 clocks=195
+# COMPARE_SAMPLER_JOB mode=1 clocks=181
+# COMPARE_SAMPLER_JOB mode=1 clocks=173
+# COMPARE_SAMPLER_JOB mode=0 clocks=276
+# COMPARE_SAMPLER_JOB mode=0 clocks=267
+# COMPARE_SAMPLER_JOB mode=0 clocks=268
+# COMPARE_SAMPLER_JOB mode=0 clocks=270
+# COMPARE_SAMPLER_JOB mode=0 clocks=270
+# COMPARE_SAMPLER_JOB mode=0 clocks=268
+# COMPARE_SAMPLER_JOB mode=0 clocks=299
+# COMPARE_SAMPLER_JOB mode=1 clocks=185
+# COMPARE_SAMPLER_JOB mode=0 clocks=254
+# COMPARE_SAMPLER_JOB mode=0 clocks=251
+# COMPARE_SAMPLER_JOB mode=1 clocks=190
+# COMPARE_SAMPLER_JOB mode=0 clocks=307
+# COMPARE_SAMPLER_JOB mode=0 clocks=276
+# COMPARE_SAMPLER_JOB mode=0 clocks=276
+# COMPARE_SAMPLER_JOB mode=0 clocks=276
+# COMPARE_SAMPLER_JOB mode=0 clocks=274
+# COMPARE_SAMPLER_JOB mode=0 clocks=278
+# COMPARE_SAMPLER_JOB mode=0 clocks=280
+# COMPARE_SAMPLER_JOB mode=0 clocks=279
+# COMPARE_SAMPLER_JOB mode=0 clocks=279
+# COMPARE_SAMPLER_JOB mode=0 clocks=276
+# COMPARE_SAMPLER_JOB mode=0 clocks=274
+# COMPARE_SAMPLER_JOB mode=0 clocks=277
+# COMPARE_SAMPLER_JOB mode=0 clocks=279
+# COMPARE_SAMPLER_JOB mode=0 clocks=277
+# COMPARE_SAMPLER_JOB mode=0 clocks=277
+# COMPARE_SAMPLER_JOB mode=0 clocks=276
+# COMPARE_SAMPLER_JOB mode=0 clocks=274
+# COMPARE_SAMPLER_JOB mode=0 clocks=277
+# COMPARE_SAMPLER_JOB mode=0 clocks=274
+# COMPARE_SAMPLER_JOB mode=1 clocks=176
+# COMPARE_SAMPLER_JOB mode=0 clocks=305
+# COMPARE_SAMPLER_JOB mode=0 clocks=304
+# COMPARE_SAMPLER_JOB mode=0 clocks=302
+# COMPARE_SAMPLER_JOB mode=0 clocks=302
+# COMPARE_SAMPLER_JOB mode=0 clocks=302
+# COMPARE_SAMPLER_JOB mode=0 clocks=302
+# COMPARE_SAMPLER_JOB mode=1 clocks=155
+# COMPARE_SAMPLER_JOB mode=0 clocks=280
+# COMPARE_SAMPLER_JOB mode=0 clocks=286
+# COMPARE_SAMPLER_JOB mode=0 clocks=286
+# COMPARE_SAMPLER_JOB mode=0 clocks=286
+# COMPARE_SAMPLER_JOB mode=0 clocks=286
+# COMPARE_SAMPLER_JOB mode=0 clocks=286
+# COMPARE_SAMPLER_JOB mode=0 clocks=285
+# COMPARE_SAMPLER_JOB mode=1 clocks=166
+# COMPARE_SAMPLER_JOB mode=0 clocks=279
+# COMPARE_SAMPLER_JOB mode=0 clocks=261
+# COMPARE_SAMPLER_JOB mode=0 clocks=259
+# COMPARE_SAMPLER_JOB mode=0 clocks=254
+# COMPARE_SAMPLER_JOB mode=0 clocks=248
+# COMPARE_SAMPLER_JOB mode=0 clocks=250
+# COMPARE_SAMPLER_JOB mode=0 clocks=245
+# COMPARE_SAMPLER_JOB mode=1 clocks=171
+# COMPARE_SAMPLER_JOB mode=0 clocks=279
+# COMPARE_SAMPLER_JOB mode=0 clocks=277
+# COMPARE_SAMPLER_JOB mode=0 clocks=277
+# COMPARE_SAMPLER_JOB mode=0 clocks=274
+# COMPARE_SAMPLER_JOB mode=0 clocks=274
+# COMPARE_SAMPLER_JOB mode=0 clocks=268
+# COMPARE_SAMPLER_JOB mode=0 clocks=268
+# COMPARE_SAMPLER_JOB mode=1 clocks=185
+# COMPARE_SAMPLER_JOB mode=0 clocks=286
+# COMPARE_SAMPLER_JOB mode=1 clocks=157
+# COMPARE_BLOCK_CLOCKS keygen_L5_tg3_tc51 11785 10318 9473 9346 2693
+# SCHEDULE_KEYGEN case=2 level=2 cycles=11785 cores_idle=1466 core0_only=1397 core1_only=498 both=8423 ntt_busy=9193 overlap=9035 hash_output_stall=617 sample_commands=71 batch_wait=37 batch_wait_one_core=1 no_hash_or_ntt=1308
+# SCHEDULE_SAMPLER beats=5871 chunks=5871 prepare_wait=0 capacity_wait=471 writer_stall=1208 packets=3824
+# SCHEDULE_ROW_PROCESS active=692 ntt_overlap=521
+# SCHEDULE_KEYGEN_STATE state=1 clocks=1
+# SCHEDULE_KEYGEN_STATE state=2 clocks=5
+# SCHEDULE_KEYGEN_STATE state=3 clocks=48
+# SCHEDULE_KEYGEN_STATE state=4 clocks=171
+# SCHEDULE_KEYGEN_STATE state=5 clocks=7
+# SCHEDULE_KEYGEN_STATE state=6 clocks=1770
+# SCHEDULE_KEYGEN_STATE state=7 clocks=8
+# SCHEDULE_KEYGEN_STATE state=8 clocks=8
+# SCHEDULE_KEYGEN_STATE state=9 clocks=5502
+# SCHEDULE_KEYGEN_STATE state=10 clocks=77
+# SCHEDULE_KEYGEN_STATE state=11 clocks=2224
+# SCHEDULE_KEYGEN_STATE state=12 clocks=86
+# SCHEDULE_KEYGEN_STATE state=13 clocks=2
+# SCHEDULE_KEYGEN_STATE state=16 clocks=552
+# SCHEDULE_KEYGEN_STATE state=17 clocks=66
+# SCHEDULE_KEYGEN_STATE state=18 clocks=16
+# SCHEDULE_KEYGEN_STATE state=19 clocks=38
+# SCHEDULE_KEYGEN_STATE state=20 clocks=1203
+# SCHEDULE_NTT_DMA_STATE state=0 clocks=2288
+# SCHEDULE_NTT_DMA_STATE state=1 clocks=96
+# SCHEDULE_NTT_DMA_STATE state=2 clocks=92
+# SCHEDULE_NTT_DMA_STATE state=3 clocks=7567
+# SCHEDULE_NTT_DMA_STATE state=4 clocks=30
+# SCHEDULE_NTT_DMA_STATE state=6 clocks=92
+# SCHEDULE_NTT_DMA_STATE state=7 clocks=23
+# SCHEDULE_NTT_DMA_STATE state=9 clocks=1406
+# SCHEDULE_NTT_DMA_STATE state=10 clocks=190
+# COMPACT_MAIN_CASE_PASS:case2 op0 level2 cycles11785
+# COMPARE_SAMPLER_JOB mode=2 clocks=1201
+# COMPARE_SAMPLER_JOB mode=2 clocks=1199
+# COMPARE_SAMPLER_JOB mode=0 clocks=238
+# COMPARE_SAMPLER_JOB mode=0 clocks=237
+# COMPARE_SAMPLER_JOB mode=0 clocks=237
+# COMPARE_SAMPLER_JOB mode=0 clocks=323
+# COMPARE_SAMPLER_JOB mode=2 clocks=332
+# COMPARE_SAMPLER_JOB mode=2 clocks=343
+# COMPARE_SAMPLER_JOB mode=0 clocks=357
+# COMPARE_SAMPLER_JOB mode=0 clocks=269
+# COMPARE_SAMPLER_JOB mode=0 clocks=275
+# COMPARE_SAMPLER_JOB mode=0 clocks=265
+# COMPARE_SAMPLER_JOB mode=0 clocks=267
+# COMPARE_SAMPLER_JOB mode=0 clocks=262
+# COMPARE_SAMPLER_JOB mode=0 clocks=260
+# COMPARE_SAMPLER_JOB mode=0 clocks=264
+# COMPARE_SAMPLER_JOB mode=0 clocks=250
+# COMPARE_SAMPLER_JOB mode=0 clocks=244
+# COMPARE_SAMPLER_JOB mode=0 clocks=253
+# COMPARE_SAMPLER_JOB mode=0 clocks=252
+# COMPARE_SAMPLER_JOB mode=3 clocks=298
+# COMPARE_BLOCK_CLOCKS sign_L2_tg13_tc191 12588 5955 11118 4550 3130
+# SIGN_PROFILE case=3 label=sign_L2_tg13_tc191 level=0 cycles=12588 counted=12587 main_overhead=1 attempts=1
+# SIGN_STATE case=3 state=KEY_CMD clocks=1
+# SIGN_STATE case=3 state=KEY_WAIT clocks=991
+# SIGN_STATE case=3 state=KEY_RETIRE clocks=1
+# SIGN_STATE case=3 state=MU_CMD clocks=1
+# SIGN_STATE case=3 state=MU_RUN clocks=111
+# SIGN_STATE case=3 state=MASK_CMD clocks=1
+# SIGN_STATE case=3 state=MASK_RUN clocks=73
+# SIGN_STATE case=3 state=ATTEMPT_BEGIN clocks=1
+# SIGN_STATE case=3 state=Y_READY clocks=2005
+# SIGN_STATE case=3 state=Y_NTT_CMD clocks=4
+# SIGN_STATE case=3 state=Y_NTT_RUN clocks=1112
+# SIGN_STATE case=3 state=TERM_READY clocks=4
+# SIGN_STATE case=3 state=TERM_CMD clocks=4
+# SIGN_STATE case=3 state=TERM_RUN clocks=1184
+# SIGN_STATE case=3 state=INV_ROW_CMD clocks=4
+# SIGN_STATE case=3 state=INV_ROW_RUN clocks=1112
+# SIGN_STATE case=3 state=DECOMP_CMD clocks=4
+# SIGN_STATE case=3 state=DECOMP_RUN clocks=83
+# SIGN_STATE case=3 state=CHASH_DRAIN clocks=134
+# SIGN_STATE case=3 state=CHAL_CMD clocks=1
+# SIGN_STATE case=3 state=CHAL_FEED clocks=4
+# SIGN_STATE case=3 state=CHAL_WAIT clocks=297
+# SIGN_STATE case=3 state=CHAL_NTT_CMD clocks=1
+# SIGN_STATE case=3 state=CHAL_NTT_RUN clocks=278
+# SIGN_STATE case=3 state=Z_MUL_CMD clocks=4
+# SIGN_STATE case=3 state=Z_MUL_RUN clocks=344
+# SIGN_STATE case=3 state=Z_INV_CMD clocks=4
+# SIGN_STATE case=3 state=Z_INV_RUN clocks=1112
+# SIGN_STATE case=3 state=R0_MUL_CMD clocks=4
+# SIGN_STATE case=3 state=R0_MUL_RUN clocks=344
+# SIGN_STATE case=3 state=R0_INV_CMD clocks=4
+# SIGN_STATE case=3 state=R0_INV_RUN clocks=1112
+# SIGN_STATE case=3 state=R0_SUB_CMD clocks=4
+# SIGN_STATE case=3 state=R0_SUB_RUN clocks=81
+# SIGN_STATE case=3 state=HINT_CMD clocks=1
+# SIGN_STATE case=3 state=CT0_MUL_CMD clocks=4
+# SIGN_STATE case=3 state=CT0_MUL_RUN clocks=344
+# SIGN_STATE case=3 state=CT0_INV_CMD clocks=4
+# SIGN_STATE case=3 state=CT0_INV_RUN clocks=528
+# SIGN_STATE case=3 state=R0_ADD_CMD clocks=4
+# SIGN_STATE case=3 state=R0_ADD_RUN clocks=312
+# SIGN_STATE case=3 state=W1_HINT_READ_CMD clocks=8
+# SIGN_STATE case=3 state=W1_HINT_LOAD_CMD clocks=4
+# SIGN_STATE case=3 state=W1_HINT_FEED clocks=572
+# SIGN_STATE case=3 state=W1_HINT_DRAIN clocks=4
+# SIGN_STATE case=3 state=HINT_RESULT clocks=1
+# SIGN_STATE case=3 state=SIG_PREFIX clocks=4
+# SIGN_STATE case=3 state=SIG_Z_CMD clocks=4
+# SIGN_STATE case=3 state=SIG_Z_STREAM clocks=356
+# SIGN_STATE case=3 state=SIG_HINT clocks=11
+# SIGN_STATE case=3 state=SIG_DRAIN clocks=2
+# SIGN_DMA case=3 state=IDLE clocks=1420
+# SIGN_DMA case=3 state=READ_COMMAND clocks=131
+# SIGN_DMA case=3 state=PRIME clocks=196
+# SIGN_DMA case=3 state=COMPUTE clocks=10453
+# SIGN_DMA case=3 state=READ_RETIRE clocks=106
+# SIGN_DMA case=3 state=FINISH clocks=196
+# SIGN_DMA case=3 state=REPORT clocks=49
+# SIGN_DMA case=3 state=ROW_PAUSE clocks=24
+# SIGN_DMA case=3 state=ROW_READ clocks=12
+# SIGN_PHASE_DMA case=3 phase=KEY_WAIT state=IDLE clocks=63
+# SIGN_PHASE_DMA case=3 phase=KEY_WAIT state=READ_COMMAND clocks=10
+# SIGN_PHASE_DMA case=3 phase=KEY_WAIT state=PRIME clocks=16
+# SIGN_PHASE_DMA case=3 phase=KEY_WAIT state=COMPUTE clocks=879
+# SIGN_PHASE_DMA case=3 phase=KEY_WAIT state=READ_RETIRE clocks=8
+# SIGN_PHASE_DMA case=3 phase=KEY_WAIT state=FINISH clocks=12
+# SIGN_PHASE_DMA case=3 phase=KEY_WAIT state=REPORT clocks=3
+# SIGN_PHASE_DMA case=3 phase=KEY_RETIRE state=COMPUTE clocks=1
+# SIGN_PHASE_DMA case=3 phase=MU_CMD state=COMPUTE clocks=1
+# SIGN_PHASE_DMA case=3 phase=MU_RUN state=IDLE clocks=1
+# SIGN_PHASE_DMA case=3 phase=MU_RUN state=READ_COMMAND clocks=2
+# SIGN_PHASE_DMA case=3 phase=MU_RUN state=PRIME clocks=4
+# SIGN_PHASE_DMA case=3 phase=MU_RUN state=COMPUTE clocks=95
+# SIGN_PHASE_DMA case=3 phase=MU_RUN state=READ_RETIRE clocks=4
+# SIGN_PHASE_DMA case=3 phase=MU_RUN state=FINISH clocks=4
+# SIGN_PHASE_DMA case=3 phase=MU_RUN state=REPORT clocks=1
+# SIGN_PHASE_DMA case=3 phase=MASK_CMD state=COMPUTE clocks=1
+# SIGN_PHASE_DMA case=3 phase=MASK_RUN state=COMPUTE clocks=73
+# SIGN_PHASE_DMA case=3 phase=ATTEMPT_BEGIN state=COMPUTE clocks=1
+# SIGN_PHASE_DMA case=3 phase=Y_READY state=IDLE clocks=11
+# SIGN_PHASE_DMA case=3 phase=Y_READY state=READ_COMMAND clocks=41
+# SIGN_PHASE_DMA case=3 phase=Y_READY state=PRIME clocks=28
+# SIGN_PHASE_DMA case=3 phase=Y_READY state=COMPUTE clocks=1857
+# SIGN_PHASE_DMA case=3 phase=Y_READY state=READ_RETIRE clocks=28
+# SIGN_PHASE_DMA case=3 phase=Y_READY state=FINISH clocks=32
+# SIGN_PHASE_DMA case=3 phase=Y_READY state=REPORT clocks=8
+# SIGN_PHASE_DMA case=3 phase=Y_NTT_RUN state=READ_COMMAND clocks=8
+# SIGN_PHASE_DMA case=3 phase=Y_NTT_RUN state=PRIME clocks=16
+# SIGN_PHASE_DMA case=3 phase=Y_NTT_RUN state=COMPUTE clocks=1060
+# SIGN_PHASE_DMA case=3 phase=Y_NTT_RUN state=READ_RETIRE clocks=8
+# SIGN_PHASE_DMA case=3 phase=Y_NTT_RUN state=FINISH clocks=16
+# SIGN_PHASE_DMA case=3 phase=Y_NTT_RUN state=REPORT clocks=4
+# SIGN_PHASE_DMA case=3 phase=TERM_RUN state=READ_COMMAND clocks=8
+# SIGN_PHASE_DMA case=3 phase=TERM_RUN state=PRIME clocks=16
+# SIGN_PHASE_DMA case=3 phase=TERM_RUN state=COMPUTE clocks=1104
+# SIGN_PHASE_DMA case=3 phase=TERM_RUN state=FINISH clocks=16
+# SIGN_PHASE_DMA case=3 phase=TERM_RUN state=REPORT clocks=4
+# SIGN_PHASE_DMA case=3 phase=TERM_RUN state=ROW_PAUSE clocks=24
+# SIGN_PHASE_DMA case=3 phase=TERM_RUN state=ROW_READ clocks=12
+# SIGN_PHASE_DMA case=3 phase=INV_ROW_RUN state=READ_COMMAND clocks=8
+# SIGN_PHASE_DMA case=3 phase=INV_ROW_RUN state=PRIME clocks=16
+# SIGN_PHASE_DMA case=3 phase=INV_ROW_RUN state=COMPUTE clocks=1060
+# SIGN_PHASE_DMA case=3 phase=INV_ROW_RUN state=READ_RETIRE clocks=8
+# SIGN_PHASE_DMA case=3 phase=INV_ROW_RUN state=FINISH clocks=16
+# SIGN_PHASE_DMA case=3 phase=INV_ROW_RUN state=REPORT clocks=4
+# SIGN_PHASE_DMA case=3 phase=CHAL_NTT_RUN state=READ_COMMAND clocks=2
+# SIGN_PHASE_DMA case=3 phase=CHAL_NTT_RUN state=PRIME clocks=4
+# SIGN_PHASE_DMA case=3 phase=CHAL_NTT_RUN state=COMPUTE clocks=265
+# SIGN_PHASE_DMA case=3 phase=CHAL_NTT_RUN state=READ_RETIRE clocks=2
+# SIGN_PHASE_DMA case=3 phase=CHAL_NTT_RUN state=FINISH clocks=4
+# SIGN_PHASE_DMA case=3 phase=CHAL_NTT_RUN state=REPORT clocks=1
+# SIGN_PHASE_DMA case=3 phase=Z_MUL_RUN state=READ_COMMAND clocks=8
+# SIGN_PHASE_DMA case=3 phase=Z_MUL_RUN state=PRIME clocks=16
+# SIGN_PHASE_DMA case=3 phase=Z_MUL_RUN state=COMPUTE clocks=300
+# SIGN_PHASE_DMA case=3 phase=Z_MUL_RUN state=FINISH clocks=16
+# SIGN_PHASE_DMA case=3 phase=Z_MUL_RUN state=REPORT clocks=4
+# SIGN_PHASE_DMA case=3 phase=Z_INV_RUN state=READ_COMMAND clocks=8
+# SIGN_PHASE_DMA case=3 phase=Z_INV_RUN state=PRIME clocks=16
+# SIGN_PHASE_DMA case=3 phase=Z_INV_RUN state=COMPUTE clocks=1052
+# SIGN_PHASE_DMA case=3 phase=Z_INV_RUN state=READ_RETIRE clocks=16
+# SIGN_PHASE_DMA case=3 phase=Z_INV_RUN state=FINISH clocks=16
+# SIGN_PHASE_DMA case=3 phase=Z_INV_RUN state=REPORT clocks=4
+# SIGN_PHASE_DMA case=3 phase=R0_MUL_RUN state=READ_COMMAND clocks=8
+# SIGN_PHASE_DMA case=3 phase=R0_MUL_RUN state=PRIME clocks=16
+# SIGN_PHASE_DMA case=3 phase=R0_MUL_RUN state=COMPUTE clocks=300
+# SIGN_PHASE_DMA case=3 phase=R0_MUL_RUN state=FINISH clocks=16
+# SIGN_PHASE_DMA case=3 phase=R0_MUL_RUN state=REPORT clocks=4
+# SIGN_PHASE_DMA case=3 phase=R0_INV_RUN state=READ_COMMAND clocks=8
+# SIGN_PHASE_DMA case=3 phase=R0_INV_RUN state=PRIME clocks=16
+# SIGN_PHASE_DMA case=3 phase=R0_INV_RUN state=COMPUTE clocks=1052
+# SIGN_PHASE_DMA case=3 phase=R0_INV_RUN state=READ_RETIRE clocks=16
+# SIGN_PHASE_DMA case=3 phase=R0_INV_RUN state=FINISH clocks=16
+# SIGN_PHASE_DMA case=3 phase=R0_INV_RUN state=REPORT clocks=4
+# SIGN_PHASE_DMA case=3 phase=CT0_MUL_RUN state=READ_COMMAND clocks=8
+# SIGN_PHASE_DMA case=3 phase=CT0_MUL_RUN state=PRIME clocks=16
+# SIGN_PHASE_DMA case=3 phase=CT0_MUL_RUN state=COMPUTE clocks=300
+# SIGN_PHASE_DMA case=3 phase=CT0_MUL_RUN state=FINISH clocks=16
+# SIGN_PHASE_DMA case=3 phase=CT0_MUL_RUN state=REPORT clocks=4
+# SIGN_PHASE_DMA case=3 phase=CT0_INV_RUN state=COMPUTE clocks=508
+# SIGN_PHASE_DMA case=3 phase=CT0_INV_RUN state=FINISH clocks=16
+# SIGN_PHASE_DMA case=3 phase=CT0_INV_RUN state=REPORT clocks=4
+# SIGN_PHASE_DMA case=3 phase=W1_HINT_FEED state=PRIME clocks=16
+# SIGN_PHASE_DMA case=3 phase=W1_HINT_FEED state=COMPUTE clocks=540
+# SIGN_PHASE_DMA case=3 phase=W1_HINT_FEED state=READ_RETIRE clocks=16
+# SIGN_PHASE_DMA case=3 phase=W1_HINT_DRAIN state=COMPUTE clocks=4
+# SIGN_BALL case=3 state=IDLE clocks=116
+# SIGN_BALL case=3 state=COPY clocks=39
+# SIGN_BALL case=3 state=SIGN clocks=39
+# SIGN_BALL case=3 state=READ_OUT clocks=64
+# SIGN_BALL case=3 state=COPY_WRITE clocks=39
+# SIGN_RESOURCES case=3 ntt_busy=10595 process_stream=1276 cores_idle=6632 core0=891 core1=2091 cores_both=2973 forward=9 inverse=16 multiply=16 pre_ntt=8
+# SIGN_STALLS case=3 row_matrix_wait=0 row_read_drain=12 ntt_memory_admission=118 sampler_capacity=885 writer_packet=1570 hash_output=1324 input_gap=0 host_output=0
+# COMPACT_MAIN_CASE_PASS:case3 op1 level0 cycles12588
+# COMPARE_SAMPLER_JOB mode=2 clocks=1253
+# COMPARE_SAMPLER_JOB mode=2 clocks=1251
+# COMPARE_SAMPLER_JOB mode=0 clocks=237
+# COMPARE_SAMPLER_JOB mode=0 clocks=237
+# COMPARE_SAMPLER_JOB mode=0 clocks=237
+# COMPARE_SAMPLER_JOB mode=0 clocks=325
+# COMPARE_SAMPLER_JOB mode=2 clocks=332
+# COMPARE_SAMPLER_JOB mode=2 clocks=342
+# COMPARE_SAMPLER_JOB mode=0 clocks=356
+# COMPARE_SAMPLER_JOB mode=0 clocks=266
+# COMPARE_SAMPLER_JOB mode=0 clocks=274
+# COMPARE_SAMPLER_JOB mode=0 clocks=263
+# COMPARE_SAMPLER_JOB mode=0 clocks=261
+# COMPARE_SAMPLER_JOB mode=0 clocks=264
+# COMPARE_SAMPLER_JOB mode=0 clocks=264
+# COMPARE_SAMPLER_JOB mode=0 clocks=264
+# COMPARE_SAMPLER_JOB mode=0 clocks=250
+# COMPARE_SAMPLER_JOB mode=0 clocks=242
+# COMPARE_SAMPLER_JOB mode=0 clocks=252
+# COMPARE_SAMPLER_JOB mode=0 clocks=252
+# COMPARE_SAMPLER_JOB mode=3 clocks=304
+# COMPARE_BLOCK_CLOCKS sign_L2_tg8_tc110 12594 5961 11118 4606 3130
+# SIGN_PROFILE case=4 label=sign_L2_tg8_tc110 level=0 cycles=12594 counted=12593 main_overhead=1 attempts=1
+# SIGN_STATE case=4 state=KEY_CMD clocks=1
+# SIGN_STATE case=4 state=KEY_WAIT clocks=991
+# SIGN_STATE case=4 state=KEY_RETIRE clocks=1
+# SIGN_STATE case=4 state=MU_CMD clocks=1
+# SIGN_STATE case=4 state=MU_RUN clocks=59
+# SIGN_STATE case=4 state=MASK_CMD clocks=1
+# SIGN_STATE case=4 state=MASK_RUN clocks=73
+# SIGN_STATE case=4 state=ATTEMPT_BEGIN clocks=1
+# SIGN_STATE case=4 state=Y_READY clocks=2057
+# SIGN_STATE case=4 state=Y_NTT_CMD clocks=4
+# SIGN_STATE case=4 state=Y_NTT_RUN clocks=1112
+# SIGN_STATE case=4 state=TERM_READY clocks=4
+# SIGN_STATE case=4 state=TERM_CMD clocks=4
+# SIGN_STATE case=4 state=TERM_RUN clocks=1184
+# SIGN_STATE case=4 state=INV_ROW_CMD clocks=4
+# SIGN_STATE case=4 state=INV_ROW_RUN clocks=1112
+# SIGN_STATE case=4 state=DECOMP_CMD clocks=4
+# SIGN_STATE case=4 state=DECOMP_RUN clocks=83
+# SIGN_STATE case=4 state=CHASH_DRAIN clocks=134
+# SIGN_STATE case=4 state=CHAL_CMD clocks=1
+# SIGN_STATE case=4 state=CHAL_FEED clocks=4
+# SIGN_STATE case=4 state=CHAL_WAIT clocks=303
+# SIGN_STATE case=4 state=CHAL_NTT_CMD clocks=1
+# SIGN_STATE case=4 state=CHAL_NTT_RUN clocks=278
+# SIGN_STATE case=4 state=Z_MUL_CMD clocks=4
+# SIGN_STATE case=4 state=Z_MUL_RUN clocks=344
+# SIGN_STATE case=4 state=Z_INV_CMD clocks=4
+# SIGN_STATE case=4 state=Z_INV_RUN clocks=1112
+# SIGN_STATE case=4 state=R0_MUL_CMD clocks=4
+# SIGN_STATE case=4 state=R0_MUL_RUN clocks=344
+# SIGN_STATE case=4 state=R0_INV_CMD clocks=4
+# SIGN_STATE case=4 state=R0_INV_RUN clocks=1112
+# SIGN_STATE case=4 state=R0_SUB_CMD clocks=4
+# SIGN_STATE case=4 state=R0_SUB_RUN clocks=81
+# SIGN_STATE case=4 state=HINT_CMD clocks=1
+# SIGN_STATE case=4 state=CT0_MUL_CMD clocks=4
+# SIGN_STATE case=4 state=CT0_MUL_RUN clocks=344
+# SIGN_STATE case=4 state=CT0_INV_CMD clocks=4
+# SIGN_STATE case=4 state=CT0_INV_RUN clocks=528
+# SIGN_STATE case=4 state=R0_ADD_CMD clocks=4
+# SIGN_STATE case=4 state=R0_ADD_RUN clocks=312
+# SIGN_STATE case=4 state=W1_HINT_READ_CMD clocks=8
+# SIGN_STATE case=4 state=W1_HINT_LOAD_CMD clocks=4
+# SIGN_STATE case=4 state=W1_HINT_FEED clocks=572
+# SIGN_STATE case=4 state=W1_HINT_DRAIN clocks=4
+# SIGN_STATE case=4 state=HINT_RESULT clocks=1
+# SIGN_STATE case=4 state=SIG_PREFIX clocks=4
+# SIGN_STATE case=4 state=SIG_Z_CMD clocks=4
+# SIGN_STATE case=4 state=SIG_Z_STREAM clocks=356
+# SIGN_STATE case=4 state=SIG_HINT clocks=11
+# SIGN_STATE case=4 state=SIG_DRAIN clocks=2
+# SIGN_DMA case=4 state=IDLE clocks=1426
+# SIGN_DMA case=4 state=READ_COMMAND clocks=131
+# SIGN_DMA case=4 state=PRIME clocks=196
+# SIGN_DMA case=4 state=COMPUTE clocks=10453
+# SIGN_DMA case=4 state=READ_RETIRE clocks=106
+# SIGN_DMA case=4 state=FINISH clocks=196
+# SIGN_DMA case=4 state=REPORT clocks=49
+# SIGN_DMA case=4 state=ROW_PAUSE clocks=24
+# SIGN_DMA case=4 state=ROW_READ clocks=12
+# SIGN_PHASE_DMA case=4 phase=KEY_WAIT state=IDLE clocks=63
+# SIGN_PHASE_DMA case=4 phase=KEY_WAIT state=READ_COMMAND clocks=10
+# SIGN_PHASE_DMA case=4 phase=KEY_WAIT state=PRIME clocks=16
+# SIGN_PHASE_DMA case=4 phase=KEY_WAIT state=COMPUTE clocks=879
+# SIGN_PHASE_DMA case=4 phase=KEY_WAIT state=READ_RETIRE clocks=8
+# SIGN_PHASE_DMA case=4 phase=KEY_WAIT state=FINISH clocks=12
+# SIGN_PHASE_DMA case=4 phase=KEY_WAIT state=REPORT clocks=3
+# SIGN_PHASE_DMA case=4 phase=KEY_RETIRE state=COMPUTE clocks=1
+# SIGN_PHASE_DMA case=4 phase=MU_CMD state=COMPUTE clocks=1
+# SIGN_PHASE_DMA case=4 phase=MU_RUN state=IDLE clocks=1
+# SIGN_PHASE_DMA case=4 phase=MU_RUN state=READ_COMMAND clocks=2
+# SIGN_PHASE_DMA case=4 phase=MU_RUN state=COMPUTE clocks=51
+# SIGN_PHASE_DMA case=4 phase=MU_RUN state=FINISH clocks=4
+# SIGN_PHASE_DMA case=4 phase=MU_RUN state=REPORT clocks=1
+# SIGN_PHASE_DMA case=4 phase=MASK_RUN state=PRIME clocks=3
+# SIGN_PHASE_DMA case=4 phase=MASK_RUN state=COMPUTE clocks=66
+# SIGN_PHASE_DMA case=4 phase=MASK_RUN state=READ_RETIRE clocks=4
+# SIGN_PHASE_DMA case=4 phase=ATTEMPT_BEGIN state=COMPUTE clocks=1
+# SIGN_PHASE_DMA case=4 phase=Y_READY state=IDLE clocks=11
+# SIGN_PHASE_DMA case=4 phase=Y_READY state=READ_COMMAND clocks=41
+# SIGN_PHASE_DMA case=4 phase=Y_READY state=PRIME clocks=28
+# SIGN_PHASE_DMA case=4 phase=Y_READY state=COMPUTE clocks=1909
+# SIGN_PHASE_DMA case=4 phase=Y_READY state=READ_RETIRE clocks=28
+# SIGN_PHASE_DMA case=4 phase=Y_READY state=FINISH clocks=32
+# SIGN_PHASE_DMA case=4 phase=Y_READY state=REPORT clocks=8
+# SIGN_PHASE_DMA case=4 phase=Y_NTT_RUN state=READ_COMMAND clocks=8
+# SIGN_PHASE_DMA case=4 phase=Y_NTT_RUN state=PRIME clocks=16
+# SIGN_PHASE_DMA case=4 phase=Y_NTT_RUN state=COMPUTE clocks=1060
+# SIGN_PHASE_DMA case=4 phase=Y_NTT_RUN state=READ_RETIRE clocks=8
+# SIGN_PHASE_DMA case=4 phase=Y_NTT_RUN state=FINISH clocks=16
+# SIGN_PHASE_DMA case=4 phase=Y_NTT_RUN state=REPORT clocks=4
+# SIGN_PHASE_DMA case=4 phase=TERM_RUN state=READ_COMMAND clocks=8
+# SIGN_PHASE_DMA case=4 phase=TERM_RUN state=PRIME clocks=16
+# SIGN_PHASE_DMA case=4 phase=TERM_RUN state=COMPUTE clocks=1104
+# SIGN_PHASE_DMA case=4 phase=TERM_RUN state=FINISH clocks=16
+# SIGN_PHASE_DMA case=4 phase=TERM_RUN state=REPORT clocks=4
+# SIGN_PHASE_DMA case=4 phase=TERM_RUN state=ROW_PAUSE clocks=24
+# SIGN_PHASE_DMA case=4 phase=TERM_RUN state=ROW_READ clocks=12
+# SIGN_PHASE_DMA case=4 phase=INV_ROW_RUN state=READ_COMMAND clocks=8
+# SIGN_PHASE_DMA case=4 phase=INV_ROW_RUN state=PRIME clocks=16
+# SIGN_PHASE_DMA case=4 phase=INV_ROW_RUN state=COMPUTE clocks=1060
+# SIGN_PHASE_DMA case=4 phase=INV_ROW_RUN state=READ_RETIRE clocks=8
+# SIGN_PHASE_DMA case=4 phase=INV_ROW_RUN state=FINISH clocks=16
+# SIGN_PHASE_DMA case=4 phase=INV_ROW_RUN state=REPORT clocks=4
+# SIGN_PHASE_DMA case=4 phase=CHAL_NTT_RUN state=READ_COMMAND clocks=2
+# SIGN_PHASE_DMA case=4 phase=CHAL_NTT_RUN state=PRIME clocks=4
+# SIGN_PHASE_DMA case=4 phase=CHAL_NTT_RUN state=COMPUTE clocks=265
+# SIGN_PHASE_DMA case=4 phase=CHAL_NTT_RUN state=READ_RETIRE clocks=2
+# SIGN_PHASE_DMA case=4 phase=CHAL_NTT_RUN state=FINISH clocks=4
+# SIGN_PHASE_DMA case=4 phase=CHAL_NTT_RUN state=REPORT clocks=1
+# SIGN_PHASE_DMA case=4 phase=Z_MUL_RUN state=READ_COMMAND clocks=8
+# SIGN_PHASE_DMA case=4 phase=Z_MUL_RUN state=PRIME clocks=16
+# SIGN_PHASE_DMA case=4 phase=Z_MUL_RUN state=COMPUTE clocks=300
+# SIGN_PHASE_DMA case=4 phase=Z_MUL_RUN state=FINISH clocks=16
+# SIGN_PHASE_DMA case=4 phase=Z_MUL_RUN state=REPORT clocks=4
+# SIGN_PHASE_DMA case=4 phase=Z_INV_RUN state=READ_COMMAND clocks=8
+# SIGN_PHASE_DMA case=4 phase=Z_INV_RUN state=PRIME clocks=16
+# SIGN_PHASE_DMA case=4 phase=Z_INV_RUN state=COMPUTE clocks=1052
+# SIGN_PHASE_DMA case=4 phase=Z_INV_RUN state=READ_RETIRE clocks=16
+# SIGN_PHASE_DMA case=4 phase=Z_INV_RUN state=FINISH clocks=16
+# SIGN_PHASE_DMA case=4 phase=Z_INV_RUN state=REPORT clocks=4
+# SIGN_PHASE_DMA case=4 phase=R0_MUL_RUN state=READ_COMMAND clocks=8
+# SIGN_PHASE_DMA case=4 phase=R0_MUL_RUN state=PRIME clocks=16
+# SIGN_PHASE_DMA case=4 phase=R0_MUL_RUN state=COMPUTE clocks=300
+# SIGN_PHASE_DMA case=4 phase=R0_MUL_RUN state=FINISH clocks=16
+# SIGN_PHASE_DMA case=4 phase=R0_MUL_RUN state=REPORT clocks=4
+# SIGN_PHASE_DMA case=4 phase=R0_INV_RUN state=READ_COMMAND clocks=8
+# SIGN_PHASE_DMA case=4 phase=R0_INV_RUN state=PRIME clocks=16
+# SIGN_PHASE_DMA case=4 phase=R0_INV_RUN state=COMPUTE clocks=1052
+# SIGN_PHASE_DMA case=4 phase=R0_INV_RUN state=READ_RETIRE clocks=16
+# SIGN_PHASE_DMA case=4 phase=R0_INV_RUN state=FINISH clocks=16
+# SIGN_PHASE_DMA case=4 phase=R0_INV_RUN state=REPORT clocks=4
+# SIGN_PHASE_DMA case=4 phase=CT0_MUL_RUN state=READ_COMMAND clocks=8
+# SIGN_PHASE_DMA case=4 phase=CT0_MUL_RUN state=PRIME clocks=16
+# SIGN_PHASE_DMA case=4 phase=CT0_MUL_RUN state=COMPUTE clocks=300
+# SIGN_PHASE_DMA case=4 phase=CT0_MUL_RUN state=FINISH clocks=16
+# SIGN_PHASE_DMA case=4 phase=CT0_MUL_RUN state=REPORT clocks=4
+# SIGN_PHASE_DMA case=4 phase=CT0_INV_RUN state=COMPUTE clocks=508
+# SIGN_PHASE_DMA case=4 phase=CT0_INV_RUN state=FINISH clocks=16
+# SIGN_PHASE_DMA case=4 phase=CT0_INV_RUN state=REPORT clocks=4
+# SIGN_PHASE_DMA case=4 phase=W1_HINT_FEED state=PRIME clocks=16
+# SIGN_PHASE_DMA case=4 phase=W1_HINT_FEED state=COMPUTE clocks=540
+# SIGN_PHASE_DMA case=4 phase=W1_HINT_FEED state=READ_RETIRE clocks=16
+# SIGN_PHASE_DMA case=4 phase=W1_HINT_DRAIN state=COMPUTE clocks=4
+# SIGN_BALL case=4 state=IDLE clocks=122
+# SIGN_BALL case=4 state=COPY clocks=39
+# SIGN_BALL case=4 state=SIGN clocks=39
+# SIGN_BALL case=4 state=READ_OUT clocks=64
+# SIGN_BALL case=4 state=COPY_WRITE clocks=39
+# SIGN_RESOURCES case=4 ntt_busy=10595 process_stream=1276 cores_idle=6632 core0=901 core1=2046 cores_both=3014 forward=9 inverse=16 multiply=16 pre_ntt=8
+# SIGN_STALLS case=4 row_matrix_wait=0 row_read_drain=12 ntt_memory_admission=118 sampler_capacity=932 writer_packet=1625 hash_output=1377 input_gap=0 host_output=0
+# COMPACT_MAIN_CASE_PASS:case4 op1 level0 cycles12594
+# COMPARE_SAMPLER_JOB mode=2 clocks=1570
+# COMPARE_SAMPLER_JOB mode=2 clocks=1570
+# COMPARE_SAMPLER_JOB mode=0 clocks=237
+# COMPARE_SAMPLER_JOB mode=0 clocks=238
+# COMPARE_SAMPLER_JOB mode=0 clocks=237
+# COMPARE_SAMPLER_JOB mode=0 clocks=238
+# COMPARE_SAMPLER_JOB mode=0 clocks=237
+# COMPARE_SAMPLER_JOB mode=0 clocks=262
+# COMPARE_SAMPLER_JOB mode=2 clocks=333
+# COMPARE_SAMPLER_JOB mode=2 clocks=320
+# COMPARE_SAMPLER_JOB mode=2 clocks=341
+# COMPARE_SAMPLER_JOB mode=0 clocks=304
+# COMPARE_SAMPLER_JOB mode=0 clocks=249
+# COMPARE_SAMPLER_JOB mode=0 clocks=243
+# COMPARE_SAMPLER_JOB mode=0 clocks=242
+# COMPARE_SAMPLER_JOB mode=0 clocks=252
+# COMPARE_SAMPLER_JOB mode=0 clocks=255
+# COMPARE_SAMPLER_JOB mode=0 clocks=255
+# COMPARE_SAMPLER_JOB mode=0 clocks=276
+# COMPARE_SAMPLER_JOB mode=0 clocks=266
+# COMPARE_SAMPLER_JOB mode=0 clocks=268
+# COMPARE_SAMPLER_JOB mode=0 clocks=268
+# COMPARE_SAMPLER_JOB mode=0 clocks=268
+# COMPARE_SAMPLER_JOB mode=0 clocks=268
+# COMPARE_SAMPLER_JOB mode=0 clocks=268
+# COMPARE_SAMPLER_JOB mode=0 clocks=268
+# COMPARE_SAMPLER_JOB mode=0 clocks=268
+# COMPARE_SAMPLER_JOB mode=0 clocks=268
+# COMPARE_SAMPLER_JOB mode=0 clocks=268
+# COMPARE_SAMPLER_JOB mode=0 clocks=269
+# COMPARE_SAMPLER_JOB mode=0 clocks=269
+# COMPARE_SAMPLER_JOB mode=0 clocks=266
+# COMPARE_SAMPLER_JOB mode=0 clocks=266
+# COMPARE_SAMPLER_JOB mode=0 clocks=267
+# COMPARE_SAMPLER_JOB mode=0 clocks=237
+# COMPARE_SAMPLER_JOB mode=3 clocks=341
+# COMPARE_BLOCK_CLOCKS sign_L3_tg3_tc41 17887 8438 16070 7407 4456
+# SIGN_PROFILE case=5 label=sign_L3_tg3_tc41 level=1 cycles=17887 counted=17886 main_overhead=1 attempts=1
+# SIGN_STATE case=5 state=KEY_CMD clocks=1
+# SIGN_STATE case=5 state=KEY_WAIT clocks=1407
+# SIGN_STATE case=5 state=KEY_RETIRE clocks=1
+# SIGN_STATE case=5 state=MU_CMD clocks=1
+# SIGN_STATE case=5 state=MU_RUN clocks=62
+# SIGN_STATE case=5 state=MASK_CMD clocks=1
+# SIGN_STATE case=5 state=MASK_RUN clocks=73
+# SIGN_STATE case=5 state=ATTEMPT_BEGIN clocks=1
+# SIGN_STATE case=5 state=Y_READY clocks=2947
+# SIGN_STATE case=5 state=Y_NTT_CMD clocks=5
+# SIGN_STATE case=5 state=Y_NTT_RUN clocks=1391
+# SIGN_STATE case=5 state=TERM_READY clocks=6
+# SIGN_STATE case=5 state=TERM_CMD clocks=6
+# SIGN_STATE case=5 state=TERM_RUN clocks=2196
+# SIGN_STATE case=5 state=INV_ROW_CMD clocks=6
+# SIGN_STATE case=5 state=INV_ROW_RUN clocks=1668
+# SIGN_STATE case=5 state=DECOMP_CMD clocks=11
+# SIGN_STATE case=5 state=DECOMP_RUN clocks=83
+# SIGN_STATE case=5 state=CHASH_DRAIN clocks=99
+# SIGN_STATE case=5 state=CHAL_CMD clocks=1
+# SIGN_STATE case=5 state=CHAL_FEED clocks=6
+# SIGN_STATE case=5 state=CHAL_WAIT clocks=338
+# SIGN_STATE case=5 state=CHAL_NTT_CMD clocks=1
+# SIGN_STATE case=5 state=CHAL_NTT_RUN clocks=278
+# SIGN_STATE case=5 state=Z_MUL_CMD clocks=5
+# SIGN_STATE case=5 state=Z_MUL_RUN clocks=430
+# SIGN_STATE case=5 state=Z_INV_CMD clocks=5
+# SIGN_STATE case=5 state=Z_INV_RUN clocks=1390
+# SIGN_STATE case=5 state=R0_MUL_CMD clocks=6
+# SIGN_STATE case=5 state=R0_MUL_RUN clocks=516
+# SIGN_STATE case=5 state=R0_INV_CMD clocks=6
+# SIGN_STATE case=5 state=R0_INV_RUN clocks=1668
+# SIGN_STATE case=5 state=R0_SUB_CMD clocks=6
+# SIGN_STATE case=5 state=R0_SUB_RUN clocks=81
+# SIGN_STATE case=5 state=HINT_CMD clocks=1
+# SIGN_STATE case=5 state=CT0_MUL_CMD clocks=6
+# SIGN_STATE case=5 state=CT0_MUL_RUN clocks=516
+# SIGN_STATE case=5 state=CT0_INV_CMD clocks=6
+# SIGN_STATE case=5 state=CT0_INV_RUN clocks=792
+# SIGN_STATE case=5 state=R0_ADD_CMD clocks=6
+# SIGN_STATE case=5 state=R0_ADD_RUN clocks=468
+# SIGN_STATE case=5 state=W1_HINT_READ_CMD clocks=12
+# SIGN_STATE case=5 state=W1_HINT_LOAD_CMD clocks=6
+# SIGN_STATE case=5 state=W1_HINT_FEED clocks=858
+# SIGN_STATE case=5 state=W1_HINT_DRAIN clocks=6
+# SIGN_STATE case=5 state=HINT_RESULT clocks=1
+# SIGN_STATE case=5 state=SIG_PREFIX clocks=6
+# SIGN_STATE case=5 state=SIG_Z_CMD clocks=5
+# SIGN_STATE case=5 state=SIG_Z_STREAM clocks=485
+# SIGN_STATE case=5 state=SIG_HINT clocks=8
+# SIGN_STATE case=5 state=SIG_DRAIN clocks=2
+# SIGN_DMA case=5 state=IDLE clocks=1747
+# SIGN_DMA case=5 state=READ_COMMAND clocks=183
+# SIGN_DMA case=5 state=PRIME clocks=276
+# SIGN_DMA case=5 state=COMPUTE clocks=15113
+# SIGN_DMA case=5 state=READ_RETIRE clocks=150
+# SIGN_DMA case=5 state=FINISH clocks=276
+# SIGN_DMA case=5 state=REPORT clocks=69
+# SIGN_DMA case=5 state=ROW_PAUSE clocks=48
+# SIGN_DMA case=5 state=ROW_READ clocks=24
+# SIGN_PHASE_DMA case=5 phase=KEY_WAIT state=IDLE clocks=65
+# SIGN_PHASE_DMA case=5 phase=KEY_WAIT state=READ_COMMAND clocks=14
+# SIGN_PHASE_DMA case=5 phase=KEY_WAIT state=PRIME clocks=24
+# SIGN_PHASE_DMA case=5 phase=KEY_WAIT state=COMPUTE clocks=1265
+# SIGN_PHASE_DMA case=5 phase=KEY_WAIT state=READ_RETIRE clocks=14
+# SIGN_PHASE_DMA case=5 phase=KEY_WAIT state=FINISH clocks=20
+# SIGN_PHASE_DMA case=5 phase=KEY_WAIT state=REPORT clocks=5
+# SIGN_PHASE_DMA case=5 phase=KEY_RETIRE state=COMPUTE clocks=1
+# SIGN_PHASE_DMA case=5 phase=MU_CMD state=COMPUTE clocks=1
+# SIGN_PHASE_DMA case=5 phase=MU_RUN state=COMPUTE clocks=62
+# SIGN_PHASE_DMA case=5 phase=MASK_CMD state=COMPUTE clocks=1
+# SIGN_PHASE_DMA case=5 phase=MASK_RUN state=IDLE clocks=1
+# SIGN_PHASE_DMA case=5 phase=MASK_RUN state=READ_COMMAND clocks=1
+# SIGN_PHASE_DMA case=5 phase=MASK_RUN state=COMPUTE clocks=66
+# SIGN_PHASE_DMA case=5 phase=MASK_RUN state=FINISH clocks=4
+# SIGN_PHASE_DMA case=5 phase=MASK_RUN state=REPORT clocks=1
+# SIGN_PHASE_DMA case=5 phase=Y_READY state=IDLE clocks=15
+# SIGN_PHASE_DMA case=5 phase=Y_READY state=READ_COMMAND clocks=56
+# SIGN_PHASE_DMA case=5 phase=Y_READY state=PRIME clocks=44
+# SIGN_PHASE_DMA case=5 phase=Y_READY state=COMPUTE clocks=2733
+# SIGN_PHASE_DMA case=5 phase=Y_READY state=READ_RETIRE clocks=44
+# SIGN_PHASE_DMA case=5 phase=Y_READY state=FINISH clocks=44
+# SIGN_PHASE_DMA case=5 phase=Y_READY state=REPORT clocks=11
+# SIGN_PHASE_DMA case=5 phase=Y_NTT_RUN state=READ_COMMAND clocks=11
+# SIGN_PHASE_DMA case=5 phase=Y_NTT_RUN state=PRIME clocks=20
+# SIGN_PHASE_DMA case=5 phase=Y_NTT_RUN state=COMPUTE clocks=1325
+# SIGN_PHASE_DMA case=5 phase=Y_NTT_RUN state=READ_RETIRE clocks=10
+# SIGN_PHASE_DMA case=5 phase=Y_NTT_RUN state=FINISH clocks=20
+# SIGN_PHASE_DMA case=5 phase=Y_NTT_RUN state=REPORT clocks=5
+# SIGN_PHASE_DMA case=5 phase=TERM_RUN state=READ_COMMAND clocks=12
+# SIGN_PHASE_DMA case=5 phase=TERM_RUN state=PRIME clocks=24
+# SIGN_PHASE_DMA case=5 phase=TERM_RUN state=COMPUTE clocks=2058
+# SIGN_PHASE_DMA case=5 phase=TERM_RUN state=FINISH clocks=24
+# SIGN_PHASE_DMA case=5 phase=TERM_RUN state=REPORT clocks=6
+# SIGN_PHASE_DMA case=5 phase=TERM_RUN state=ROW_PAUSE clocks=48
+# SIGN_PHASE_DMA case=5 phase=TERM_RUN state=ROW_READ clocks=24
+# SIGN_PHASE_DMA case=5 phase=INV_ROW_RUN state=READ_COMMAND clocks=12
+# SIGN_PHASE_DMA case=5 phase=INV_ROW_RUN state=PRIME clocks=24
+# SIGN_PHASE_DMA case=5 phase=INV_ROW_RUN state=COMPUTE clocks=1590
+# SIGN_PHASE_DMA case=5 phase=INV_ROW_RUN state=READ_RETIRE clocks=12
+# SIGN_PHASE_DMA case=5 phase=INV_ROW_RUN state=FINISH clocks=24
+# SIGN_PHASE_DMA case=5 phase=INV_ROW_RUN state=REPORT clocks=6
+# SIGN_PHASE_DMA case=5 phase=CHAL_NTT_RUN state=READ_COMMAND clocks=2
+# SIGN_PHASE_DMA case=5 phase=CHAL_NTT_RUN state=PRIME clocks=4
+# SIGN_PHASE_DMA case=5 phase=CHAL_NTT_RUN state=COMPUTE clocks=265
+# SIGN_PHASE_DMA case=5 phase=CHAL_NTT_RUN state=READ_RETIRE clocks=2
+# SIGN_PHASE_DMA case=5 phase=CHAL_NTT_RUN state=FINISH clocks=4
+# SIGN_PHASE_DMA case=5 phase=CHAL_NTT_RUN state=REPORT clocks=1
+# SIGN_PHASE_DMA case=5 phase=Z_MUL_RUN state=READ_COMMAND clocks=10
+# SIGN_PHASE_DMA case=5 phase=Z_MUL_RUN state=PRIME clocks=20
+# SIGN_PHASE_DMA case=5 phase=Z_MUL_RUN state=COMPUTE clocks=375
+# SIGN_PHASE_DMA case=5 phase=Z_MUL_RUN state=FINISH clocks=20
+# SIGN_PHASE_DMA case=5 phase=Z_MUL_RUN state=REPORT clocks=5
+# SIGN_PHASE_DMA case=5 phase=Z_INV_RUN state=READ_COMMAND clocks=10
+# SIGN_PHASE_DMA case=5 phase=Z_INV_RUN state=PRIME clocks=20
+# SIGN_PHASE_DMA case=5 phase=Z_INV_RUN state=COMPUTE clocks=1315
+# SIGN_PHASE_DMA case=5 phase=Z_INV_RUN state=READ_RETIRE clocks=20
+# SIGN_PHASE_DMA case=5 phase=Z_INV_RUN state=FINISH clocks=20
+# SIGN_PHASE_DMA case=5 phase=Z_INV_RUN state=REPORT clocks=5
+# SIGN_PHASE_DMA case=5 phase=R0_MUL_RUN state=READ_COMMAND clocks=12
+# SIGN_PHASE_DMA case=5 phase=R0_MUL_RUN state=PRIME clocks=24
+# SIGN_PHASE_DMA case=5 phase=R0_MUL_RUN state=COMPUTE clocks=450
+# SIGN_PHASE_DMA case=5 phase=R0_MUL_RUN state=FINISH clocks=24
+# SIGN_PHASE_DMA case=5 phase=R0_MUL_RUN state=REPORT clocks=6
+# SIGN_PHASE_DMA case=5 phase=R0_INV_RUN state=READ_COMMAND clocks=12
+# SIGN_PHASE_DMA case=5 phase=R0_INV_RUN state=PRIME clocks=24
+# SIGN_PHASE_DMA case=5 phase=R0_INV_RUN state=COMPUTE clocks=1578
+# SIGN_PHASE_DMA case=5 phase=R0_INV_RUN state=READ_RETIRE clocks=24
+# SIGN_PHASE_DMA case=5 phase=R0_INV_RUN state=FINISH clocks=24
+# SIGN_PHASE_DMA case=5 phase=R0_INV_RUN state=REPORT clocks=6
+# SIGN_PHASE_DMA case=5 phase=CT0_MUL_RUN state=READ_COMMAND clocks=12
+# SIGN_PHASE_DMA case=5 phase=CT0_MUL_RUN state=PRIME clocks=24
+# SIGN_PHASE_DMA case=5 phase=CT0_MUL_RUN state=COMPUTE clocks=450
+# SIGN_PHASE_DMA case=5 phase=CT0_MUL_RUN state=FINISH clocks=24
+# SIGN_PHASE_DMA case=5 phase=CT0_MUL_RUN state=REPORT clocks=6
+# SIGN_PHASE_DMA case=5 phase=CT0_INV_RUN state=COMPUTE clocks=762
+# SIGN_PHASE_DMA case=5 phase=CT0_INV_RUN state=FINISH clocks=24
+# SIGN_PHASE_DMA case=5 phase=CT0_INV_RUN state=REPORT clocks=6
+# SIGN_PHASE_DMA case=5 phase=W1_HINT_FEED state=PRIME clocks=24
+# SIGN_PHASE_DMA case=5 phase=W1_HINT_FEED state=COMPUTE clocks=810
+# SIGN_PHASE_DMA case=5 phase=W1_HINT_FEED state=READ_RETIRE clocks=24
+# SIGN_PHASE_DMA case=5 phase=W1_HINT_DRAIN state=COMPUTE clocks=6
+# SIGN_BALL case=5 state=IDLE clocks=127
+# SIGN_BALL case=5 state=COPY clocks=49
+# SIGN_BALL case=5 state=SIGN clocks=49
+# SIGN_BALL case=5 state=READ_OUT clocks=64
+# SIGN_BALL case=5 state=COPY_WRITE clocks=49
+# SIGN_RESOURCES case=5 ntt_busy=15335 process_stream=1868 cores_idle=9448 core0=2207 core1=1609 cores_both=4622 forward=12 inverse=23 multiply=23 pre_ntt=11
+# SIGN_STALLS case=5 row_matrix_wait=0 row_read_drain=24 ntt_memory_admission=173 sampler_capacity=1236 writer_packet=2430 hash_output=1792 input_gap=0 host_output=0
+# COMPACT_MAIN_CASE_PASS:case5 op1 level1 cycles17887
+# COMPARE_SAMPLER_JOB mode=2 clocks=1070
+# COMPARE_SAMPLER_JOB mode=2 clocks=1070
+# COMPARE_SAMPLER_JOB mode=0 clocks=237
+# COMPARE_SAMPLER_JOB mode=0 clocks=237
+# COMPARE_SAMPLER_JOB mode=0 clocks=237
+# COMPARE_SAMPLER_JOB mode=0 clocks=237
+# COMPARE_SAMPLER_JOB mode=0 clocks=237
+# COMPARE_SAMPLER_JOB mode=0 clocks=247
+# COMPARE_SAMPLER_JOB mode=2 clocks=324
+# COMPARE_SAMPLER_JOB mode=2 clocks=320
+# COMPARE_SAMPLER_JOB mode=2 clocks=341
+# COMPARE_SAMPLER_JOB mode=0 clocks=304
+# COMPARE_SAMPLER_JOB mode=0 clocks=249
+# COMPARE_SAMPLER_JOB mode=0 clocks=244
+# COMPARE_SAMPLER_JOB mode=0 clocks=242
+# COMPARE_SAMPLER_JOB mode=0 clocks=252
+# COMPARE_SAMPLER_JOB mode=0 clocks=256
+# COMPARE_SAMPLER_JOB mode=0 clocks=257
+# COMPARE_SAMPLER_JOB mode=0 clocks=275
+# COMPARE_SAMPLER_JOB mode=0 clocks=270
+# COMPARE_SAMPLER_JOB mode=0 clocks=269
+# COMPARE_SAMPLER_JOB mode=0 clocks=271
+# COMPARE_SAMPLER_JOB mode=0 clocks=271
+# COMPARE_SAMPLER_JOB mode=0 clocks=271
+# COMPARE_SAMPLER_JOB mode=0 clocks=271
+# COMPARE_SAMPLER_JOB mode=0 clocks=271
+# COMPARE_SAMPLER_JOB mode=0 clocks=272
+# COMPARE_SAMPLER_JOB mode=0 clocks=272
+# COMPARE_SAMPLER_JOB mode=0 clocks=269
+# COMPARE_SAMPLER_JOB mode=0 clocks=271
+# COMPARE_SAMPLER_JOB mode=0 clocks=271
+# COMPARE_SAMPLER_JOB mode=0 clocks=271
+# COMPARE_SAMPLER_JOB mode=0 clocks=271
+# COMPARE_SAMPLER_JOB mode=0 clocks=271
+# COMPARE_SAMPLER_JOB mode=0 clocks=255
+# COMPARE_SAMPLER_JOB mode=3 clocks=346
+# COMPARE_BLOCK_CLOCKS sign_L3_tg10_tc136 17875 8428 16055 6929 4470
+# SIGN_PROFILE case=6 label=sign_L3_tg10_tc136 level=1 cycles=17875 counted=17874 main_overhead=1 attempts=1
+# SIGN_STATE case=6 state=KEY_CMD clocks=1
+# SIGN_STATE case=6 state=KEY_WAIT clocks=1407
+# SIGN_STATE case=6 state=KEY_RETIRE clocks=1
+# SIGN_STATE case=6 state=MU_CMD clocks=1
+# SIGN_STATE case=6 state=MU_RUN clocks=568
+# SIGN_STATE case=6 state=MASK_CMD clocks=1
+# SIGN_STATE case=6 state=MASK_RUN clocks=73
+# SIGN_STATE case=6 state=ATTEMPT_BEGIN clocks=1
+# SIGN_STATE case=6 state=Y_READY clocks=2423
+# SIGN_STATE case=6 state=Y_NTT_CMD clocks=5
+# SIGN_STATE case=6 state=Y_NTT_RUN clocks=1394
+# SIGN_STATE case=6 state=TERM_READY clocks=6
+# SIGN_STATE case=6 state=TERM_CMD clocks=6
+# SIGN_STATE case=6 state=TERM_RUN clocks=2196
+# SIGN_STATE case=6 state=INV_ROW_CMD clocks=6
+# SIGN_STATE case=6 state=INV_ROW_RUN clocks=1668
+# SIGN_STATE case=6 state=DECOMP_CMD clocks=9
+# SIGN_STATE case=6 state=DECOMP_RUN clocks=83
+# SIGN_STATE case=6 state=CHASH_DRAIN clocks=99
+# SIGN_STATE case=6 state=CHAL_CMD clocks=1
+# SIGN_STATE case=6 state=CHAL_FEED clocks=6
+# SIGN_STATE case=6 state=CHAL_WAIT clocks=343
+# SIGN_STATE case=6 state=CHAL_NTT_CMD clocks=1
+# SIGN_STATE case=6 state=CHAL_NTT_RUN clocks=278
+# SIGN_STATE case=6 state=Z_MUL_CMD clocks=5
+# SIGN_STATE case=6 state=Z_MUL_RUN clocks=430
+# SIGN_STATE case=6 state=Z_INV_CMD clocks=5
+# SIGN_STATE case=6 state=Z_INV_RUN clocks=1390
+# SIGN_STATE case=6 state=R0_MUL_CMD clocks=6
+# SIGN_STATE case=6 state=R0_MUL_RUN clocks=516
+# SIGN_STATE case=6 state=R0_INV_CMD clocks=6
+# SIGN_STATE case=6 state=R0_INV_RUN clocks=1668
+# SIGN_STATE case=6 state=R0_SUB_CMD clocks=6
+# SIGN_STATE case=6 state=R0_SUB_RUN clocks=81
+# SIGN_STATE case=6 state=HINT_CMD clocks=1
+# SIGN_STATE case=6 state=CT0_MUL_CMD clocks=6
+# SIGN_STATE case=6 state=CT0_MUL_RUN clocks=516
+# SIGN_STATE case=6 state=CT0_INV_CMD clocks=6
+# SIGN_STATE case=6 state=CT0_INV_RUN clocks=792
+# SIGN_STATE case=6 state=R0_ADD_CMD clocks=6
+# SIGN_STATE case=6 state=R0_ADD_RUN clocks=468
+# SIGN_STATE case=6 state=W1_HINT_READ_CMD clocks=12
+# SIGN_STATE case=6 state=W1_HINT_LOAD_CMD clocks=6
+# SIGN_STATE case=6 state=W1_HINT_FEED clocks=858
+# SIGN_STATE case=6 state=W1_HINT_DRAIN clocks=6
+# SIGN_STATE case=6 state=HINT_RESULT clocks=1
+# SIGN_STATE case=6 state=SIG_PREFIX clocks=6
+# SIGN_STATE case=6 state=SIG_Z_CMD clocks=5
+# SIGN_STATE case=6 state=SIG_Z_STREAM clocks=485
+# SIGN_STATE case=6 state=SIG_HINT clocks=8
+# SIGN_STATE case=6 state=SIG_DRAIN clocks=2
+# SIGN_DMA case=6 state=IDLE clocks=1750
+# SIGN_DMA case=6 state=READ_COMMAND clocks=168
+# SIGN_DMA case=6 state=PRIME clocks=276
+# SIGN_DMA case=6 state=COMPUTE clocks=15113
+# SIGN_DMA case=6 state=READ_RETIRE clocks=150
+# SIGN_DMA case=6 state=FINISH clocks=276
+# SIGN_DMA case=6 state=REPORT clocks=69
+# SIGN_DMA case=6 state=ROW_PAUSE clocks=48
+# SIGN_DMA case=6 state=ROW_READ clocks=24
+# SIGN_PHASE_DMA case=6 phase=KEY_WAIT state=IDLE clocks=65
+# SIGN_PHASE_DMA case=6 phase=KEY_WAIT state=READ_COMMAND clocks=14
+# SIGN_PHASE_DMA case=6 phase=KEY_WAIT state=PRIME clocks=24
+# SIGN_PHASE_DMA case=6 phase=KEY_WAIT state=COMPUTE clocks=1265
+# SIGN_PHASE_DMA case=6 phase=KEY_WAIT state=READ_RETIRE clocks=14
+# SIGN_PHASE_DMA case=6 phase=KEY_WAIT state=FINISH clocks=20
+# SIGN_PHASE_DMA case=6 phase=KEY_WAIT state=REPORT clocks=5
+# SIGN_PHASE_DMA case=6 phase=KEY_RETIRE state=COMPUTE clocks=1
+# SIGN_PHASE_DMA case=6 phase=MU_CMD state=COMPUTE clocks=1
+# SIGN_PHASE_DMA case=6 phase=MU_RUN state=IDLE clocks=2
+# SIGN_PHASE_DMA case=6 phase=MU_RUN state=READ_COMMAND clocks=4
+# SIGN_PHASE_DMA case=6 phase=MU_RUN state=PRIME clocks=8
+# SIGN_PHASE_DMA case=6 phase=MU_RUN state=COMPUTE clocks=536
+# SIGN_PHASE_DMA case=6 phase=MU_RUN state=READ_RETIRE clocks=8
+# SIGN_PHASE_DMA case=6 phase=MU_RUN state=FINISH clocks=8
+# SIGN_PHASE_DMA case=6 phase=MU_RUN state=REPORT clocks=2
+# SIGN_PHASE_DMA case=6 phase=MASK_CMD state=COMPUTE clocks=1
+# SIGN_PHASE_DMA case=6 phase=MASK_RUN state=IDLE clocks=1
+# SIGN_PHASE_DMA case=6 phase=MASK_RUN state=READ_COMMAND clocks=2
+# SIGN_PHASE_DMA case=6 phase=MASK_RUN state=PRIME clocks=4
+# SIGN_PHASE_DMA case=6 phase=MASK_RUN state=COMPUTE clocks=61
+# SIGN_PHASE_DMA case=6 phase=MASK_RUN state=FINISH clocks=4
+# SIGN_PHASE_DMA case=6 phase=MASK_RUN state=REPORT clocks=1
+# SIGN_PHASE_DMA case=6 phase=ATTEMPT_BEGIN state=COMPUTE clocks=1
+# SIGN_PHASE_DMA case=6 phase=Y_READY state=IDLE clocks=13
+# SIGN_PHASE_DMA case=6 phase=Y_READY state=READ_COMMAND clocks=34
+# SIGN_PHASE_DMA case=6 phase=Y_READY state=PRIME clocks=32
+# SIGN_PHASE_DMA case=6 phase=Y_READY state=COMPUTE clocks=2263
+# SIGN_PHASE_DMA case=6 phase=Y_READY state=READ_RETIRE clocks=36
+# SIGN_PHASE_DMA case=6 phase=Y_READY state=FINISH clocks=36
+# SIGN_PHASE_DMA case=6 phase=Y_READY state=REPORT clocks=9
+# SIGN_PHASE_DMA case=6 phase=Y_NTT_RUN state=READ_COMMAND clocks=14
+# SIGN_PHASE_DMA case=6 phase=Y_NTT_RUN state=PRIME clocks=20
+# SIGN_PHASE_DMA case=6 phase=Y_NTT_RUN state=COMPUTE clocks=1325
+# SIGN_PHASE_DMA case=6 phase=Y_NTT_RUN state=READ_RETIRE clocks=10
+# SIGN_PHASE_DMA case=6 phase=Y_NTT_RUN state=FINISH clocks=20
+# SIGN_PHASE_DMA case=6 phase=Y_NTT_RUN state=REPORT clocks=5
+# SIGN_PHASE_DMA case=6 phase=TERM_RUN state=READ_COMMAND clocks=12
+# SIGN_PHASE_DMA case=6 phase=TERM_RUN state=PRIME clocks=24
+# SIGN_PHASE_DMA case=6 phase=TERM_RUN state=COMPUTE clocks=2058
+# SIGN_PHASE_DMA case=6 phase=TERM_RUN state=FINISH clocks=24
+# SIGN_PHASE_DMA case=6 phase=TERM_RUN state=REPORT clocks=6
+# SIGN_PHASE_DMA case=6 phase=TERM_RUN state=ROW_PAUSE clocks=48
+# SIGN_PHASE_DMA case=6 phase=TERM_RUN state=ROW_READ clocks=24
+# SIGN_PHASE_DMA case=6 phase=INV_ROW_RUN state=READ_COMMAND clocks=12
+# SIGN_PHASE_DMA case=6 phase=INV_ROW_RUN state=PRIME clocks=24
+# SIGN_PHASE_DMA case=6 phase=INV_ROW_RUN state=COMPUTE clocks=1590
+# SIGN_PHASE_DMA case=6 phase=INV_ROW_RUN state=READ_RETIRE clocks=12
+# SIGN_PHASE_DMA case=6 phase=INV_ROW_RUN state=FINISH clocks=24
+# SIGN_PHASE_DMA case=6 phase=INV_ROW_RUN state=REPORT clocks=6
+# SIGN_PHASE_DMA case=6 phase=CHAL_NTT_RUN state=READ_COMMAND clocks=2
+# SIGN_PHASE_DMA case=6 phase=CHAL_NTT_RUN state=PRIME clocks=4
+# SIGN_PHASE_DMA case=6 phase=CHAL_NTT_RUN state=COMPUTE clocks=265
+# SIGN_PHASE_DMA case=6 phase=CHAL_NTT_RUN state=READ_RETIRE clocks=2
+# SIGN_PHASE_DMA case=6 phase=CHAL_NTT_RUN state=FINISH clocks=4
+# SIGN_PHASE_DMA case=6 phase=CHAL_NTT_RUN state=REPORT clocks=1
+# SIGN_PHASE_DMA case=6 phase=Z_MUL_RUN state=READ_COMMAND clocks=10
+# SIGN_PHASE_DMA case=6 phase=Z_MUL_RUN state=PRIME clocks=20
+# SIGN_PHASE_DMA case=6 phase=Z_MUL_RUN state=COMPUTE clocks=375
+# SIGN_PHASE_DMA case=6 phase=Z_MUL_RUN state=FINISH clocks=20
+# SIGN_PHASE_DMA case=6 phase=Z_MUL_RUN state=REPORT clocks=5
+# SIGN_PHASE_DMA case=6 phase=Z_INV_RUN state=READ_COMMAND clocks=10
+# SIGN_PHASE_DMA case=6 phase=Z_INV_RUN state=PRIME clocks=20
+# SIGN_PHASE_DMA case=6 phase=Z_INV_RUN state=COMPUTE clocks=1315
+# SIGN_PHASE_DMA case=6 phase=Z_INV_RUN state=READ_RETIRE clocks=20
+# SIGN_PHASE_DMA case=6 phase=Z_INV_RUN state=FINISH clocks=20
+# SIGN_PHASE_DMA case=6 phase=Z_INV_RUN state=REPORT clocks=5
+# SIGN_PHASE_DMA case=6 phase=R0_MUL_RUN state=READ_COMMAND clocks=12
+# SIGN_PHASE_DMA case=6 phase=R0_MUL_RUN state=PRIME clocks=24
+# SIGN_PHASE_DMA case=6 phase=R0_MUL_RUN state=COMPUTE clocks=450
+# SIGN_PHASE_DMA case=6 phase=R0_MUL_RUN state=FINISH clocks=24
+# SIGN_PHASE_DMA case=6 phase=R0_MUL_RUN state=REPORT clocks=6
+# SIGN_PHASE_DMA case=6 phase=R0_INV_RUN state=READ_COMMAND clocks=12
+# SIGN_PHASE_DMA case=6 phase=R0_INV_RUN state=PRIME clocks=24
+# SIGN_PHASE_DMA case=6 phase=R0_INV_RUN state=COMPUTE clocks=1578
+# SIGN_PHASE_DMA case=6 phase=R0_INV_RUN state=READ_RETIRE clocks=24
+# SIGN_PHASE_DMA case=6 phase=R0_INV_RUN state=FINISH clocks=24
+# SIGN_PHASE_DMA case=6 phase=R0_INV_RUN state=REPORT clocks=6
+# SIGN_PHASE_DMA case=6 phase=CT0_MUL_RUN state=READ_COMMAND clocks=12
+# SIGN_PHASE_DMA case=6 phase=CT0_MUL_RUN state=PRIME clocks=24
+# SIGN_PHASE_DMA case=6 phase=CT0_MUL_RUN state=COMPUTE clocks=450
+# SIGN_PHASE_DMA case=6 phase=CT0_MUL_RUN state=FINISH clocks=24
+# SIGN_PHASE_DMA case=6 phase=CT0_MUL_RUN state=REPORT clocks=6
+# SIGN_PHASE_DMA case=6 phase=CT0_INV_RUN state=COMPUTE clocks=762
+# SIGN_PHASE_DMA case=6 phase=CT0_INV_RUN state=FINISH clocks=24
+# SIGN_PHASE_DMA case=6 phase=CT0_INV_RUN state=REPORT clocks=6
+# SIGN_PHASE_DMA case=6 phase=W1_HINT_FEED state=PRIME clocks=24
+# SIGN_PHASE_DMA case=6 phase=W1_HINT_FEED state=COMPUTE clocks=810
+# SIGN_PHASE_DMA case=6 phase=W1_HINT_FEED state=READ_RETIRE clocks=24
+# SIGN_PHASE_DMA case=6 phase=W1_HINT_DRAIN state=COMPUTE clocks=6
+# SIGN_BALL case=6 state=IDLE clocks=132
+# SIGN_BALL case=6 state=COPY clocks=49
+# SIGN_BALL case=6 state=SIGN clocks=49
+# SIGN_BALL case=6 state=READ_OUT clocks=64
+# SIGN_BALL case=6 state=COPY_WRITE clocks=49
+# SIGN_RESOURCES case=6 ntt_busy=15335 process_stream=1868 cores_idle=9446 core0=2130 core1=2160 cores_both=4138 forward=12 inverse=23 multiply=23 pre_ntt=11
+# SIGN_STALLS case=6 row_matrix_wait=0 row_read_drain=24 ntt_memory_admission=158 sampler_capacity=729 writer_packet=1917 hash_output=1290 input_gap=0 host_output=0
+# COMPACT_MAIN_CASE_PASS:case6 op1 level1 cycles17875
+# COMPARE_SAMPLER_JOB mode=0 clocks=1820
+# COMPARE_SAMPLER_JOB mode=2 clocks=1857
+# COMPARE_SAMPLER_JOB mode=2 clocks=324
+# COMPARE_SAMPLER_JOB mode=0 clocks=237
+# COMPARE_SAMPLER_JOB mode=0 clocks=238
+# COMPARE_SAMPLER_JOB mode=0 clocks=237
+# COMPARE_SAMPLER_JOB mode=0 clocks=237
+# COMPARE_SAMPLER_JOB mode=0 clocks=237
+# COMPARE_SAMPLER_JOB mode=0 clocks=237
+# COMPARE_SAMPLER_JOB mode=0 clocks=237
+# COMPARE_SAMPLER_JOB mode=0 clocks=238
+# COMPARE_SAMPLER_JOB mode=2 clocks=320
+# COMPARE_SAMPLER_JOB mode=2 clocks=320
+# COMPARE_SAMPLER_JOB mode=2 clocks=320
+# COMPARE_SAMPLER_JOB mode=2 clocks=341
+# COMPARE_SAMPLER_JOB mode=0 clocks=304
+# COMPARE_SAMPLER_JOB mode=2 clocks=346
+# COMPARE_SAMPLER_JOB mode=0 clocks=328
+# COMPARE_SAMPLER_JOB mode=0 clocks=249
+# COMPARE_SAMPLER_JOB mode=0 clocks=244
+# COMPARE_SAMPLER_JOB mode=0 clocks=249
+# COMPARE_SAMPLER_JOB mode=0 clocks=244
+# COMPARE_SAMPLER_JOB mode=0 clocks=249
+# COMPARE_SAMPLER_JOB mode=0 clocks=244
+# COMPARE_SAMPLER_JOB mode=0 clocks=249
+# COMPARE_SAMPLER_JOB mode=0 clocks=243
+# COMPARE_SAMPLER_JOB mode=0 clocks=249
+# COMPARE_SAMPLER_JOB mode=0 clocks=244
+# COMPARE_SAMPLER_JOB mode=0 clocks=249
+# COMPARE_SAMPLER_JOB mode=0 clocks=244
+# COMPARE_SAMPLER_JOB mode=0 clocks=249
+# COMPARE_SAMPLER_JOB mode=0 clocks=244
+# COMPARE_SAMPLER_JOB mode=0 clocks=249
+# COMPARE_SAMPLER_JOB mode=0 clocks=244
+# COMPARE_SAMPLER_JOB mode=0 clocks=249
+# COMPARE_SAMPLER_JOB mode=0 clocks=244
+# COMPARE_SAMPLER_JOB mode=0 clocks=249
+# COMPARE_SAMPLER_JOB mode=0 clocks=244
+# COMPARE_SAMPLER_JOB mode=0 clocks=249
+# COMPARE_SAMPLER_JOB mode=0 clocks=244
+# COMPARE_SAMPLER_JOB mode=0 clocks=249
+# COMPARE_SAMPLER_JOB mode=0 clocks=244
+# COMPARE_SAMPLER_JOB mode=0 clocks=249
+# COMPARE_SAMPLER_JOB mode=0 clocks=244
+# COMPARE_SAMPLER_JOB mode=0 clocks=249
+# COMPARE_SAMPLER_JOB mode=0 clocks=245
+# COMPARE_SAMPLER_JOB mode=0 clocks=249
+# COMPARE_SAMPLER_JOB mode=0 clocks=245
+# COMPARE_SAMPLER_JOB mode=0 clocks=249
+# COMPARE_SAMPLER_JOB mode=0 clocks=243
+# COMPARE_SAMPLER_JOB mode=0 clocks=249
+# COMPARE_SAMPLER_JOB mode=0 clocks=244
+# COMPARE_SAMPLER_JOB mode=0 clocks=249
+# COMPARE_SAMPLER_JOB mode=0 clocks=244
+# COMPARE_SAMPLER_JOB mode=0 clocks=249
+# COMPARE_SAMPLER_JOB mode=0 clocks=244
+# COMPARE_SAMPLER_JOB mode=0 clocks=249
+# COMPARE_SAMPLER_JOB mode=0 clocks=245
+# COMPARE_SAMPLER_JOB mode=0 clocks=249
+# COMPARE_SAMPLER_JOB mode=0 clocks=244
+# COMPARE_SAMPLER_JOB mode=0 clocks=249
+# COMPARE_SAMPLER_JOB mode=0 clocks=244
+# COMPARE_SAMPLER_JOB mode=0 clocks=238
+# COMPARE_SAMPLER_JOB mode=3 clocks=390
+# COMPARE_BLOCK_CLOCKS sign_L5_tg5_tc71 25050 12817 22765 11799 5991
+# SIGN_PROFILE case=7 label=sign_L5_tg5_tc71 level=2 cycles=25050 counted=25049 main_overhead=1 attempts=1
+# SIGN_STATE case=7 state=KEY_CMD clocks=1
+# SIGN_STATE case=7 state=KEY_WAIT clocks=1897
+# SIGN_STATE case=7 state=KEY_RETIRE clocks=1
+# SIGN_STATE case=7 state=MU_CMD clocks=1
+# SIGN_STATE case=7 state=MU_RUN clocks=159
+# SIGN_STATE case=7 state=MASK_CMD clocks=1
+# SIGN_STATE case=7 state=MASK_RUN clocks=73
+# SIGN_STATE case=7 state=ATTEMPT_BEGIN clocks=1
+# SIGN_STATE case=7 state=Y_READY clocks=3934
+# SIGN_STATE case=7 state=Y_NTT_CMD clocks=7
+# SIGN_STATE case=7 state=Y_NTT_RUN clocks=1950
+# SIGN_STATE case=7 state=TERM_READY clocks=8
+# SIGN_STATE case=7 state=TERM_CMD clocks=8
+# SIGN_STATE case=7 state=TERM_RUN clocks=4048
+# SIGN_STATE case=7 state=INV_ROW_CMD clocks=8
+# SIGN_STATE case=7 state=INV_ROW_RUN clocks=2224
+# SIGN_STATE case=7 state=DECOMP_CMD clocks=13
+# SIGN_STATE case=7 state=DECOMP_RUN clocks=83
+# SIGN_STATE case=7 state=CHASH_DRAIN clocks=103
+# SIGN_STATE case=7 state=CHAL_CMD clocks=1
+# SIGN_STATE case=7 state=CHAL_FEED clocks=8
+# SIGN_STATE case=7 state=CHAL_WAIT clocks=385
+# SIGN_STATE case=7 state=CHAL_NTT_CMD clocks=1
+# SIGN_STATE case=7 state=CHAL_NTT_RUN clocks=278
+# SIGN_STATE case=7 state=Z_MUL_CMD clocks=7
+# SIGN_STATE case=7 state=Z_MUL_RUN clocks=602
+# SIGN_STATE case=7 state=Z_INV_CMD clocks=7
+# SIGN_STATE case=7 state=Z_INV_RUN clocks=1946
+# SIGN_STATE case=7 state=R0_MUL_CMD clocks=8
+# SIGN_STATE case=7 state=R0_MUL_RUN clocks=688
+# SIGN_STATE case=7 state=R0_INV_CMD clocks=8
+# SIGN_STATE case=7 state=R0_INV_RUN clocks=2224
+# SIGN_STATE case=7 state=R0_SUB_CMD clocks=8
+# SIGN_STATE case=7 state=R0_SUB_RUN clocks=81
+# SIGN_STATE case=7 state=HINT_CMD clocks=1
+# SIGN_STATE case=7 state=CT0_MUL_CMD clocks=8
+# SIGN_STATE case=7 state=CT0_MUL_RUN clocks=688
+# SIGN_STATE case=7 state=CT0_INV_CMD clocks=8
+# SIGN_STATE case=7 state=CT0_INV_RUN clocks=1056
+# SIGN_STATE case=7 state=R0_ADD_CMD clocks=8
+# SIGN_STATE case=7 state=R0_ADD_RUN clocks=624
+# SIGN_STATE case=7 state=W1_HINT_READ_CMD clocks=16
+# SIGN_STATE case=7 state=W1_HINT_LOAD_CMD clocks=8
+# SIGN_STATE case=7 state=W1_HINT_FEED clocks=1144
+# SIGN_STATE case=7 state=W1_HINT_DRAIN clocks=8
+# SIGN_STATE case=7 state=HINT_RESULT clocks=1
+# SIGN_STATE case=7 state=SIG_PREFIX clocks=8
+# SIGN_STATE case=7 state=SIG_Z_CMD clocks=7
+# SIGN_STATE case=7 state=SIG_Z_STREAM clocks=679
+# SIGN_STATE case=7 state=SIG_HINT clocks=11
+# SIGN_STATE case=7 state=SIG_DRAIN clocks=2
+# SIGN_DMA case=7 state=IDLE clocks=2191
+# SIGN_DMA case=7 state=READ_COMMAND clocks=262
+# SIGN_DMA case=7 state=PRIME clocks=372
+# SIGN_DMA case=7 state=COMPUTE clocks=21413
+# SIGN_DMA case=7 state=READ_RETIRE clocks=202
+# SIGN_DMA case=7 state=FINISH clocks=372
+# SIGN_DMA case=7 state=REPORT clocks=93
+# SIGN_DMA case=7 state=ROW_PAUSE clocks=96
+# SIGN_DMA case=7 state=ROW_READ clocks=48
+# SIGN_PHASE_DMA case=7 phase=KEY_WAIT state=IDLE clocks=67
+# SIGN_PHASE_DMA case=7 phase=KEY_WAIT state=READ_COMMAND clocks=18
+# SIGN_PHASE_DMA case=7 phase=KEY_WAIT state=PRIME clocks=32
+# SIGN_PHASE_DMA case=7 phase=KEY_WAIT state=COMPUTE clocks=1727
+# SIGN_PHASE_DMA case=7 phase=KEY_WAIT state=READ_RETIRE clocks=18
+# SIGN_PHASE_DMA case=7 phase=KEY_WAIT state=FINISH clocks=28
+# SIGN_PHASE_DMA case=7 phase=KEY_WAIT state=REPORT clocks=7
+# SIGN_PHASE_DMA case=7 phase=KEY_RETIRE state=COMPUTE clocks=1
+# SIGN_PHASE_DMA case=7 phase=MU_CMD state=COMPUTE clocks=1
+# SIGN_PHASE_DMA case=7 phase=MU_RUN state=IDLE clocks=1
+# SIGN_PHASE_DMA case=7 phase=MU_RUN state=READ_COMMAND clocks=2
+# SIGN_PHASE_DMA case=7 phase=MU_RUN state=PRIME clocks=4
+# SIGN_PHASE_DMA case=7 phase=MU_RUN state=COMPUTE clocks=147
+# SIGN_PHASE_DMA case=7 phase=MU_RUN state=FINISH clocks=4
+# SIGN_PHASE_DMA case=7 phase=MU_RUN state=REPORT clocks=1
+# SIGN_PHASE_DMA case=7 phase=MASK_CMD state=COMPUTE clocks=1
+# SIGN_PHASE_DMA case=7 phase=MASK_RUN state=COMPUTE clocks=69
+# SIGN_PHASE_DMA case=7 phase=MASK_RUN state=READ_RETIRE clocks=4
+# SIGN_PHASE_DMA case=7 phase=ATTEMPT_BEGIN state=COMPUTE clocks=1
+# SIGN_PHASE_DMA case=7 phase=Y_READY state=IDLE clocks=21
+# SIGN_PHASE_DMA case=7 phase=Y_READY state=READ_COMMAND clocks=90
+# SIGN_PHASE_DMA case=7 phase=Y_READY state=PRIME clocks=56
+# SIGN_PHASE_DMA case=7 phase=Y_READY state=COMPUTE clocks=3636
+# SIGN_PHASE_DMA case=7 phase=Y_READY state=READ_RETIRE clocks=56
+# SIGN_PHASE_DMA case=7 phase=Y_READY state=FINISH clocks=60
+# SIGN_PHASE_DMA case=7 phase=Y_READY state=REPORT clocks=15
+# SIGN_PHASE_DMA case=7 phase=Y_NTT_RUN state=READ_COMMAND clocks=18
+# SIGN_PHASE_DMA case=7 phase=Y_NTT_RUN state=PRIME clocks=28
+# SIGN_PHASE_DMA case=7 phase=Y_NTT_RUN state=COMPUTE clocks=1855
+# SIGN_PHASE_DMA case=7 phase=Y_NTT_RUN state=READ_RETIRE clocks=14
+# SIGN_PHASE_DMA case=7 phase=Y_NTT_RUN state=FINISH clocks=28
+# SIGN_PHASE_DMA case=7 phase=Y_NTT_RUN state=REPORT clocks=7
+# SIGN_PHASE_DMA case=7 phase=TERM_RUN state=READ_COMMAND clocks=16
+# SIGN_PHASE_DMA case=7 phase=TERM_RUN state=PRIME clocks=32
+# SIGN_PHASE_DMA case=7 phase=TERM_RUN state=COMPUTE clocks=3816
+# SIGN_PHASE_DMA case=7 phase=TERM_RUN state=FINISH clocks=32
+# SIGN_PHASE_DMA case=7 phase=TERM_RUN state=REPORT clocks=8
+# SIGN_PHASE_DMA case=7 phase=TERM_RUN state=ROW_PAUSE clocks=96
+# SIGN_PHASE_DMA case=7 phase=TERM_RUN state=ROW_READ clocks=48
+# SIGN_PHASE_DMA case=7 phase=INV_ROW_RUN state=READ_COMMAND clocks=16
+# SIGN_PHASE_DMA case=7 phase=INV_ROW_RUN state=PRIME clocks=32
+# SIGN_PHASE_DMA case=7 phase=INV_ROW_RUN state=COMPUTE clocks=2120
+# SIGN_PHASE_DMA case=7 phase=INV_ROW_RUN state=READ_RETIRE clocks=16
+# SIGN_PHASE_DMA case=7 phase=INV_ROW_RUN state=FINISH clocks=32
+# SIGN_PHASE_DMA case=7 phase=INV_ROW_RUN state=REPORT clocks=8
+# SIGN_PHASE_DMA case=7 phase=CHAL_NTT_RUN state=READ_COMMAND clocks=2
+# SIGN_PHASE_DMA case=7 phase=CHAL_NTT_RUN state=PRIME clocks=4
+# SIGN_PHASE_DMA case=7 phase=CHAL_NTT_RUN state=COMPUTE clocks=265
+# SIGN_PHASE_DMA case=7 phase=CHAL_NTT_RUN state=READ_RETIRE clocks=2
+# SIGN_PHASE_DMA case=7 phase=CHAL_NTT_RUN state=FINISH clocks=4
+# SIGN_PHASE_DMA case=7 phase=CHAL_NTT_RUN state=REPORT clocks=1
+# SIGN_PHASE_DMA case=7 phase=Z_MUL_RUN state=READ_COMMAND clocks=14
+# SIGN_PHASE_DMA case=7 phase=Z_MUL_RUN state=PRIME clocks=28
+# SIGN_PHASE_DMA case=7 phase=Z_MUL_RUN state=COMPUTE clocks=525
+# SIGN_PHASE_DMA case=7 phase=Z_MUL_RUN state=FINISH clocks=28
+# SIGN_PHASE_DMA case=7 phase=Z_MUL_RUN state=REPORT clocks=7
+# SIGN_PHASE_DMA case=7 phase=Z_INV_RUN state=READ_COMMAND clocks=14
+# SIGN_PHASE_DMA case=7 phase=Z_INV_RUN state=PRIME clocks=28
+# SIGN_PHASE_DMA case=7 phase=Z_INV_RUN state=COMPUTE clocks=1841
+# SIGN_PHASE_DMA case=7 phase=Z_INV_RUN state=READ_RETIRE clocks=28
+# SIGN_PHASE_DMA case=7 phase=Z_INV_RUN state=FINISH clocks=28
+# SIGN_PHASE_DMA case=7 phase=Z_INV_RUN state=REPORT clocks=7
+# SIGN_PHASE_DMA case=7 phase=R0_MUL_RUN state=READ_COMMAND clocks=16
+# SIGN_PHASE_DMA case=7 phase=R0_MUL_RUN state=PRIME clocks=32
+# SIGN_PHASE_DMA case=7 phase=R0_MUL_RUN state=COMPUTE clocks=600
+# SIGN_PHASE_DMA case=7 phase=R0_MUL_RUN state=FINISH clocks=32
+# SIGN_PHASE_DMA case=7 phase=R0_MUL_RUN state=REPORT clocks=8
+# SIGN_PHASE_DMA case=7 phase=R0_INV_RUN state=READ_COMMAND clocks=16
+# SIGN_PHASE_DMA case=7 phase=R0_INV_RUN state=PRIME clocks=32
+# SIGN_PHASE_DMA case=7 phase=R0_INV_RUN state=COMPUTE clocks=2104
+# SIGN_PHASE_DMA case=7 phase=R0_INV_RUN state=READ_RETIRE clocks=32
+# SIGN_PHASE_DMA case=7 phase=R0_INV_RUN state=FINISH clocks=32
+# SIGN_PHASE_DMA case=7 phase=R0_INV_RUN state=REPORT clocks=8
+# SIGN_PHASE_DMA case=7 phase=CT0_MUL_RUN state=READ_COMMAND clocks=16
+# SIGN_PHASE_DMA case=7 phase=CT0_MUL_RUN state=PRIME clocks=32
+# SIGN_PHASE_DMA case=7 phase=CT0_MUL_RUN state=COMPUTE clocks=600
+# SIGN_PHASE_DMA case=7 phase=CT0_MUL_RUN state=FINISH clocks=32
+# SIGN_PHASE_DMA case=7 phase=CT0_MUL_RUN state=REPORT clocks=8
+# SIGN_PHASE_DMA case=7 phase=CT0_INV_RUN state=COMPUTE clocks=1016
+# SIGN_PHASE_DMA case=7 phase=CT0_INV_RUN state=FINISH clocks=32
+# SIGN_PHASE_DMA case=7 phase=CT0_INV_RUN state=REPORT clocks=8
+# SIGN_PHASE_DMA case=7 phase=W1_HINT_FEED state=PRIME clocks=32
+# SIGN_PHASE_DMA case=7 phase=W1_HINT_FEED state=COMPUTE clocks=1080
+# SIGN_PHASE_DMA case=7 phase=W1_HINT_FEED state=READ_RETIRE clocks=32
+# SIGN_PHASE_DMA case=7 phase=W1_HINT_DRAIN state=COMPUTE clocks=8
+# SIGN_BALL case=7 state=IDLE clocks=141
+# SIGN_BALL case=7 state=COPY clocks=60
+# SIGN_BALL case=7 state=SIGN clocks=60
+# SIGN_BALL case=7 state=READ_OUT clocks=64
+# SIGN_BALL case=7 state=COPY_WRITE clocks=60
+# SIGN_RESOURCES case=7 ntt_busy=21759 process_stream=2522 cores_idle=12232 core0=2289 core1=3451 cores_both=7077 forward=16 inverse=31 multiply=31 pre_ntt=15
+# SIGN_STALLS case=7 row_matrix_wait=0 row_read_drain=48 ntt_memory_admission=265 sampler_capacity=1649 writer_packet=3391 hash_output=2391 input_gap=0 host_output=0
+# COMPACT_MAIN_CASE_PASS:case7 op1 level2 cycles25050
+# COMPARE_SAMPLER_JOB mode=0 clocks=1919
+# COMPARE_SAMPLER_JOB mode=2 clocks=1952
+# COMPARE_SAMPLER_JOB mode=2 clocks=316
+# COMPARE_SAMPLER_JOB mode=0 clocks=237
+# COMPARE_SAMPLER_JOB mode=0 clocks=237
+# COMPARE_SAMPLER_JOB mode=0 clocks=237
+# COMPARE_SAMPLER_JOB mode=0 clocks=237
+# COMPARE_SAMPLER_JOB mode=0 clocks=238
+# COMPARE_SAMPLER_JOB mode=0 clocks=237
+# COMPARE_SAMPLER_JOB mode=0 clocks=238
+# COMPARE_SAMPLER_JOB mode=0 clocks=237
+# COMPARE_SAMPLER_JOB mode=2 clocks=320
+# COMPARE_SAMPLER_JOB mode=2 clocks=320
+# COMPARE_SAMPLER_JOB mode=2 clocks=320
+# COMPARE_SAMPLER_JOB mode=2 clocks=341
+# COMPARE_SAMPLER_JOB mode=0 clocks=304
+# COMPARE_SAMPLER_JOB mode=2 clocks=346
+# COMPARE_SAMPLER_JOB mode=0 clocks=328
+# COMPARE_SAMPLER_JOB mode=0 clocks=249
+# COMPARE_SAMPLER_JOB mode=0 clocks=245
+# COMPARE_SAMPLER_JOB mode=0 clocks=249
+# COMPARE_SAMPLER_JOB mode=0 clocks=243
+# COMPARE_SAMPLER_JOB mode=0 clocks=249
+# COMPARE_SAMPLER_JOB mode=0 clocks=244
+# COMPARE_SAMPLER_JOB mode=0 clocks=249
+# COMPARE_SAMPLER_JOB mode=0 clocks=245
+# COMPARE_SAMPLER_JOB mode=0 clocks=249
+# COMPARE_SAMPLER_JOB mode=0 clocks=245
+# COMPARE_SAMPLER_JOB mode=0 clocks=249
+# COMPARE_SAMPLER_JOB mode=0 clocks=244
+# COMPARE_SAMPLER_JOB mode=0 clocks=249
+# COMPARE_SAMPLER_JOB mode=0 clocks=245
+# COMPARE_SAMPLER_JOB mode=0 clocks=249
+# COMPARE_SAMPLER_JOB mode=0 clocks=243
+# COMPARE_SAMPLER_JOB mode=0 clocks=249
+# COMPARE_SAMPLER_JOB mode=0 clocks=244
+# COMPARE_SAMPLER_JOB mode=0 clocks=249
+# COMPARE_SAMPLER_JOB mode=0 clocks=244
+# COMPARE_SAMPLER_JOB mode=0 clocks=249
+# COMPARE_SAMPLER_JOB mode=0 clocks=244
+# COMPARE_SAMPLER_JOB mode=0 clocks=249
+# COMPARE_SAMPLER_JOB mode=0 clocks=244
+# COMPARE_SAMPLER_JOB mode=0 clocks=249
+# COMPARE_SAMPLER_JOB mode=0 clocks=244
+# COMPARE_SAMPLER_JOB mode=0 clocks=249
+# COMPARE_SAMPLER_JOB mode=0 clocks=245
+# COMPARE_SAMPLER_JOB mode=0 clocks=249
+# COMPARE_SAMPLER_JOB mode=0 clocks=244
+# COMPARE_SAMPLER_JOB mode=0 clocks=250
+# COMPARE_SAMPLER_JOB mode=0 clocks=244
+# COMPARE_SAMPLER_JOB mode=0 clocks=249
+# COMPARE_SAMPLER_JOB mode=0 clocks=244
+# COMPARE_SAMPLER_JOB mode=0 clocks=249
+# COMPARE_SAMPLER_JOB mode=0 clocks=244
+# COMPARE_SAMPLER_JOB mode=0 clocks=249
+# COMPARE_SAMPLER_JOB mode=0 clocks=244
+# COMPARE_SAMPLER_JOB mode=0 clocks=249
+# COMPARE_SAMPLER_JOB mode=0 clocks=244
+# COMPARE_SAMPLER_JOB mode=0 clocks=249
+# COMPARE_SAMPLER_JOB mode=0 clocks=244
+# COMPARE_SAMPLER_JOB mode=0 clocks=249
+# COMPARE_SAMPLER_JOB mode=0 clocks=243
+# COMPARE_SAMPLER_JOB mode=0 clocks=237
+# COMPARE_SAMPLER_JOB mode=3 clocks=387
+# COMPARE_BLOCK_CLOCKS sign_L5_tg24_tc347 25045 12812 22763 11887 5991
+# SIGN_PROFILE case=8 label=sign_L5_tg24_tc347 level=2 cycles=25045 counted=25044 main_overhead=1 attempts=1
+# SIGN_STATE case=8 state=KEY_CMD clocks=1
+# SIGN_STATE case=8 state=KEY_WAIT clocks=1897
+# SIGN_STATE case=8 state=KEY_RETIRE clocks=1
+# SIGN_STATE case=8 state=MU_CMD clocks=1
+# SIGN_STATE case=8 state=MU_RUN clocks=59
+# SIGN_STATE case=8 state=MASK_CMD clocks=1
+# SIGN_STATE case=8 state=MASK_RUN clocks=78
+# SIGN_STATE case=8 state=ATTEMPT_BEGIN clocks=1
+# SIGN_STATE case=8 state=Y_READY clocks=4027
+# SIGN_STATE case=8 state=Y_NTT_CMD clocks=7
+# SIGN_STATE case=8 state=Y_NTT_RUN clocks=1950
+# SIGN_STATE case=8 state=TERM_READY clocks=8
+# SIGN_STATE case=8 state=TERM_CMD clocks=8
+# SIGN_STATE case=8 state=TERM_RUN clocks=4048
+# SIGN_STATE case=8 state=INV_ROW_CMD clocks=8
+# SIGN_STATE case=8 state=INV_ROW_RUN clocks=2224
+# SIGN_STATE case=8 state=DECOMP_CMD clocks=13
+# SIGN_STATE case=8 state=DECOMP_RUN clocks=83
+# SIGN_STATE case=8 state=CHASH_DRAIN clocks=103
+# SIGN_STATE case=8 state=CHAL_CMD clocks=1
+# SIGN_STATE case=8 state=CHAL_FEED clocks=8
+# SIGN_STATE case=8 state=CHAL_WAIT clocks=382
+# SIGN_STATE case=8 state=CHAL_NTT_CMD clocks=1
+# SIGN_STATE case=8 state=CHAL_NTT_RUN clocks=278
+# SIGN_STATE case=8 state=Z_MUL_CMD clocks=7
+# SIGN_STATE case=8 state=Z_MUL_RUN clocks=602
+# SIGN_STATE case=8 state=Z_INV_CMD clocks=7
+# SIGN_STATE case=8 state=Z_INV_RUN clocks=1946
+# SIGN_STATE case=8 state=R0_MUL_CMD clocks=8
+# SIGN_STATE case=8 state=R0_MUL_RUN clocks=688
+# SIGN_STATE case=8 state=R0_INV_CMD clocks=8
+# SIGN_STATE case=8 state=R0_INV_RUN clocks=2224
+# SIGN_STATE case=8 state=R0_SUB_CMD clocks=8
+# SIGN_STATE case=8 state=R0_SUB_RUN clocks=81
+# SIGN_STATE case=8 state=HINT_CMD clocks=1
+# SIGN_STATE case=8 state=CT0_MUL_CMD clocks=8
+# SIGN_STATE case=8 state=CT0_MUL_RUN clocks=688
+# SIGN_STATE case=8 state=CT0_INV_CMD clocks=8
+# SIGN_STATE case=8 state=CT0_INV_RUN clocks=1056
+# SIGN_STATE case=8 state=R0_ADD_CMD clocks=8
+# SIGN_STATE case=8 state=R0_ADD_RUN clocks=624
+# SIGN_STATE case=8 state=W1_HINT_READ_CMD clocks=16
+# SIGN_STATE case=8 state=W1_HINT_LOAD_CMD clocks=8
+# SIGN_STATE case=8 state=W1_HINT_FEED clocks=1144
+# SIGN_STATE case=8 state=W1_HINT_DRAIN clocks=8
+# SIGN_STATE case=8 state=HINT_RESULT clocks=1
+# SIGN_STATE case=8 state=SIG_PREFIX clocks=8
+# SIGN_STATE case=8 state=SIG_Z_CMD clocks=7
+# SIGN_STATE case=8 state=SIG_Z_STREAM clocks=679
+# SIGN_STATE case=8 state=SIG_HINT clocks=11
+# SIGN_STATE case=8 state=SIG_DRAIN clocks=2
+# SIGN_DMA case=8 state=IDLE clocks=2188
+# SIGN_DMA case=8 state=READ_COMMAND clocks=260
+# SIGN_DMA case=8 state=PRIME clocks=372
+# SIGN_DMA case=8 state=COMPUTE clocks=21413
+# SIGN_DMA case=8 state=READ_RETIRE clocks=202
+# SIGN_DMA case=8 state=FINISH clocks=372
+# SIGN_DMA case=8 state=REPORT clocks=93
+# SIGN_DMA case=8 state=ROW_PAUSE clocks=96
+# SIGN_DMA case=8 state=ROW_READ clocks=48
+# SIGN_PHASE_DMA case=8 phase=KEY_WAIT state=IDLE clocks=67
+# SIGN_PHASE_DMA case=8 phase=KEY_WAIT state=READ_COMMAND clocks=18
+# SIGN_PHASE_DMA case=8 phase=KEY_WAIT state=PRIME clocks=32
+# SIGN_PHASE_DMA case=8 phase=KEY_WAIT state=COMPUTE clocks=1727
+# SIGN_PHASE_DMA case=8 phase=KEY_WAIT state=READ_RETIRE clocks=18
+# SIGN_PHASE_DMA case=8 phase=KEY_WAIT state=FINISH clocks=28
+# SIGN_PHASE_DMA case=8 phase=KEY_WAIT state=REPORT clocks=7
+# SIGN_PHASE_DMA case=8 phase=KEY_RETIRE state=COMPUTE clocks=1
+# SIGN_PHASE_DMA case=8 phase=MU_CMD state=COMPUTE clocks=1
+# SIGN_PHASE_DMA case=8 phase=MU_RUN state=COMPUTE clocks=59
+# SIGN_PHASE_DMA case=8 phase=MASK_CMD state=COMPUTE clocks=1
+# SIGN_PHASE_DMA case=8 phase=MASK_RUN state=COMPUTE clocks=73
+# SIGN_PHASE_DMA case=8 phase=MASK_RUN state=FINISH clocks=4
+# SIGN_PHASE_DMA case=8 phase=MASK_RUN state=REPORT clocks=1
+# SIGN_PHASE_DMA case=8 phase=Y_READY state=IDLE clocks=21
+# SIGN_PHASE_DMA case=8 phase=Y_READY state=READ_COMMAND clocks=90
+# SIGN_PHASE_DMA case=8 phase=Y_READY state=PRIME clocks=60
+# SIGN_PHASE_DMA case=8 phase=Y_READY state=COMPUTE clocks=3721
+# SIGN_PHASE_DMA case=8 phase=Y_READY state=READ_RETIRE clocks=60
+# SIGN_PHASE_DMA case=8 phase=Y_READY state=FINISH clocks=60
+# SIGN_PHASE_DMA case=8 phase=Y_READY state=REPORT clocks=15
+# SIGN_PHASE_DMA case=8 phase=Y_NTT_RUN state=READ_COMMAND clocks=18
+# SIGN_PHASE_DMA case=8 phase=Y_NTT_RUN state=PRIME clocks=28
+# SIGN_PHASE_DMA case=8 phase=Y_NTT_RUN state=COMPUTE clocks=1855
+# SIGN_PHASE_DMA case=8 phase=Y_NTT_RUN state=READ_RETIRE clocks=14
+# SIGN_PHASE_DMA case=8 phase=Y_NTT_RUN state=FINISH clocks=28
+# SIGN_PHASE_DMA case=8 phase=Y_NTT_RUN state=REPORT clocks=7
+# SIGN_PHASE_DMA case=8 phase=TERM_RUN state=READ_COMMAND clocks=16
+# SIGN_PHASE_DMA case=8 phase=TERM_RUN state=PRIME clocks=32
+# SIGN_PHASE_DMA case=8 phase=TERM_RUN state=COMPUTE clocks=3816
+# SIGN_PHASE_DMA case=8 phase=TERM_RUN state=FINISH clocks=32
+# SIGN_PHASE_DMA case=8 phase=TERM_RUN state=REPORT clocks=8
+# SIGN_PHASE_DMA case=8 phase=TERM_RUN state=ROW_PAUSE clocks=96
+# SIGN_PHASE_DMA case=8 phase=TERM_RUN state=ROW_READ clocks=48
+# SIGN_PHASE_DMA case=8 phase=INV_ROW_RUN state=READ_COMMAND clocks=16
+# SIGN_PHASE_DMA case=8 phase=INV_ROW_RUN state=PRIME clocks=32
+# SIGN_PHASE_DMA case=8 phase=INV_ROW_RUN state=COMPUTE clocks=2120
+# SIGN_PHASE_DMA case=8 phase=INV_ROW_RUN state=READ_RETIRE clocks=16
+# SIGN_PHASE_DMA case=8 phase=INV_ROW_RUN state=FINISH clocks=32
+# SIGN_PHASE_DMA case=8 phase=INV_ROW_RUN state=REPORT clocks=8
+# SIGN_PHASE_DMA case=8 phase=CHAL_NTT_RUN state=READ_COMMAND clocks=2
+# SIGN_PHASE_DMA case=8 phase=CHAL_NTT_RUN state=PRIME clocks=4
+# SIGN_PHASE_DMA case=8 phase=CHAL_NTT_RUN state=COMPUTE clocks=265
+# SIGN_PHASE_DMA case=8 phase=CHAL_NTT_RUN state=READ_RETIRE clocks=2
+# SIGN_PHASE_DMA case=8 phase=CHAL_NTT_RUN state=FINISH clocks=4
+# SIGN_PHASE_DMA case=8 phase=CHAL_NTT_RUN state=REPORT clocks=1
+# SIGN_PHASE_DMA case=8 phase=Z_MUL_RUN state=READ_COMMAND clocks=14
+# SIGN_PHASE_DMA case=8 phase=Z_MUL_RUN state=PRIME clocks=28
+# SIGN_PHASE_DMA case=8 phase=Z_MUL_RUN state=COMPUTE clocks=525
+# SIGN_PHASE_DMA case=8 phase=Z_MUL_RUN state=FINISH clocks=28
+# SIGN_PHASE_DMA case=8 phase=Z_MUL_RUN state=REPORT clocks=7
+# SIGN_PHASE_DMA case=8 phase=Z_INV_RUN state=READ_COMMAND clocks=14
+# SIGN_PHASE_DMA case=8 phase=Z_INV_RUN state=PRIME clocks=28
+# SIGN_PHASE_DMA case=8 phase=Z_INV_RUN state=COMPUTE clocks=1841
+# SIGN_PHASE_DMA case=8 phase=Z_INV_RUN state=READ_RETIRE clocks=28
+# SIGN_PHASE_DMA case=8 phase=Z_INV_RUN state=FINISH clocks=28
+# SIGN_PHASE_DMA case=8 phase=Z_INV_RUN state=REPORT clocks=7
+# SIGN_PHASE_DMA case=8 phase=R0_MUL_RUN state=READ_COMMAND clocks=16
+# SIGN_PHASE_DMA case=8 phase=R0_MUL_RUN state=PRIME clocks=32
+# SIGN_PHASE_DMA case=8 phase=R0_MUL_RUN state=COMPUTE clocks=600
+# SIGN_PHASE_DMA case=8 phase=R0_MUL_RUN state=FINISH clocks=32
+# SIGN_PHASE_DMA case=8 phase=R0_MUL_RUN state=REPORT clocks=8
+# SIGN_PHASE_DMA case=8 phase=R0_INV_RUN state=READ_COMMAND clocks=16
+# SIGN_PHASE_DMA case=8 phase=R0_INV_RUN state=PRIME clocks=32
+# SIGN_PHASE_DMA case=8 phase=R0_INV_RUN state=COMPUTE clocks=2104
+# SIGN_PHASE_DMA case=8 phase=R0_INV_RUN state=READ_RETIRE clocks=32
+# SIGN_PHASE_DMA case=8 phase=R0_INV_RUN state=FINISH clocks=32
+# SIGN_PHASE_DMA case=8 phase=R0_INV_RUN state=REPORT clocks=8
+# SIGN_PHASE_DMA case=8 phase=CT0_MUL_RUN state=READ_COMMAND clocks=16
+# SIGN_PHASE_DMA case=8 phase=CT0_MUL_RUN state=PRIME clocks=32
+# SIGN_PHASE_DMA case=8 phase=CT0_MUL_RUN state=COMPUTE clocks=600
+# SIGN_PHASE_DMA case=8 phase=CT0_MUL_RUN state=FINISH clocks=32
+# SIGN_PHASE_DMA case=8 phase=CT0_MUL_RUN state=REPORT clocks=8
+# SIGN_PHASE_DMA case=8 phase=CT0_INV_RUN state=COMPUTE clocks=1016
+# SIGN_PHASE_DMA case=8 phase=CT0_INV_RUN state=FINISH clocks=32
+# SIGN_PHASE_DMA case=8 phase=CT0_INV_RUN state=REPORT clocks=8
+# SIGN_PHASE_DMA case=8 phase=W1_HINT_FEED state=PRIME clocks=32
+# SIGN_PHASE_DMA case=8 phase=W1_HINT_FEED state=COMPUTE clocks=1080
+# SIGN_PHASE_DMA case=8 phase=W1_HINT_FEED state=READ_RETIRE clocks=32
+# SIGN_PHASE_DMA case=8 phase=W1_HINT_DRAIN state=COMPUTE clocks=8
+# SIGN_BALL case=8 state=IDLE clocks=138
+# SIGN_BALL case=8 state=COPY clocks=60
+# SIGN_BALL case=8 state=SIGN clocks=60
+# SIGN_BALL case=8 state=READ_OUT clocks=64
+# SIGN_BALL case=8 state=COPY_WRITE clocks=60
+# SIGN_RESOURCES case=8 ntt_busy=21759 process_stream=2522 cores_idle=12232 core0=2287 core1=3109 cores_both=7416 forward=16 inverse=31 multiply=31 pre_ntt=15
+# SIGN_STALLS case=8 row_matrix_wait=0 row_read_drain=48 ntt_memory_admission=262 sampler_capacity=1742 writer_packet=3499 hash_output=2484 input_gap=0 host_output=0
+# COMPACT_MAIN_CASE_PASS:case8 op1 level2 cycles25045
+# COMPARE_SAMPLER_JOB mode=3 clocks=299
+# COMPARE_SAMPLER_JOB mode=0 clocks=296
+# COMPARE_SAMPLER_JOB mode=0 clocks=293
+# COMPARE_SAMPLER_JOB mode=0 clocks=249
+# COMPARE_SAMPLER_JOB mode=0 clocks=244
+# COMPARE_SAMPLER_JOB mode=0 clocks=249
+# COMPARE_SAMPLER_JOB mode=0 clocks=244
+# COMPARE_SAMPLER_JOB mode=0 clocks=249
+# COMPARE_SAMPLER_JOB mode=0 clocks=244
+# COMPARE_SAMPLER_JOB mode=0 clocks=249
+# COMPARE_SAMPLER_JOB mode=0 clocks=244
+# COMPARE_SAMPLER_JOB mode=0 clocks=249
+# COMPARE_SAMPLER_JOB mode=0 clocks=244
+# COMPARE_SAMPLER_JOB mode=0 clocks=249
+# COMPARE_SAMPLER_JOB mode=0 clocks=245
+# COMPARE_SAMPLER_JOB mode=0 clocks=249
+# COMPARE_SAMPLER_JOB mode=0 clocks=244
+# COMPARE_BLOCK_CLOCKS verify_L2_tg1_tc4 7302 5073 5122 2522 1011
+# COMPACT_MAIN_CASE_PASS:case9 op2 level0 cycles7302
+# COMPARE_SAMPLER_JOB mode=3 clocks=299
+# COMPARE_SAMPLER_JOB mode=0 clocks=249
+# COMPARE_SAMPLER_JOB mode=0 clocks=244
+# COMPARE_SAMPLER_JOB mode=0 clocks=249
+# COMPARE_SAMPLER_JOB mode=0 clocks=244
+# COMPARE_SAMPLER_JOB mode=0 clocks=249
+# COMPARE_SAMPLER_JOB mode=0 clocks=244
+# COMPARE_SAMPLER_JOB mode=0 clocks=249
+# COMPARE_SAMPLER_JOB mode=0 clocks=245
+# COMPARE_SAMPLER_JOB mode=0 clocks=238
+# COMPARE_SAMPLER_JOB mode=0 clocks=237
+# COMPARE_SAMPLER_JOB mode=0 clocks=249
+# COMPARE_SAMPLER_JOB mode=0 clocks=245
+# COMPARE_SAMPLER_JOB mode=0 clocks=237
+# COMPARE_SAMPLER_JOB mode=0 clocks=237
+# COMPARE_SAMPLER_JOB mode=0 clocks=249
+# COMPARE_SAMPLER_JOB mode=0 clocks=245
+# COMPARE_BLOCK_CLOCKS verify_L2_tg8_tc107 6390 3635 5122 2871 1011
+# COMPACT_MAIN_CASE_PASS:case10 op2 level0 cycles6390
+# COMPARE_SAMPLER_JOB mode=3 clocks=344
+# COMPARE_SAMPLER_JOB mode=0 clocks=296
+# COMPARE_SAMPLER_JOB mode=0 clocks=293
+# COMPARE_SAMPLER_JOB mode=0 clocks=249
+# COMPARE_SAMPLER_JOB mode=0 clocks=244
+# COMPARE_SAMPLER_JOB mode=0 clocks=249
+# COMPARE_SAMPLER_JOB mode=0 clocks=243
+# COMPARE_SAMPLER_JOB mode=0 clocks=249
+# COMPARE_SAMPLER_JOB mode=0 clocks=244
+# COMPARE_SAMPLER_JOB mode=0 clocks=249
+# COMPARE_SAMPLER_JOB mode=0 clocks=244
+# COMPARE_SAMPLER_JOB mode=0 clocks=249
+# COMPARE_SAMPLER_JOB mode=0 clocks=244
+# COMPARE_SAMPLER_JOB mode=0 clocks=249
+# COMPARE_SAMPLER_JOB mode=0 clocks=244
+# COMPARE_SAMPLER_JOB mode=0 clocks=249
+# COMPARE_SAMPLER_JOB mode=0 clocks=243
+# COMPARE_SAMPLER_JOB mode=0 clocks=249
+# COMPARE_SAMPLER_JOB mode=0 clocks=244
+# COMPARE_SAMPLER_JOB mode=0 clocks=237
+# COMPARE_SAMPLER_JOB mode=0 clocks=249
+# COMPARE_SAMPLER_JOB mode=0 clocks=244
+# COMPARE_SAMPLER_JOB mode=0 clocks=248
+# COMPARE_SAMPLER_JOB mode=0 clocks=243
+# COMPARE_SAMPLER_JOB mode=0 clocks=238
+# COMPARE_SAMPLER_JOB mode=0 clocks=249
+# COMPARE_SAMPLER_JOB mode=0 clocks=244
+# COMPARE_SAMPLER_JOB mode=0 clocks=249
+# COMPARE_SAMPLER_JOB mode=0 clocks=244
+# COMPARE_SAMPLER_JOB mode=0 clocks=238
+# COMPARE_SAMPLER_JOB mode=0 clocks=237
+# COMPARE_BLOCK_CLOCKS verify_L3_tg3_tc34 10075 7634 7687 4863 1279
+# COMPACT_MAIN_CASE_PASS:case11 op2 level1 cycles10075
+# COMPARE_SAMPLER_JOB mode=3 clocks=341
+# COMPARE_SAMPLER_JOB mode=0 clocks=296
+# COMPARE_SAMPLER_JOB mode=0 clocks=294
+# COMPARE_SAMPLER_JOB mode=0 clocks=249
+# COMPARE_SAMPLER_JOB mode=0 clocks=245
+# COMPARE_SAMPLER_JOB mode=0 clocks=248
+# COMPARE_SAMPLER_JOB mode=0 clocks=246
+# COMPARE_SAMPLER_JOB mode=0 clocks=249
+# COMPARE_SAMPLER_JOB mode=0 clocks=244
+# COMPARE_SAMPLER_JOB mode=0 clocks=249
+# COMPARE_SAMPLER_JOB mode=0 clocks=244
+# COMPARE_SAMPLER_JOB mode=0 clocks=249
+# COMPARE_SAMPLER_JOB mode=0 clocks=244
+# COMPARE_SAMPLER_JOB mode=0 clocks=249
+# COMPARE_SAMPLER_JOB mode=0 clocks=244
+# COMPARE_SAMPLER_JOB mode=0 clocks=249
+# COMPARE_SAMPLER_JOB mode=0 clocks=244
+# COMPARE_SAMPLER_JOB mode=0 clocks=249
+# COMPARE_SAMPLER_JOB mode=0 clocks=243
+# COMPARE_SAMPLER_JOB mode=0 clocks=237
+# COMPARE_SAMPLER_JOB mode=0 clocks=249
+# COMPARE_SAMPLER_JOB mode=0 clocks=244
+# COMPARE_SAMPLER_JOB mode=0 clocks=249
+# COMPARE_SAMPLER_JOB mode=0 clocks=245
+# COMPARE_SAMPLER_JOB mode=0 clocks=237
+# COMPARE_SAMPLER_JOB mode=0 clocks=249
+# COMPARE_SAMPLER_JOB mode=0 clocks=245
+# COMPARE_SAMPLER_JOB mode=0 clocks=249
+# COMPARE_SAMPLER_JOB mode=0 clocks=243
+# COMPARE_SAMPLER_JOB mode=0 clocks=237
+# COMPARE_SAMPLER_JOB mode=0 clocks=237
+# COMPARE_BLOCK_CLOCKS verify_L3_tg10_tc136 10460 8024 7687 4865 1279
+# COMPACT_MAIN_CASE_PASS:case12 op2 level1 cycles10460
+# COMPARE_SAMPLER_JOB mode=3 clocks=391
+# COMPARE_SAMPLER_JOB mode=0 clocks=296
+# COMPARE_SAMPLER_JOB mode=0 clocks=293
+# COMPARE_SAMPLER_JOB mode=0 clocks=249
+# COMPARE_SAMPLER_JOB mode=0 clocks=244
+# COMPARE_SAMPLER_JOB mode=0 clocks=249
+# COMPARE_SAMPLER_JOB mode=0 clocks=244
+# COMPARE_SAMPLER_JOB mode=0 clocks=249
+# COMPARE_SAMPLER_JOB mode=0 clocks=244
+# COMPARE_SAMPLER_JOB mode=0 clocks=249
+# COMPARE_SAMPLER_JOB mode=0 clocks=244
+# COMPARE_SAMPLER_JOB mode=0 clocks=249
+# COMPARE_SAMPLER_JOB mode=0 clocks=244
+# COMPARE_SAMPLER_JOB mode=0 clocks=249
+# COMPARE_SAMPLER_JOB mode=0 clocks=244
+# COMPARE_SAMPLER_JOB mode=0 clocks=249
+# COMPARE_SAMPLER_JOB mode=0 clocks=245
+# COMPARE_SAMPLER_JOB mode=0 clocks=249
+# COMPARE_SAMPLER_JOB mode=0 clocks=244
+# COMPARE_SAMPLER_JOB mode=0 clocks=249
+# COMPARE_SAMPLER_JOB mode=0 clocks=245
+# COMPARE_SAMPLER_JOB mode=0 clocks=249
+# COMPARE_SAMPLER_JOB mode=0 clocks=245
+# COMPARE_SAMPLER_JOB mode=0 clocks=249
+# COMPARE_SAMPLER_JOB mode=0 clocks=245
+# COMPARE_SAMPLER_JOB mode=0 clocks=249
+# COMPARE_SAMPLER_JOB mode=0 clocks=244
+# COMPARE_SAMPLER_JOB mode=0 clocks=249
+# COMPARE_SAMPLER_JOB mode=0 clocks=244
+# COMPARE_SAMPLER_JOB mode=0 clocks=249
+# COMPARE_SAMPLER_JOB mode=0 clocks=244
+# COMPARE_SAMPLER_JOB mode=0 clocks=249
+# COMPARE_SAMPLER_JOB mode=0 clocks=245
+# COMPARE_SAMPLER_JOB mode=0 clocks=249
+# COMPARE_SAMPLER_JOB mode=0 clocks=245
+# COMPARE_SAMPLER_JOB mode=0 clocks=249
+# COMPARE_SAMPLER_JOB mode=0 clocks=244
+# COMPARE_SAMPLER_JOB mode=0 clocks=249
+# COMPARE_SAMPLER_JOB mode=0 clocks=244
+# COMPARE_SAMPLER_JOB mode=0 clocks=249
+# COMPARE_SAMPLER_JOB mode=0 clocks=244
+# COMPARE_SAMPLER_JOB mode=0 clocks=249
+# COMPARE_SAMPLER_JOB mode=0 clocks=244
+# COMPARE_SAMPLER_JOB mode=0 clocks=249
+# COMPARE_SAMPLER_JOB mode=0 clocks=244
+# COMPARE_SAMPLER_JOB mode=0 clocks=249
+# COMPARE_SAMPLER_JOB mode=0 clocks=244
+# COMPARE_SAMPLER_JOB mode=0 clocks=249
+# COMPARE_SAMPLER_JOB mode=0 clocks=243
+# COMPARE_SAMPLER_JOB mode=0 clocks=249
+# COMPARE_SAMPLER_JOB mode=0 clocks=244
+# COMPARE_SAMPLER_JOB mode=0 clocks=249
+# COMPARE_SAMPLER_JOB mode=0 clocks=244
+# COMPARE_SAMPLER_JOB mode=0 clocks=249
+# COMPARE_SAMPLER_JOB mode=0 clocks=244
+# COMPARE_SAMPLER_JOB mode=0 clocks=249
+# COMPARE_SAMPLER_JOB mode=0 clocks=244
+# COMPARE_BLOCK_CLOCKS verify_L5_tg5_tc62 14945 12268 11369 8018 1704
+# COMPACT_MAIN_CASE_PASS:case13 op2 level2 cycles14945
+# COMPARE_SAMPLER_JOB mode=3 clocks=394
+# COMPARE_SAMPLER_JOB mode=0 clocks=296
+# COMPARE_SAMPLER_JOB mode=0 clocks=293
+# COMPARE_SAMPLER_JOB mode=0 clocks=249
+# COMPARE_SAMPLER_JOB mode=0 clocks=244
+# COMPARE_SAMPLER_JOB mode=0 clocks=249
+# COMPARE_SAMPLER_JOB mode=0 clocks=244
+# COMPARE_SAMPLER_JOB mode=0 clocks=249
+# COMPARE_SAMPLER_JOB mode=0 clocks=244
+# COMPARE_SAMPLER_JOB mode=0 clocks=249
+# COMPARE_SAMPLER_JOB mode=0 clocks=244
+# COMPARE_SAMPLER_JOB mode=0 clocks=249
+# COMPARE_SAMPLER_JOB mode=0 clocks=245
+# COMPARE_SAMPLER_JOB mode=0 clocks=249
+# COMPARE_SAMPLER_JOB mode=0 clocks=244
+# COMPARE_SAMPLER_JOB mode=0 clocks=249
+# COMPARE_SAMPLER_JOB mode=0 clocks=244
+# COMPARE_SAMPLER_JOB mode=0 clocks=249
+# COMPARE_SAMPLER_JOB mode=0 clocks=244
+# COMPARE_SAMPLER_JOB mode=0 clocks=249
+# COMPARE_SAMPLER_JOB mode=0 clocks=244
+# COMPARE_SAMPLER_JOB mode=0 clocks=249
+# COMPARE_SAMPLER_JOB mode=0 clocks=243
+# COMPARE_SAMPLER_JOB mode=0 clocks=249
+# COMPARE_SAMPLER_JOB mode=0 clocks=244
+# COMPARE_SAMPLER_JOB mode=0 clocks=249
+# COMPARE_SAMPLER_JOB mode=0 clocks=244
+# COMPARE_SAMPLER_JOB mode=0 clocks=249
+# COMPARE_SAMPLER_JOB mode=0 clocks=244
+# COMPARE_SAMPLER_JOB mode=0 clocks=249
+# COMPARE_SAMPLER_JOB mode=0 clocks=244
+# COMPARE_SAMPLER_JOB mode=0 clocks=249
+# COMPARE_SAMPLER_JOB mode=0 clocks=244
+# COMPARE_SAMPLER_JOB mode=0 clocks=249
+# COMPARE_SAMPLER_JOB mode=0 clocks=244
+# COMPARE_SAMPLER_JOB mode=0 clocks=249
+# COMPARE_SAMPLER_JOB mode=0 clocks=244
+# COMPARE_SAMPLER_JOB mode=0 clocks=249
+# COMPARE_SAMPLER_JOB mode=0 clocks=243
+# COMPARE_SAMPLER_JOB mode=0 clocks=249
+# COMPARE_SAMPLER_JOB mode=0 clocks=243
+# COMPARE_SAMPLER_JOB mode=0 clocks=249
+# COMPARE_SAMPLER_JOB mode=0 clocks=244
+# COMPARE_SAMPLER_JOB mode=0 clocks=249
+# COMPARE_SAMPLER_JOB mode=0 clocks=244
+# COMPARE_SAMPLER_JOB mode=0 clocks=249
+# COMPARE_SAMPLER_JOB mode=0 clocks=244
+# COMPARE_SAMPLER_JOB mode=0 clocks=249
+# COMPARE_SAMPLER_JOB mode=0 clocks=244
+# COMPARE_SAMPLER_JOB mode=0 clocks=249
+# COMPARE_SAMPLER_JOB mode=0 clocks=244
+# COMPARE_SAMPLER_JOB mode=0 clocks=249
+# COMPARE_SAMPLER_JOB mode=0 clocks=244
+# COMPARE_SAMPLER_JOB mode=0 clocks=249
+# COMPARE_SAMPLER_JOB mode=0 clocks=244
+# COMPARE_SAMPLER_JOB mode=0 clocks=249
+# COMPARE_SAMPLER_JOB mode=0 clocks=245
+# COMPARE_BLOCK_CLOCKS verify_L5_tg12_tc169 13622 10877 11369 8015 1704
+# COMPACT_MAIN_CASE_PASS:case14 op2 level2 cycles13622
+# Hardware capture complete: 15 cases, 10664 input words, 2168 key words, 2592 signature words. Final comparison follows.
+# ** Note: $finish    : tb_main_profile.sv(1050)
+#    Time: 1978970 ns  Iteration: 1  Instance: /tb_main
+# Break at tb_main_profile.sv line 1050
+# Stopped at tb_main_profile.sv line 1050
+# End time: 14:21:35 on Dec 14,2026, Elapsed time: 0:00:20
+# Errors: 0, Warnings: 40

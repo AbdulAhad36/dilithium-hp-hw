@@ -10,7 +10,7 @@ if {[file exists [file join $launch sim dilithium run_uvm.do]]} {
 set repo [file normalize [file join $here .. ..]]
 
 # verification runs the selected UVM suites; nist runs NIST_full alone.
-# all includes NIST_full and the default list of verification suites.
+# all includes NIST_full and all available UVM suites unless one is selected.
 if {![info exists DILITHIUM_RUN]} {set DILITHIUM_RUN verification}
 if {$DILITHIUM_RUN ni {verification nist all}} {
   error "DILITHIUM_RUN must be verification, nist or all"
@@ -25,13 +25,15 @@ if {$DILITHIUM_NIST_CASES ni {full diagnostic protocol}} {
   error "DILITHIUM_NIST_CASES must be full, diagnostic or protocol"
 }
 if {![info exists DILITHIUM_OPERATION]} {set DILITHIUM_OPERATION all}
-if {$DILITHIUM_OPERATION ni {all keygen sign verify}} {
-  error "DILITHIUM_OPERATION must be all, keygen, sign or verify"
-}
+if {$DILITHIUM_OPERATION ni {all keygen sign verify}} {error "DILITHIUM_OPERATION must be all, keygen, sign or verify"}
+set sampler_suites {KG-A04 KG-A05 KG-A06 KG-A10 KG-A18}
+set unit_suites {KG-A07 KG-A11 KG-A16 KG-A17 KG-M04 KG-M05 KG-M06 KG-M08}
+set focused_suites {}
+set all_uvm 0
 set default_suites {keygen seed-patterns same-seed-levels invalid-command seed-input seed-expansion key-switch completion-stall command-latch ntt-terms unused-inputs public-key-hash job-ids key-fields t1-memory inverse-add early-ready reset-start repeat-keygen key-word-stalls memory-reuse matrix-ring busy-start key-bit-boundaries pre-ntt pk-host-stall pk-hash-stall pk-both-stall memory-roles matrix-coefficients rounding-boundaries}
 if {![info exists DILITHIUM_UVM_SUITE]} {
   if {$DILITHIUM_RUN eq "all"} {
-    set suites $default_suites
+    set all_uvm 1
   } elseif {[info exists DILITHIUM_UVM_SEED_PATTERNS] && $DILITHIUM_UVM_SEED_PATTERNS} {
     set suites {seed-patterns}
   } elseif {[info exists DILITHIUM_UVM_KEYGEN] && $DILITHIUM_UVM_KEYGEN} {
@@ -86,8 +88,20 @@ if {![info exists DILITHIUM_UVM_SUITE]} {
     KG-A15 {set suites {rounding-boundaries}}
     SG-R02 {set suites {SG-R02}}
     SG-R03 {set suites {SG-R03}}
-    all {set suites $default_suites}
-    default {error "Unknown DILITHIUM_UVM_SUITE. Select a verification-plan test ID or all."}
+    KG-R03 - KG-R04 {set suites [list [string toupper $DILITHIUM_UVM_SUITE]]}
+    VF-C02 - VF-C09 - VF-C12 {set suites [list [string toupper $DILITHIUM_UVM_SUITE]]}
+    KG-C12 - SG-C03 - SG-C04 - SG-C06 - SG-C10 - SG-C11 - SG-C14 - SG-I04 - SG-I05 - SG-I06 - SG-I07 - SG-I08 - SG-I09 - SG-P01 - SG-P04 - SG-P06 - SG-P07 - SG-Z03 - SG-C15 - SG-C12 - SG-C01 - VF-C01 - SG-R01 - SG-A05 - SG-A06 - SG-A09 - VF-A02 {
+      set suites [list [string toupper $DILITHIUM_UVM_SUITE]]
+    }
+    all {set all_uvm 1}
+    default {
+      set selected [string toupper $DILITHIUM_UVM_SUITE]
+      if {$selected ni [concat $sampler_suites $unit_suites]} {
+        error "Unknown DILITHIUM_UVM_SUITE. Select a verification-plan test ID or all."
+      }
+      set focused_suites [list $selected]
+      set suites {}
+    }
   }
 }
 
@@ -101,7 +115,6 @@ set prepare [file join $here prepare_nist.py]
 set compare [file join $here compare_nist_outputs.py]
 set golden [file join $repo dilithium-sw-model golden golden.py]
 set run_nist [expr {$DILITHIUM_RUN ne "verification"}]
-if {$DILITHIUM_RUN eq "nist"} {set suites {}}
 set suite_dir [dict create keygen KG-C01 seed-patterns KG-C02 same-seed-levels KG-C05 \
                          invalid-command KG-C09 seed-input KG-A01 seed-expansion KG-A02 \
                          key-switch KG-P02 completion-stall KG-P09 command-latch KG-C08 \
@@ -112,8 +125,51 @@ set suite_dir [dict create keygen KG-C01 seed-patterns KG-C02 same-seed-levels K
                          key-bit-boundaries KG-P01 pre-ntt KG-A09 pk-host-stall KG-P04 \
                          pk-hash-stall KG-P05 pk-both-stall KG-P06 memory-roles KG-M01 \
                          matrix-coefficients KG-A03 rounding-boundaries KG-A15 \
-                         SG-R02 SG-R02 SG-R03 SG-R03]
-set nist_dir [file join $results NIST_full]
+                         SG-R02 SG-R02 SG-R03 SG-R03 SG-R01 SG-R01 KG-R03 KG-R03 KG-R04 KG-R04 \
+                         SG-A05 SG-A05 SG-A06 SG-A06 SG-A09 SG-A09 VF-A02 VF-A02 \
+                         VF-C02 VF-C02 VF-C09 VF-C09 VF-C12 VF-C12 \
+                         KG-C12 KG-C12 SG-C03 SG-C03 SG-C04 SG-C04 SG-C06 SG-C06 SG-C10 SG-C10 SG-C11 SG-C11 \
+                         SG-I04 SG-I04 SG-I05 SG-I05 SG-I06 SG-I06 SG-I07 SG-I07 SG-I08 SG-I08 \
+                         SG-C14 SG-C14 SG-I09 SG-I09 SG-P01 SG-P01 SG-P04 SG-P04 SG-P06 SG-P06 SG-P07 SG-P07 \
+                         SG-Z03 SG-Z03 SG-C15 SG-C15 SG-C12 SG-C12 SG-C01 SG-C01 VF-C01 VF-C01]
+if {$all_uvm} {
+  set suites [dict keys $suite_dir]
+  set focused_suites [concat $sampler_suites $unit_suites]
+}
+if {$DILITHIUM_RUN eq "nist"} {
+  set suites {}
+  set focused_suites {}
+}
+proc run_focused_uvm {here repo focused_suites sampler_suites unit_suites} {
+  global DILITHIUM_RUN DILITHIUM_UVM_SUITE DILITHIUM_UVM_OUT
+  set saved_mode $DILITHIUM_RUN
+  set saved_selector_exists [info exists DILITHIUM_UVM_SUITE]
+  if {$saved_selector_exists} {set saved_selector $DILITHIUM_UVM_SUITE}
+  try {
+    set DILITHIUM_RUN verification
+    foreach focused_suite $focused_suites {
+      set DILITHIUM_UVM_SUITE $focused_suite
+      if {$focused_suite in $sampler_suites} {
+        source [file join $here run_keygen_sampler.tcl]
+        if {$focused_suite eq "KG-A10" || [llength $focused_suites] > 1} {quit -sim}
+      }
+      if {$focused_suite in $unit_suites || $focused_suite eq "KG-A10"} {
+        source [file join $here run_keygen_units.tcl]
+      }
+    }
+  } finally {
+    set DILITHIUM_RUN $saved_mode
+    if {$saved_selector_exists} {
+      set DILITHIUM_UVM_SUITE $saved_selector
+    } else {unset -nocomplain DILITHIUM_UVM_SUITE}
+  }
+}
+if {!$run_nist && ![llength $suites]} {
+  run_focused_uvm $here $repo $focused_suites $sampler_suites $unit_suites
+  return
+}
+set nist_dir [file join $results NIST_board_match]
+if {$DILITHIUM_NIST_CASES eq "protocol"} {set nist_dir [file join $results NIST_full]}
 set nist_code_coverage [expr {$run_nist && $DILITHIUM_NIST_CASES eq "diagnostic"}]
 if {$run_nist} {
   echo [exec python $prepare --suite $DILITHIUM_NIST_CASES --operation $DILITHIUM_OPERATION --out $nist_dir]
@@ -122,7 +178,10 @@ if {"keygen" in $suites} {
   echo [exec python $prepare --suite keygen-uvm --out [file join $results uvm [dict get $suite_dir keygen]]]
 }
 foreach suite $suites {
-  if {$suite ne "keygen"} {
+  # SG-C01 / VF-C01: Build fixtures from the published NIST corpus.
+  if {$suite in {SG-C01 VF-C01}} {
+    echo [exec python $prepare --suite $suite --out [file join $results uvm $suite]]
+  } elseif {$suite ne "keygen"} {
     echo [exec python $golden uvm --suite $suite --out [file join $results uvm [dict get $suite_dir $suite]]]
   }
 }
@@ -158,7 +217,7 @@ if {$run_nist} {
   set generics [list -gDIAGNOSTIC=$diagnostic -gPROTOCOL=$protocol]
   set nist_coverage_options {}
   if {$nist_code_coverage} {lappend nist_coverage_options -coverage}
-  echo "Running NIST_full ($DILITHIUM_NIST_CASES, $DILITHIUM_OPERATION)"
+  echo "Running [file tail $nist_dir] ($DILITHIUM_NIST_CASES, $DILITHIUM_OPERATION)"
   vsim -L cyclonev_ver {*}$access {*}$generics {*}$nist_coverage_options -wlf [file join $nist_dir nist_${DILITHIUM_NIST_CASES}.wlf] $work_alias.tb_main +DILITHIUM_DATA_DIR=$nist_dir
   onfinish stop
   if {$show_waves} {
@@ -168,7 +227,11 @@ if {$run_nist} {
     log /tb_main/*
   }
   run -all
-  echo [exec python $compare --capture-dir $nist_dir --suite $DILITHIUM_NIST_CASES]
+  set compare_args [list --capture-dir $nist_dir --suite $DILITHIUM_NIST_CASES]
+  if {!$protocol} {
+    lappend compare_args --board-cycles [file join $repo FPGA Quartus cyclone_v output_files board_cycles_full.csv]
+  }
+  echo [exec python $compare {*}$compare_args]
   if {$nist_code_coverage} {
     set prefix [file join $nist_dir nist_diagnostic]
     coverage save ${prefix}.ucdb
@@ -176,7 +239,7 @@ if {$run_nist} {
     source [file join $here report_uvm_coverage.tcl]
     unset coverage_dut
   }
-  echo "NIST_full results: $nist_dir"
+  echo "NIST results: $nist_dir"
   if {[llength $suites]} {quit -sim}
 }
 
@@ -195,7 +258,13 @@ if {[llength $suites]} {
       lappend extra +DILITHIUM_CHECK_[string map {- _} $name]
     }
   }
-  set report_dir [file join $results uvm [join $names _]]
+  set report_name [lindex $names 0]
+  if {$all_uvm} {
+    set report_name all_integrated
+  } elseif {[llength $names] > 1} {
+    set report_name default_integrated
+  }
+  set report_dir [file join $results uvm $report_name]
   file mkdir $report_dir
   set basename uvm
   if {[info exists DILITHIUM_INJECT_BAD_KEY] && $DILITHIUM_INJECT_BAD_KEY} {
@@ -233,9 +302,21 @@ if {[llength $suites]} {
   if {"public-key-hash" in $suites} {
     echo [exec python $compare --uvm-dir [file join $results uvm KG-P07] --uvm-basename $basename]
   }
-  coverage save ${prefix}.ucdb
+  # SG-C04: Independently verify the signatures transferred by the DUT.
+  # SG-P01: Decode the captured signature fields before saving results.
+  foreach signature_suite {SG-C04 SG-P01} {
+    if {$signature_suite in $suites} {
+      echo [exec python $compare --uvm-dir [file join $results uvm $signature_suite] --uvm-basename $basename]
+    }
+  }
+  # Give independent suites distinct test records for vcover merge.
+  coverage save -testname $report_name ${prefix}.ucdb
   source [file join $here report_uvm_coverage.tcl]
   if {$show_waves} {wave zoom range 0ns 4000ns;view wave}
   echo "UVM coverage and waveforms: $report_dir"
   echo "Per-test checked cases and latency: [file join $results uvm]"
+}
+if {[llength $focused_suites]} {
+  quit -sim
+  run_focused_uvm $here $repo $focused_suites $sampler_suites $unit_suites
 }

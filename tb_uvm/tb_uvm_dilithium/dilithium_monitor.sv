@@ -26,18 +26,28 @@ class dilithium_monitor extends uvm_monitor;
   command_pins_t kg_successor;
   // KG-M02: One independent lifetime and word map per physical slot.
   typedef enum {SLOT_FREE, SLOT_FILL, SLOT_READY, SLOT_READ} slot_state_e;
-  slot_state_e kg_slots[9];
-  bit [63:0] kg_a_written[9], kg_a_read_words;
-  logic [91:0] kg_a_memory[9][64];
+  slot_state_e kg_slots[16];
+  bit [63:0] kg_a_written[16], kg_a_read_words;
+  logic [91:0] kg_a_memory[16][64];
   int kg_a_issued, kg_a_completed;
   bit kg_a_active;
-  int kg_slot_ordinal[9];
+  int kg_slot_ordinal[16];
+  int arithmetic_counts[4];
+  bit sg_row_overlap_seen;
   int kg_fork_words, kg_host_first, kg_hash_first, kg_double_stalls;
   bit kg_host_seen, kg_hash_seen, kg_fork_held, kg_both_this_word, kg_both_last;
   logic [63:0] kg_fork_snapshot;
   int kg_memory_words[4][2], kg_process_steps, kg_secret_jobs, kg_compact_reads;
   int kg_pk_read_words;
   int kg_sign_offers, kg_verify_offers;
+  int sg_input_frames, sg_frame_words;
+  bit [3:0] sg_noisy_gaps;
+  bit sg_noisy_tail;
+  bit sg_extra_key_seen;
+  bit sg_ready_at_start, sg_ready_always, sg_sig_was_held;
+  int sg_sig_pause_runs, sg_first_sig_hold;
+  int sg_signature_word_wait;
+  longint unsigned sg_last_input_cycle;
   int kg_raw_commands, kg_raw_completions;
   logic [15:0] kg_live_raw_id;
   bit kg_sample_seen[int], kg_sample_pending[int];
@@ -136,11 +146,13 @@ class dilithium_monitor extends uvm_monitor;
   endfunction
   // KG-C06 END
 
-  // KG-M02 BEGIN: Keep each matrix entry reserved from sampling to NTT retirement.
+  // KG-M02 / SG-A05 BEGIN: Check each slot from sampling to its final NTT read.
   function void check_matrix_slots();
+    int ring = (active_test == "SG-A05" && accepted_pins.level == 2) ? 16 : 9;
+    int id_offset = active_test == "SG-A05" ? 1024 : 256;
     if (vif.kg_sample_take && vif.kg_sample.mode == 0) begin
-      int slot = kg_a_issued % 9;
-      int wanted_id = int'(accepted_pins.id) + 256 +
+      int slot = kg_a_issued % ring;
+      int wanted_id = int'(accepted_pins.id) + id_offset +
           16 * (kg_a_issued / kg_columns) + (kg_a_issued % kg_columns);
       if (kg_a_issued >= kg_rows*kg_columns || kg_slots[slot] != SLOT_FREE ||
           {vif.kg_sample.bank, vif.kg_sample.base, vif.kg_sample.id} !==
@@ -157,19 +169,19 @@ class dilithium_monitor extends uvm_monitor;
         int slot = address / 64;
         int word = address % 64;
         if ($isunknown({vif.kg_a_write_address[port], vif.kg_a_write_data[port]}) ||
-            slot > 8 || kg_slots[slot] != SLOT_FILL || kg_a_written[slot][word])
+            slot >= ring || kg_slots[slot] != SLOT_FILL || kg_a_written[slot][word])
           `uvm_fatal("KG-M02", "Unexpected physical matrix write")
         kg_a_written[slot][word] = 1;
         kg_a_memory[slot][word] = vif.kg_a_write_data[port];
-        if (active_test == "KG-A03")
+        if (active_test inside {"KG-A03", "SG-A05"})
           publish(KG_MATRIX_WORD, port, 64*kg_slot_ordinal[slot] + word);
       end
     end
     if (vif.kg_sample_done) begin
-      int matrix = ((int'(vif.kg_sample_done_id) - int'(accepted_pins.id)) & 'hffff) - 256;
+      int matrix = ((int'(vif.kg_sample_done_id) - int'(accepted_pins.id)) & 'hffff) - id_offset;
       if (matrix >= 0) begin
         int ordinal = (matrix / 16)*kg_columns + matrix % 16;
-        int slot = ordinal % 9;
+        int slot = ordinal % ring;
         if (matrix % 16 >= kg_columns || ordinal >= kg_a_issued || ordinal < kg_a_completed ||
             kg_slots[slot] != SLOT_FILL || kg_a_written[slot] != '1)
           `uvm_fatal("KG-M02", "Matrix completion before all 64 words were written")
@@ -177,7 +189,7 @@ class dilithium_monitor extends uvm_monitor;
       end
     end
     if (vif.kg_a_read_start) begin
-      int slot = kg_a_completed % 9;
+      int slot = kg_a_completed % ring;
       if (kg_a_active || kg_slots[slot] != SLOT_READY ||
           vif.kg_a_read_base !== 10'(64*slot))
         `uvm_fatal("KG-M02", "NTT used a wrong or unready matrix slot")
@@ -188,7 +200,7 @@ class dilithium_monitor extends uvm_monitor;
     for (int port = 0; port < 2; port++) begin
       if (vif.kg_a_read[port]) begin
         int address = int'(vif.kg_a_read_address[port]);
-        int slot = kg_a_completed % 9;
+        int slot = kg_a_completed % ring;
         int word = address % 64;
         if (!kg_a_active || $isunknown(vif.kg_a_read_address[port]) ||
             address / 64 != slot || kg_a_read_words[word] ||
@@ -200,12 +212,41 @@ class dilithium_monitor extends uvm_monitor;
     if (kg_a_active && vif.kg_a_read_done) begin
       if (kg_a_read_words != '1)
         `uvm_fatal("KG-M02", "Matrix slot released before all 64 words were read")
-      kg_slots[kg_a_completed % 9] = SLOT_FREE;
+      kg_slots[kg_a_completed % ring] = SLOT_FREE;
       kg_a_completed++;
       kg_a_active = 0;
     end
   endfunction
-  // KG-M02 END
+  // KG-M02 / SG-A05 END
+
+  // SG-A06 / SG-A09 / VF-A02 BEGIN: Send accepted arithmetic transfers for checking.
+  function void publish_arithmetic(int stream, int index, logic [91:0] word_data);
+    dilithium_transaction e = new("arithmetic_transfer");
+    e.kind = ARITH_WORD;
+    e.serial = serial;
+    e.detail = stream;
+    e.index = index;
+    e.seed_observation = 1024'(word_data);
+    observed.write(e);
+  endfunction
+
+  function void observe_arithmetic();
+    int ntt_base = (arithmetic_counts[1] / 64) * 64;
+    if (vif.arithmetic_take[0])
+      publish_arithmetic(0, arithmetic_counts[0]++, vif.arithmetic_data[0]);
+    for (int port = 0; port < 2; port++) begin
+      if (vif.arithmetic_take[port + 1]) begin
+        publish_arithmetic(1, ntt_base + int'(vif.arithmetic_ntt_index[port]),
+                           vif.arithmetic_data[port + 1]);
+        arithmetic_counts[1]++;
+      end
+    end
+    if (vif.arithmetic_take[3])
+      publish_arithmetic(2, arithmetic_counts[2]++, vif.arithmetic_data[3]);
+    if (active_test == "SG-A06" && vif.arithmetic_take[4])
+      publish_arithmetic(3, arithmetic_counts[3]++, vif.arithmetic_data[4]);
+  endfunction
+  // SG-A06 / SG-A09 / VF-A02 END
 
   // KG-P04 / KG-P05 / KG-P06 BEGIN: Count actual deliveries to both receivers.
   function void check_public_fork();
@@ -417,6 +458,14 @@ class dilithium_monitor extends uvm_monitor;
         e.siglen = vif.start_signature_len_i;
         e.internal_message = vif.start_internal_message_i;
       end
+      SIGN_MU: e.seed_observation = {512'd0, vif.sign_mu};
+      VERIFY_MU: e.seed_observation = {512'd0, vif.verify_mu};
+      SIGN_MU_WORD, SIGN_DRAIN_WORD: begin
+        e.data = vif.sign_drain_data;
+        e.index = vif.sign_drain_index;
+        e.nbytes = vif.sign_drain_bytes;
+        e.last = vif.sign_mu_input_last;
+      end
       INPUT_SIGN: begin
         e.data   = vif.sign_input_data_i;
         e.nbytes = vif.sign_input_bytes_i;
@@ -452,6 +501,10 @@ class dilithium_monitor extends uvm_monitor;
       SIGN_REJECTION: begin
         e.attempts = vif.sign_attempts_o;
         e.detail = vif.sign_rejection_reason;
+      end
+      RESET: begin
+        e.reset_wait = cycle - sg_last_input_cycle - 1;
+        e.keygen_reset_snapshot = vif.keygen_reset_snapshot;
       end
       DONE: begin
         e.command_changed = command_changed;
@@ -530,6 +583,12 @@ class dilithium_monitor extends uvm_monitor;
         end
         // KG-C11 END
         if (!was_reset && active) begin
+          if (keygen_reset_test(active_test) &&
+              {vif.start_ready_o, vif.key_valid_o, vif.signature_valid_o, vif.done_valid_o} !== '0)
+            `uvm_fatal(active_test, "A public transfer escaped during KeyGen reset")
+          if (sign_truncation_test(active_test) &&
+              {vif.start_ready_o, vif.sign_input_ready_o, vif.signature_valid_o, vif.done_valid_o} !== '0)
+            `uvm_fatal(active_test, "A public transfer escaped during reset")
           publish(RESET);
           serial++;
         end
@@ -549,10 +608,13 @@ class dilithium_monitor extends uvm_monitor;
            vif.start_seed_i === reset_seed))
         `uvm_fatal("KG-C11", "Fresh command did not transfer on the first edge after reset")
       was_reset = 0;
-      // KG-C07: The valid successor must stay stable until its first ready edge.
+      if (!active && serial < cfg.cases.size() && keygen_reset_test(cfg.cases[serial].plan_test) &&
+          (vif.key_valid_o || vif.signature_valid_o || vif.done_valid_o || vif.fault_o))
+        `uvm_fatal(cfg.cases[serial].plan_test, "Stale output or fault after KeyGen reset")
+      // KG-C07 / SG-C14: The successor must stay stable until its first ready edge.
       if (kg_waiting_successor) begin
         if (vif.start_valid_i !== 1'b1 || command_pins() !== kg_successor)
-          `uvm_fatal("KG-C07", "The held successor changed or dropped valid")
+          `uvm_fatal(active_test, "The held successor changed or dropped valid")
         if (vif.start_ready_o) kg_waiting_successor = 0;
       end
       if ($isunknown(
@@ -628,6 +690,21 @@ class dilithium_monitor extends uvm_monitor;
         active_op = vif.start_op_i;
         if (serial >= cfg.cases.size()) `uvm_fatal("PROTOCOL", "Unexpected extra start")
         active_test = cfg.cases[serial].plan_test;
+        sg_input_frames = 0;
+        sg_frame_words = 0;
+        sg_noisy_gaps = '0;
+        sg_noisy_tail = 0;
+        sg_extra_key_seen = 0;
+        sg_ready_at_start = vif.signature_ready_i;
+        sg_ready_always = 1;
+        sg_sig_was_held = 0;
+        sg_sig_pause_runs = 0;
+        sg_first_sig_hold = 0;
+        sg_signature_word_wait = 0;
+        sg_last_input_cycle = cycle;
+        // SG-C15: The irrelevant command fields must be exercised at acceptance.
+        if (active_test == "SG-C15" && {vif.start_seed_i, vif.start_signature_len_i} !== '1)
+          `uvm_fatal("SG-C15", "Missing unrelated fields on accepted Sign command")
         // KG-M07 BEGIN: Keep RAM live across the three differently seeded jobs.
         if (active_test == "KG-M07") begin
           if (vif.start_id_i == 0) kg_reuse_epoch = reset_epoch;
@@ -653,6 +730,8 @@ class dilithium_monitor extends uvm_monitor;
         kg_a_issued = 0;
         kg_a_completed = 0;
         kg_a_active = 0;
+        foreach (arithmetic_counts[i]) arithmetic_counts[i] = 0;
+        sg_row_overlap_seen = 0;
         foreach (kg_slots[slot]) kg_slots[slot] = SLOT_FREE;
         kg_fork_words = 0;
         kg_host_first = 0;
@@ -680,7 +759,9 @@ class dilithium_monitor extends uvm_monitor;
         kg_sample_pending.delete();
         command_changed = 0;
         blocked_start_cycles = 0;
-        rejected_command = vif.start_op_i == 3 || vif.start_param_i == 3;
+        // SG-C12: Header-only fixtures must be rejected before Sign requests data.
+        rejected_command = vif.start_op_i == 3 || vif.start_param_i == 3 ||
+                           (active_test == "SG-C12" && cfg.cases[serial].first == "-");
         observe_seed = 0;
         foreach (cfg.suites[i])
           if (serial >= cfg.suites[i].first_case &&
@@ -699,6 +780,41 @@ class dilithium_monitor extends uvm_monitor;
         publish(START);
       end
       if (active) begin
+        // SG-I09: The incomplete job must remain busy without publishing a result.
+        if (sign_truncation_test(active_test) && cfg.cases[serial].abort_cycles && cycle > start_cycle) begin
+          if ({vif.done_valid_o, vif.signature_valid_o, vif.start_ready_o, vif.busy_o} !== 4'b0001)
+            `uvm_fatal(active_test, "The incomplete frame stopped waiting before reset")
+          if (vif.sign_input_valid_i && vif.sign_input_ready_o) sg_last_input_cycle = cycle;
+        end
+        // SG-P04: Track the hold of the word currently offered by the DUT.
+        if (active_test == "SG-P04" && held_sig) begin
+          sg_signature_word_wait++;
+          if (vif.done_valid_o)
+            `uvm_fatal("SG-P04", "Completion while a signature word is stalled")
+        end
+        // SG-P07: Measure the actual readiness pattern and the first-word hold.
+        if (active_test == "SG-P07" && cycle > start_cycle && !seen_done) begin
+          sg_ready_always &= vif.signature_ready_i;
+          if (held_sig && !sg_sig_was_held) sg_sig_pause_runs++;
+          if (held_sig && vif.signature_index_o == 0) sg_first_sig_hold++;
+          sg_sig_was_held = held_sig;
+        end
+        // SG-I05: Require the surplus word to actually reach a blocked input.
+        if (active_test == "SG-I05" && vif.sign_input_valid_i && !vif.sign_input_ready_o &&
+            vif.sign_input_data_i == 64'hfedc_ba98_7654_3210 && vif.sign_input_last_i &&
+            vif.sign_input_index_i == size_bytes(cfg.cases[serial].first) / 8)
+          sg_extra_key_seen = 1;
+        // SG-I06: Forward each drained word and the observed SHAKE completion.
+        if (active_test == "SG-I06") begin
+          if (vif.sign_drain_word) publish(SIGN_DRAIN_WORD);
+          if (vif.sign_drain_done) publish(SIGN_DRAIN_DONE);
+        end
+        // SG-C10 / SG-C11: Send the digest sample before checking the final signature.
+        if (sign_mu_test(active_test) && vif.sign_mu_take) publish(SIGN_MU);
+        // VF-C02 / VF-C09 / VF-C12: Send the finished digest to the scoreboard.
+        if (verify_mu_test(active_test) && vif.verify_mu_take) publish(VERIFY_MU);
+        // SG-C06: Forward the exact bytes offered to the message hash.
+        if (active_test == "SG-C06" && vif.sign_mu_input_take) publish(SIGN_MU_WORD);
         // KG-P08 BEGIN: Count only the six observed hold points.
         if (active_test == "KG-P08" && held_key) begin
           int words = keygen_key_words(int'(accepted_pins.level), vif.key_type_o);
@@ -712,18 +828,24 @@ class dilithium_monitor extends uvm_monitor;
           endcase
         end
         // KG-P08 END
-        // KG-C07 BEGIN: Distinguish the one-clock busy pulse from the held request.
-        if (active_test == "KG-C07" && !accepted_pins.id[0] &&
+        // KG-C07 / SG-C14 BEGIN: Distinguish the busy pulse from the held request.
+        if (active_test inside {"KG-C07", "SG-C14"} && !accepted_pins.id[0] &&
             cycle > start_cycle && vif.busy_o && vif.start_valid_i && !vif.start_ready_o) begin
           if (vif.start_id_i == cfg.cases[serial + 1].id) begin
             if (kg_busy_pulses != 1)
-              `uvm_fatal("KG-C07", "Missing or repeated busy pulse")
+              `uvm_fatal(active_test, "Missing or repeated busy pulse")
             if (!kg_waiting_successor) kg_successor = command_pins();
             kg_waiting_successor = 1;
           end else kg_busy_pulses++;
         end
         // KG-C07 END
-        if (active_test inside {"KG-M02", "KG-A03", "KG-M01"}) check_matrix_slots();
+        if ((active_test inside {"KG-M02", "KG-A03", "KG-M01"}) ||
+            (active_test == "SG-A05" && vif.sg_matrix_live))
+          check_matrix_slots();
+        if ((active_test == "SG-A06" && !vif.challenge_phase) ||
+            ((active_test inside {"SG-A09", "VF-A02"}) && vif.challenge_phase))
+          observe_arithmetic();
+        if (active_test == "SG-A06" && vif.sg_row_overlap) sg_row_overlap_seen = 1;
         if (active_test == "KG-M01") check_keygen_memory();
         if (keygen_fork_test(active_test)) begin
           check_public_fork();
@@ -799,6 +921,15 @@ class dilithium_monitor extends uvm_monitor;
           kg_verify_offers += int'(vif.verify_input_valid_i);
         end
         // KG-C10 END
+        // SG-C15 BEGIN: Count changing Verify offers and check operation isolation.
+        if (active_test == "SG-C15" && cycle > start_cycle) begin
+          if ({vif.verify_input_ready_o, vif.key_valid_o} !== '0)
+            `uvm_fatal("SG-C15", "Sign exposed the Verify input or KeyGen output")
+          if (vif.verify_input_valid_i && vif.start_seed_i != '1 &&
+              vif.start_signature_len_i != '1)
+            kg_verify_offers++;
+        end
+        // SG-C15 END
         // KG-C08 BEGIN: Observe all changed fields on the pins after acceptance.
         if (active_test == "KG-C08" && cycle > start_cycle && !seen_done) begin
           if (command_pins() !== ~accepted_pins)
@@ -806,24 +937,30 @@ class dilithium_monitor extends uvm_monitor;
           command_changed = 1;
         end
         // KG-C08 END
-        // KG-P09 BEGIN: The shared held-completion check above protects the payload.
+        // SG-C14: Check the one clock of changed metadata before another command is offered.
+        if (active_test == "SG-C14" && cycle == start_cycle + 1) begin
+          if (vif.start_valid_i || command_pins() !== ~accepted_pins)
+            `uvm_fatal("SG-C14", "Accepted command fields did not all change")
+          command_changed = 1;
+        end
+        // KG-P09 / SG-P06 BEGIN: Check for stable completion and no new work.
         // Also prove that the attempted new command cannot start any work.
-        if (active_test == "KG-P09" && held_done) begin
+        if (active_test inside {"KG-P09", "SG-P06"} && held_done) begin
           if (dw == 0) held_completion_pins = command_pins();
           if ({vif.start_ready_o, vif.engine_command, vif.hash_active, vif.ntt_busy,
                vif.process_busy, vif.bank_ports} !== '0)
-            `uvm_fatal("KG-P09", "Held completion allowed new work")
+            `uvm_fatal(active_test, "Held completion allowed new work")
           if (vif.start_valid_i && command_pins() !== held_completion_pins)
             blocked_start_cycles++;
         end
-        // KG-P09 END
-        // KG-C09 BEGIN: Rejected commands cannot start work or offer output.
+        // KG-P09 / SG-P06 END
+        // KG-C09 / SG-C12 BEGIN: Rejected commands cannot start work or offer output.
         if (rejected_command &&
             {vif.owners, vif.engine_command, vif.hash_active, vif.ntt_busy, vif.process_busy,
              vif.bank_ports, vif.key_valid_o, vif.signature_valid_o,
              vif.sign_input_ready_o, vif.verify_input_ready_o} !== '0)
-          `uvm_fatal("KG-C09", "Rejected command started work or offered output")
-        // KG-C09 END
+          `uvm_fatal(active_test, "Rejected command started work or offered output")
+        // KG-C09 / SG-C12 END
         // KG-A01 / KG-A02 BEGIN: Sample only accepted seed-expansion events.
         if (observe_seed && vif.seed_phase) begin
           if (vif.seed_command) publish(SEED_COMMAND);
@@ -846,6 +983,23 @@ class dilithium_monitor extends uvm_monitor;
           seen_done  = 1;
         end
       end
+      // SG-I08 BEGIN: Confirm the noisy gaps and the unused lanes reached the interface.
+      if (active && active_test == "SG-I08" && sg_input_frames < 2) begin
+        if (!vif.sign_input_valid_i && vif.sign_input_data_i == 64'hbadc_0ffe_1718_1920 &&
+            vif.sign_input_index_i == '1 && vif.sign_input_last_i && vif.sign_input_bytes_i == 0)
+          sg_noisy_gaps[2*sg_input_frames + int'(sg_frame_words != 0)] = 1;
+        if (vif.sign_input_valid_i && vif.sign_input_ready_o) begin
+          if (vif.sign_input_last_i && vif.sign_input_bytes_i < 8)
+            sg_noisy_tail = (vif.sign_input_data_i >> (8*vif.sign_input_bytes_i)) ==
+                            (64'h89ab_cdef_7654_3210 >> (8*vif.sign_input_bytes_i));
+          sg_frame_words++;
+          if (vif.sign_input_last_i) begin
+            sg_input_frames++;
+            sg_frame_words = 0;
+          end
+        end
+      end
+      // SG-I08 END
       if (vif.sign_input_valid_i && vif.sign_input_ready_o) publish(INPUT_SIGN);
       if (vif.verify_input_valid_i && vif.verify_input_ready_o) publish(INPUT_VERIFY);
       // KG-C01 / KG-C05 BEGIN (shared): Send each transferred key word to the scoreboard.
@@ -864,10 +1018,19 @@ class dilithium_monitor extends uvm_monitor;
         publish(KEY_WORD);
       end
       // KG-C01 / KG-C05 END
-      // SG-R02 / SG-R03: Observe rejection before any signature from a retry.
+      // SG-R01 / SG-R02 / SG-R03: Report each rejection before any signature.
       if (sign_rejection_test(active_test) && vif.sign_rejection_reason != 0)
         publish(SIGN_REJECTION);
       if (vif.signature_valid_o && vif.signature_ready_i) begin
+        // SG-P04: Each targeted word must have held for exactly three clocks.
+        if (active_test == "SG-P04") begin
+          int expected_hold = stall_signature_word(int'(accepted_pins.level), int'(vif.signature_index_o),
+                                                  int'(accepted_pins.signature_len)) ? 3 : 0;
+          if (sg_signature_word_wait != expected_hold)
+            `uvm_fatal("SG-P04", $sformatf("Signature word %0d held %0d clocks, expected %0d",
+                       vif.signature_index_o, sg_signature_word_wait, expected_hold))
+          sg_signature_word_wait = 0;
+        end
         if ($isunknown(
                 {
                   vif.signature_data_o,
@@ -881,6 +1044,21 @@ class dilithium_monitor extends uvm_monitor;
         publish(SIG_WORD);
       end
       if (vif.done_valid_o && vif.done_ready_i) begin
+        // SG-P07: Require the intended pattern to be observable for this job.
+        if (active_test == "SG-P07") begin
+          case (cfg.cases[serial].profile)
+            0, 1: if (sg_ready_at_start != (cfg.cases[serial].profile == 0) || !sg_ready_always || ow != 0)
+              `uvm_fatal("SG-P07", "Early or continuous readiness was not applied")
+            2: if (sg_sig_pause_runs < 2)
+              `uvm_fatal("SG-P07", "Missing repeated signature stalls")
+            3: if (sg_first_sig_hold < 96 || ow != sg_first_sig_hold)
+              `uvm_fatal("SG-P07", "Long hold must stall only the first signature word")
+          endcase
+        end
+        if (active_test == "SG-I05" && cfg.cases[serial].extra_key_word && !sg_extra_key_seen)
+          `uvm_fatal("SG-I05", "The extra key word was never offered")
+        if (active_test == "SG-I08" && (sg_input_frames != 2 || sg_noisy_gaps != '1 || !sg_noisy_tail || iw == 0))
+          `uvm_fatal("SG-I08", "Missing a noisy gap, poisoned tail, or stalled input word")
         if ($isunknown(
                 {
                   vif.done_id_o,
@@ -905,16 +1083,20 @@ class dilithium_monitor extends uvm_monitor;
           `uvm_fatal("KG-C06", "Missing issued IDs or completions")
         if (active_test == "KG-C10" && (kg_sign_offers < 2 || kg_verify_offers < 2))
           `uvm_fatal("KG-C10", "Both irrelevant streams must make repeated offers")
+        if (active_test == "SG-C15" && kg_verify_offers < 2)
+          `uvm_fatal("SG-C15", "Missing repeated Verify offers with varied command fields")
         if (active_test == "KG-P10" && (!kg_ready_before_valid || !kg_key_started))
           `uvm_fatal("KG-P10", "Missing ready-before-valid key transfer")
         if (active_test == "KG-A14" && (kg_add_commands != kg_rows || kg_inverse_pending))
           `uvm_fatal("KG-A14", "Missing inverse/add work at completion")
         if (active_test == "KG-P08" && kg_key_stalls != '1)
           `uvm_fatal("KG-P08", "Missing a required key stall")
-        if (active_test == "KG-C07" && !accepted_pins.id[0] &&
+        if (active_test inside {"KG-C07", "SG-C14"} && !accepted_pins.id[0] &&
             (kg_busy_pulses != 1 || !kg_waiting_successor))
-          `uvm_fatal("KG-C07", "Missing busy pulse or held successor at completion")
-        if (active_test inside {"KG-M02", "KG-A03", "KG-M01"} &&
+          `uvm_fatal(active_test, "Missing busy pulse or held successor at completion")
+        if (active_test == "SG-A06" && !sg_row_overlap_seen)
+          `uvm_fatal("SG-A06", "No Decompose output transferred while the next matrix row was running")
+        if (active_test inside {"KG-M02", "KG-A03", "KG-M01", "SG-A05"} &&
             (kg_a_issued != kg_rows*kg_columns || kg_a_completed != kg_a_issued))
           `uvm_fatal(active_test, "Missing matrix writes, reads or reuse")
         if (active_test == "KG-M01") begin

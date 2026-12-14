@@ -1,0 +1,1194 @@
+PAGE1
+High-Performance Hardware Implementation of
+Crystals-Dilithium Based on Improved
+MDC-NTT
+Yijun Cui , Member, IEEE, Junjie Zhong , Bei Wang , Tianyu Xu , Chenghua Wang , Member, IEEE,
+and Weiqiang Liu , Senior Member, IEEE
+Abstract—The growing threat of quantum computing to tradi-
+tional cryptographic systems has necessitated the development of
+robust post-quantum algorithms. Crystal-Dilithium, recently stan-
+dardized by NIST after a three-round competition, is a leading
+lattice-based digital signature algorithm designed to meet this need.
+However, conventional hardware implementations of Dilithium
+often suffer from inef ﬁciencies and performance bottlenecks. To
+address these weaknesses, this work presents an optimized hard-
+ware design for Dilithium across all security levels. The proposed
+design features a parallel modular multiplication unit, and an
+enhanced scaling method to reduce bit width and minimize calibra-
+tion. Additionally, an improved radix-2 Multipath Delay Commuta-
+tor Number Theoretic Transform (MDC-NTT) and pipelined
+parallelization using FIFO and BRAM-based buffers are integrated
+to maximize operating frequency. Evaluated on the Xilinx Artix-7
+platform, our implementation achieves a peak frequency of 191
+MHz, delivering speedups of 26.3%, 32.5% and 29.6% for key gen-
+eration, signature generation and signature veri ﬁcation respec-
+tively, compared with state-of-the-art works at the highest security
+level, along with superior hardware efﬁciency.
+Index Terms —Hardware security, post-quantum cryptography,
+Crystals-Dilithium, FPGA, polynomial multiplier.
+I. I NTRODUCTION
+I
+N the context of the rapid advancement of science and tech-
+nology, the vulnerability of information security to various
+threats has escalated. Presently employed public-key crypto-
+graphic schemes predominantly rely on intricate mathematical
+puzzles characterized by their inherent complexity, rendering
+them challenging to solve [1]. These cryptographic designs are
+designed to withstand attacks leveraging classical computer
+architectures, as the associated mathematical challenges demand
+a substantial amount of time for ef ﬁcient resolution [2], [3].
+However, the continuous progression of quantum computer
+technology poses a formidable threat to these schemes [4].T h e
+non-polynomial time complexity problems they address are sus-
+ceptible to quantum computer attacks, with Shor ’s algorithm
+emerging as a notable risk, capable of solving discrete logarithm
+and integer factorization problems [5]. In response to these
+emerging challenges, the National Institute of Standards and
+Technology (NIST) initiated the post-quantum cryptography
+standardization process in 2016[6].
+Following the competition of the third round in the selection
+process, three algorithms —Crystals-Kyber, Crystals-Dilithium
+and SPHINCSþ have been of ﬁcially standardized on August
+13, 2024 [7]. Crystals-Dilithium, as a digital signature algo-
+rithm, is commonly used in scenarios such as verifying identity
+during digital transactions, encrypted video calls and remotely
+signing documents. The ongoing assessment of these selected
+algorithms encompasses various criteria, including their secu-
+rity, key characteristics, ciphertext/signature size and perfor-
+mance in both software and hardware domains [8]. While the
+development and benchmarking of software implementations
+are relatively straightforward, the assessment of hardware
+implementations demands a substantial investment of time and
+design expertise to gauge their ef ﬁciency in terms of speed,
+area, power consumption and energy ef ﬁciency. Particularly,
+ﬁeld-programmable gate array (FPGA) has become one of the
+important platforms for implementing cryptographic algorithms
+because of its programming ﬂexibility and good performance
+balance. The hardware implementations of Post-Quantum Cryp-
+tography (PQC) on FPGA are deemed essential, providing
+invaluable insights into the cost and performance considerations
+associated with these algorithms in hardware contexts.
+Extensive investigations into Dilithium digital signature algo-
+rithm, encompassing a broad spectrum of security parameters
+and implementation platforms, have yielded a variety of results.
+The inaugural implementation of the FPGA for high-
+performance hardware execution was introduced in [9].T h i s
+implementation adopted an optimized parallel hardware struc-
+ture and judicious allocation of hardware resources, leading to a
+substantial reduction in cycle count and an augmented overall
+system operation frequency on the FPGA platform. Beckwith
+et al. [10] enhanced the memory module of the system through
+Received 28 August 2024; revised 20 January 2025; accepted 27 May 2025.
+Date of publication 4 June 2025; date of current version 11 August 2025.
+This work was supported in part by the National Natural Science Foundation of
+China under Grant 62474092, Grant 62134002, and Grant 62104107; and in
+part by the Natural Science Foundation of Jiangsu Province under Grant
+BK20210287. Recommended for acceptance by Q. Qiu. (Corresponding
+author: Yijun Cui.)
+The authors are with the College of Integrated Circuits, Nanjing University
+of Aeronautics and Astronautics, Nanjing 210016, China (e-mail: yijun.cui@
+nuaa.edu.cn; zhongjunjie@nuaa.edu.cn; wangbei91@nuaa.edu.cn; xty37603@
+nuaa.edu.cn; chwang@nuaa.edu.cn; liuweiqiang@nuaa.edu.cn).
+Digital Object Identi ﬁer 10.1109/TC.2025.3576934
+0018-9340 © 2025 IEEE. All rights reserved, including rights for text and data mining, and training of artificial intelligence and similar technolog ies.
+Personal use is permitted, but republication/redistribution requires IEEE permission. See https://www.ieee.org/publications/rights/index.html for more information.
+2896 IEEE TRANSACTIONS ON COMPUTERS, VOL. 74, NO. 9, SEPTEMBER 2025
+Authorized licensed use limited to: NED UNIV OF ENGINEERING AND TECHNOLOGY. Downloaded on May 06,2026 at 18:56:10 UTC from IEEE Xplore.  Restrictions apply. 
+PAGE2
+the introduction of a conﬂict-free memory access method, com-
+prising an address decoder and a 4-bit First-In-First-Out (FIFO)
+buffer. This method enhanced parallelism by mapping the mem-
+ory address to a 6-bit binary number and pre-storing it in the
+memory block in the intended computational order. Conse-
+quently, subsequent reads of the memory data occur without
+encountering any logical con ﬂicts. Land et al. [11] opted to
+employ a substantial number of DSP units to attain the maxi-
+mum computational speed for the system. They meticulously
+reﬁned the Number Theoretic Transform (NTT) structure by
+judiciously harnessing DSP resources. Zhao et al. [12] proposed
+a segmented pipelined processing method to reduce both the
+storage requirements and the processing time, achieving a
+compact and high-performance hardware architecture. They
+improved the Multipath Delay Commutator (MDC)-NTT by
+using four carefully designed butter ﬂy units, and adopted sev-
+eral design trade-offs to achieve a good balance between utiliza-
+tion and performance. Aikata et al. [13] proposed a uni ﬁed
+architecture, KaLi, which is the ﬁrst work that implements a
+uniﬁed cryptoprocessor for Kyber and Dilithium solely in hard-
+ware. Gupta et al. [14] designed a lightweight hardware acceler-
+ator for Dilithium which utilizes minimal resources in the
+existing work. They used multiple optimization strategies such
+as resource and control logic sharing, reuse of modules and pre-
+calculated LUTs. Li et al. [15] designed a high speed processor
+for Dilithium based on multiple instruction parallel execution and
+optimized pseudo random number extension generator. They also
+proposed a three-stage pipelined modular based on the Karatsuba
+algorithm, increasing the maximum operating frequency of the
+system. Mao et al. [16] introduced a sophisticated software-
+hardware integration approach for Dilithium. Their hardware com-
+ponents are parameterized, enabling comprehensive runtime
+conﬁguration and enhancing ﬂexibility. Additionally, their inno-
+vative software-hardware structure and streamlined operational
+procedures minimize the data transfer burden between the pro-
+cessor and associated hardware units. Beckwith et al. [17] opti-
+mized key modules such as hash module and sampling module
+based on their previous work. They combined operations with
+similar data paths but non-overlapping timing, and employed a
+more compact and ﬂexible Keccak module. Truong et al. [18]
+presented an ef ﬁcient low-latency hardware architecture
+for Dilithium, leveraging optimized timing schedules for its
+three main algorithms. The hardware implementation
+enabled runtime switching main operations with various
+security levels, equipped with designed ﬂexible arithmetic
+and hash modules.
+Moreover, there are many researches speci ﬁcally for the
+intensive polynomial multiplication in Dilithium. Du et al. [19]
+proposed a low-Latency polynomial multiplier. They inserted
+registers in the Radix-2 MDC structure and designed a ﬁve-
+stage pipelined butter ﬂy unit to increase clock frequency. In
+addition, through the analysis of the algorithm, they found that
+the ﬁrst and second level butterﬂy unit involve a ﬁxed constant,
+which is optimized by using addition and shift operations
+instead of DSP units. Nguyen et al. [20] designed a unique DSP
+architecture for modular multiplication. Their method reduced
+the critical path delay of an n-bit multiplier to that of a
+ð2n − 2Þ-bit adder, optimizing both area and speed. Zhao et al.
+[21] employed sparse multiplication instead of NTT polynomial
+multiplication and achieved a decrease in bit complexity of over
+85% and in key storage requirements of over 68%, leveraging
+the special form of polynomials in Dilithium. On this basis, they
+proposed a sparse computing unit and a high-speed hybrid archi-
+tecture, incorporating an efﬁcient scheduling mechanism. Man-
+dal et al. [22] designed a uni ﬁed and ﬂexible NTT architecture
+with different numbers of butter ﬂy unit based on Montgomery
+modular reduction algorithm and proposed an ef ﬁcient conﬂict-
+free memory mapping scheme. Li et al. [23] designed a conﬁgu-
+rable Karatsuba multiplier that can compute the multiplication
+of two large numbers for low width factorization and con ﬁgure
+multiple butterﬂy cells in parallel using a loosely coupled archi-
+tecture. Pham et al. [24] proposed a unique modular multiplica-
+tion architecture based on Barret algorithm that can avoid the
+use of multipliers for large integer multiplication. Chen et al.
+[25] used an improved Barrett modular multiplication algorithm
+with hardware-friendly shift and addition operations based on
+modulus properties and proposed a parallel loop structure that
+supports arbitrary radix NTT architecture.
+However, previous researchs mostly focused on reducing
+hardware resource consumption to achieve better hardware
+performance in resource-constrained scenarios or achieve a
+balance between resource and performance for better hard-
+ware ef ﬁciency, without providing speci ﬁc designs tailored
+for high-speed and high-performance scenarios. To address
+these weaknesses, we design a high-performance accelerator
+of Dilithium. The primary contributions of this paper are
+summarized as follows:
+1) We propose a novel parallel polynomial multiplication
+unit combined with a tighter scaling method for high-
+speed computation. In large integer multiplication, the
+multiplier is ef ﬁciently decomposed into high-order and
+low-order components, enabling the transformation of
+the traditionally serial DSP operations into parallel pro-
+cesses. This approach signi ﬁcantly reduces the critical
+path length, thereby enhancing overall computational
+speed.
+2) An improved full pipelined radix-2 MDC-NTT architec-
+ture is presented. The activation of each level within the
+dual-channel commutator unit is governed by an enable
+signal from the delay register of the preceding stage,
+ensuring streamlined and ef ﬁcient data ﬂow. Moreover,
+the architecture reduces the number of required Block
+RAMs (BRAMs) and logical address processing units,
+thereby simplifying the overall hardware structure.
+3) A uni ﬁed hardware design for the Dilithium digital sig-
+nature scheme has been implemented and optimized for
+the Xilinx Artix-7 FPGA. The proposed design achieves
+superior performance and hardware ef ﬁciency compared
+to existing solutions. Speci ﬁcally, our implementation
+achieves speedups of 26.3%, 32.5%, and 29.6% for key
+generation, signature generation, and signature veri ﬁca-
+tion, respectively, at the highest security level, outper-
+forming the state-of-the-art implementations on the same
+platform.
+CUI et al.: HIGH-PERFORMANCE HARDWARE IMPLEMENTATION OF CRYSTALS-DILITHIUM BASED ON IMPROVED MDC-NTT 2897
+Authorized licensed use limited to: NED UNIV OF ENGINEERING AND TECHNOLOGY. Downloaded on May 06,2026 at 18:56:10 UTC from IEEE Xplore.  Restrictions apply. 
+PAGE3
+The subsequent sections of the paper are structured as fol-
+lows. Section II introduces preliminaries of Crystals-Dilithium
+Digital Signature and NTT algorithm. Section III introduces the
+proposed designs, including the high-speed polynomial multipli-
+cation unit, the improved pipelined radix-2 MDC-NTT architec-
+ture and the top-level hardware system. Section IV analyzes the
+results and compares with the existing advanced work. Finally,
+the conclusion is drawn in SectionV.
+II. P RELIMINARIES
+A. Crystals-Dilithium
+Crystals-Dilithium is a lattice-based digital signature scheme,
+based on the Module Learning with Errors (M-LWE) and the
+Module Short Integer Solution (M-SIS)[26]. The algorithm pro-
+cess includes three stages that are key generation, signature gen-
+eration and signature veri ﬁcation with three parameter sets
+detailed in Table I in Version 3.1 of the Dilithium submission
+[27].
+The newest version of Dilithium submission is Module Lat-
+tice Digital Signature Algorithm (ML-DSA) in the draft
+FIPS.204 of NIST [28]. ML-DSA is derived from Version 3.1
+of Dilithium, which increases the length of tr to 512 bits and the
+length of ~c to 384 and 512 bits, respectively, for the parameter
+sets level-3 and level-5 [29]. Moreover, there are two variants of
+the signing algorithm: “hedged” and “deterministic” in
+ML-DSA while the default version is deterministic in Version
+3.1. By default, the “hedged” variant employs fresh randomness.
+Additionally, an optional deterministic variant is speci ﬁed for
+platforms lacking a random number generator. In this paper, the
+kind of signature we implement is deterministic.
+The algorithm of key generation, described in Algorithm 1
+does not require any input and is designed to output a public key
+and a private key. The algorithm initiates by employing an
+approved random-bit generator (RBG) to generate a 256-bit
+random seed n. This seed is expanded, as required, using
+SHAKE-256 to yield additional random values. The vector t,i n
+conjunction with the matrix A, constitutes an expanded repre-
+sentation of the public key. The vector t is compressed in the
+actual public key by discarding the d least signiﬁcant bits from
+each coefﬁcient, resulting in the polynomial vectort1.
+The algorithm of signature generation, described in Algo-
+rithm 2 accepts a private key sk and a message M as input while
+the output is a byte string of the signature r. Before the message
+M is signed, it is concatenated with the public-key hash tr and
+then hashed using the hash function H to generate a 512-bit mes-
+sage representative l. During each signing operation, the signer
+generates an additional 512-bit seed q0 for private randomness.
+The core of the signing algorithm comprises a rejection sam-
+pling loop, iteratively generating either a valid signature or an
+invalid one whose release would leak information about the pri-
+vate key. The loop is repeated until a valid signature is gener-
+ated, which is subsequently encoded into a byte string for
+output. The signer initially generates a “commitment” w1.S u b -
+sequently, the signer pseudorandomly derives a “challenge” c
+Algorithm 1:Dilithium.KeyGen.
+1: n ½ 0, 1/C138256
+2: ðq, q0, KÞ2½ 0, 1/C138256/C2½ 0, 1/C138512/C2½ 0, 1/C138256 Hðn, 1024Þ
+3: ^A ExpandAðqÞ
+4: ðs1, s2Þ ExpandSðq0Þ
+5: t NTT−1ð ^A /H17034 NTTðs1ÞÞþ s2
+6: ðt1, t0Þ Power2Roundðt, dÞ
+7: tr Hðqjjt1, 256Þ
+8: returnðpk¼ð q, t1Þ, sk¼ð q, K, tr, s1, s2, t0ÞÞ
+Algorithm 2:Dilithium.Sign(sk, M).
+1: ðq, K, tr, s1, s2, t0Þ sk
+2: ^s1 NTTðs1Þ
+3: ^s2 NTTðs2Þ
+4: ^t0 NTTðt0Þ
+5: ^A ExpandAðqÞ
+6: l HðtrjjM, 512Þ
+7: q0 HðKjjl,5 1 2Þ
+8: k 0,ðz, hÞ ?
+9: while ðz, hÞ¼? do
+10: y ExpandMaskðq0, kÞ
+11: w NTT−1ð ^A /H17034 NTTðyÞÞ
+12: w1 HighBitsðwÞ
+13: ~c Hðljjw1,2 5 6Þ
+14: c SampleInBallð~cÞ
+15: ^c NTTðcÞ
+16: hhcs1ii NTT−1ð^c /H17034 ^s 1Þ
+17: hhcs2ii NTT−1ð^c /H17034 ^s 2Þ
+18: z yþhh cs1ii
+19: r0 LowBitsðw −hhcs2iiÞ
+20: if jjzjj1/C21 c1 − b orjjr0jj1/C21 c2 − b thenðz, hÞ ?
+21: else
+22: hhct0ii NTT−1ð^c /H17034 ^t 0Þ
+23: h MakeHintð−hhct0ii, w −hhcs2iiþhh ct0iiÞ
+24: if jjhhct0iijj1/C21 c2 or the number of 1’si n h is
+greater thanx,t h e nðz, hÞ ?
+25: end if
+26: end if
+27: k kþ l
+28: end while
+29: return r¼ð ~c, z, hÞ
+TABLE I
+PARAMETER SETS
+Parameter level-2 level-3 level-5
+N 256 256 256
+q-modulus 8380417 8380417 8380417
+d-# of dropped bits from t 13 13 13
+s-# of 61’s in polynomial c 39 49 60
+c1-coefﬁcient range of y 217 219 219
+c2-low-order rounding range ( q-1)/88 ( q-1)/32 ( q-1)/32
+ðk, lÞ-dimensions of A (4,4) (6,5) (8,7)
+g-private key range 2 4 2
+b-s/C1 g 78 196 120
+x-max # of 1 ’s in the hint h 80 55 75
+2898 IEEE TRANSACTIONS ON COMPUTERS, VOL. 74, NO. 9, SEPTEMBER 2025
+Authorized licensed use limited to: NED UNIV OF ENGINEERING AND TECHNOLOGY. Downloaded on May 06,2026 at 18:56:10 UTC from IEEE Xplore.  Restrictions apply. 
+PAGE4
+from w1 and the message representative l. Finally, the signer
+computes a response z.
+The algorithm of signature veri ﬁcation, described in Algo-
+rithm 3 takes a public key pk, a message M and a signature r as
+input while it requires no randomness and outputs a Boolean
+value indicating the validity of the signature. The verifer recon-
+structs the commitment w01 and proceeds to validate the
+response z and the hint h from signer. Additionally, they checks
+that the reconstructed w01 is consistent with the commitment
+hash ~c from signer. Upon successful completion of all checks,
+Dilithium.Verify returns true indicating a valid signature. Other-
+wise it returns false indicating an invalid signature.
+B. Number Theoretic Transform
+NTT is a variant based on the Fast Fourier Transform (FFT)
+within an integer modular domain. In the post-quantum cryptog-
+raphy algorithms based on lattices, NTT is commonly employed
+to expedite polynomial multiplication within the ring
+Rq¼ Zq½x/C138=ðxnþ 1Þ. The de ﬁnition of NTT and inverse-NTT
+(INTT) transformation can be expressed as follows:
+NTT : bfi¼ Xn−1
+i¼0
+fðjÞxij mod q (1)
+INTT : fðiÞ¼ 1n Xn−1i¼0 bfj x−ij mod q (2)
+where i2½ 0, n − 1/C138, x represents the n-th primitive root of
+Zq satisﬁng xn¼ 1 modq. Therefore, NTT-based polynomial
+multiplication can be expressed as the following equation:
+c¼ INTTðNTTðaÞ /H17034 NTTðbÞÞ (3)
+where the polynomial a,b,c is on the polynomial ring Rq and /H17034
+denote the point-wise multiplication in the NTT domain. The
+polynomials a and b are transformed to the NTT domian, then
+multipling point by point. Following this, c is reverted to the
+standard domain by using INTT transformation.
+III. P ROPOSED HARDWARE IMPLEMENTATIONS
+To achieve better performance for the overall Dilithium sys-
+tem, this paper employs a parallel strategy for large integer mul-
+tiplication, completing the modular multiplication operation
+within three clock cycles and uses an improved and tighter scal-
+ing method to reduce the bit width of the result that needs to be
+calibrated. Furthermore, optimizations are applied to the MDC-
+NTT architecture that utilize preceding delay units to generate
+enable signals controlling the ﬂipping of subsequent C2 units,
+signiﬁcantly reducing the need for combinational logic circuits.
+Notably, the MDC-NTT structure exhibits high ﬂexibility,
+enabling multiplication operations across other protocols
+through splitting the series. Finally, we implement a uniﬁed top-
+level design scheme encompassing three computational stages
+for all security levels. In this section, we describe the optimized
+modules and the overall hardware system in detail.
+A. The Improved Parallel Modular Multiplication
+In the hardware implementation, multiplication of 23 /C223
+bits coef ﬁcients is performed using DSP units. However, a
+DSP unit has a maximum processing capacity of 25 /C218 bits
+per operation. In the direct calculation of a 23 /C223 bits coef ﬁ-
+cients multiplication, employing two DSP units in series
+becomes necessary to accommodate the increased bit count.
+Consequently, the second DSP unit is compelled to wait for
+the result from the preceding DSP unit before continuing the
+calculation. This sequential processing decreases the speed of
+multiplication computation and underutilizes the performance
+capabilities of the DSP.
+In this scenario, we parallelize two DSP units to perform the
+23/C223-bit multiplication, enhancing DSP utilization and dou-
+bling the speed of coef ﬁcient multiplication compared to serial
+computation [30]. Moreover, we use an improved and tighter
+scaling method to reduce the bit width of the result that needs to
+be calibrated. The parallel modular reduction multiplication
+algorithm employed enables single-cycle multiplication compu-
+tation through the presplitting of multiplicands. This approach
+replaces the serial con ﬁguration of two DSP units for 23-bit
+multiplication with a parallel conﬁguration.
+Assume that x and y are two elements in Zq represented as
+23-bit unsigned integers. To multiply them, we initially split the
+multiplier y into its high 11 bits and low 12 bits, as follows:
+x½22 : 0/C138/C2 y½22 : 0/C138
+/C17 x½22 : 0/C138/C2ð 212y½22 : 12/C138þ y½11 : 0/C138Þ
+/C17 212x½22 : 0/C138/C2 y½22 : 12/C138þ x½22 : 0/C138/C2 y½11 : 0/C138
+/C17 212a½33 : 0/C138þ b½34 : 0/C138 (4)
+where a and b can be computed using two DSPs in parallel. Sub-
+sequently, the results derived from a and b can be decomposed
+further by recursively applying the congruence relation 2 23/C17
+213 − 1 mod 8380417 as detailed below:
+212a½33 : 0/C138
+/C17 212ð211a½33 : 11/C138þ a½10 : 0/C138Þ
+/C17 223a½33 : 11/C138þ 212a½10 : 0/C138
+/C17 213a½33 : 11/C138 − a½33 : 11/C138þ 212a½10 : 0/C138
+/C17 213ð210a½33 : 21/C138þ a½20 : 11/C138Þ − a½33 : 11/C138þ 212a½10 : 0/C138
+/C17/C1/C1/C1
+Algorithm 3:Dilithium.Verify(pk, M, r).
+1:ðq, t1Þ pk
+2:ð~c, z, hÞ r
+3: ^A ExpandAðqÞ
+4: l HðHðqjjt1Þjj M,5 1 2Þ
+5: c SampleInBallð~cÞ
+6: w01 UseHintðh,N T T−1ð ^A /H17034 NTTðzÞ− NTTðcÞ/H17034 NTT
+ðt1/C1 2dÞÞ,2 c2Þ
+7: ~c0¼ Hðljjw01, 256Þ
+8: return½½jj zjj1 < c1 − b/C138/C138 and½½~c¼ ~c0/C138/C138 and [[number of
+1’si n h is/C20 x]]
+CUI et al.: HIGH-PERFORMANCE HARDWARE IMPLEMENTATION OF CRYSTALS-DILITHIUM BASED ON IMPROVED MDC-NTT 2899
+Authorized licensed use limited to: NED UNIV OF ENGINEERING AND TECHNOLOGY. Downloaded on May 06,2026 at 18:56:10 UTC from IEEE Xplore.  Restrictions apply. 
+PAGE5
+/C17 213ða½33 : 31/C138þ a½30 : 21/C138þ a½20 : 11/C138Þ
+−ða½33 : 31/C138þ a½33 : 21/C138þ a½33 : 11/C138Þþ 212a½10 : 0/C138
+/C17 r1½25 : 0/C138 mod q
+< 213ða½33 : 31/C138þ a½30 : 21/C138þ a½20 : 11/C138Þþ 212a½10 : 0/C138
+< 213ð23þ 210þ 210Þþ 212/C1 211
+¼ 213ð23þ 211Þþ 223
+¼ 216þ 224þ 223
+¼ð 216þ 223Þþ 224
+< 224þ 224¼ 225 (5)
+b½34 : 0/C138
+/C17 223b½34 : 23/C138þ b½22 : 0/C138
+/C17 213b½34 : 23/C138 − b½34 : 23/C138þ b½22 : 0/C138
+/C17 213ð210b½34 : 33/C138þ b½32 : 23/C138Þ − b½34 : 23/C138þ b½22 : 0/C138
+/C17 213b½34 : 33/C138 − b½34 : 33/C138þ 213b½32 : 23/C138Þ
+− b½34 : 23/C138þ b½22 : 0/C138
+/C17 213ðb½34 : 33/C138þ b½32 : 23/C138Þ
+−ðb½34 : 33/C138þ b½34 : 23/C138Þþ b½22 : 0/C138
+/C17 r2½25 : 0/C138mod q
+< 213ð22þ 210Þþ 223
+¼ 215þ 223þ 223
+< 225 (6)
+where r1 and r2 are 26-bit signed integers. For a signed inte-
+ger, we can also divide it into high bits and low bits by
+using 2 23/C17 213 − 1 mod 8380417, where the former is a
+signed integer and the latter is an unsigned integer. Further-
+more, the multiplication process can be reduced as follows:
+x½22/C138/C2 y½22 : 0/C138
+/C17 r1½25 : 0/C138þ r2½25 : 0/C138/C17 r½26 : 0/C138
+/C17 223r½26 : 23/C138þ r½22 : 0/C138
+/C17 213r½26 : 23/C138 − r½26 : 23/C138þ r½22 : 0/C138
+/C17 res½24 : 0/C138 mod q (7)
+where r and res are also signed integers. Compared with
+[30], we use an improved and tighter scaling method to get
+the result res.2 13r½26 : 23/C138 − r½26 : 23/C138 is a signed integer
+whose range is ½−ð213 − 1Þ/C2 7,ð213 − 1Þ/C2 7/C138. r[22 : 0] is an
+unsigned integer whose range is ½0, 223 − 1/C138. Therefore, res is
+the sum of the two values whose range is ½−ð213 − 1Þ/C2 7,
+ð213 − 1Þ/C2 7þ 223 − 1], which is within ð−q,2 qÞ. Conse-
+quently, an additional peripheral circuit is necessary to con-
+ﬁne and calibrate the ﬁnal result within the desired range.
+The ﬁnal result can be obtained easily by at most one addi-
+tion or subtraction after the reduction process.
+The hardware design of the improved modular multiplier unit
+is depicted in Fig. 1. The left and right DSPs symbolize two data
+streams that are computed concurrently. After two clock cycles,
+the results r1 and r2 obtained undergo a ﬁnal operation in the
+third cycle. The results are then utilized to derive accurate multi-
+plication results in the modular domain through the quasi-
+module comprised of combinational logic.
+The improved modular multiplication unit presented in this
+paper necessitates three clock cycles to complete a computation.
+The detailed calculation process unfolds as follows. In Cycle 1,
+the multiplier y is initially divided into the high 11 bits and low
+12 bits through a truncation operation. Subsequently, the two
+sets of data, along with x, are input into the DSP unit for parallel
+multiplication. Following this, a pipelined segmentation opera-
+tion is performed using registers. In Cycle 2, a speci ﬁcm o d u l a r
+approximation algorithm 223/C17 213 − 1 mod 8380417 is applied
+to obtain the initial approximation of the two parts of the compu-
+tation results that are r1 and r2. In Cycle 3, r1 and r2 are com-
+bined to obtain uncalibrated initial approximation results.
+Ultimately, additional calibration units are employed to ensure
+that the ﬁnal approximation results res conform to the modular
+domain [0,q-1].
+B. The Improved High-Speed Polynomial Multiplier
+The radix-2 MDC-NTT architecture is widely employed in
+pipelined accelerated hardware implementations for lattice-
+based post-quantum cryptography [31]. In order to enhance the
+maximum operating frequency and performance, we employ
+and improve the MDC-NTT architecture. For each level of the
+initial iteration in the NTT algorithm, we design a unique data
+processing unit that incorporates eight-level butterﬂyu n i t s .T h e
+interconnected data processing unit facilitates continuous and
+structured data processing, advancing sequentially through
+log2n levels. The innovative approach aims to substantially
+improve the ef ﬁciency of data processing and operating fre-
+quency. The circuit structure, which incorporates two input val-
+ues, is illustrated in Fig. 2.T h e Preprocessing stage performs
+Fig. 1. The schematic of the designed parallel modular multiplication circuit.
+2900 IEEE TRANSACTIONS ON COMPUTERS, VOL. 74, NO. 9, SEPTEMBER 2025
+Authorized licensed use limited to: NED UNIV OF ENGINEERING AND TECHNOLOGY. Downloaded on May 06,2026 at 18:56:10 UTC from IEEE Xplore.  Restrictions apply. 
+PAGE6
+the pre-treatment calculations of the forward NTT, while the
+Postprocessing stage performs the post-treatment calculations
+of the inverse NTT.
+To comply with the speci ﬁcation of MDC-NTT, it is impera-
+tive to gradually diminish the distance between two points
+throughout the data computation process. Consequently, we
+select the NTT structure using the GS butter ﬂyu n i t[32].T h e
+comprehensive hardware circuit comprises a forward pre-
+processing unit, an eight-stage data processing unit and an
+inverse post-processing unit. Each stage of the data processing
+unit consists of a radix-2 GS butter ﬂy unit, a data delay unit, a
+two-channel commutator (C2) unit and a distributed ROM.
+The internal con ﬁguration of the C2 unit is illustrated in
+Fig. 3. Two data selectors allocate the dual input data ﬂows to
+distinct output channels, achieving an ef ﬁcient data reversal.
+Each C2 unit incorporates a counter that shares an identical ﬂip-
+ﬂop cycle, actuated by the preceding N-bit delay element.
+Detection of input data within the C2 unit prompts the counter
+to commence counting. Upon reaching the threshold of N,t h e
+enabling signal en becomes active, subsequently inverting the
+data selection signal sel once while maintaining the remainder
+of the duration unaltered. Streamlining the design, the internal
+counter is propelled by the output of preceding stage, obviating
+the necessity for an extraneous logic processing unit forﬂip-ﬂop
+signal manipulation. In contrast to external ﬂip-ﬂop logic pro-
+cessors that necessitate recalibration for every variation in ﬂip-
+ﬂop period to ensure signal accuracy, the value of counter solely
+necessitates adjustment to accommodate different ﬂip-ﬂop
+cycles, enhancing overall efﬁciency and reducing complexity.
+In contrast to iterative NTT implementations, pipelined NTT
+necessitates a greater commitment of resource consumption, but
+it signi ﬁcantly mitigates the reliance on numerous logical
+address controllers and BRAMs used to store interim data.
+Additionally, it easily accommodates NTT computations for
+diverse points by dynamically adjusting the cascade of modules.
+Within the pipelined NTT framework, the traditional logical
+address controllers, that govern the sequence of data computa-
+tions, are superseded by a combination of data delay units and
+C2 units, each characterized by different temporal delays. The
+data delay units meticulously orchestrate timing sequences by
+strategically introducing delays across varying intervals,
+leveraging different register counts. Simultaneously, the C2 unit
+facilitates the rearrangement of output data from the left level,
+directing the data from initial n=2 cycles to the left channel and
+the data from subsequent n=2 cycles to the right channel. Fol-
+lowing this, the left channel data undergoes the necessary delay
+through the corresponding delay unit for the prescribed cycle,
+while the right channel data is directly dispatched to the butterﬂy
+unit of the subsequent stage.
+The computation process of MDC-NTT is as follows. The
+addition result from the butterﬂyu n i ti nt h eﬁrst data processing
+stage is directed to the left stream through a three-cycle delay to
+the two-channel converter, while the subtraction result is
+directed to the right stream through the multiplier. Subsequently,
+the output is processed within a register with a capacity of 64.
+Following a further delay of 64 cycles, this intermediate result
+merges with another outcome from the C2 unit, triggering data
+selection and progression to the subsequent stage of data proc-
+essing. The C2 unit, responsible for data selection for the next
+level of the data processing unit, functions in conjunction with
+the convergence of the addition result. In the second data proc-
+essing stage, the identical delay of 64 cycles is deployed to syn-
+chronize the data timing appropriately before calculations, then
+mirroring the calculation strategy employed in the ﬁrst stage.
+The procedural pattern recurs across each subsequent stage,
+with variations limited to register capacity and the count value
+of the counter in C2. The register capacity is n=2iþ1,w h e r en¼
+256 and i represents the number of stage of the butter ﬂyu n i t .
+Additionally, a necessary adjustment of the rotation factor is
+made for each stage, with the rotation factor information stored
+in the distributed ROM. Furthermore, we incorporate an addi-
+tional modular multiplication unit externally to execute point-
+Fig. 2. The schematic of the improved high-speed polynomial multiplier circuit.
+Fig. 3. The schematic of the two-channel commutator unit circuit.
+CUI et al.: HIGH-PERFORMANCE HARDWARE IMPLEMENTATION OF CRYSTALS-DILITHIUM BASED ON IMPROVED MDC-NTT 2901
+Authorized licensed use limited to: NED UNIV OF ENGINEERING AND TECHNOLOGY. Downloaded on May 06,2026 at 18:56:10 UTC from IEEE Xplore.  Restrictions apply. 
+PAGE7
+by-point multiplications, preventing the introduction of addi-
+tional cycles within the overall system.
+The time sequence of improved MDC-NTT is depicted in
+Fig. 4. The P represents the clock cycle for preprocessing, while
+B represents the clock cycle for the butter ﬂy unit. The abscissa
+represents the number of clock cycles and the ordinate repre-
+sents the different stages of polynomial multiplication. Given
+that the data path for INTT transform is identical to NTT trans-
+form and the function of preprocessing and postprocessing is
+similar, a complete INTT transform requires an equivalent num-
+ber of clock cycle as the NTT transform.
+The enhanced MDC-NTT structure requires minimal mod-
+iﬁcations to seamlessly integrate into other post-quantum
+cryptographic protocols, such as the 12-bit multiplication
+utilized in Crystals-Kyber. To adapt the computation of mod-
+ulo multiplication for this purpose, we employ the following
+steps to translate the 12-bit multiplication in Kyber to a
+24-bit multiplication. Initially, we organize the two coef ﬁ-
+cients of Kyber into distinct groups: the high 12 bits of the
+data constitute the ﬁrst coef ﬁcient, while the low 12 bits rep-
+resent the second coef ﬁcient. Consequently, these two coef ﬁ-
+cients collectively form a 24-bit data. The same procedure is
+applied to derive the second coef ﬁcient. Leveraging the law
+of multiplicative distribution, the multiplication of two
+24-bit data results in intermediate data equivalent to the
+product of four 12-bit data multiplied together. In this case,
+simplifying the outcome and comparing it with the interme-
+diate result is all that is required to derive the corresponding
+Kyber result. This approach streamlines the integration of
+the improved MDC-NTT structure into diverse crypto-
+graphic protocols, facilitating its applicability in scenarios
+such as the 12-bit polynomial multiplication in Crystals-
+Kyber. Moreover, mask design and out-of-order execution
+a r ec o m m o np r o t e c t i o nm e t h o d sf o rN T T[33].T h e s em e t h -
+ods can effectively mitigate the threat of side-channel
+attacks, thus protecting the safety of the circuit.
+C. The Hash Module
+In Dilithium, the hash module is an important module for gener-
+ating hash values, which are mainly used to effectively generate
+hash values of varying lengths for the hashing and protection of
+public and private keys, and a large number of pseudo-random
+numbers for polynomial multiplication operation. Hash function is
+a type of function that transforms an input message string of vari-
+able length into aﬁxed long output string, making it challenging to
+reverse-engineer the input string from the output string. SHA-3, a
+cryptographic hash function, is identiﬁed by NIST through a stan-
+dardization competition [34], which is widely applied in post-
+quantum cryptography. The Dilithium digital signature algorithm
+employs the extensible functions SHAKE-128 and SHAKE-256
+of the SHA-3 which is based on the Keccak permutation[35] for
+polynomial coefﬁcients and protected hash values.
+The architecture of the hash module is illustrated in Fig.5.T h e
+64-bit input messageM is serialized and fed into the hash module,
+with the length d of the stored data is assigned to the subtraction
+counter as an initial value before the operation. Once the counter
+reaches zero, the data is processed andﬁlled, and subsequently input
+into the shift register. The key null and full condition of the shift reg-
+ister depends on the conﬁgured bit rate parameter. The absorption
+stage is completed by performing logic circuit operations on the
+iteratedr-bit data within the Keccak function. During the extrusion
+stage, the Keccak function stores the output data in the register and
+converts parallel data to serial output through the characteristics of
+the shift register. The signaldone serves as aﬂag bit. When the out-
+put data length meets the calculation demand, the signaldoneis trig-
+gered, and the internal register is cleared synchronously based on
+this ﬂag. The whole circuit can complete the calculation of
+SHAKE-128 or SHAKE-256 function through the control signal.
+D. Top Designs
+The overall architecture of Dilithium system is illustrated in
+Fig. 6, containing polynomial multiplication modules, sample
+Fig. 4. The time sequence of the improved MDC-NTT architecture.
+2902 IEEE TRANSACTIONS ON COMPUTERS, VOL. 74, NO. 9, SEPTEMBER 2025
+Authorized licensed use limited to: NED UNIV OF ENGINEERING AND TECHNOLOGY. Downloaded on May 06,2026 at 18:56:10 UTC from IEEE Xplore.  Restrictions apply. 
+PAGE8
+modules, hash modules and other functional submodules. The
+combined architecture is chosen due to the variations in security
+levels of the Dilithium digital signature, which are primarily
+determined by differences in vectors and matrix dimensions, as
+well as the number of coefﬁcients. This necessitates conﬁguring
+varying sizes of BRAM in the hardware design. By adopting a
+combined architecture, we streamline the implementation,
+requiring consideration for only a single BRAM. To enhance
+the utilization of the BRAM, we employ distinct BRAM address
+control logic for different security levels. Consequently, we stra-
+tegically utilize the less occupied portions of BRAM to store a
+combination of precomputation and postcomputation data, along
+with intermediate data. The strategic utilization of resources
+contributes to the overall efﬁciency of the system.
+The architecture employs a 96-bit data line width, accommo-
+dating the storage of four coefﬁcients per line. This conﬁguration
+effectively enhances data throughput for various computational
+tasks and matches the frequency of polynomial multiplier. Since
+the polynomial multiplier processes two coefﬁcients in parallel,
+the serial-to-parallel converter is essential. This converter, pri-
+marily composed of FIFO structures, is integrated both before
+and after each polynomial multiplier. Meanwhile, to pursue
+higher performance, we elaborately employ two polynomial mul-
+tipliers to complete polynomial multiplication.
+Fig. 6. The schematic of the top-level overall Dilithium system circuit.
+Fig. 5. The schematic of the hash module.
+CUI et al.: HIGH-PERFORMANCE HARDWARE IMPLEMENTATION OF CRYSTALS-DILITHIUM BASED ON IMPROVED MDC-NTT 2903
+Authorized licensed use limited to: NED UNIV OF ENGINEERING AND TECHNOLOGY. Downloaded on May 06,2026 at 18:56:10 UTC from IEEE Xplore.  Restrictions apply. 
+PAGE9
+Dilithium necessitates a signiﬁcant volume of pseudorandom
+data for polynomial sampling. Especially, at the security level 5,
+the matrix A possesses dimensions of 8/C27, where each sample
+necessitates 24 bits of pseudorandom data, producing amount of
+pseudorandomness. To prevent sampling from becoming a per-
+formance bottleneck in high-performance designs, we employ
+three Keccak cores primarily dedicated to hash values and
+matrix sampling. It’s worth noting that Keccak samplers, exter-
+nal inputs and outputs are represented by 64 bits in Fig. 5.T h i s
+consideration ensures compatibility and consistency in data rep-
+resentation within the overall architecture.
+It is worth noting that the system is vulnerable to side channel
+attacks that relies on collecting the physical characteristics of the
+cryptosystem running time[36]. The common side channel attack
+techniques include energy attack, time attack, electromagnetic
+attack and fault attack. Ravi et al. [37], [38], [39] employed side
+channel attack technique to attack lattice-based post-quantum cryp-
+tographic schemes. They proposed an alternative signing proce-
+dure, through which it is possible to forge signatures in Dilithium
+with only the extracted portion of the secret-key without requiring
+the knowledge of all its elements. Mujdei et al. [40] proposed a
+generic non-proﬁled side-channel attack methodology targeting all
+the different polynomial multiplication algorithms used in lattice-
+based cryptography. Liu et al.[41], [42] used the randomness leak-
+age attacks to obtain the secret key. Jendral et al.[43] presented a
+fault injection attack on an implementation of Dilithium in hedged
+mode that requires only a single faulty signature to recover the
+secret key vector s1. In addition, there are some researches that
+combine machine learning with side-channel attacks[44]. Han et al.
+[45] designed a single-trace attack on Dilithium using machine
+learning-based proﬁling. They can recover the full secret key from
+a single power trace taken from the implementation of the NTT in
+signing procedure. Li et al. [46] presented an enhanced machine
+learning attack on LWE with sparse binary secrets, which recovers
+secrets in much larger dimensions and with larger Hamming
+weights. To make the system we proposed resist to side-channel
+attacks effectively, we can incorporate speciﬁc masking or out-of-
+order execution technologies in the polynomial multiplication[33].
+Since the focus of this paper is still on the high-performance design
+for Dilithium, it will be considered in the future work.
+IV. R ESULTS AND ANALYSIS
+To comprehensive evaluate the proposed overall system of
+Dilithium, experiments are implemented on the Xilinx Artix-7
+on Vivado 2020.2. Table II reports the resource utilization of
+submodules used in our design.
+Our design adopts the improved full pipelined MDC-NTT for
+polynomial multiplier and parallel modular reduction, signi ﬁ-
+cantly shortening the critical path and reducing the demand for
+BRAM resources. This adaptation enables performance gains on
+certain small memory devices. Simultaneously, the pipelined
+approach imbues the design with modularity, enhancing the scal-
+ability and generalizability of the multiplier. In scenarios involv-
+ing large fan-in or fan-out applications, scalability is achieved by
+simply increasing the number of pipelines, eliminating the need
+for designing additional control and address cells. Furthermore,
+the pipelined design does not necessitate additional global control
+signals or internal logic address control. Only a modi ﬁcation of
+the input data stream’s bit length is required for widespread adop-
+tion within any compliant overall architecture. The distinctive
+advantage of our design, in comparison to the conventional
+single-module iterative type, lies in its ability to attain higher fre-
+quencies and performance levels. This achievement comes with
+minimal design complexity and exceptional application ﬂexibil-
+ity, marking a notable improvement over existing studies. More-
+over, to minimize operation time, we parallelize two NTT
+polynomial multiplication and three Keccak cores. While this
+increases resource consumption, our objective remains focused
+on attaining remarkable performance within permissible resource
+utilization limits, especially for high-performance scenarios.
+The implementation results of NTT architecture and the com-
+parison with existing works on the Xilinx Artix-7 are detailed in
+Table III. The optimization directions of design methods vary
+depending on the speci ﬁc application scenarios. To facilitate a
+fair and comprehensive comparison of different hardware
+designs, we introduce a uni ﬁed evaluation index area and time
+product (ATP) to measure the hardware ef ﬁciency quantita-
+tively. For fair comparison, DSPs and BRAMs are converted to
+an equivalent number of Slices. The equivalent number of Slices
+(ENS)¼ Slicesþ DSPs/C2 100þ BRAMs/C2 196 [47],w h e r e
+Slices are estimated by the formula LUTs/4 as one Slice consists
+of four LUTs on the Xilinx Artix-7 [48]. Moreover, ATP ¼
+ENS/C2 Time (total), which is a representation of hardware ef ﬁ-
+ciency, and the smaller ATP represents the preferable hardware
+efﬁciency of the implementation results.
+When making a fair comparison, the number of butter ﬂy
+units should be taken into account. We compare our design
+with existing works that use eight butter ﬂy units for high per-
+formance. Compared with other works on the same platform,
+our design has the best hardware ef ﬁciency while achieving
+high performance. Compared with [19] and [49], our design
+achieves speedups of 69.5% and 13.5%, and reduces the ATP
+in 71.0% and 78.6% respectively. Compared with [15], our
+speed is comparable to theirs, but operating frequency has
+increased 10.0% and the ATP is reduced by 39.6%.
+TABLE II
+RESOURCE UTILIZATION OF DILITHIUM SUBMODULES IN THE COMBINED
+ARCHITECTURE
+Submodule Resource Utilization
+LUT FF DSP BRAM
+96/C2 4096 RAM 00 0 1 1
+NTT 4187/C22 4387 /C221 8 /C220
+MakeHint 2390 730 0 0
+UseHint 6453 2800 0 0
+Encoder 1570 435 0 0
+Decoder 2231 247 0 0
+Decomposer 1449 593 0 0
+SampleA 1793 667 0 0
+SampleY 2094 608 0 0
+SampleS 1760 388 0 0
+SampleC 1746 832 0 0
+Keccak 5483/C23 4421 /C230 0
+Point-by-Point Mul 591 570 2 0
+Other 5988 1306 0 0
+Combined 52888 31213 38 11
+2904 IEEE TRANSACTIONS ON COMPUTERS, VOL. 74, NO. 9, SEPTEMBER 2025
+Authorized licensed use limited to: NED UNIV OF ENGINEERING AND TECHNOLOGY. Downloaded on May 06,2026 at 18:56:10 UTC from IEEE Xplore.  Restrictions apply. 
+PAGE10
+The results and comparison with existing implementations on
+the Xilinx Artix-7 are detailed in TableIV. The values of Cycles
+and Time refer to the cycles and time consumed for key genera-
+tion, signature generation, and signature veri ﬁcation, respec-
+tively. The values of Speedup refer to the speedup of this work
+compared with the references for key generation, signature gen-
+eration and signature veri ﬁcation respectively. The superiority
+of our design in terms of frequency performance is evident.
+Compared with advanced designs, our implementation achieves
+the highest maximum operating frequency and minimum execu-
+tion time, presenting the best performance.
+Compared with the designs in [10], we employ an improved
+pipelined MDC-NTT architecture instead of the iterative NTT
+architecture. Iterative designs entail a substantial amount of
+logic circuits, limiting the maximum frequency compared with
+fully pipelined approaches. In the top-level system, we similarly
+employ two polynomial multiplication modules and three hash
+modules to shorten the clock cycles. Our overall design achieves
+an operating frequency of 191 MHz, while theirs is only 116
+MHz, presenting a remarkable improvement in performance.
+Moreover, we achieve signi ﬁcant speedups of 48.8%, 39.6%
+and 44.2% for key generation, signature generation and signa-
+ture veriﬁcation respectively at the security level 5.
+To achieve high computational speed, Land et al. [11]
+employ a signi ﬁcant number of DSP units for the polynomial
+multiplication. Compared with their overall design, ours uti-
+lizes fewer DSPs and optimizes the BRAM utilization to mini-
+mize overall resource consumption. However, since only one
+Keccak core is used in their design, the sampling of matrix A
+consumes 33,767 clock cycles at the security level 5, compris-
+ing approximately two-thirds of the key generation and the
+remaining sampling processes must await completion of sam-
+pling of matrix A before continuing. Consequently, the overall
+performance is hindered by the signi ﬁcant number of clock
+cycles consumed by the sampling module. Our optimized
+designs of hash modules avoid similar problems and signi ﬁ-
+cantly reduce the clock cycles required in the overall system.
+Compared with [11], we only have a minimal increase in con-
+sumption of LUTs and FFs, while achieving signi ﬁcant speed-
+ups of 83.0%, 72.5% and 82.6% for key generation, signature
+generation and signature veri ﬁcation respectively at the secu-
+rity level 5.
+TABLE IV
+RESULTS AND COMPARISON WITH EXISTING IMPLEMENTATIONS FOR DILITHIUM SCHEME ON THE XILINX ARTIX-7 FPGA
+Design Level LUT FF DSP BRAM ENS 1 Max.Freq(MHz) Cycles 2(k) Time 2(ls) Speedup 3 ATP 4(ENS/C1s)
+2 4.9/29.9/6.6 42.2/257.8/56.9 40.1%/41.8%/52.2% 7.35
+[10] 3 53187 28318 16 29 20581 116 8.3/49.4/9.7 71.6/425.9/83.6 42.8%/40.2%/46.8% 11.96
+5 14.0/55.0/13.6 120.7/474.1/117.2 48.8%/39.6%/44.2% 14.65
+2 27433 10681 45 15 14298 163 18.8/76.6/19.7 115.3/469.9/120.9 78.2%/68.1%/77.5% 10.10
+[11] 3 30900 11372 45 21 16341 145 33.1/123.2/32.1 228.3/849.7/221.4 81.9%/70.0%/79.9% 21.23
+5 44653 13814 45 31 21739 140 51.0/145.9/52.7 364.3/1042.1/376.4 83.0%/72.5%/82.6% 38.76
+2 4.2/31.6/4.4 43.3/326.1/45.4 42.0%/54.0%/40.1% 4.42
+[12] 3 29998 10366 10 11 10656 96.9 5.9/49.5/6.1 60.9/510.8/63.0 32.0%/50.2%/29.4% 6.76
+5 8.8/55.3/9.0 90.1/570.7/92.9 31.4%/49.8%/29.6% 8.03
+[14] 5 13975 6845 4 35 10754 163 63.2/113.9/67.9 387/699/416 84.0%/59.0%/84.3% 16.15
+2 4.4/30.1/5.0 33.9/231.5/38.5 26.0%/32.2%/29.4% 4.02
+[15] 3 32320 9734 24 14 13224 130 7.3/49.5/8.0 56.1/380.8/61.6 26.2%/33.2%/27.8% 6.59
+5 10.9/55.2/12.7 83.8/424.6/97.6 26.3%/32.5%/33.0% 8.01
+2 3.9/12.8/4.2 32.8/107.6/35.3 23.5%/-39.5%/22.9% 2.58
+[21] 3 30304 13559 16 28 14664 119 6.5/21.4/6.9 54.6/179.8/58.0 24.2%/-41.5%/23.3% 4.29
+5 10.9/27.6/11.5 91.6/231.9/96.6 32.5%/-23.5%/32.3% 6.16
+2 4.8/28.8/5.2 25.1/150.1/27.2 3.88
+this work 3 52888 31213 38 11 19178 191 7.9/48.6/8.5 41.4/254.5/44.5 - 6.53
+5 11.8/54.7/12.5 61.8/286.4/65.4 7.93
+1 Equivalent number of slices (ENS)¼ Slicesþ DSPs/C2 100þ BRAMs/C2 196, where Slices¼ LUTs/4 on the Xilinx Artix-7.
+2 The values refer to key generation, signature generation and signature veriﬁcation respectively.
+3 The values refer to the speedup of this work compared with the references.
+4 Area and time product (ATP)¼ ENS/C2 Time (total).
+TABLE III
+IMPLEMENTATION RESULTS OF NTT ARCHITECTURE AND COMPARISON WITH EXISTING WORKS ON THE XILINX ARTIX-7 FPGA
+Design LUT FF DSP BRAM ENS 1 BFs Max.Freq (MHz) Cycles Time ( ls) ATP 2 (ENS/C1ls)
+[15] 7893 3512 24 2 4765 8 270 256 0.95 4527
+[19] 4040 3195 12 4 2994 8 151 476 3.15 9431
+[49] 11000 5182 64 12 11502 8 140 156 1.11 12767
+this work 4187 4387 18 0 2847 8 297 286 0.96 2733
+1 Equivalent number of slices (ENS)¼ Slicesþ DSPs/C2 100þ BRAMs/C2 196, where Slices¼ LUTs/4 on the Xilinx Artix-7.
+2 Area and time product (ATP)¼ ENS/C2 Time.
+CUI et al.: HIGH-PERFORMANCE HARDWARE IMPLEMENTATION OF CRYSTALS-DILITHIUM BASED ON IMPROVED MDC-NTT 2905
+Authorized licensed use limited to: NED UNIV OF ENGINEERING AND TECHNOLOGY. Downloaded on May 06,2026 at 18:56:10 UTC from IEEE Xplore.  Restrictions apply. 
+PAGE11
+The works of [12] and [14] present compact and lightweight
+designs for Dilithium. The implementation in [12] achieves a
+good balance between resource utilization and performance,
+using various design trade-offs. Compared with their designed
+MDC-NTT, our improved fully pipelined MDC-NTT exhibits a
+higher operating frequency using parallel modular reduction
+that matches the holistic frequency. Our design uses the preced-
+ing delay unit to produce an enable signal, which governs the
+toggling of subsequent C2 units, thereby signi ﬁcantly reducing
+the need for combinational logic circuitry. Our design is 1.97/C2
+of [12] in frequency and reduces execution time effectively.
+Gupta et al. [14] design a lightweight hardware accelerator for
+Dilithium only at the security level 5, which utilizes minimal
+resources in the exsiting work. Although they reach a respect-
+able frequency at 163 MHz, their design consumes a large num-
+ber of clock cycles, resulting in poor performance. Their designs
+are suitable for resource-constrained scenarios, while ours are
+more suitable for high-performance scenarios.
+The design of[15] presents the best performance in the existing
+work. They propose a full pipelined NTT architecture based on the
+Karatsuba algorithm, utilizing 7893 LUTs, 3512 FFs, 24 DSPs and
+2 BRAMs while our design achieves 47.0% and 25.0% decrease in
+LUT and DSP without using BRAMs. However, employing a sin-
+gle NTT module increases the cycle of polynomial multiplication,
+restricting the performance of the overall system. Compared with
+[15], at the highest security level, our implementation achieves
+speedups of 26.3%, 32.5% and 33.0% for key generation, signature
+generation and signature veriﬁcation respectively.
+According to ATPs, our designed architecture has a similar
+resource consumption with [10] and [11] at the highest security
+level, but reduces the ATP in 45.87% and 79.54% respectively.
+Compared with works of [12] and [14] that designed for
+resource-constrained scenarios, our design has a fewer ATP
+with [12] and reduces the ATP in 50.90% with [14], presenting
+better hardware efﬁciency. Compared with [15], although using
+more resource consumption, we achieve better performance
+while having better hardware ef ﬁciency. Therefore, the perfor-
+mance and hardware ef ﬁciency of designed Dilithium architec-
+ture are signi ﬁcantly improved compared to the state-of-the-art
+works at all three different security levels.
+V. C ONCLUSION AND FUTURE WORK
+In this work, we introduce a high-performance hardware
+implementation of the Crystals-Dilithium digital signature
+scheme. Leveraging an improved parallel modular reduction
+algorithm and a pipelined MDC-NTT polynomial multiplier
+structure, our design achieves exceptional performance on the
+Xilinx Artix-7. The versatility of the design is demonstrated by
+its ability to meet the requirements of all three security levels of
+Dilithium, with the three computation processes seamlessly inte-
+grated. Compared with existing works for Dilithium on the
+same platform, the performance of our design is the best, achiev-
+ing the maximum operating frequency and the minimum
+execution time. Our implementation achieves speedups of
+26.0%-84.0%, 32.2%-72.5% and 27.8%-84.3% for key genera-
+tion, signature generation and signature veriﬁcation respectively
+at the different security levels. Moreover, it can be seen the
+architecture designed in this work is the best for hardware
+efﬁciency among existing works, achieving the smallest ATP.
+In the subsequent research, we need to optimize the designs of
+various modules and the timing of the overall system to reduce
+operation cycles. From the performance analysis, it can be seen
+that the high speed of our design beneﬁts from the high operating
+frequency. However, compared with other works, the overall oper-
+ation cycles has no advantage which is a shortcoming required to
+be improved. Additionally, the polynomial multiplier with good
+expansibility designed in this paper can be combined with Kyber
+algorithm for joint implementation. Furthermore, NIST conducted
+PQC Additional Digital Signature Schemes Round 1 in 2023
+where Raccoon is a promising scheme[50], [51]. The security of
+Raccoon relies on standard assumptions on module lattices, which
+are the same one used in the selected standard Dilithium. In the
+Raccoon, there are the parameter n¼ 512 and the modulus q¼
+549824583172097 which is 49-bit. The 2n-th root of unity g¼
+358453792785495 satisﬁng g2n¼ 1m o dq. For polynomial multi-
+plication accelerated using the NTT algorithm, an architecture sim-
+ilar to the one designed in this paper can be employed. The NTT
+architecture can be extended to log 2 n¼ 9 levels, and a similar
+approach can be employed for modular multiplication, leveraging
+the congruence relation of speciﬁc modules. It is worth noting that
+we need to consider the security threats posed by side-channel
+attacks. Although side-channel analysis and countermeasures are
+not been considered and the system is not been protected through
+TVLAs, we will carry out these works such as incorporating spe-
+ciﬁc masking or out-of-order execution technologies in our design
+and completing side-channel analysis in the future.
+REFERENCES
+[1] C. Peikert, “Public-key cryptosystems from the worst-case shortest vector
+problem: Extended abstract, ” in Proc. 41st Annu. ACM Symp. Theory
+Comput. (STOC), New York, NY, USA: ACM, 2009, pp. 333–342.
+[2] L. Chen et al., “Report on post-quantum cryptography, ” Gaithersburg,
+MD, USA: US Department of Commerce, National Institute of
+Standards and Technology, vol. 12, 2016.
+[3] D. Micciancio and O. Regev, Lattice-Based Cryptography. Berlin,
+Germany: Springer Berlin Heidelberg, 2009, pp. 147 –191.
+[4] E. E. Targhi and D. Unruh, “Post-quantum security of the Fujisaki-Okamoto
+and OAEP transforms,” in Theory of Cryptography, M. Hirt and A. Smith,
+Eds., Berlin, Germany: Springer Berlin Heidelberg, 2016, pp. 192–216.
+[5] P. W. Shor, “Polynomial-time algorithms for prime factorization and
+discrete logarithms on a quantum computer, ” SIAM J. Comput. , vol. 26,
+pp. 1484–1509, Oct. 1997.
+[6] G. Alagic et al., “Status report on the third round of the NIST post-
+quantum cryptography standardization process,” 2022, pp. 00 –202.
+[7] Saarinen, M. Juhani, and D. Smith-Tone, “Post-quantum cryptography,”
+in 15th Int. Workshop, PQCrypto , 2024.
+[8] D. Soni and R. Karri, “Efﬁcient hardware implementation of PQC
+primitives and PQC algorithms using high-level synthesis, ” in Proc.
+IEEE Comput. Soc. Annu. Symp. VLSI (ISVLSI) , 2021, pp. 296 –301.
+[9] S. Ricci et al., “Implementing CRYSTALS-Dilithium signature scheme
+on FPGAs, ” in Proc. 16th Int. Conf. Availability, Rel. Secur. (ARES) ,
+New York, NY, USA: ACM, 2021, pp. 1 –11.
+[10] L. Beckwith, D. T. Nguyen, and K. Gaj, “High-performance hardware
+implementation of CRYSTALS-Dilithium, ” in Proc. Int. Conf. Field-
+Programmable Technol. (ICFPT), 2021, pp. 1 –10.
+[11] G. Land, P. Sasdrich, and T. G €uneysu, “A hard crystal - Implementing
+Dilithium on recon ﬁgurable hardware, ” in Proc. 20th Int. Conf.
+(CARDIS) Smart Card Res. Adv. Appl. ,L €ubeck, Germany, Berlin,
+Germany: Springer-Verlag, 2021, pp. 210 –230.
+2906 IEEE TRANSACTIONS ON COMPUTERS, VOL. 74, NO. 9, SEPTEMBER 2025
+Authorized licensed use limited to: NED UNIV OF ENGINEERING AND TECHNOLOGY. Downloaded on May 06,2026 at 18:56:10 UTC from IEEE Xplore.  Restrictions apply. 
+PAGE12
+[12] C. Zhao et al., “A compact and high-performance hardware architecture
+for CRYSTALS-Dilithium, ” IACR Trans. Cryptographic Hardware
+Embedded Syst., vol. 2022, no. 1, pp. 270 –295, 2022.
+[13] A. Aikata, A. C. Mert, M. Imran, S. Pagliarini, and S. S. Roy, “KaLi: A
+crystal for post-quantum security using Kyber and Dilithium,” IEEE Trans.
+C i r c u i t sS y s t .I ,R e g .P a p e r s, vol. 70, no. 2, pp. 747 –758, Feb. 2023.
+[14] N. Gupta, A. Jati, A. Chattopadhyay, and G. Jha, “Lightweight
+hardware accelerator for post-quantum digital signature CRYSTALS-
+Dilithium,” IEEE Trans. Circuits Syst. I, Reg. Papers , vol. 70, no. 8, pp.
+3234–3243, Aug. 2023.
+[15] X. Li, J. Lu, D. Liu, A. Li, S. Yang, and T. Huang, “A high speed post-
+quantum crypto-processor for crystals-Dilithium, ” IEEE Trans. Circuits
+Syst. II, Exp. Briefs , vol. 71, no. 1, pp. 435 –439, Jan. 2024.
+[16] G. Mao et al., “High-performance and con ﬁgurable SW/HW co-design
+of post-quantum signature CRYSTALS-Dilithium, ” ACM Trans.
+Reconﬁgurable Technol. Syst., vol. 16, no. 3, pp. 1 –28, 2023.
+[17] L. Beckwith, D. T. Nguyen, and K. Gaj, “Hardware Accelerators for
+Digital Signature Algorithms Dilithium and FALCON, ” IEEE Des.
+Test; IEEE Des. Test Comput. , vol. 41, no. 5, pp. 27 –35, 2024.
+[18] Q. D. Truong, P. N. Duong, and H. Lee, “Efﬁcient low-latency hardware
+architecture for module-lattice-based digital signature standard, ” IEEE
+Access, vol. 12, pp. 32395–32407, 2024.
+[19] G. Du, Z. Chen, Z. Li, X. Wang, and D. Zhang, “A Low-latency
+polynomial multiplier accelerator for CRYSTALS-Dilithium digital
+signature,” in Proc. Great Lakes Symp. VLSI (GLSVLSI) , New York,
+NY, USA: ACM, 2024, pp. 258 –262.
+[20] T.-H. Nguyen, B. Kieu-Do-Nguyen, C.-K. Pham, and T.-T. Hoang,
+“High-speed NTT accelerator for CRYSTAL-Kyber and CRYSTAL-
+Dilithium,” IEEE Access, vol. 12, pp. 34918 –34930, 2024.
+[21] H. Zhao, C. Zhao, W. Zhu, B. Yang, S. Wei, and L. Liu, “Sparse
+polynomial multiplication-based high-performance hardware
+implementation for CRYSTALS-Dilithium, ” in Proc. IEEE Int. Symp.
+Hardware Oriented Secur. Trust (HOST), 2024, pp. 150–159.
+[22] S. Mandal and D. B. Roy, “KiD: A hardware design framework
+targeting uni ﬁed NTT multiplication for CRYSTALS-Kyber and
+CRYSTALS-Dilithium on FPGA, ” in Proc. 37th Int. Conf. VLSI Des.
+23rd Int. Conf. Embedded Syst. (VLSID) , 2024, pp. 455 –460.
+[23] B. Li, Y. Yan, Y. Wei, and H. Han, “Scalable and parallel optimization
+of the number theoretic transform based on FPGA, ” IEEE Trans. Very
+Large Scale Integr. , vol. 32, no. 2, pp. 291 –304, Feb. 2024.
+[24] T. X. Pham, P. Duong-Ngoc, and H. Lee, “An ef ﬁcient uni ﬁed
+polynomial arithmetic unit for CRYSTALS-Dilithium, ” IEEE Trans.
+Circuits Syst. I, Reg. Papers , vol. 70, no. 12, pp. 4854 –4864, Dec. 2023.
+[25] X. Chen, B. Yang, Y. Lu, S. Yin, S. Wei, and L. Liu, “Efﬁcient access
+scheme for multi-bank based NTT architecture through con ﬂict graph, ”
+in Proc. 59th ACM/IEEE Des. Automat. Conf. (DAC) , New York, NY,
+USA: ACM, 2022, pp. 91 –96.
+[26] L. Ducas et al., “CRYSTALS-Dilithium: A lattice-based digital
+signature scheme, ” Trans. Cryptographic Hardware Embedded Syst. ,
+vol. 2018, no. 1, pp. 238 –268, 2018.
+[27] S. Bai et al., “CRYSTALS-Dilithium algorithm speci ﬁcations and
+supporting documentation (Version 3.1), ” NIST Post-Quantum
+Cryptography Standardization Round 3, 2021.
+[28] “Raimondo, M. Gina, and E. L. Laurie, module-lattice-based digital
+signature standard,” FIPS 204 Standard, 2023.
+[29] C. Cremers, S. D €uzl€u, R. Fiedler, M. Fischlin, and C. Janson, “Bufﬁng
+signature schemes beyond unforgeability and the case of post-quantum
+signatures,” in Proc. IEEE Symp. Secur. Privacy (SP), 2021, pp. 1696–1714.
+[30] T. Wang, C. Zhang, P. Cao, and D. Gu, “Efﬁcient Implementation of
+Dilithium signature scheme on FPGA SoC platform, ” IEEE Trans. Very
+Large Scale Integr. , vol. 30, no. 9, pp. 1158 –1171, Sep. 2022.
+[31] C. P. Renter /C19ıa-Mej/C19ıa and J. Velasco-Medina, “High-throughput ring-
+LWE cryptoprocessors,” IEEE Trans. Very Large Scale Integr. , vol. 25,
+no. 8, pp. 2332 –2345, Aug. 2017.
+[32] W. M. Gentleman and G. Sande, “Fast Fourier transforms: For fun and
+proﬁt,” in Proc. Fall Joint Comput. Conf. (AFIPS) , New York, NY,
+USA: ACM, 1966, pp. 563 –578.
+[33] Z. Chen, Y. Ma, and J. Jing, “Low-cost shuf ﬂing countermeasures
+against side-channel attacks for NTT-based post-quantum
+cryptography,” IEEE Trans. Comput.-Aided Design Integr. Circuits
+Syst., vol. 42, no. 1, pp. 322 –326, Jan. 2023.
+[34] M. J. Dworkin, “SHA-3 standard: Permutation-based hash and
+extendable-output functions,” NIST, 2015.
+[35] G. Bertoni, J. Daemen, and M. Peeters, “Keccak sponge function family
+main document,” Submission to NIST (Round 2), vol. 3, pp. 320–327, 2009.
+[36] H. Steffen, G. Land, L. Kogelheide, T. G €uneysu, T. Johansson, and D.
+Smith-Tone, “Breaking and protecting the crystal: Side-channel analysis
+of Dilithium in hardware, ” in Post-Quantum Cryptography , Cham,
+Switzerland: Springer Nature Switzerland, 2023, pp. 688 –711.
+[37] P. Ravi, M. P. Jhanwar, J. Howe, A. Chattopadhyay, and S. Bhasin,
+“Side-channel assisted existential forgery attack on Dilithium - A NIST
+PQC candidate,” Cryptology ePrint Archive, Paper 2018/821, 2018.
+[38] P. Ravi, S. Bhasin, S. S. Roy, and A. Chattopadhyay,“On exploiting message
+leakage in (few) NIST PQC candidates for practical message recovery
+attacks,” IEEE Trans. Inf. Forensics Security, vol. 17, pp. 684–699, 2022.
+[39] P. V. Ravi, M. F. Ezerman, S. Bhasin, A. Chattopadhyay, and S. S. Roy,
+“Will you cross the threshold for me? Generic side-channel assisted
+chosen-ciphertext attacks on NTRU-based KEMs, ” IACR Trans.
+Cryptogr. Hardw. Embedded Syst., vol. 2022, no. 1, pp. 722–761, 2022.
+[40] C. Mujdei, L. Wouters, A. Karmakar, A. Beckers, J. M. Bermudo Mera,
+and I. Verbauwhede, “Side-channel analysis of lattice-based post-
+quantum cryptography: Exploiting polynomial multiplication, ” ACM
+Trans. Embedded Comput. Syst. , vol. 23, pp. 1 –23, Mar. 2024.
+[41] Y. Liu, Y. Zhou, S. Sun, T. Wang, R. Zhang, and J. Ming, “On the security
+of lattice-based ﬁat-Shamir signatures in the presence of randomness
+leakage,” IEEE Trans. Inf. Forensics Security, vol. 16, pp. 1868–1879, 2021.
+[42] Z. Qiao, Y. Liu, Y. Zhou, J. Ming, C. Jin, and H. Li, “Practical public
+template attacks on CRYSTALS-Dilithium with randomness leakages, ”
+IEEE Trans. Inf. Forensics Security , vol. 18, pp. 1 –14, 2023.
+[43] S. Jendral, J. P. Mattsson, and E. Dubrova, “A single-trace fault
+injection attack on hedged module lattice digital signature algorithm
+(ML-DSA),” in Proc. Workshop Fault Detection Tolerance
+Cryptography (FDTC), 2024, pp. 34 –43.
+[44] S. Picek, G. Perin, L. Mariot, L. Wu, and L. Batina, “SoK: Deep
+learning-based physical side-channel analysis, ” ACM Comput. Surv. ,
+vol. 55, pp. 1 –35, Feb. 2023.
+[45] J. Han et al., “Single-trace attack on NIST round 3 candidate Dilithium
+using machine learning-based pro ﬁling,” IEEE Access , vol. 9, pp.
+166283–166292, 2021.
+[46] C. Y. Li et al., “SalsaPicante: A machine learning attack on LWE with
+binary secrets,” in Proc. ACM SIGSAC Conf. Comput. Commun. Secur.
+(CCS), New York, NY, USA: ACM, 2023, pp. 2606 –2620.
+[47] Z. Ni, A. Khalid, D.-e.-S Kundi, M. O ’Neill, and W. Liu, “HPKA: A high-
+performance CRYSTALS-Kyber accelerator exploring efﬁcient pipelining,”
+IEEE Trans. Comput., vol. 72, no. 12, pp. 3340–3353, Dec. 2023.
+[48] “7 series FPGAS con ﬁgurable logic block user guide (UG474), ” Xilinx,
+ug474(v1.8), 2016.
+[49] K. Derya, A. C. Mert, E. €Ozt€urk, and E. Savas ¸, “CoHA-NTT: A
+conﬁgurable hardware accelerator for NTT-based polynomial multiplication,”
+Microprocess. Microsyst., vol. 89, Mar. 2022, Art. no. 104451.
+[50] R. del Pino, S. Katsumata, T. Prest, and M. Rossi, “Raccoon: A
+masking-friendly signature proven in the probing model, ” Cryptology
+ePrint Archive, Paper 2024/1291, 2024.
+[51] R. del Pino, S. Katsumata, M. Maller, F. M ouhartem, T. Prest, and M.-J.
+Saarinen,“Threshold Raccoon: Practical threshold signatures from standard
+lattice assumptions,” Cryptology ePrint Archive, Paper 2024/184, 2024.
+Yijun Cui (Member, IEEE) received the B.Sc. degree
+in information engineering and the Ph.D. degree in
+information and communication systems from Nanjing
+University of Aeronautics and Astronautics, Nanjing,
+China, in 2010 and 2020, respectively. From 2014 to
+2015, he was a Visiting Ph.D. Student with the Data
+Security System Group, Centre of Secure Information
+Technologies, Queen’sU n i v e r s i t yB e l f a s t ,U . K .C u r -
+r e n t l y ,h ei sa nA s s o c i a t eP r o f e s s o ra n dt h eV i c eD e a n
+with the College of Integrated Circuits, NUAA. His
+research interests are mainly in hardware security.
+Junjie Zhong received the B.E. degree in informa-
+tion engineering from Nanjing University of Aero-
+nautics and Astronautics (NUAA), Nanjing, China,
+in 2022, where he is currently working toward the
+M.Eng. degree. His research direction is high-
+performance hardware postquantum cryptographic
+implementations.
+CUI et al.: HIGH-PERFORMANCE HARDWARE IMPLEMENTATION OF CRYSTALS-DILITHIUM BASED ON IMPROVED MDC-NTT 2907
+Authorized licensed use limited to: NED UNIV OF ENGINEERING AND TECHNOLOGY. Downloaded on May 06,2026 at 18:56:10 UTC from IEEE Xplore.  Restrictions apply. 
+PAGE13
+Bei Wang received the Ph.D. degree in information
+and communication engineering from the University
+of Science and Technology of China, Hefei, China,
+in 2021. Currently, she is a Lecturer with the Col-
+lege of Integrated Circuit, NUAA. Her research
+interests include cryptography and quantum comput-
+ing. Her primary research focus is on software and
+hardware acceleration of postquantum cryptographic
+algorithms and analysis of quantum computing ’s
+impact on cryptographic security.
+Tianyu Xu received the M.Eng. degree in informa-
+tion engineering from Nanjing University of Aero-
+nautics and Astronautics (NUAA), Nanjing, China,
+in 2024. His research interests include hardware
+security and cryptographic engineering.
+Chenghua Wang (Member, IEEE) received the
+B.Sc. and M.Sc. degrees from the Southeast Univer-
+sity, Nanjing, China, in 1984 and 1987, respectively.
+He is a Full Professor with the College of Electronic
+and Information Engineering, Nanjing University of
+Aeronautics and Astronautics, Nanjing. His research
+interests include testing of integrated circuits and
+communication systems.
+Weiqiang Liu (Senior Member, IEEE) received the
+B.Sc. degree in information engineering from Nan-
+jing University of Aeronautics and Astronautics
+(NUAA), Nanjing, China, and the Ph.D. degree in
+electronic engineering from Queen’s University Bel-
+fast, Belfast, U.K., in 2006 and 2012, respectively.
+Currently, he is a Professor and the Vice Dean with
+the College of Electronic and Information Engineer-
+ing and College of Integrated Circuits, NUAA. He
+was awarded the prestigious Excellent Young
+Scholar Award by NSFC in 2020. He serves as an
+Associate Editor for IEEE T RANSACTIONS ON COMPUTERS,I E E ET RANSAC-
+TIONS ON CIRCUITS AND SYSTEMS I: R EGULAR PAPERS, and IEEE T RANSAC-
+TIONS ON EMERGING TOPICS IN COMPUTATIONAL INTELLIGENCE; a Steering
+Committee Member of IEEE T RANSACTIONS ON VERY LARGE SCALE INTE-
+GRATION (VLSI) SYSTEMS; and a Guest Editor of Proceedings of the IEEE.H e
+is the Program Co-Chair of IEEE ARITH 2020 and NANOARCH 2022, and
+also a TPC Member for DAC, DATE, and ARITH. His research interest
+f o c u s e so ne n e r g ye fﬁcient and secure computing circuits and systems.
+2908 IEEE TRANSACTIONS ON COMPUTERS, VOL. 74, NO. 9, SEPTEMBER 2025
+Authorized licensed use limited to: NED UNIV OF ENGINEERING AND TECHNOLOGY. Downloaded on May 06,2026 at 18:56:10 UTC from IEEE Xplore.  Restrictions apply. 

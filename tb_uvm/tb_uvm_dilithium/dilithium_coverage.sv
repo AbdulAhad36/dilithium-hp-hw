@@ -20,11 +20,67 @@ covergroup keygen_interface_cg with function sample (int p);
 endgroup
 // KG-P02 / KG-P09 / KG-C08 END
 
+// SG-I04 / SG-I07 BEGIN: Count each checked scenario at each level.
+covergroup sign_framing_cg (int variants) with function sample (int level, int variant);
+  option.per_instance = 1;
+  cp_scenario: coverpoint (level * variants + variant) {
+    bins cases[] = {[0:3*variants-1]};
+  }
+endgroup
+// SG-I04 / SG-I07 END
+
+// VF-C02 / VF-C12: Count both checked verdicts or both modes at each level.
+covergroup verify_pair_cg with function sample (int level, bit variant);
+  option.per_instance = 1;
+  cp_pair: coverpoint (2*level + int'(variant)) {
+    bins cases[] = {[0:5]};
+  }
+endgroup
+
 // Analysis subscriber;only scoreboard-checked retirements earn coverage.
 class dilithium_coverage extends uvm_subscriber #(dilithium_transaction);
   `uvm_component_utils(dilithium_coverage)
   int checked = 0, prev_op = 4;
   keygen_interface_cg new_keygen_levels[string];
+  sign_framing_cg sign_framing_checks[string];
+  // KG-R03 / KG-R04: Count checked recovery variants per aborted KeyGen level.
+  sign_framing_cg keygen_reset_checks[string];
+  verify_pair_cg verify_verdict_checks, verify_mode_checks;
+  // VF-C09: Count each checked SHAKE256 input length in bytes.
+  covergroup verify_mu_boundary_cg with function sample (int total_bytes);
+    option.per_instance = 1;
+    cp_bytes: coverpoint total_bytes {
+      bins test_lengths[] = {135, 136, 137, 271, 272, 273, 407, 408, 409};
+    }
+  endgroup
+  // SG-P07: One checked bin per readiness pattern and signing level.
+  covergroup sign_ready_cg with function sample (int level, int pattern);
+    option.per_instance = 1;
+    cp_pattern: coverpoint (4*level + pattern) {
+      bins tested[] = {[0:11]};
+    }
+  endgroup
+  // SG-I09: Count each truncated-frame recovery at each level.
+  covergroup sign_truncation_cg with function sample (int level, int frame_number);
+    option.per_instance = 1;
+    cp_recovery: coverpoint (2*level + frame_number) {
+      bins checked_cases[] = {[0:5]};
+    }
+  endgroup
+  // SG-Z03: Count every source Sign level and recovery variant.
+  covergroup sign_reset_change_cg with function sample (int source_level, int recovery_variant);
+    option.per_instance = 1;
+    cp_recovery: coverpoint (3*source_level + recovery_variant) {
+      bins checked_cases[] = {[0:8]};
+    }
+  endgroup
+  // SG-C06: Count the checked lengths around three SHAKE256 block boundaries.
+  covergroup sign_mu_boundary_cg with function sample (int total_bytes);
+    option.per_instance = 1;
+    cp_bytes: coverpoint total_bytes {
+      bins test_lengths[] = {135, 136, 137, 271, 272, 273, 407, 408, 409};
+    }
+  endgroup
   // KG-M07: Count the three positions of the checked 5 -> 2 -> 5 sequence.
   covergroup keygen_memory_reuse_cg with function sample (int id);
     option.per_instance = 1;
@@ -115,6 +171,46 @@ class dilithium_coverage extends uvm_subscriber #(dilithium_transaction);
     }
   endgroup
   // KG-C09 END
+
+  // SG-C12 BEGIN: Count each rejected field and successful recovery.
+  covergroup sign_header_cg with function sample (int outcome);
+    option.per_instance = 1;
+    cp_outcome: coverpoint outcome {
+      bins recovery = {0};
+      bins bad_level = {1};
+      bins oversized_context = {2};
+      bins internal_with_context = {3};
+      bins external_length_overflow = {4};
+      bins internal_length_overflow = {5};
+    }
+  endgroup
+
+  function void sample_sign_header(dilithium_transaction e);
+    if (e.code == 0) sign_header_cg.sample(0);
+    else if (e.p == 3) sign_header_cg.sample(1);
+    else if (e.ctx > 255) sign_header_cg.sample(2);
+    else if (e.internal_message && e.ctx != 0) sign_header_cg.sample(3);
+    else if (!e.internal_message && e.mlen + e.ctx + 66 > 65535) sign_header_cg.sample(4);
+    else if (e.internal_message && e.mlen + 64 > 65535) sign_header_cg.sample(5);
+    else `uvm_fatal("SG-C12", "Unclassified rejected Sign header")
+  endfunction
+  // SG-C12 END
+
+  // SG-C11 BEGIN: Each deliberate change must pass at all three levels.
+  covergroup sign_message_variant_cg with function sample (int level, bit internal_message);
+    option.per_instance = 1;
+    cp_level: coverpoint level {
+      bins level2 = {0};
+      bins level3 = {1};
+      bins level5 = {2};
+    }
+    cp_variant: coverpoint internal_message {
+      bins wrong_mode = {0};
+      bins changed_prefix = {1};
+    }
+    variant_level: cross cp_variant, cp_level;
+  endgroup
+  // SG-C11 END
 
   covergroup command_cg with function sample (int op, int id, int ctx, int mlen);
     option.per_instance = 1;
@@ -230,6 +326,47 @@ class dilithium_coverage extends uvm_subscriber #(dilithium_transaction);
     end
     if ($test$plusargs("DILITHIUM_CHECK_KG_C09"))
       invalid_command_cg = new;
+    if ($test$plusargs("DILITHIUM_CHECK_SG_C12"))
+      sign_header_cg = new;
+    if ($test$plusargs("DILITHIUM_CHECK_SG_C11"))
+      sign_message_variant_cg = new;
+    if ($test$plusargs("DILITHIUM_CHECK_SG_P07"))
+      sign_ready_cg = new;
+    if ($test$plusargs("DILITHIUM_CHECK_SG_I09"))
+      sign_truncation_cg = new;
+    if ($test$plusargs("DILITHIUM_CHECK_SG_Z03"))
+      sign_reset_change_cg = new;
+    for (int i = 3; i <= 4; i++) begin
+      string id = $sformatf("KG-R0%0d", i);
+      if ($test$plusargs($sformatf("DILITHIUM_CHECK_KG_R0%0d", i))) begin
+        sign_framing_cg checks = new(3);
+        checks.set_inst_name({id, "_recoveries"});
+        keygen_reset_checks[id] = checks;
+      end
+    end
+    if ($test$plusargs("DILITHIUM_CHECK_SG_C06"))
+      sign_mu_boundary_cg = new;
+    if ($test$plusargs("DILITHIUM_CHECK_VF_C02")) begin
+      verify_verdict_checks = new;
+      verify_verdict_checks.set_inst_name("VF-C02_verdict_by_level");
+    end
+    if ($test$plusargs("DILITHIUM_CHECK_VF_C09"))
+      verify_mu_boundary_cg = new;
+    if ($test$plusargs("DILITHIUM_CHECK_VF_C12")) begin
+      verify_mode_checks = new;
+      verify_mode_checks.set_inst_name("VF-C12_mode_by_level");
+    end
+    begin
+      string framing_suites[4] = '{"SG-I04", "SG-I05", "SG-I06", "SG-I07"};
+      foreach (framing_suites[i]) begin
+        string suite = framing_suites[i];
+        if ($test$plusargs({"DILITHIUM_CHECK_SG_", suite.substr(3, 5)})) begin
+          sign_framing_cg checks = new(sign_framing_variants(suite));
+          checks.set_inst_name({suite, "_checked_scenarios"});
+          sign_framing_checks[suite] = checks;
+        end
+      end
+    end
     // KG-P02 / KG-P09 / KG-C08 BEGIN: Only selected tests contribute bins.
     if ($test$plusargs("DILITHIUM_CHECK_KG_P02")) begin
       key_switch_levels = new;
@@ -246,12 +383,17 @@ class dilithium_coverage extends uvm_subscriber #(dilithium_transaction);
     // KG-P02 / KG-P09 / KG-C08 END
     // KG-A12 / KG-C10 / KG-P07 / KG-C06: Create bins only for selected tests.
     begin
-      string levels_tests[20] = '{"KG-A12", "KG-C10", "KG-P07", "KG-P03", "KG-M03",
+      // SG-R01 / SG-A05 / SG-A06 / SG-A09 / VF-A02: One bin per successful level.
+      string levels_tests[35] = '{"KG-A12", "KG-C10", "KG-P07", "KG-P03", "KG-M03",
                                  "KG-A14", "KG-P10", "KG-C11", "KG-C04", "KG-P08",
                                  "KG-M02", "KG-C07", "KG-P01", "KG-A09", "KG-P04", "KG-P05",
-                                 "KG-P06", "KG-M01", "KG-A03", "KG-A15"};
+                                 "KG-P06", "KG-M01", "KG-A03", "KG-A15",
+                                 "SG-R01", "SG-A05", "SG-A06", "SG-A09", "VF-A02",
+                                 "KG-C12", "SG-C03", "SG-C04", "SG-C10", "SG-C14", "SG-I08",
+                                 "SG-P01", "SG-P04", "SG-P06", "SG-C15"};
       foreach (levels_tests[i])
-        if ($test$plusargs({"DILITHIUM_CHECK_KG_", levels_tests[i].substr(3, 5)})) begin
+        if ($test$plusargs({"DILITHIUM_CHECK_", levels_tests[i].substr(0, 1),
+                          "_", levels_tests[i].substr(3, 5)})) begin
           keygen_interface_cg levels_cg = new;
           levels_cg.set_inst_name({levels_tests[i], "_checked_levels"});
           new_keygen_levels[levels_tests[i]] = levels_cg;
@@ -293,6 +435,20 @@ class dilithium_coverage extends uvm_subscriber #(dilithium_transaction);
       "KG-A01": if (e.code == 0) seed_input_levels.sample(e.p);
       "KG-A02": if (e.code == 0) seed_expansion_levels.sample(e.p);
       "KG-C09": invalid_command_cg.sample(e.code);
+      "SG-C12": sample_sign_header(e);
+      "SG-I04", "SG-I05", "SG-I06", "SG-I07":
+        sign_framing_checks[e.checked_suite].sample(e.p, e.frame_variant);
+      "SG-P07": if (e.code == 0) sign_ready_cg.sample(e.p, e.profile);
+      "SG-I09": if (e.code == 0) sign_truncation_cg.sample(e.p, e.sign_reset_frame);
+      "SG-Z03": if (e.code == 0) sign_reset_change_cg.sample(e.sign_reset_level, e.profile);
+      "KG-R03", "KG-R04":
+        if (e.code == 0) keygen_reset_checks[e.checked_suite].sample(e.keygen_reset_level, e.profile);
+      "SG-C06": if (e.code == 0) sign_mu_boundary_cg.sample(66 + e.ctx + e.mlen);
+      "VF-C02": if (e.code == 0) verify_verdict_checks.sample(e.p, e.accept);
+      "VF-C09": if (e.code == 0 && e.accept) verify_mu_boundary_cg.sample(66 + e.ctx + e.mlen);
+      "VF-C12": if (e.code == 0 && e.accept) verify_mode_checks.sample(e.p, e.internal_message);
+      // SG-C11: The checked case covers one change at one level.
+      "SG-C11": if (e.code == 0) sign_message_variant_cg.sample(e.p, e.internal_message);
       // KG-P02 / KG-P09 / KG-C08 BEGIN: Sample only after successful checked retirement.
       "KG-P02": if (e.code == 0) key_switch_levels.sample(e.p);
       "KG-P09": if (e.code == 0) completion_stall_levels.sample(e.p);
@@ -301,10 +457,17 @@ class dilithium_coverage extends uvm_subscriber #(dilithium_transaction);
       "KG-M07": if (e.code == 0) keygen_memory_reuse_cg.sample(e.id);
       "KG-C07":
         if (e.code == 0 && e.id[0]) new_keygen_levels[e.checked_suite].sample(e.p);
-      "KG-C04":
+      // KG-C12 / SG-C03: Count only jobs with observed output stalls.
+      "KG-C04", "KG-C12", "SG-C03":
         if (e.code == 0 && e.output_wait > 0) new_keygen_levels[e.checked_suite].sample(e.p);
+      // SG-C10: Count the completed pair after both modes have passed.
+      "SG-C10", "SG-C14":
+        if (e.code == 0 && e.internal_message) new_keygen_levels[e.checked_suite].sample(e.p);
       "KG-A12", "KG-C10", "KG-P07", "KG-P03", "KG-M03", "KG-A14", "KG-P10", "KG-C11",
-      "KG-P08", "KG-M02", "KG-P01", "KG-A09", "KG-P04", "KG-P05", "KG-P06", "KG-M01", "KG-A03", "KG-A15":
+      "KG-P08", "KG-M02", "KG-P01", "KG-A09", "KG-P04", "KG-P05", "KG-P06", "KG-M01", "KG-A03", "KG-A15",
+      // SG-C15: The monitor has confirmed the unrelated pins were exercised.
+      "SG-R01", "SG-A05", "SG-A06", "SG-A09", "VF-A02", "SG-C04", "SG-I08",
+      "SG-P01", "SG-P04", "SG-P06", "SG-C15":
         if (e.code == 0 && new_keygen_levels.exists(e.checked_suite))
           new_keygen_levels[e.checked_suite].sample(e.p);
       // KG-P02 / KG-P09 / KG-C08 END
@@ -333,22 +496,47 @@ class dilithium_coverage extends uvm_subscriber #(dilithium_transaction);
 
   // KG-A01 / KG-A02 / KG-C09 BEGIN: Every bin for the selected test must be covered.
   function void require_keygen_checks(string suite, output int hits, total);
+    int variants = sign_framing_variants(suite);
+    int expected_bins = variants ? 3*variants : suite inside {"KG-C06", "SG-C11", "SG-C12"} ? 6 : 3;
+    if (suite == "SG-P07") expected_bins = 12;
+    if (suite == "SG-I09") expected_bins = 6;
+    if (suite == "SG-Z03") expected_bins = 9;
+    if (keygen_reset_test(suite)) expected_bins = 9;
+    if (suite == "SG-C06") expected_bins = 9;
+    if (suite == "VF-C09") expected_bins = 9;
+    if (suite inside {"VF-C02", "VF-C12"}) expected_bins = 6;
     case (suite)
       "KG-A01": void'(seed_input_levels.cp_level.get_inst_coverage(hits, total));
       "KG-A02": void'(seed_expansion_levels.cp_level.get_inst_coverage(hits, total));
       "KG-C09": void'(invalid_command_cg.cp_outcome.get_inst_coverage(hits, total));
+      "SG-C12": void'(sign_header_cg.cp_outcome.get_inst_coverage(hits, total));
+      "SG-P07": void'(sign_ready_cg.cp_pattern.get_inst_coverage(hits, total));
+      "SG-I09": void'(sign_truncation_cg.cp_recovery.get_inst_coverage(hits, total));
+      "SG-Z03": void'(sign_reset_change_cg.cp_recovery.get_inst_coverage(hits, total));
+      "KG-R03", "KG-R04":
+        void'(keygen_reset_checks[suite].cp_scenario.get_inst_coverage(hits, total));
+      "SG-C06": void'(sign_mu_boundary_cg.cp_bytes.get_inst_coverage(hits, total));
+      "VF-C02": void'(verify_verdict_checks.cp_pair.get_inst_coverage(hits, total));
+      "VF-C09": void'(verify_mu_boundary_cg.cp_bytes.get_inst_coverage(hits, total));
+      "VF-C12": void'(verify_mode_checks.cp_pair.get_inst_coverage(hits, total));
+      "SG-I04", "SG-I05", "SG-I06", "SG-I07":
+        void'(sign_framing_checks[suite].cp_scenario.get_inst_coverage(hits, total));
+      "SG-C11": void'(sign_message_variant_cg.variant_level.get_inst_coverage(hits, total));
       "KG-P02": void'(key_switch_levels.cp_level.get_inst_coverage(hits, total));
       "KG-P09": void'(completion_stall_levels.cp_level.get_inst_coverage(hits, total));
       "KG-C08": void'(command_latch_levels.cp_level.get_inst_coverage(hits, total));
       "KG-C06": void'(keygen_id_cg.cp_id.get_inst_coverage(hits, total));
       "KG-M07": void'(keygen_memory_reuse_cg.cp_job.get_inst_coverage(hits, total));
       "KG-A12", "KG-C10", "KG-P07", "KG-P03", "KG-M03", "KG-A14", "KG-P10", "KG-C11", "KG-C04",
-      "KG-P08", "KG-M02", "KG-C07", "KG-P01", "KG-A09", "KG-P04", "KG-P05", "KG-P06", "KG-M01", "KG-A03", "KG-A15":
+      "KG-P08", "KG-M02", "KG-C07", "KG-P01", "KG-A09", "KG-P04", "KG-P05", "KG-P06", "KG-M01", "KG-A03", "KG-A15",
+      "SG-R01", "SG-A05", "SG-A06", "SG-A09", "VF-A02", "KG-C12", "SG-C03", "SG-C04",
+      "SG-C10", "SG-C14", "SG-I08", "SG-P01", "SG-P04", "SG-P06", "SG-C15":
         void'(new_keygen_levels[suite].cp_level.get_inst_coverage(hits, total));
-      default: `uvm_fatal(suite, "Unknown focused KeyGen coverage check")
+      default: `uvm_fatal(suite, "Unknown focused coverage check")
     endcase
-    if (total != (suite == "KG-C06" ? 6 : 3) || hits != total)
-      `uvm_fatal(suite, "Missing a required functional coverage bin")
+    if (total != expected_bins || hits != total)
+      `uvm_fatal(suite, $sformatf("Hit %0d/%0d functional bins, expected %0d", hits, total,
+                                 expected_bins))
   endfunction
   // KG-A01 / KG-A02 / KG-C09 END
 endclass

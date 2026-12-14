@@ -1,0 +1,4 @@
+case,op,param,id,latency_to_valid_cycles,latency_to_ack_cycles,input_wait,output_wait,done_wait,peak_bank_ports,hash_active_cycles,ntt_busy_cycles,process_busy_cycles
+0,1,0,0,12588,12594,728,0,6,7,6105,10595,1324
+1,1,1,1,17887,17893,925,0,6,7,8606,15335,1937
+2,1,2,2,25050,25056,1354,0,6,7,12972,21759,2615

@@ -3,7 +3,8 @@
 // groups of four; tags keep interleaved polynomials distinct at the output.
 module sampler #(
     parameter bit BANK_IO = 0,
-    parameter int INPUT_DWIDTH = 128
+    parameter int INPUT_DWIDTH = 128,
+    parameter bit PACK_CHALLENGE = 1
 ) (
     input logic clk,
     rst,
@@ -44,6 +45,8 @@ module sampler #(
   localparam int COLLECTOR_DEPTH = 32;
   localparam int OUTPUT_WIDTH = BANK_IO ? 92 : 23;
   localparam bit NATIVE_WORD = INPUT_DWIDTH == 64;
+  localparam bit GROUP_CHALLENGE = BANK_IO && NATIVE_WORD && PACK_CHALLENGE;
+  localparam int BALL_STRIDE = GROUP_CHALLENGE ? 4 : 1;
   localparam int INPUT_BYTES = INPUT_DWIDTH / 8;
   logic [1:0] active_r, active_n, failed_r, failed_n;
   logic [15:0] id_r[2], id_n[2];
@@ -238,22 +241,24 @@ module sampler #(
   logic [15:0][22:0] commit_data_r;
   logic [4:0] append_tail_r[2], append_tail_n[2];
   logic ball_commit_valid_r, ball_commit_core_r, ball_commit_transfer;
-  logic [1:0] ball_commit_code_r;
+  logic [3:0][1:0] ball_commit_codes_r;
   logic [1:0][31:0] ball_write_mask_r, ball_write_mask;
-  logic [8:0] ball_reserved_index[2];
   logic [8:0] ball_issue_index_r[2];
   logic [1:0] ball_room_r;
-  wire [22:0] ball_commit_data=ball_commit_code_r==2 ? 23'(Q-1):
-    (ball_commit_code_r==1 ? 23'd1:23'd0);
+  wire [22:0] ball_commit_data[4];
   wire [22:0] collector_write_data[2][16];
   genvar write_core, write_bank;
   generate
+    for (genvar lane = 0; lane < 4; lane++) begin : g_ball_code
+      assign ball_commit_data[lane] = ball_commit_codes_r[lane] == 2 ? 23'(Q - 1) :
+                                     ball_commit_codes_r[lane] == 1 ? 23'd1 : 23'd0;
+    end
     for (write_core = 0; write_core < 2; write_core = write_core + 1) begin : g_collector_source
       for (write_bank = 0; write_bank < 16; write_bank = write_bank + 1) begin : g_bank
         // The job mode is stable until every pipeline token has drained. Share
         // this selector across the two circular rows with the same bank index.
         assign collector_write_data[write_core][write_bank]=mode_flags_r[write_core][SAMPLE_BALL] ?
-        ball_commit_data:commit_data_r[write_bank];
+          ball_commit_data[GROUP_CHALLENGE ? write_bank % 4 : 0] : commit_data_r[write_bank];
       end
     end
   endgenerate
@@ -318,14 +323,17 @@ module sampler #(
   always_comb begin
     incoming_write_mask = '0;
     ball_write_mask = '0;
-    for (int core = 0; core < 2; core++)
-    for (int word_index = 0; word_index < COLLECTOR_DEPTH; word_index++) begin
-      incoming_write_mask[core][word_index]=decode_core_r==core &&
-          5'(5'(word_index)-incoming_append_base)<admit_count;
+    for (int core = 0; core < 2; core++) begin
+      logic [4:0] ball_tail;
       // The previous challenge result may commit on this edge. Reserve its
       // collector position before addressing the next pipelined result.
-      ball_write_mask[core][word_index] = ball_result_core == core &&
-          word_index == 5'(tail_r[core] + 5'(ball_commit_transfer && ball_commit_core_r == core));
+      ball_tail = tail_r[core] + (ball_commit_transfer && ball_commit_core_r == core ? 5'(BALL_STRIDE) : 5'd0);
+      for (int word_index = 0; word_index < COLLECTOR_DEPTH; word_index++) begin
+        incoming_write_mask[core][word_index] = decode_core_r == core &&
+            5'(5'(word_index) - incoming_append_base) < admit_count;
+        ball_write_mask[core][word_index] = ball_result_core == core &&
+            (GROUP_CHALLENGE ? 3'(word_index >> 2) == ball_tail[4:2] : 5'(word_index) == ball_tail);
+      end
     end
   end
   logic [15:0][22:0] wide_aligned;
@@ -407,10 +415,10 @@ module sampler #(
 
   wire [1:0] ball_done, ball_exhausted;
   wire ball_byte_ready, ball_read_ready, ball_result_valid;
-  wire [22:0] ball_result;
+  wire [3:0][1:0] ball_result_codes;
   logic ball_read_valid, ball_read_core;
 
-  sampler_ball #(.CLEAR_ON_READ(BANK_IO && NATIVE_WORD)) u_ball (
+  sampler_ball #(.CLEAR_ON_READ(BANK_IO && NATIVE_WORD), .GROUP_READ(GROUP_CHALLENGE)) u_ball (
       .clk(clk),
       .rst(rst),
       .start_i(job_valid_i && job_ready_o && job_mode_i == SAMPLE_BALL && job_param_i != 3),
@@ -432,14 +440,13 @@ module sampler #(
       .read_ready_o(ball_read_ready),
       .result_valid_o(ball_result_valid),
       .result_core_o(ball_result_core),
-      .result_o(ball_result)
+      .result_o(),
+      .result_codes_o(ball_result_codes)
   );
 
   always_comb begin
     ball_read_valid = 0;
     ball_read_core  = 0;
-    for (int k = 0; k < 2; k++)
-    ball_reserved_index[k] = generated_r[k] + 9'(ball_commit_valid_r && ball_commit_core_r == k);
     // A completed challenge is immutable. Read it into the existing collector.
     for (int k = 1; k >= 0; k--)
     if(active_r[k] && !failed_r[k] &&
@@ -729,7 +736,7 @@ module sampler #(
       logic [4:0] appended;
       logic [5:0] count_plus_append, count_after_pop;
       appended=(packed_transfer && commit_core_r==k) ? commit_count_r :
-        ((ball_commit_transfer && ball_commit_core_r==k) ? 5'd1:5'd0);
+        ((ball_commit_transfer && ball_commit_core_r==k) ? 5'(BALL_STRIDE):5'd0);
       id_n[k] = id_r[k];
       error_n[k] = error_r[k];
       mode_n[k] = mode_r[k];
@@ -819,8 +826,8 @@ module sampler #(
       end
     end
     if (ball_commit_transfer) begin
-      tail_n[ball_commit_core_r] = tail_r[ball_commit_core_r] + 1'b1;
-      generated_n[ball_commit_core_r] = generated_n[ball_commit_core_r] + 1'b1;
+      tail_n[ball_commit_core_r] = tail_r[ball_commit_core_r] + 5'(BALL_STRIDE);
+      generated_n[ball_commit_core_r] = generated_r[ball_commit_core_r] + 9'(BALL_STRIDE);
     end
     // Challenge consumes one position/sign byte per handshake. Copy/sign RAM
     // updates stall its byte port; the shared input beat remains tagged.
@@ -967,7 +974,7 @@ module sampler #(
     commit_write_mask_r <= rst ? '0 : (packed_write_mask_r & {64{packed_valid_r}});
     commit_data_r <= aligned_coefficient;
     ball_commit_core_r <= ball_result_core;
-    ball_commit_code_r <= {ball_result[22], ball_result[0]};
+    ball_commit_codes_r <= ball_result_codes;
     ball_write_mask_r<=rst ? '0:(ball_write_mask &
       {64{ball_result_valid && active_r[ball_result_core] && !failed_r[ball_result_core]}});
     // Stage4.7c: extraction ends before four-lane local compaction. All payload
@@ -1060,18 +1067,17 @@ module sampler #(
     else if(hold_r && !capture_pending_r && mode_flags_r[hold_core_r][SAMPLE_BALL] &&
        !failed_r[hold_core_r] && !ball_done[hold_core_r] && !ball_exhausted[hold_core_r] && ball_byte_ready)
       ball_remaining_r <= ball_remaining_r - 1'b1;
-    // The RAM address is an issued-read counter,not generated+pending on the
-    // address path. A one-clock-old count<=24 guarantees<=25 now. At most two
-    // additional coefficients can be in RAM/result-commit stages,so27<32.
+    // The registered room flag covers a clock of collector growth, both
+    // pending RAM/commit results and the word about to issue.
     for (int k = 0; k < 2; k++) begin
       if (rst) begin
         ball_issue_index_r[k] <= 0;
         ball_room_r[k] <= 0;
       end else begin
-        ball_room_r[k] <= count_r[k] <= 24;
+        ball_room_r[k] <= count_r[k] <= (GROUP_CHALLENGE ? 16 : 24);
         if (job_valid_i && job_ready_o && job_core_i == k) ball_issue_index_r[k] <= 0;
         else if (ball_read_valid && ball_read_ready && ball_read_core == k)
-          ball_issue_index_r[k] <= ball_issue_index_r[k] + 1'b1;
+          ball_issue_index_r[k] <= ball_issue_index_r[k] + 9'(BALL_STRIDE);
       end
     end
     for (int k = 0; k < 2; k++)
@@ -1098,10 +1104,10 @@ module sampler #(
         (quota_difference[k][9] ? 5'd0:append_tail_r[k]+compact_count):append_tail_r[k];
       slot_refund_n[k]=(commit_valid_r && commit_core_r==k) ?
         (packed_transfer ? 7'(commit_bound_r)-7'(commit_count_r):7'(commit_bound_r)):
-        7'(ball_commit_valid_r && ball_commit_core_r==k && !ball_commit_transfer);
+        ((ball_commit_valid_r && ball_commit_core_r==k && !ball_commit_transfer) ? 7'(BALL_STRIDE) : 7'd0);
       reservation_incoming[k]=chunk_issue[k] ?
         (mode_flags_r[k][SAMPLE_SECRET] ? 7'(chunk_bound):(mode_flags_r[k][SAMPLE_A] ? 7'd3:7'd4)):
-        ((ball_result_valid && ball_result_core==k && active_r[k] && !failed_r[k]) ? 7'd1:7'd0);
+        ((ball_result_valid && ball_result_core==k && active_r[k] && !failed_r[k]) ? 7'(BALL_STRIDE):7'd0);
       // Carry-save slots+incoming-refund-pop;the final bit is the carry-in.
       reservation_sum[k] = slot_reservation_r[k] ^ 7'(reservation_pending_r[k]) ^~ slot_refund_r[k];
       reservation_carry[k]=((slot_reservation_r[k]&7'(reservation_pending_r[k])) |
@@ -1255,13 +1261,13 @@ module sampler #(
       for (int k = 0; k < 2; k++)
       if (active_r[k] && !failed_r[k] && mode_flags_r[k][SAMPLE_BALL]) begin
         assert(ball_issue_index_r[k]==generated_r[k]+
-        9'(ball_commit_valid_r && ball_commit_core_r==k)+
-        9'(ball_result_valid && ball_result_core==k))
+        ((ball_commit_valid_r && ball_commit_core_r==k) ? 9'(BALL_STRIDE) : 9'd0)+
+        ((ball_result_valid && ball_result_core==k) ? 9'(BALL_STRIDE) : 9'd0))
         else $fatal(1, "Challenge issued index lost outstanding RAM/commit ownership");
         if (ball_read_valid && ball_read_core == k)
-          assert(count_r[k]<=25 &&
-        9'(count_r[k])+9'(ball_commit_valid_r && ball_commit_core_r==k)+
-        9'(ball_result_valid && ball_result_core==k)<=27)
+          assert(9'(count_r[k]) + 9'(BALL_STRIDE) +
+            ((ball_commit_valid_r && ball_commit_core_r==k) ? 9'(BALL_STRIDE) : 9'd0) +
+            ((ball_result_valid && ball_result_core==k) ? 9'(BALL_STRIDE) : 9'd0) <= COLLECTOR_DEPTH)
           else $fatal(1, "Registered challenge room overbooked collector capacity");
       end
       for (int k = 0; k < 2; k++)
@@ -1327,7 +1333,8 @@ module sampler #(
         ((decode_valid_r && decode_core_r==k) ? 7'(decode_bound_r):7'd0)+
         ((packed_valid_r && packed_core_r==k) ? 7'(packed_bound_r):7'd0)+
         ((commit_valid_r && commit_core_r==k) ? 7'(commit_bound_r):7'd0)+
-        7'(ball_commit_valid_r && ball_commit_core_r==k)+slot_refund_r[k]+7'(reservation_pop_r[k]))
+        ((ball_commit_valid_r && ball_commit_core_r==k) ? 7'(BALL_STRIDE) : 7'd0)+
+        slot_refund_r[k]+7'(reservation_pop_r[k]))
         else
           $fatal(
               1,
@@ -1341,7 +1348,7 @@ module sampler #(
           assert(mode_flags_r[k][SAMPLE_SECRET] && NATIVE_WORD && BANK_IO ?
           reservation_pending_r[k] <= 16 :
           reservation_pending_r[k]==(mode_flags_r[k][SAMPLE_SECRET] ? 5'd16:
-          (mode_flags_r[k][SAMPLE_A] ? 5'd3:(mode_flags_r[k][SAMPLE_BALL] ? 5'd1:5'd4))))
+          (mode_flags_r[k][SAMPLE_A] ? 5'd3:(mode_flags_r[k][SAMPLE_BALL] ? 5'(BALL_STRIDE):5'd4))))
           else $fatal(1, "Pending reservation lost its owning job bound");
         if (active_r[k] && !failed_r[k] && !mode_flags_r[k][SAMPLE_BALL])
           assert(quota_r[k]+generated_r[k]+

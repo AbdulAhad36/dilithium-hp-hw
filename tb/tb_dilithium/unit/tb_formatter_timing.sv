@@ -88,11 +88,14 @@ module tb_formatter_timing #(parameter bit STABLE_PREFIX_INPUTS=0,parameter bit 
         absorbed+=amount;bytes_checked+=amount;
       end
     end
+    // Payload is published by input_valid_o, including during output stalls.
     #1;if(!rst && !INTERNAL_MESSAGE && {command_ready_o,busy_o,payload_ready_o,request_valid_o,request_sampling_o,request_mode_o,
-      request_param_o,request_id_o,request_message_len_o,request_output_len_o,input_valid_o,input_data_o,
+      request_param_o,request_id_o,request_message_len_o,request_output_len_o,input_valid_o,
+      (input_valid_o ? input_data_o : 64'd0),
       input_bytes_o,input_index_o,input_last_o,done_valid_o,done_code_o,done_id_o}!==
       {old_command_ready,old_busy,old_payload_ready,old_request_valid,old_sampling,old_mode,old_param,old_id,
-      old_length,old_output_length,old_input_valid,old_data,old_bytes,old_index,old_input_last,old_done_valid,old_code,old_done_id})
+      old_length,old_output_length,old_input_valid,(old_input_valid ? old_data : 64'd0),
+      old_bytes,old_index,old_input_last,old_done_valid,old_code,old_done_id})
       $fatal(1,"Formatter old/new pin or cycle mismatch job%0d clock%0d",jobs,cycles);
   end
   task automatic reset_all;
@@ -155,7 +158,7 @@ module tb_formatter_timing #(parameter bit STABLE_PREFIX_INPUTS=0,parameter bit 
       if(INTERNAL_MESSAGE)run_job(0,level,1,13,0,-1); // Separate context forbidden for internal input.
     end
     if(jobs!=(INTERNAL_MESSAGE?144:141) || completed!=(INTERNAL_MESSAGE?114:111) || resets!=31)$fatal(1,"Formatter campaign accounting %0d/%0d/%0d",jobs,completed,resets);
-    if(!INTERNAL_MESSAGE)$display("FORMATTER_TIMING_EQUIVALENCE_PASS:mode%0d/%0d jobs/%0d completions/%0d resets/%0d independent bytes;all output pins and cycles exact oldRTL",STABLE_PREFIX_INPUTS,jobs,completed,resets,bytes_checked);
+    if(!INTERNAL_MESSAGE)$display("FORMATTER_TIMING_EQUIVALENCE_PASS:mode%0d/%0d jobs/%0d completions/%0d resets/%0d independent bytes;control and valid payload match cycle for cycle",STABLE_PREFIX_INPUTS,jobs,completed,resets,bytes_checked);
     if(INTERNAL_MESSAGE)$display("INTERNAL_MESSAGE_FORMATTER_PASS:snapshot%0d/%0d independent checked bytes;no added message prefix",STABLE_PREFIX_INPUTS,bytes_checked);
     $finish;
   end

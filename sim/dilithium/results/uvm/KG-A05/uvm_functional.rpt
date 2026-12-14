@@ -1,0 +1,122 @@
+Coverage Report by instance with details
+
+=================================================================================
+=== Instance: /tb_keygen_sampler
+=== Design Unit: work.tb_keygen_sampler
+=================================================================================
+
+Covergroup Coverage:
+    Covergroups                      1        na        na   100.00%
+        Coverpoints/Crosses          1        na        na        na
+            Covergroup Bins         32        32         0   100.00%
+----------------------------------------------------------------------------------------------------------
+Covergroup                                             Metric       Goal       Bins    Status               
+                                                                                                         
+----------------------------------------------------------------------------------------------------------
+ TYPE /tb_keygen_sampler/checked_sampler_cg           100.00%        100          -    Covered              
+    covered/total bins:                                    32         32          -                      
+    missing/total bins:                                     0         32          -                      
+    % Hit:                                            100.00%        100          -                      
+    Coverpoint checks                                 100.00%        100          -    Covered              
+        covered/total bins:                                32         32          -                      
+        missing/total bins:                                 0         32          -                      
+        % Hit:                                        100.00%        100          -                      
+ Covergroup instance KG-A05                           100.00%        100          -    Covered              
+    covered/total bins:                                    32         32          -                      
+    missing/total bins:                                     0         32          -                      
+    % Hit:                                            100.00%        100          -                      
+    Coverpoint checks                                 100.00%        100          -    Covered              
+        covered/total bins:                                32         32          -                      
+        missing/total bins:                                 0         32          -                      
+        % Hit:                                        100.00%        100          -                      
+        bin checked[0]                                      1          1          -    Covered              
+        bin checked[1]                                      1          1          -    Covered              
+        bin checked[2]                                      1          1          -    Covered              
+        bin checked[3]                                      1          1          -    Covered              
+        bin checked[4]                                      1          1          -    Covered              
+        bin checked[5]                                      1          1          -    Covered              
+        bin checked[6]                                      1          1          -    Covered              
+        bin checked[7]                                      1          1          -    Covered              
+        bin checked[8]                                      1          1          -    Covered              
+        bin checked[9]                                      1          1          -    Covered              
+        bin checked[10]                                     1          1          -    Covered              
+        bin checked[11]                                     1          1          -    Covered              
+        bin checked[12]                                     1          1          -    Covered              
+        bin checked[13]                                     1          1          -    Covered              
+        bin checked[14]                                     1          1          -    Covered              
+        bin checked[15]                                     1          1          -    Covered              
+        bin checked[16]                                     1          1          -    Covered              
+        bin checked[17]                                     1          1          -    Covered              
+        bin checked[18]                                     1          1          -    Covered              
+        bin checked[19]                                     1          1          -    Covered              
+        bin checked[20]                                     1          1          -    Covered              
+        bin checked[21]                                     1          1          -    Covered              
+        bin checked[22]                                     1          1          -    Covered              
+        bin checked[23]                                     1          1          -    Covered              
+        bin checked[24]                                     1          1          -    Covered              
+        bin checked[25]                                     1          1          -    Covered              
+        bin checked[26]                                     1          1          -    Covered              
+        bin checked[27]                                     1          1          -    Covered              
+        bin checked[28]                                     1          1          -    Covered              
+        bin checked[29]                                     1          1          -    Covered              
+        bin checked[30]                                     1          1          -    Covered              
+        bin checked[31]                                     1          1          -    Covered              
+
+COVERGROUP COVERAGE:
+----------------------------------------------------------------------------------------------------------
+Covergroup                                             Metric       Goal       Bins    Status               
+                                                                                                         
+----------------------------------------------------------------------------------------------------------
+ TYPE /tb_keygen_sampler/checked_sampler_cg           100.00%        100          -    Covered              
+    covered/total bins:                                    32         32          -                      
+    missing/total bins:                                     0         32          -                      
+    % Hit:                                            100.00%        100          -                      
+    Coverpoint checks                                 100.00%        100          -    Covered              
+        covered/total bins:                                32         32          -                      
+        missing/total bins:                                 0         32          -                      
+        % Hit:                                        100.00%        100          -                      
+ Covergroup instance KG-A05                           100.00%        100          -    Covered              
+    covered/total bins:                                    32         32          -                      
+    missing/total bins:                                     0         32          -                      
+    % Hit:                                            100.00%        100          -                      
+    Coverpoint checks                                 100.00%        100          -    Covered              
+        covered/total bins:                                32         32          -                      
+        missing/total bins:                                 0         32          -                      
+        % Hit:                                        100.00%        100          -                      
+        bin checked[0]                                      1          1          -    Covered              
+        bin checked[1]                                      1          1          -    Covered              
+        bin checked[2]                                      1          1          -    Covered              
+        bin checked[3]                                      1          1          -    Covered              
+        bin checked[4]                                      1          1          -    Covered              
+        bin checked[5]                                      1          1          -    Covered              
+        bin checked[6]                                      1          1          -    Covered              
+        bin checked[7]                                      1          1          -    Covered              
+        bin checked[8]                                      1          1          -    Covered              
+        bin checked[9]                                      1          1          -    Covered              
+        bin checked[10]                                     1          1          -    Covered              
+        bin checked[11]                                     1          1          -    Covered              
+        bin checked[12]                                     1          1          -    Covered              
+        bin checked[13]                                     1          1          -    Covered              
+        bin checked[14]                                     1          1          -    Covered              
+        bin checked[15]                                     1          1          -    Covered              
+        bin checked[16]                                     1          1          -    Covered              
+        bin checked[17]                                     1          1          -    Covered              
+        bin checked[18]                                     1          1          -    Covered              
+        bin checked[19]                                     1          1          -    Covered              
+        bin checked[20]                                     1          1          -    Covered              
+        bin checked[21]                                     1          1          -    Covered              
+        bin checked[22]                                     1          1          -    Covered              
+        bin checked[23]                                     1          1          -    Covered              
+        bin checked[24]                                     1          1          -    Covered              
+        bin checked[25]                                     1          1          -    Covered              
+        bin checked[26]                                     1          1          -    Covered              
+        bin checked[27]                                     1          1          -    Covered              
+        bin checked[28]                                     1          1          -    Covered              
+        bin checked[29]                                     1          1          -    Covered              
+        bin checked[30]                                     1          1          -    Covered              
+        bin checked[31]                                     1          1          -    Covered              
+
+TOTAL COVERGROUP COVERAGE: 100.00%  COVERGROUP TYPES: 1
+
+Total Coverage By Instance (filtered view): 100.00%
+

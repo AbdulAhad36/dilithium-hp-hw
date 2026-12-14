@@ -18,8 +18,20 @@ class dilithium_scoreboard extends uvm_scoreboard;
   int codes[$], stages[$], details[$], accepts[$], tails[$], channels[$];
   string pks[$], sks[$], sigs[$], origins[$];
   string seed_expansions[$];
+  string message_mu_refs[$];
+  bit message_mu_checked;
+  string sign_mu_input;
+  int sign_mu_bytes_checked;
+  bit bad_sign_word_seen;
+  int sign_drain_bytes, sign_drain_completions;
   string coefficient_refs[$], low_coefficient_refs[$];
+  typedef string arithmetic_ref_t[4];
+  arithmetic_ref_t arithmetic_refs[$];
+  bit arithmetic_seen[int];
+  int arithmetic_checked[4];
   string sign_expected_rejections[$], rejection_order;
+  int pending_sign_frame = -1;
+  bit verify_early_reject[$];
   string actual_pk, actual_sk;
   bit [447:0] kg_pre_words;
   int kg_pre_count;
@@ -51,17 +63,43 @@ class dilithium_scoreboard extends uvm_scoreboard;
     if (!f || $fscanf(f, "%s %d", token, n) != 2 || token != suite.token || n != suite.count)
       `uvm_fatal("GOLD", "Expected-file freshness")
     repeat (n) begin
+      arithmetic_ref_t streams;
       dilithium_config::skip_fixture_comments(f);
       rc = $fscanf(f, "%d %d %d %d %d %s %s %s %s", i, code, stage, detail, accept, pk, sk, sig,
                    origin);
       if (rc != 9 || i != codes.size() - suite.first_case) `uvm_fatal("GOLD", "Expected row")
+      // VF-C01 BEGIN: Early rejection can leave a suffix of the input unread.
+      begin
+        int early = 0;
+        if (suite.name == "VF-C01" &&
+            ($fscanf(f, "%d", early) != 1 || !(early inside {0, 1}) || (early && accept)))
+          `uvm_fatal("VF-C01", "Invalid structural rejection expectation")
+        verify_early_reject.push_back(early == 1);
+      end
+      // VF-C01 END
       seed_expansion = "-";
       coefficients = "-";
       low_coefficients = "-";
       reasons = "";
       if (sign_rejection_test(suite.name) && $fscanf(f, "%s", reasons) != 1)
         `uvm_fatal(suite.name, "Missing expected signing rejection order")
+      // SG-R01: A dash represents a successful first attempt with no rejections.
+      if (reasons == "-") reasons = "";
       sign_expected_rejections.push_back(reasons);
+      // SG-C10 / VF-C02 (shared): Read the expected 64-byte message digest for each job.
+      if (sign_mu_test(suite.name) || verify_mu_test(suite.name)) begin
+        string digest;
+        if ($fscanf(f, "%s", digest) != 1 || digest.len() != 128)
+          `uvm_fatal(suite.name, "Missing 64-byte message digest")
+        message_mu_refs.push_back(digest);
+      end else message_mu_refs.push_back("-");
+      // SG-C04: The Python verifier uses this public key after capture.
+      if (suite.name == "SG-C04") begin
+        string verify_key;
+        int level = cfg.cases[suite.first_case + i].p;
+        if ($fscanf(f, "%s", verify_key) != 1 || size_bytes(verify_key) != 1312 + 640*level)
+          `uvm_fatal("SG-C04", "Missing reference public key")
+      end
       if (suite.name == "KG-A02" &&
           ($fscanf(f, "%s", seed_expansion) != 1 || size_bytes(seed_expansion) != 128 ||
            seed_expansion.len() != 256))
@@ -76,13 +114,19 @@ class dilithium_scoreboard extends uvm_scoreboard;
            size_bytes(coefficients) != 512 * (4 + 2*cfg.cases[suite.first_case + i].p) ||
            size_bytes(low_coefficients) != size_bytes(coefficients)))
         `uvm_fatal("KG-P01", "Incomplete C reference t1/t0")
-      if (suite.name == "KG-A03") begin
+      if (suite.name inside {"KG-A03", "SG-A05"}) begin
         int level = cfg.cases[suite.first_case + i].p;
         int rows = 4 + 2*level;
         int columns = level == 0 ? 4 : level == 1 ? 5 : 7;
         if ($fscanf(f, "%s", coefficients) != 1 || size_bytes(coefficients) != 768*rows*columns)
-          `uvm_fatal("KG-A03", "Incomplete C reference A_hat")
+          `uvm_fatal(suite.name, "Incomplete reference matrix")
       end
+      for (int stream = 0; stream < arithmetic_streams(suite.name); stream++) begin
+        if ($fscanf(f, "%s", streams[stream]) != 1 || size_bytes(streams[stream]) == 0 ||
+            size_bytes(streams[stream]) % 12 != 0)
+          `uvm_fatal(suite.name, "Missing or incomplete arithmetic reference stream")
+      end
+      arithmetic_refs.push_back(streams);
       codes.push_back(code);
       stages.push_back(stage);
       details.push_back(detail);
@@ -113,7 +157,7 @@ class dilithium_scoreboard extends uvm_scoreboard;
     $fdisplay(checked_file, "case,op,param,id,code,accept,origin,source_token");
     $fdisplay(keys_file, "%s %0d", suite.token, suite.count);
     $fdisplay(keys_file, "# K  case key_type word_index hex_word valid_bytes");
-    $fdisplay(keys_file, "# D  case (key bytes, protocol and retirement checks passed)");
+    $fdisplay(keys_file, "# D  case (the scoreboard checks passed and the job retired)");
     $fdisplay(keys_file, "# Key types 0=public, 1=secret. The first byte is at the right of each word.");
   endfunction
   function void require(bit condition, string why);
@@ -128,11 +172,15 @@ class dilithium_scoreboard extends uvm_scoreboard;
   endfunction
   // KG-C01 / KG-C02 / KG-C05 BEGIN (shared): Check word framing and compare each expected byte.
   function void check_word(dilithium_transaction e, string golden, ref int pos,
-                           input bit input_data = 0, input string field = "");
+                           input bit input_data = 0, input string field = "",
+                           input int offered_index = -1, input int offered_bytes = -1,
+                           input int offered_last = -1);
     int n = size_bytes(golden) - pos;
     if (n > 8) n = 8;
-    require(n > 0 && e.index == pos / 8 && e.nbytes == n && e.last == (pos + n == size_bytes(golden
-            )), "word order/size/last");
+    require(n > 0 && e.index == (offered_index < 0 ? pos / 8 : offered_index) &&
+            e.nbytes == (offered_bytes < 0 ? n : offered_bytes) &&
+            e.last == (offered_last < 0 ? pos + n == size_bytes(golden) : offered_last),
+            "word order/size/last");
     for (int b = 0; b < n; b++)
       require(e.data[8*b+:8] == octet(golden, pos + b),
               $sformatf("byte mismatch %s index%0d", field, pos + b));
@@ -240,7 +288,7 @@ class dilithium_scoreboard extends uvm_scoreboard;
   endfunction
   // KG-A09 END
 
-  // KG-A03 BEGIN: Compare actual sampler writes with the independent matrix.
+  // KG-A03 / SG-A05 BEGIN: Compare actual sampler writes with the independent matrix.
   function void check_matrix_word(dilithium_transaction e);
     string expected = coefficient_refs[position];
     require(e.index >= 0 && e.index < kg_rows*kg_columns*64, "KG-A03 matrix word address");
@@ -253,7 +301,31 @@ class dilithium_scoreboard extends uvm_scoreboard;
     end
     kg_matrix_count++;
   endfunction
-  // KG-A03 END
+  // KG-A03 / SG-A05 END
+
+  // SG-A06 / SG-A09 / VF-A02 BEGIN: Check each stream word once, including all four lanes.
+  function void check_arithmetic_word(dilithium_transaction e, string suite);
+    int stream = e.detail;
+    int index = e.index;
+    int key = stream * 65536 + index;
+    string expected;
+    require(stream < arithmetic_streams(suite), "unexpected arithmetic stream");
+    expected = arithmetic_refs[position][stream];
+    require(index >= 0 && index < size_bytes(expected) / 12 && !arithmetic_seen.exists(key),
+            $sformatf("%s unexpected or repeated stream %0d word %0d", suite, stream, index));
+    for (int lane = 0; lane < 4; lane++) begin
+      int byte_offset = 12*index + 3*lane;
+      logic [23:0] coefficient = {octet(expected, byte_offset + 2),
+                                  octet(expected, byte_offset + 1),
+                                  octet(expected, byte_offset)};
+      require({1'b0, e.seed_observation[23*lane+:23]} === coefficient,
+              $sformatf("%s stream %0d word %0d lane %0d, got %0d expected %0d",
+                        suite, stream, index, lane, e.seed_observation[23*lane+:23], coefficient));
+    end
+    arithmetic_seen[key] = 1;
+    arithmetic_checked[stream]++;
+  endfunction
+  // SG-A06 / SG-A09 / VF-A02 END
 
   // KG-P04 / KG-P05 / KG-P06 BEGIN: Check the actual hash ingress byte stream.
   function void check_hash_word(dilithium_transaction e);
@@ -368,10 +440,19 @@ class dilithium_scoreboard extends uvm_scoreboard;
       kg_pre_words = 0;
       kg_pre_count = 0;
       kg_matrix_count = 0;
+      arithmetic_seen.delete();
+      foreach (arithmetic_checked[i]) arithmetic_checked[i] = 0;
       kg_hash_words = 0;
       actual_pk = "";
       actual_sk = "";
       result = null;
+      message_mu_checked = 0;
+      sign_mu_bytes_checked = 0;
+      if (current.plan_test == "SG-C06")
+        sign_mu_input = {current.first.substr(128, 255), $sformatf("00%02h", 8'(current.ctx)), current.body};
+      bad_sign_word_seen = 0;
+      sign_drain_bytes = 0;
+      sign_drain_completions = 0;
       tails.delete();
       channels.delete();
       return;
@@ -387,12 +468,67 @@ class dilithium_scoreboard extends uvm_scoreboard;
       KG_ADD_INPUT, KG_ADD_RESULT: check_add_word(e);
       KG_PRE_WORD: check_pre_word(e);
       KG_MATRIX_WORD: check_matrix_word(e);
+      ARITH_WORD: check_arithmetic_word(e, suite_name);
       KG_HASH_WORD: check_hash_word(e);
+      // SG-C10 / SG-C11 BEGIN: Compare the digest before it is used to seed signing.
+      // VF-C02 / VF-C09 / VF-C12: Apply the same byte comparison to Verify.
+      SIGN_MU, VERIFY_MU: begin
+        require((e.kind == SIGN_MU ? sign_mu_test(suite_name) : verify_mu_test(suite_name)) &&
+                !message_mu_checked, "Unexpected message digest");
+        if (suite_name == "SG-C06")
+          require(sign_mu_bytes_checked == size_bytes(sign_mu_input), "Incomplete Sign digest input");
+        for (int b = 0; b < 64; b++)
+          require(e.seed_observation[8*b+:8] === octet(message_mu_refs[position], b),
+                  $sformatf("%s digest byte %0d", suite_name, b));
+        message_mu_checked = 1;
+      end
+      // SG-C10 / SG-C11 END
+      // SG-C06 BEGIN: Check every byte and the last word before SHAKE padding.
+      SIGN_MU_WORD: begin
+        int remaining = size_bytes(sign_mu_input) - sign_mu_bytes_checked;
+        int expected_bytes = remaining < 8 ? remaining : 8;
+        require(suite_name == "SG-C06" && remaining > 0 && !message_mu_checked &&
+                e.index == sign_mu_bytes_checked / 8 && e.nbytes == expected_bytes &&
+                e.last == (remaining == expected_bytes), "Unexpected Sign digest input word");
+        for (int b = 0; b < expected_bytes; b++)
+          require(e.data[8*b+:8] === octet(sign_mu_input, sign_mu_bytes_checked + b),
+                  $sformatf("SG-C06 digest input byte %0d", sign_mu_bytes_checked + b));
+        sign_mu_bytes_checked += expected_bytes;
+      end
+      // SG-C06 END
+      // SG-I06 BEGIN: Check the exact bytes that replace the malformed suffix.
+      SIGN_DRAIN_WORD: begin
+        int prefix = 66 + current.ctx + 8*current.bad_frame_word;
+        require(suite_name == "SG-I06" && bad_sign_word_seen && sign_drain_completions == 0,
+                "Unexpected message drain transfer");
+        for (int b = 0; b < e.nbytes; b++) begin
+          int absolute_byte = 8*e.index + b;
+          if (absolute_byte >= prefix) begin
+            require(absolute_byte == prefix + sign_drain_bytes && e.data[8*b+:8] === 8'd0,
+                    "Malformed message suffix did not drain as zero bytes");
+            sign_drain_bytes++;
+          end
+        end
+      end
+      SIGN_DRAIN_DONE: sign_drain_completions++;
+      // SG-I06 END
       INPUT_SIGN, INPUT_VERIFY: begin
+        int offered_index = -1, offered_bytes = -1, offered_last = -1;
         require(
             (e.kind==INPUT_SIGN && current.op==1)||(e.kind==INPUT_VERIFY && current.op==2),
             "wrong input owner");
-        check_word(e, input_frame(), offset, 1);
+        // SG-I04 / SG-I07 BEGIN: Check the legal prefix and the exact bad transfer.
+        if (sign_framing_variants(suite_name) != 0) begin
+          require(!bad_sign_word_seen, "Input accepted beyond the malformed word");
+          if (frame == current.bad_frame && offset / 8 == current.bad_frame_word) begin
+            offered_index = current.bad_wire_index;
+            offered_bytes = current.bad_wire_bytes;
+            offered_last = current.bad_wire_last;
+            bad_sign_word_seen = 1;
+          end
+        end
+        // SG-I04 / SG-I07 END
+        check_word(e, input_frame(), offset, 1, "", offered_index, offered_bytes, offered_last);
         if (offset == size_bytes(input_frame())) begin
           frame++;
           offset = 0;
@@ -431,7 +567,7 @@ class dilithium_scoreboard extends uvm_scoreboard;
                   e.key_type, e.index, e.data, e.nbytes);
       end
       // KG-C01 / KG-C02 / KG-C05 END
-      // SG-R02 / SG-R03 BEGIN: Match every rejected attempt and the accepted signature.
+      // SG-R01 / SG-R02 / SG-R03 BEGIN: Match rejection counts and signature bytes.
       SIGN_REJECTION: begin
         require(current.op == 1 && sigpos == 0 && e.attempts == rejection_order.len()+1,
                 "Unexpected Sign rejection or output from a rejected attempt");
@@ -445,13 +581,16 @@ class dilithium_scoreboard extends uvm_scoreboard;
       end
       SIG_WORD: begin
         require(current.op == 1 && e.id == current.id && result == null, "signature owner/id");
-        if (sign_rejection_test(suite_name)) begin
+        // SG-C01 BEGIN (shared): Capture each signature word for manual comparison.
+        if (sign_rejection_test(suite_name))
           require(e.attempts == sign_expected_rejections[position].len()+1,
                   "Signature transferred before the expected final attempt");
+        if (sign_rejection_test(suite_name) || sign_framing_variants(suite_name) != 0 ||
+            suite_name inside {"SG-C01", "SG-C04", "SG-C06", "SG-C11", "SG-Z03"})
           $fdisplay(key_capture[suite_index], "S %0d %0d %016h %0d %0d",
                     position - cfg.suites[suite_index].first_case, e.index, e.data, e.nbytes, e.last);
-        end
         check_word(e, sigs[position], sigpos);
+        // SG-C01 END
       end
       DONE: begin
         // KG-C01 BEGIN (shared): Check the completion status and confirm all expected bytes arrived.
@@ -460,6 +599,13 @@ class dilithium_scoreboard extends uvm_scoreboard;
             "completion/verdict");
         require(pkpos == size_bytes(pks[position]) && skpos == size_bytes(sks[position]
                 ) && sigpos == size_bytes(sigs[position]), "missing output bytes");
+        // SG-I04 / SG-I07: Rejections must consume the targeted beat without starting signing.
+        if (current.bad_frame >= 0)
+          require(bad_sign_word_seen && e.attempts == 0 && e.rejections == 0 && e.nonce == 0,
+                  "Malformed input did not retire before the first Sign attempt");
+        if (suite_name == "SG-I06" && current.bad_frame == 1)
+          require(sign_drain_bytes == current.mlen + current.ctx - 8*current.bad_frame_word &&
+                  sign_drain_completions == 1, "Missing zero-fill bytes or SHAKE completion");
         // KG-C01 END
         if (current.op == 1 && e.code == 0) begin
           require(frame == (size_bytes(current.body) ? 2 : 1) && offset == 0, "Sign input frames");
@@ -474,14 +620,17 @@ class dilithium_scoreboard extends uvm_scoreboard;
                                 e.rejections, rejection_order, e.nonce), UVM_NONE)
           end
         end
-        // SG-R02 / SG-R03 END
+        // SG-R01 / SG-R02 / SG-R03 END
         if (current.op == 2 && e.code == 0 && size_bytes(current.first) != 0) begin
-          if (origins[position] != "NIST_Verify_2")
+          // VF-C01 BEGIN (shared): Require complete equation inputs except for
+          // fixtures independently classified as structurally invalid.
+          if (!verify_early_reject[position] && origins[position] != "NIST_Verify_2")
             require(frame == (size_bytes(current.body) ? 3 : 2) && offset == 0,
                     "Verify equation input frames");
           else
             require(frame >= 1 && (offset > 0 || frame >= 2),
                     "structural Verify consumed PK/signature prefix");
+          // VF-C01 END
         end
         require(e.bank_ports == 0 && e.datapath_idle, "completion before physical retirement");
         // KG-A01 / KG-A02 BEGIN: A complete key alone cannot replace the internal checks.
@@ -493,9 +642,11 @@ class dilithium_scoreboard extends uvm_scoreboard;
         // KG-P02 / KG-P09 / KG-C08 BEGIN: Coverage requires observed behavior.
         if (suite_name == "KG-P02")
           require(key_switch_checked, "KG-P02 public-to-secret key switch was not observed");
-        if (suite_name == "KG-P09")
+        // KG-P09 / SG-P06 BEGIN: Require proof that the hold and blocked start occurred.
+        if (suite_name inside {"KG-P09", "SG-P06"})
           require(e.done_wait >= 6 && e.blocked_start_cycles >= 3,
-                  "KG-P09 expected six held cycles and three blocked start cycles");
+                  {suite_name, " expected six held cycles and three blocked start cycles"});
+        // KG-P09 / SG-P06 END
         if (suite_name == "KG-C08")
           require(e.command_changed, "KG-C08 command mutation was not observed");
         if (suite_name == "KG-P03")
@@ -509,8 +660,13 @@ class dilithium_scoreboard extends uvm_scoreboard;
         if (suite_name == "KG-A09")
           require(kg_pre_count == 64*kg_columns, "KG-A09 incomplete Pre-NTT coefficients");
         if (suite_name == "KG-P01") check_packed_coefficients();
-        if (suite_name == "KG-A03")
-          require(kg_matrix_count == 64*kg_rows*kg_columns, "KG-A03 incomplete A_hat stream");
+        if (suite_name inside {"KG-A03", "SG-A05"})
+          require(kg_matrix_count == 64*kg_rows*kg_columns, "incomplete matrix coefficient stream");
+        for (int stream = 0; stream < arithmetic_streams(suite_name); stream++)
+          require(arithmetic_checked[stream] == size_bytes(arithmetic_refs[position][stream])/12,
+                  $sformatf("%s incomplete stream %0d (%0d checked, %0d expected)", suite_name,
+                            stream, arithmetic_checked[stream],
+                            size_bytes(arithmetic_refs[position][stream])/12));
         if (keygen_fork_test(suite_name))
           require(8*kg_hash_words == size_bytes(pks[position]), "Missing public-key hash bytes");
         // KG-C04 BEGIN: Each second job repeats the first seed under real backpressure.
@@ -527,11 +683,117 @@ class dilithium_scoreboard extends uvm_scoreboard;
           end
         end
         // KG-C04 END
+        // KG-C12 BEGIN: Verify that each selected transport profile occurred.
+        if (suite_name == "KG-C12")
+          require((current.profile == 0 && e.output_wait == 0) ||
+                  (current.profile == 2 && e.output_wait > 0), "KG-C12 output stall profile");
+        // KG-C12 END
+        // SG-C03 BEGIN: Both jobs compare with the same signature and retry trace.
+        if (suite_name == "SG-C03") begin
+          if ((position - cfg.suites[suite_index].first_case) % 2 == 0)
+            require(current.profile == 0 && e.output_wait == 0,
+                    "SG-C03 first job must run without output stalls");
+          else begin
+            dilithium_transaction first_job = cfg.cases[position - 1];
+            require(first_job.p == current.p && first_job.ctx == current.ctx &&
+                    first_job.mlen == current.mlen && first_job.siglen == current.siglen &&
+                    first_job.internal_message == current.internal_message &&
+                    first_job.rnd == current.rnd && first_job.first == current.first &&
+                    first_job.body == current.body && first_job.id != current.id &&
+                    current.profile == 2 && e.output_wait > 0,
+                    "SG-C03 pair must exercise different IDs and real signature stalls");
+            require(sigs[position] == sigs[position - 1] &&
+                    sign_expected_rejections[position] == sign_expected_rejections[position - 1],
+                    "SG-C03 fixture pair changed its signature or retry order");
+          end
+        end
+        // SG-C03 END
+        // SG-P07 BEGIN: Only timing and job identity may change across the four jobs.
+        if (suite_name == "SG-P07") begin
+          int local_job = position - cfg.suites[suite_index].first_case;
+          dilithium_transaction base_job = cfg.cases[position - local_job % 4];
+          require(current.profile == local_job % 4 && current.p == base_job.p &&
+                  current.rnd == base_job.rnd && current.first == base_job.first &&
+                  current.body == base_job.body && current.ctx == base_job.ctx &&
+                  current.mlen == base_job.mlen && current.internal_message == base_job.internal_message &&
+                  sigs[position] == sigs[position - local_job % 4] &&
+                  sign_expected_rejections[position] == sign_expected_rejections[position - local_job % 4],
+                  "SG-P07 timing group changed its inputs or expectations");
+        end
+        // SG-P07 END
+        if (sign_mu_test(suite_name) || verify_mu_test(suite_name))
+          require(message_mu_checked, "Missing checked message digest");
+        // VF-C12: The paired Verify jobs must differ only in message formatting.
+        if (suite_name == "VF-C12" && current.internal_message) begin
+          require(position > cfg.suites[suite_index].first_case, "VF-C12 missing external partner");
+          begin
+            dilithium_transaction external_job = cfg.cases[position - 1];
+            require(!external_job.internal_message && current.p == external_job.p &&
+                    current.first == external_job.first && current.second == external_job.second &&
+                    current.ctx == 0 && current.mlen == 2 + external_job.ctx + external_job.mlen &&
+                    current.body == {"00", $sformatf("%02h", 8'(external_job.ctx)), external_job.body} &&
+                    accepts[position - 1] == 1 && accepts[position] == 1 &&
+                    message_mu_refs[position] == message_mu_refs[position - 1],
+                    "VF-C12 external and internal fixture pair differs");
+          end
+        end
+        // SG-C11 BEGIN: Check that the programmed change reached the DUT.
+        if (suite_name == "SG-C11") begin
+          bit changed_prefix = (position - cfg.suites[suite_index].first_case) % 2 != 0;
+          require(current.internal_message == changed_prefix && current.ctx == 0 &&
+                  current.mlen == size_bytes(current.body) &&
+                  octet(current.body, 0) == byte'(changed_prefix),
+                  "SG-C11 mode or message prefix differs from the planned variant");
+        end
+        // SG-C11 END
+        // SG-C10 BEGIN: Both modes must sign the same formatted message.
+        if (suite_name inside {"SG-C10", "SG-C14"}) begin
+          bit internal_job = (position - cfg.suites[suite_index].first_case) % 2 != 0;
+          require(current.internal_message == internal_job, "Wrong Sign interface in pair");
+          if (suite_name == "SG-C14")
+            require(e.command_changed, "SG-C14 command mutation was not observed");
+          if (internal_job) begin
+            dilithium_transaction external_job = cfg.cases[position - 1];
+            require(current.p == external_job.p && current.first == external_job.first &&
+                    current.rnd == external_job.rnd && current.ctx == 0 &&
+                    current.mlen == 2 + external_job.ctx + external_job.mlen &&
+                    octet(current.body, 0) == 0 && octet(current.body, 1) == external_job.ctx &&
+                    current.body.substr(4, current.body.len() - 1) == external_job.body,
+                    "SG-C10 pair changed its formatted message or signing inputs");
+            require(sigs[position] == sigs[position - 1] &&
+                    message_mu_refs[position] == message_mu_refs[position - 1] &&
+                    sign_expected_rejections[position] == sign_expected_rejections[position - 1],
+                    "SG-C10 pair changed its expected digest, retry order, or signature");
+          end
+        end
+        // SG-C10 END
         // KG-P02 / KG-P09 / KG-C08 END
         result = e;
       end
       RESET: begin
         require(current.abort_cycles != 0 && result == null, "unplanned reset");
+        if (keygen_reset_test(suite_name)) begin
+          require(current.op == 0 && current.profile inside {[0:2]} &&
+                  e.keygen_reset_snapshot[current.profile] === 1'b1 && pkpos == 0 && skpos == 0,
+                  "Unexpected KeyGen state or output at reset");
+          `uvm_info("ABORTED", $sformatf("%s case%0d reset target %0d, snapshot %03b",
+                    suite_name, position - cfg.suites[suite_index].first_case,
+                    current.profile, e.keygen_reset_snapshot), UVM_NONE)
+        end
+        // SG-I09 BEGIN: Verify the prefix length and the quiet wait before reset.
+        if (sign_truncation_test(suite_name)) begin
+          int local_case = position - cfg.suites[suite_index].first_case;
+          require(pending_sign_frame < 0 && current.profile inside {0, 1} &&
+                  frame == current.profile && offset == 8*sign_truncated_words(frame) &&
+                  e.reset_wait >= current.abort_cycles && sigpos == 0,
+                  "Truncated Sign prefix or wait did not match the fixture");
+          pending_sign_frame = frame;
+          $fdisplay(key_capture[suite_index], "A %0d %0d %0d %0d",
+                    local_case, frame, offset, e.reset_wait);
+          `uvm_info("ABORTED", $sformatf("%s case%0d frame %0d reset after %0d idle input clocks",
+                                        suite_name, local_case, frame, e.reset_wait), UVM_NONE)
+        end
+        // SG-I09 END
         aborted++;
         pending_reset = current.op;
         current = null;
@@ -549,16 +811,66 @@ class dilithium_scoreboard extends uvm_scoreboard;
         result.id = current.id;
         result.ctx = current.ctx;
         result.mlen = current.mlen;
+        result.internal_message = current.internal_message;
+        result.frame_variant = current.frame_variant;
+        result.profile = current.profile;
         result.checked_tail_bytes = tails;
         result.checked_tail_channels = channels;
         result.recovered_from_op = pending_reset;
+        // KG-R03 / KG-R04: Credit a reset only after independent recovery checks pass.
+        if (keygen_reset_test(suite.name)) begin
+          require(pending_reset == 0 && position > suite.first_case, "KeyGen recovery without an abort");
+          begin
+            dilithium_transaction original = cfg.cases[position - 1];
+            require(original.abort_cycles != 0 && current.id == original.id,
+                    "KeyGen recovery did not reuse the aborted ID");
+            result.keygen_reset_level = original.p;
+            if (suite.name == "KG-R03")
+              require(current.op == 0 && current.p == original.p && current.seed == original.seed &&
+                      current.profile == original.profile, "Wrong recovery for live KeyGen reset");
+            else case (current.profile)
+              0: require(current.op == 0 && current.p == original.p && current.seed != original.seed,
+                         "KG-R04 new seed did not reach the same level");
+              1: require(current.op == 0 && current.p == (original.p + 1) % 3 && current.seed == original.seed,
+                         "KG-R04 same seed did not reach the next level");
+              2: require(current.op == 2 && current.p == original.p && result.accept,
+                         "KG-R04 did not recover with an accepted Verify");
+              default: require(0, "Unexpected KG-R04 recovery variant");
+            endcase
+          end
+        end
+        if (sign_truncation_test(suite.name)) begin
+          require(pending_reset == 1 && pending_sign_frame >= 0 && position > suite.first_case &&
+                  current.id == cfg.cases[position - 1].id, "Expected recovery with the aborted job ID");
+          if (suite.name == "SG-I09")
+            require(pending_sign_frame == current.profile && current.op == 1,
+                    "Expected a Sign retry for the same truncated frame");
+          // SG-Z03 BEGIN: Prove that the recovering job uses the intended new inputs.
+          if (suite.name == "SG-Z03") begin
+            dilithium_transaction original_job = cfg.cases[position - 1];
+            result.sign_reset_level = original_job.p;
+            case (current.profile)
+              0: require(current.op == 1 && current.p == original_job.p &&
+                         current.first != original_job.first && current.body != original_job.body,
+                         "SG-Z03 same-level recovery did not replace the key and message");
+              1: require(current.op == 1 && current.p == (original_job.p + 1) % 3,
+                         "SG-Z03 recovery did not advance to the next level");
+              2: require(current.op == 0 && current.p == original_job.p,
+                         "SG-Z03 recovery did not switch from Sign to KeyGen");
+              default: require(0, "SG-Z03 unexpected recovery variant");
+            endcase
+          end
+          // SG-Z03 END
+          result.sign_reset_frame = pending_sign_frame;
+          pending_sign_frame = -1;
+        end
         // KG-C02 BEGIN: Pass the seed pattern label to coverage after both keys pass.
         result.checked_origin = origins[position];
         result.checked_suite = suite.name;
-        // KG-C09 BEGIN: A rejected command must exercise the held-error check.
-        if (suite.name == "KG-C09" && result.code != 0)
-          require(result.done_wait > 0, "KG-C09 error completion was not held");
-        // KG-C09 END
+        // KG-C09 / SG-C12 BEGIN: A rejected command must exercise the held-error check.
+        if (suite.name inside {"KG-C09", "SG-C12"} && result.code != 0)
+          require(result.done_wait > 0, "Error completion was not held");
+        // KG-C09 / SG-C12 END
         // KG-C02 END
         accepted.write(result);
         if (pending_reset >= 0 && result.code == 0) pending_reset = -1;

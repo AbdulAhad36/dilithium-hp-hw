@@ -1,0 +1,86 @@
+Coverage Report by instance with details
+
+=================================================================================
+=== Instance: /kg_uvm_ntt_dma
+=== Design Unit: work.kg_uvm_ntt_dma
+=================================================================================
+
+Covergroup Coverage:
+    Covergroups                      1        na        na   100.00%
+        Coverpoints/Crosses          1        na        na        na
+            Covergroup Bins         14        14         0   100.00%
+----------------------------------------------------------------------------------------------------------
+Covergroup                                             Metric       Goal       Bins    Status               
+                                                                                                         
+----------------------------------------------------------------------------------------------------------
+ TYPE /kg_uvm_ntt_dma/focused_checks_cg               100.00%        100          -    Covered              
+    covered/total bins:                                    14         14          -                      
+    missing/total bins:                                     0         14          -                      
+    % Hit:                                            100.00%        100          -                      
+    Coverpoint checked                                100.00%        100          -    Covered              
+        covered/total bins:                                14         14          -                      
+        missing/total bins:                                 0         14          -                      
+        % Hit:                                        100.00%        100          -                      
+ Covergroup instance KG-A10                           100.00%        100          -    Covered              
+    covered/total bins:                                    14         14          -                      
+    missing/total bins:                                     0         14          -                      
+    % Hit:                                            100.00%        100          -                      
+    Coverpoint checked                                100.00%        100          -    Covered              
+        covered/total bins:                                14         14          -                      
+        missing/total bins:                                 0         14          -                      
+        % Hit:                                        100.00%        100          -                      
+        bin scenarios[0]                                    1          1          -    Covered              
+        bin scenarios[1]                                    1          1          -    Covered              
+        bin scenarios[2]                                    1          1          -    Covered              
+        bin scenarios[3]                                    1          1          -    Covered              
+        bin scenarios[4]                                    1          1          -    Covered              
+        bin scenarios[5]                                    1          1          -    Covered              
+        bin scenarios[6]                                    1          1          -    Covered              
+        bin scenarios[7]                                    1          1          -    Covered              
+        bin scenarios[8]                                    1          1          -    Covered              
+        bin scenarios[9]                                    1          1          -    Covered              
+        bin scenarios[10]                                   1          1          -    Covered              
+        bin scenarios[11]                                   1          1          -    Covered              
+        bin scenarios[12]                                   1          1          -    Covered              
+        bin scenarios[13]                                   1          1          -    Covered              
+
+COVERGROUP COVERAGE:
+----------------------------------------------------------------------------------------------------------
+Covergroup                                             Metric       Goal       Bins    Status               
+                                                                                                         
+----------------------------------------------------------------------------------------------------------
+ TYPE /kg_uvm_ntt_dma/focused_checks_cg               100.00%        100          -    Covered              
+    covered/total bins:                                    14         14          -                      
+    missing/total bins:                                     0         14          -                      
+    % Hit:                                            100.00%        100          -                      
+    Coverpoint checked                                100.00%        100          -    Covered              
+        covered/total bins:                                14         14          -                      
+        missing/total bins:                                 0         14          -                      
+        % Hit:                                        100.00%        100          -                      
+ Covergroup instance KG-A10                           100.00%        100          -    Covered              
+    covered/total bins:                                    14         14          -                      
+    missing/total bins:                                     0         14          -                      
+    % Hit:                                            100.00%        100          -                      
+    Coverpoint checked                                100.00%        100          -    Covered              
+        covered/total bins:                                14         14          -                      
+        missing/total bins:                                 0         14          -                      
+        % Hit:                                        100.00%        100          -                      
+        bin scenarios[0]                                    1          1          -    Covered              
+        bin scenarios[1]                                    1          1          -    Covered              
+        bin scenarios[2]                                    1          1          -    Covered              
+        bin scenarios[3]                                    1          1          -    Covered              
+        bin scenarios[4]                                    1          1          -    Covered              
+        bin scenarios[5]                                    1          1          -    Covered              
+        bin scenarios[6]                                    1          1          -    Covered              
+        bin scenarios[7]                                    1          1          -    Covered              
+        bin scenarios[8]                                    1          1          -    Covered              
+        bin scenarios[9]                                    1          1          -    Covered              
+        bin scenarios[10]                                   1          1          -    Covered              
+        bin scenarios[11]                                   1          1          -    Covered              
+        bin scenarios[12]                                   1          1          -    Covered              
+        bin scenarios[13]                                   1          1          -    Covered              
+
+TOTAL COVERGROUP COVERAGE: 100.00%  COVERGROUP TYPES: 1
+
+Total Coverage By Instance (filtered view): 100.00%
+

@@ -8,7 +8,8 @@ module sign #(
     parameter bit STREAM_Z_NORM = 0,
     parameter bit FUSE_HINT_ADD = 0,
     parameter bit OVERLAP_W1_HASH = 0,
-    parameter bit OVERLAP_R0 = 0
+    parameter bit OVERLAP_R0 = 0,
+    parameter bit OVERLAP_DECOMP = 0
 ) (
     input wire logic clk,
     rst,
@@ -146,7 +147,8 @@ module sign #(
   logic selected_r, y_phase_r, y_credit_r, released_prev_r;
   logic [6:0] y_ready_r;
   logic [15:0] a_reserved_r, a_ready_r;
-  logic matrix_ready, reserve_first, release_slot, clear_reservations;
+  logic matrix_ready, last_y_prefetch, prefetch_a, first_prefetched_attempt;
+  logic reserve_first, release_slot, clear_reservations;
   logic descriptor_room, free_descriptor;
   logic [3:0] next_matrix_row, next_matrix_column, next_matrix_slot;
   logic [15:0] id_r, message_r, nonce_base_r;
@@ -183,6 +185,7 @@ module sign #(
   logic [ 3:0] ctilde_words;
   logic [15:0] ctilde_bytes;
   logic [9:0] w0_base, r0_base;
+  logic decomp_pending_r, decomp_done, w0_in_bank0;
   logic [ 9:0] packed_row_offset;
   logic [63:0] challenge_feed_word_r, signature_prefix_word;
   logic challenge_payload_r;
@@ -315,19 +318,36 @@ module sign #(
   assign ctilde_words = level_r == 0 ? 4 : level_r == 1 ? 6 : 8;
   assign ctilde_bytes = level_r == 0 ? 32 : level_r == 1 ? 48 : 64;
   assign w1_words = level_r == 2 ? 128 : 96;
-  assign w0_base = row_r == 7 ? 10'd0 : 10'd576 + {row_r, 6'd0};
+  // The compact y slots in bank 0 are free after the y transforms. Row 7
+  // keeps its old slot because bank 0 then holds s2 at the next address.
+  assign w0_in_bank0 = OVERLAP_DECOMP && row_r != 7;
+  assign w0_base = w0_in_bank0 ? {row_r, 6'd0} :
+                   row_r == 7 ? 10'd0 : 10'd576 + {row_r, 6'd0};
+  assign decomp_done = (state == DECOMP_RUN || decomp_pending_r) && service_i.poly_process.done_valid;
   assign r0_base = 10'd512 + {row_r, 6'd0};
   assign message_total=(start_internal_message_i?18'd64:18'd66+18'(start_context_len_i))+18'(start_message_len_i);
-  assign producer_enabled = state >= Y_READY && state <= DECOMP_RUN;
-  // Matrix slots are in bank 3, separate from the remaining Y writes.
-  assign matrix_ready = !y_phase_r || y_next_r == l_r;
+  // Prefill the first row after secret-key loading. Share the hash with
+  // message and seed hashing, keeping a context free for those requests.
+  assign first_prefetched_attempt = OVERLAP_DECOMP && level_r == 2 && attempts_o == 0;
+  assign prefetch_a = first_prefetched_attempt && state >= MU_CMD && state <= MASK_RUN &&
+                      a_row_r == 0 && expected_sample_valid_r == 0;
+  assign producer_enabled = (state >= Y_READY && state <= DECOMP_RUN) || prefetch_a;
+  // Allow one matrix job alongside y only while waiting for the final y slot.
+  // An already queued matrix job keeps the other descriptor free for y.
+  assign last_y_prefetch = level_r == 2 && y_next_r == 6 &&
+      !(expected_sample_valid_r[0] && descriptor_r[0].matrix) &&
+      !(expected_sample_valid_r[1] && descriptor_r[1].matrix);
+  assign matrix_ready = !y_phase_r || y_next_r == l_r ||
+                        (OVERLAP_DECOMP && y_next_r >= 2 && !y_credit_r &&
+                         (expected_sample_valid_r == 0 || last_y_prefetch));
   assign next_matrix_slot = next_ring(a_write_r, level_r);
   assign next_matrix_row = a_column_r + 1'b1 == l_r ? a_row_r + 1'b1 : a_row_r;
   assign next_matrix_column = a_column_r + 1'b1 == l_r ? 4'd0 : a_column_r + 1'b1;
   assign reserve_first = producer == P_IDLE && producer_enabled && matrix_ready &&
                          descriptor_room && a_row_r < k_r && !a_reserved_r[a_write_r];
   assign release_slot = state == TERM_RUN && service_i.ntt.row_term_retired;
-  assign clear_reservations = state == ATTEMPT_BEGIN && next_nonce_o + 17'(l_r) <= 17'd65536;
+  assign clear_reservations = (OVERLAP_DECOMP && state == KEY_CMD) ||
+      (state == ATTEMPT_BEGIN && !first_prefetched_attempt && next_nonce_o + 17'(l_r) <= 17'd65536);
 
   // Each slot keeps its own write enable. The producer and consumer can
   // update different slots in the same cycle.
@@ -364,7 +384,7 @@ module sign #(
     state==CHAL_NTT_RUN || state==Z_MUL_RUN || state==Z_INV_RUN ||
     (state==R0_MUL_RUN && !r0_check_pending_r) ||
     state==R0_INV_RUN || state==CT0_MUL_RUN || state==CT0_INV_RUN;
-  assign process_wait=r0_check_pending_r || state==DECOMP_RUN || state==Z_NORM_RUN || state==R0_SUB_RUN ||
+  assign process_wait=r0_check_pending_r || decomp_pending_r || state==DECOMP_RUN || state==Z_NORM_RUN || state==R0_SUB_RUN ||
     state==CT0_NORM_RUN || state==R0_ADD_RUN || state==MHINT_RUN || state==SIG_Z_STREAM;
   assign r0_reject_event= (OVERLAP_R0 ? r0_check_pending_r : state==R0_SUB_RUN) &&
                          service_i.poly_process.done_valid && service_i.poly_process.done_code==0 &&
@@ -434,7 +454,7 @@ module sign #(
   assign bad_start=start_param_i==3 || start_context_len_i>255 ||
     (start_internal_message_i && start_context_len_i!=0) || message_total>65535;
   assign signature_drained = service_i.idle && hint_command_ready;
-  assign error_drained = signature_drained && key_command_ready && format_ready;
+  assign error_drained = signature_drained && key_command_ready && format_ready && producer == P_IDLE;
 
   generate
     if (PIPELINE_STORE) begin : g_sign_store
@@ -657,7 +677,7 @@ module sign #(
         service_o.ntt.d_bank = 1;
       end
       INV_ROW_CMD: begin
-        service_o.ntt.valid = 1;
+        service_o.ntt.valid = !decomp_pending_r;
         service_o.ntt.op = 1;
         service_o.ntt.a_bank = 1;
         service_o.ntt.d_bank = 0;
@@ -755,12 +775,13 @@ module sign #(
         service_o.poly_process.a_bank = 0;
         service_o.poly_process.a_base = 960;
         service_o.poly_process.low_enable = 1;
-        service_o.poly_process.d_bank = 1;
+        service_o.poly_process.d_bank = w0_in_bank0 ? 0 : 1;
         service_o.poly_process.d_base = w0_base;
         service_o.poly_process.pack_enable = 1;
         service_o.poly_process.pack_store = 1;
         service_o.poly_process.h_bank = 2;
         service_o.poly_process.h_base = 10'd896 + packed_row_offset;
+        service_o.poly_process.alternate_port = OVERLAP_DECOMP;
       end
       Z_NORM_CMD: begin
         service_o.poly_process.valid = 1;
@@ -773,7 +794,8 @@ module sign #(
         service_o.poly_process.valid = 1;
         service_o.poly_process.op = PROC_SUB_CNB;
         service_o.poly_process.kind = 1;
-        service_o.poly_process.a_bank = 1;
+        service_o.poly_process.a_bank = w0_in_bank0 ? 0 : 1;
+        service_o.poly_process.alternate_port = w0_in_bank0;
         service_o.poly_process.a_base = w0_base;
         service_o.poly_process.b_enable = 1;
         service_o.poly_process.b_bank = OVERLAP_R0 ? 2 : 0;
@@ -912,6 +934,7 @@ module sign #(
       memory_word_r <= 0;
       w1_last_word_r <= 0;
       w1_reader_r <= W1_IDLE;
+      decomp_pending_r <= 0;
       w1_committed_rows_r <= 0;  w1_read_rows_r <= 0;
       w1_read_base_r <= 10'd896;
       w1_hash_offer_r <= 0;  w1_hash_active_r <= 0;
@@ -1013,9 +1036,14 @@ module sign #(
         // The final-word check is ready before the formatter accepts it.
         w1_last_word_r <= memory_word_r == (level_r == 2 ? 8'd126 : 8'd94);
       end
+      if (OVERLAP_DECOMP) begin
+        if (decomp_done) decomp_pending_r <= 0;
+        if (state == DECOMP_CMD && service_i.poly_process.ready && row_r + 1'b1 != k_r)
+          decomp_pending_r <= 1;
+      end
       if (OVERLAP_W1_HASH) begin
-        // Reserve one committed row at a time on bank 2 port B. Matrix PWM
-        // reads yhat on port A, as does the packed-w1 writer during Decompose.
+        // Read one committed row at a time on bank 2 port B. Decompose uses
+        // that same port when it overlaps the next matrix product on port A.
         // Wait until both sampler jobs retire before taking a Keccak context.
         if (state == ATTEMPT_BEGIN) begin
           w1_reader_r <= W1_IDLE;
@@ -1032,8 +1060,7 @@ module sign #(
             w1_hash_offer_r <= 0;
             w1_hash_active_r <= 1;
           end
-          if (state == DECOMP_RUN && service_i.poly_process.done_valid &&
-              service_i.poly_process.done_code == 0)
+          if (decomp_done && service_i.poly_process.done_code == 0)
             w1_committed_rows_r <= w1_committed_rows_r + 1'b1;
           if (w1_reader_r == W1_IDLE && w1_hash_active_r &&
               w1_read_rows_r != w1_committed_rows_r) w1_reader_r <= W1_OFFER;
@@ -1126,7 +1153,15 @@ module sign #(
             state <= REPORT;
           end
         end
-        KEY_CMD: if (key_command_ready) state <= KEY_WAIT;
+        KEY_CMD: begin
+          if (OVERLAP_DECOMP) begin
+            a_row_r <= 0;  a_column_r <= 0;
+            a_write_r <= 0;  a_read_r <= 0;
+            a_ready_r <= 0;
+            y_phase_r <= 0;
+          end
+          if (key_command_ready) state <= KEY_WAIT;
+        end
         KEY_WAIT:
         if (key_done) begin
           if (key_done_id != id_r) begin
@@ -1185,12 +1220,14 @@ module sign #(
             y_credit_r <= 0;
             poly_r <= 0;
             row_r <= 0;
-            a_row_r <= 0;  a_column_r <= 0;
-            a_write_r <= 0;  a_read_r <= 0;
-            a_ready_r <= 0;
-            producer <= P_IDLE;
-            selected_r <= 0;
-            sample_word_r <= 0;
+            if (!first_prefetched_attempt) begin
+              a_row_r <= 0;  a_column_r <= 0;
+              a_write_r <= 0;  a_read_r <= 0;
+              a_ready_r <= 0;
+              producer <= P_IDLE;
+              selected_r <= 0;
+              sample_word_r <= 0;
+            end
             state <= Y_READY;
           end
         end
@@ -1216,9 +1253,14 @@ module sign #(
           end
           if (service_i.ntt.done_valid) state <= INV_ROW_CMD;
         end
-        INV_ROW_CMD: if (service_i.ntt.ready) state <= INV_ROW_RUN;
+        INV_ROW_CMD: if (!decomp_pending_r && service_i.ntt.ready) state <= INV_ROW_RUN;
         INV_ROW_RUN: if (service_i.ntt.done_valid) state <= DECOMP_CMD;
-        DECOMP_CMD: if (service_i.poly_process.ready) state <= DECOMP_RUN;
+        DECOMP_CMD: if (service_i.poly_process.ready) begin
+          if (OVERLAP_DECOMP && row_r + 1'b1 != k_r) begin
+            row_r <= row_r + 1'b1;
+            state <= TERM_READY;
+          end else state <= DECOMP_RUN;
+        end
         DECOMP_RUN:
         if (service_i.poly_process.done_valid) begin
           if (row_r + 1'b1 == k_r) begin

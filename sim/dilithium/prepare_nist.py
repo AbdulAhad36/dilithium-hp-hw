@@ -489,15 +489,68 @@ def prepare_keygen_uvm(out):
     print(f'NIST_PREPARE_PASS:KG-C01; {len(cases)} published KeyGen cases')
 
 
+# SG-C01 / VF-C01 BEGIN: Keep published case IDs and expectations in the UVM fixtures.
+def prepare_sign_verify_uvm(suite, out):
+    verify = suite == 'VF-C01'
+    op = 2 if verify else 1
+    cases = nist_verify_corpus(True)[0] if verify else nist_sign_cases(True)
+    inputs, expected = [], []
+    labels = set()
+    for i, case in enumerate(cases):
+        p = case['p']
+        ctx, msg = case['ctx'], case['msg']
+        level = (2, 3, 5)[p]
+        label = f"{'verify' if verify else 'sign'}_L{level}_tg{case['tg']}_tc{case['tc']}"
+        if label in labels:
+            raise ValueError(f'Duplicate {suite} fixture {label}')
+        labels.add(label)
+        job = 0 if i == 0 else 65535 if i == 1 else i
+        first = case['pk'] if verify else case['sk']
+        signature = case['sig'] if verify else case['signature']
+        rnd = bytes(32) if verify else case['rnd']
+        inputs.append(f"{i} {op} {p} {job} {len(ctx)} {len(msg)} {len(signature)} "
+                      f"0 0 {'0'*64} {rnd[::-1].hex()} {first.hex()} "
+                      f"{signature.hex() if verify else '-'} {(ctx+msg).hex() or '-'} "
+                      f"{int(case['internal'])}\n")
+        early = ''
+        if verify:
+            _, _, hints, bad_norm = verify_unpack_math(1, p, signature)
+            if (bad_norm or hints is None) and case['valid']:
+                raise ValueError(f'Published valid fixture {label} is structurally invalid')
+            early = f' {int(bad_norm or hints is None)}'
+        expected.append(f"{i} 0 0 0 {int(verify and case['valid'])} - - "
+                        f"{'-' if verify else signature.hex()} {label}{early}\n")
+    stimulus, answers = ''.join(inputs), ''.join(expected)
+    operation = 'verify' if verify else 'sign'
+    digest = hashlib.sha256(nist_source_token(operation).encode('ascii'))
+    for source in sorted((ROOT / 'tb_uvm/tb_uvm_dilithium').glob('*.sv')):
+        digest.update(source.read_bytes())
+    for part in (suite, stimulus, answers):
+        digest.update(part.encode('ascii'))
+    header = f'{digest.hexdigest()} {len(cases)}\n'
+    (out / 'uvm_inputs.txt').write_text(
+        header + '# case op level_code job_id context_bytes message_bytes signature_bytes '
+        'stall_profile reset_after_cycles seed randomness first_frame second_frame body '
+        'internal_message\n' + stimulus, encoding='ascii')
+    (out / 'uvm_expected.txt').write_text(
+        header + '# case done_code done_stage done_detail accept pk sk signature case_id'
+        + (' structural_early_reject' if verify else '') + '\n' + answers, encoding='ascii')
+    print(f'NIST_PREPARE_PASS:{suite}; {len(cases)} published cases')
+# SG-C01 / VF-C01 END
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--suite', choices=(*CAPTURE_STEMS, 'keygen-uvm'), default='full')
+    parser.add_argument('--suite', choices=(*CAPTURE_STEMS, 'keygen-uvm', 'SG-C01', 'VF-C01'),
+                        default='full')
     parser.add_argument('--operation', choices=('all', 'keygen', 'sign', 'verify'), default='all')
     parser.add_argument('--out', type=Path, required=True)
     args = parser.parse_args()
     args.out.mkdir(parents=True, exist_ok=True)
     if args.suite == 'keygen-uvm':
         prepare_keygen_uvm(args.out)
+    elif args.suite in ('SG-C01', 'VF-C01'):
+        prepare_sign_verify_uvm(args.suite, args.out)
     else:
         prepare_capture(args.suite, args.operation, args.out)
 

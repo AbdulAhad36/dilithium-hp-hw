@@ -15,6 +15,7 @@ interface dilithium_if (
   logic start_valid_i;
   logic start_ready_o;
   logic busy_o;
+  logic [2:0] keygen_reset_targets, keygen_reset_snapshot;
   logic [1:0] start_op_i;
   logic [1:0] start_param_i;
   logic [15:0] start_id_i;
@@ -49,6 +50,17 @@ interface dilithium_if (
   logic [16:0] sign_attempts_o;
   logic [16:0] sign_rejections_o;
   logic [2:0] sign_rejection_reason;
+  // SG-C10: Observe the message digest when the mask formatter accepts it.
+  logic sign_mu_take;
+  logic [511:0] sign_mu;
+  logic verify_mu_take;
+  logic [511:0] verify_mu;
+  logic sign_mu_input_take, sign_mu_input_last;
+  // SG-I06: Observe completion and the actual padded words sent to SHAKE.
+  logic sign_drain_word, sign_drain_done;
+  logic [63:0] sign_drain_data;
+  logic [15:0] sign_drain_index;
+  logic [3:0] sign_drain_bytes;
   logic [16:0] sign_next_nonce_o;
   logic done_valid_o;
   logic done_ready_i;
@@ -114,5 +126,12 @@ interface dilithium_if (
   logic [9:0] kg_round_high;
   logic signed [13:0] kg_round_low;
   logic [12:0] kg_round_packed;
+  // SG-A05 / SG-A06 / SG-A09 / VF-A02: actual arithmetic transfer probes.
+  logic sg_matrix_live;
+  logic challenge_phase;
+  logic sg_row_overlap;
+  logic [4:0] arithmetic_take;
+  logic [4:0][91:0] arithmetic_data;
+  logic [1:0][5:0] arithmetic_ntt_index;
 endinterface
 

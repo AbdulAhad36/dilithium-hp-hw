@@ -1,0 +1,16 @@
+case,operation,level,questa_cycles,fpga_cycles,questa_minus_fpga
+keygen_L2_tg1_tc1,keygen,2,4741,4741,0
+keygen_L3_tg2_tc26,keygen,3,7490,7490,0
+keygen_L5_tg3_tc51,keygen,5,11785,11785,0
+sign_L2_tg13_tc191,sign,2,13190,12966,224
+sign_L2_tg8_tc110,sign,2,12973,12973,0
+sign_L3_tg3_tc41,sign,3,18642,18420,222
+sign_L3_tg10_tc136,sign,3,18407,18407,0
+sign_L5_tg5_tc71,sign,5,25876,25876,0
+sign_L5_tg24_tc347,sign,5,25873,25873,0
+verify_L2_tg1_tc4,verify,2,7302,7302,0
+verify_L2_tg8_tc107,verify,2,6390,6390,0
+verify_L3_tg3_tc34,verify,3,10075,10075,0
+verify_L3_tg10_tc136,verify,3,10460,10460,0
+verify_L5_tg5_tc62,verify,5,14945,14945,0
+verify_L5_tg12_tc169,verify,5,13622,13622,0

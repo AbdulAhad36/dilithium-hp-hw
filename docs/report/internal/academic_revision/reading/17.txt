@@ -1,0 +1,442 @@
+PAGE1
+IEEE TRANSACTIONS ON CIRCUITS AND SYSTEMS—II: EXPRESS BRIEFS, VOL. 71, NO. 1, JANUARY 2024 435
+A High Speed Post-Quantum Crypto-Processor
+for Crystals-Dilithium
+Xiang Li ,J i a h a oL u, Dongsheng Liu , Senior Member, IEEE, Aobo Li , Shuo Yang, and Tianze Huang
+Abstract—Crystals-Dilithium is a post-quantum cryptography
+digital signature scheme with quantum attack resistance. In
+this brief, a high speed processor towards Dilithium is repre-
+sented. An architecture based on multiple instruction parallel
+execution is proposed to reduce operation cycles. The pseudo
+random number extension generator is designed with byte
+absorption precision to adapt to practical application scenarios.
+In addition, a three-stage pipelined modular multiplier is opti-
+mized based on Karatsuba algorithm, increasing the maximum
+operating frequency of the system. On the Zynq UltraScale +
+FPGA, our processor is implemented consuming 32035 LUTs
+and 9707 FFs at 300MHz. Compared with the related works, it
+has the highest operating frequency and the shortest execution
+time.
+Index Terms —Post-quantum cryptography, Dilithium,
+modular multiplier, FPGA.
+I. I NTRODUCTION
+T
+HE SECURITY of traditional cryptography has been
+challenged since Shor proposed quantum algorithm in
+1994 [1] and quantum computer develop rapidly in recent
+years. National Institute of Standards and Technology (NIST)
+started the collection of post quantum cryptography (PQC)
+with quantum attack resistance in response to the coming cri-
+sis. Crystals-Dilithium [2] is one of the lattice-based digital
+signature schemes and enter the ﬁnal list to be standardized.
+Compared with other candidates, it has the advantages of short
+signature time and low resource consumption, and is supported
+to be the winner most likely.
+High speed Dilithium hardware accelerator can replace the
+security core in applications of high-performance computing
+(HPC) such as cloud computing and sever which requires low
+latency, providing higher quantum resistance. Optimization
+strategies for accelerators can be broadly categorized into two
+Manuscript received 6 July 2023; revised 7 August 2023; accepted 8
+August 2023. Date of publication 11 August 2023; date of current ver-
+sion 8 January 2024. This work was supported in part by the National Key
+Research and Development Program of China under Grant 2021YFA0715502;
+in part by the National Natural Science Foundation of China under
+Grant 61874163, Grant 62104076, and Grant 62134002; in part by the
+National Key Analog Integrated Circuit Laboratory Project of China under
+Grant JCKY2021210C004; in part by the Introduced Innovative Research
+and Development Team of Dongguan under Grant 201760712600139; and
+in part by the Laboratory Open Fund of Beijing Smart-Chip Microelectronics
+Technology Company Ltd. This brief was recommended by Associate Editor
+Y . Zheng.(Corresponding authors: Jiahao Lu; Dongsheng Liu.)
+The authors are with the School of Integrated Circuit, Huazhong
+University of Science and Technology, Wuhan 430074, China (e-mail:
+lixiang_51@qq.com; lujiahaohust@foxmail.com; dsliu@mail.hust.edu.cn;
+liaobo@hust.edu.cn; wxkhturf@qq.com; d202281027@hust.edu.cn).
+Color versions of one or more ﬁgures in this article are available at
+https://doi.org/10.1109/TCSII.2023.3304416.
+Digital Object Identiﬁer 10.1109/TCSII.2023.3304416
+distinct approaches. The ﬁrst approach involves optimizing
+key algorithmic components, including elements like hash
+functions, multipliers, and number theoretic transforms (NTT),
+in order to achieve enhanced operational velocity [3], [4], [5].
+Alternative approach centers on reﬁning the process of spe-
+ciﬁc cryptographic algorithms. Ricci et al. [6] completed the
+ﬁrst hardware implementation with the round 2 parameters.
+Beckwith et al. [7] spilt the procedure of signature into two
+stage to improve efﬁciency at the cost of resource consump-
+tion. Based on the same approach, Zhao et al. [8] proposed
+a segmented pipelined processing method, achieving high
+performance in operating cycles. Aikata et al. [9] focused on
+the joint implementation with homologous public key encryp-
+tion scheme Crystals-Kyber [10] causing worse results. All the
+above implementations towards Dilithium improved efﬁciency
+by splitting the algorithm into several segments, but these
+strategies are not good enough. Besides, they did not optimize
+the critical path of the system. And the message length of each
+signature is ﬁxed, which is not suitable for practical application
+scenarios.
+In this brief, a high speed post-quantum crypto-processor for
+Dilithium is proposed. It has been optimized from the overall
+architecture and core modules. And the contribution of this
+brief are as follows:
+1) A parallel execution of multiple instructions architecture
+is proposed. The object processed by each instruction
+is set as 256-degree polynomial which is the smallest
+unit in Dilithium. Beneﬁting from this strategy, the algo-
+rithm process can be divided into multiple instructions
+for parallel execution to speed up.
+2) A pseudo random number extension generator with byte
+absorption precision is implemented. The absorption is
+accurately detected to support input message of arbitrary
+length.
+3) A lowest latency NTT butterﬂy arithmetic unit is
+designed. Based on Karatsuba algorithm, a three-stage
+pipeline modular multiplier is embedded in NTT to
+reduce the critical path. It makes the processor has the
+highest frequency.
+The remainder of this brief is organized as follows.
+Section II proposes the designed processor architecture and
+introduces the design of sub-modules. Section III presents
+experimental results, a performance comparison with related
+works and future work. Finally, Section IV concludes this
+brief.
+II. H ARDW ARE IMPLEMENTATION
+In the Dilithium, pseudo random number expansion and
+multiplication between polynomial matrix and vectors occupy
+1549-7747 c© 2023 IEEE. Personal use is permitted, but republication/redistribution requires IEEE permission.
+See https://www.ieee.org/publications/rights/index.html for more information.
+Authorized licensed use limited to: NED UNIV OF ENGINEERING AND TECHNOLOGY. Downloaded on December 09,2026 at 15:18:57 UTC from IEEE Xplore.  Restrictions apply. 
+PAGE2
+436 IEEE TRANSACTIONS ON CIRCUITS AND SYSTEMS—II: EXPRESS BRIEFS, VOL. 71, NO. 1, JANUARY 2024
+Fig. 1. Overall architecture.
+Fig. 2. Pseudo random number extension generation.
+over 90% of resources and time consumption [8]. It is neces-
+sary to optimize them for improving the performance and efﬁ-
+ciency in hardware implementation. Moreover, parallelization
+is an important aspect of optimization.
+A. Overall Architecture
+The overall architecture of processor is shown in Fig. 1.
+It consists of main control logic, functional module and
+storage. The functional module is divided into the fol-
+lowing 7 parts: Pseudo random number extension genera-
+tion (PRNE), Polynomial operation (POP), Check, Makehint,
+Move, PowerRound2 and Verify, after careful analysis of
+Dilithium. They comprehensively encompass the three security
+levels of Dilithium. For the highest security level, 55 poly-
+nomial coefﬁcients need to be saved, and a total of 40KB
+of data is required. Thus, Four 92 ×1024 dual-port RAMs
+(DPRAM) are adopted for parallel processing 4 coefﬁcients
+within Q(223 − 213 + 1). Each DPRAM is divided into one
+block (Block1) of 64 addresses since the smallest process-
+ing unit in Dilitium is a 256-degree polynomial as mentioned
+before. Besides, the last Block1 of DPRAM3 is divided into 16
+Block2 to store 256-bit seeds and 384-bit intermediate data. In
+terms of working method, the processor can execute internally
+solidiﬁed instructions in the 32 ×2048 INS ROM or externally
+input instructions in the 32 ×1024 INS RAM.
+B. Pseudo Random Number Extension Generator
+Figure 2 shows the structure of pseudo random num-
+ber extension generation designed in this brief. It draws
+on the overall architecture in [11], reducing the time and
+power consumption of reading and writing RAM during the
+polynomial coefﬁcient generation process. During the ﬁrst
+stage of absorption process, almost hardware implementa-
+tions [4], [5], [6], [7], [8], [9] related to PQC adopt a 64-based
+Algorithm 1 Decomposeq(r, 2λ2)
+01:r := rmod+q
+02:r0 := rm o d±2λ2
+03:if r − r0 = q − 1, then r1 := 0; r0 := r0 − 1
+04:else r1 := (r − r0)/2λ2
+05:return (r1, r0)
+overall absorption method, since 64 is the maximum com-
+mon factor of SHAKE-128 and SHAKE-256. However, the
+absorption accuracy of plaintext is required to match byte
+in Dilithium. An index is introduced to achieve the above
+requirements at the cost of 17 cycles per absorption. The
+critical path restrict Dilithium hardware accelerator typically
+occurs in polynomial multiplication operations [7], [8], [9].
+The proposed multiplier has a better performance than the
+above work with the maximum operating frequency exceed-
+ing 270MHz. Therefore, without affecting it, a two-stage
+series Kaccak scheme is adopted to reduce permutation cycle
+based on the results of work [12]. Meanwhile, absorption and
+squeeze buffer with lengths of 1600-bit and 1344-bit respec-
+tively are utilized to separate the two processes. Keccak core
+and multifunctional sampler work simultaneously, reducing the
+time for generating polynomial coefﬁcients.
+C. Polynomial Operation
+This brief incorporates functions related to multiplication
+into the polynomial operation module to achieve maximum
+multiplexing of multipliers, including HighBitsq, LowBitsq and
+polynomial matrix vector multiplication. The common part of
+the ﬁrst two functions is Decompose. The speciﬁc steps of
+Decompose are shown in Algorithm 1. There are two options
+(Q-1)/32 or (Q-1)/88 for λ2 corresponding to different security
+levels. Two strategies are adopted for the modular reduction
+in step 2.
+In security level 3 and 5, the value for 2 λ2 is (Q− 1)/16 =
+219 − 29. Realizing fast reduction base on (1). For a located
+in the modulus domain Q is reduced by (2) and (3).
+219 ≡ 29(mod Q) (1)
+a ≡ b := (a[23:19]29 + a[18:0])(mod Q) (2)
+b ≡ (b > 2λ2) ? (b − 2λ2) b (mod Q) (3)
+In security level 2, the value for 2 λ2 is (Q − 1)/44. The
+three widely used modular reduction methods are Barrett,
+Montgomery and base on LUTs. A modular reduction unit
+based on LUTs is adopted on the basis of considering not
+adding a multiplier, and the structure is shown in the Fig. 3.
+The choice of adding r[22]and r[19:18] can reduce one
+subtraction operation since the result will not overﬂow.
+In step 4, the division is converted into multiplication
+through (4). Considering the accumulation of error accuracy,
+the others in the modulus domain can be satisﬁed, as long as
+the boundary conditions are met. The division operation in the
+equation (4) preserves high bits in hardware implementation,
+which is not consumed. The minimum values (x, n) meet the
+conditions are (8396809, 40) and (2886403, 38)
+(Q − 1) ∗ x2n > [Q − 12λ2 ], (Q − 2) ∗ x2n < [Q − 12λ2 ] (4)
+Polynomial matrix vector multiplication occupies 50% time
+of Dilithium [8]. Number theoretic transform and inverse
+Authorized licensed use limited to: NED UNIV OF ENGINEERING AND TECHNOLOGY. Downloaded on December 09,2026 at 15:18:57 UTC from IEEE Xplore.  Restrictions apply. 
+PAGE3
+LI et al.: HIGH SPEED POST-QUANTUM CRYPTO-PROCESSOR FOR CRYSTALS-DILITHIUM 437
+Fig. 3. Decompose.
+Fig. 4. Conﬁgurable butterﬂy arithmetic unit.
+number theoretic transform (INTT) are a pair of polyno-
+mial multiplication acceleration algorithms with n(2 n + 1)
+time complexity for modulo Q being a prime. Cooley-Tukey
+(CT) butterﬂy and Gentleman-Sande (GS) butterﬂy are two
+common strategies to implement NTT/INTT. Applying CT
+butterﬂy and GS butterﬂy in NTT and INTT respectively
+can eliminate the bit reversal introduced by them. The con-
+ﬁgurable butterﬂy arithmetic unit proposed in this brief is
+shown in Fig. 4. It consists of three conﬁgurable modular
+multipliers (MM), modular adders (MA) and modular subtrac-
+tors (MS). The implementation of three stage registers adjusts
+data path to achieve different functions, including NTT, INTT
+and pointwise multiplication (PWM).
+The critical path of butterﬂy arithmetic unit (BAU) is usu-
+ally the multiplication operation in the MM. For a 23 ×23-bit
+multiplier, the logic delay is too long to limit the maximum
+operating frequency of the system. Inspired by [13], the divide
+and conquer algorithm Karatsuba (5)–(9) are applied to the
+multiplication of Dilithium. It converts the critical path to a
+13×13-bit multiplication operation. The synthesis results of
+two multipliers under Design Complier (DC) 100MHz condi-
+tions are shown in Table I. The proposed multiplier not only
+has a higher maximum operating frequency, but also has a
+smaller area.
+c = a[22:0] ∗ b[22:0] (5)
+c0 = a[11:0] ∗ b[11:0] (6)
+c2 = a[22:12] ∗ b[22:12] (7)
+c1 = (a[22:12] + a[11:0]) ∗ (b[22:12] + b[11:0]) (8)
+c = c2224 + (c1 − c2 − c0)212 + c0 (9)
+TABLE I
+THE DC R ESULTS OF DIFFERENT MODULES
+We take advantage of the characteristics of modulo Q for
+fast modular reduction based on (10)–(14). Note that the result
+of c in (13) is between (0∼2Q). Another comparison and judg-
+ment in (14) will output the ﬁnal result. The speciﬁc circuit
+structure is shown in the Fig. 5, where the red line represents
+the critical path of each level of combinational logic. The pres-
+ence of register Z breaks the logical chain during the modular
+reduction process, maintaining the critical path of the modu-
+lar multiplier in the multiplication operation. In addition, the
+pipeline ensures the latency of all stages of data path, includ-
+ing the MA and MS, is similar. However, the analysis of the
+appeal is based on ASIC design. In FPGA, the critical path
+may become worse, due to the increased net delay and no logic
+optimization caused by the ﬁxed DSP core. Our design still
+has the highest frequency in current work reaching 300MHz
+in Zynq UltraScale+, beneﬁting from the timing optimization
+of multiplication and modular reduction operations.
+A[21:0] := c2, B[23:0] := c1 − c2 − c0, C[23:0] := c0 (10)
+c ≡ 224A[21:0] + 212B[23:0] + C[23:0]
+≡
+(
+214 − 2)A[21:0] + 212B[23:0] + C[23:0]
+≡ 223A[21:9] + 214A[8:0] + 223B[23:11]
++ 212B[10:0] + C[23:0] − 2A[21:0] (11)
+Y[25:0] := 214A[8:0] + 212B[10:0]
++ C[23:0] − 2A[21:0] (12)
+c ≡ 223X[13:0] + Y[25:0]
+≡ 213X[13:0] − X[13:0] + Y[25:0]
+≡ Z[27:0] ≡ 223Z[27:23] + Z[22:0]
+≡ 213Z[27:23] − Z[27:23] + Z[22:0] (13)
+c ≡ (c > Q) ? (c − Q) c (mod Q) (14)
+D. Other Components
+The remaining functional modules are essential components
+for Dilithium. The Check determines whether the polynomial
+within the norm. A new sign process will be executed when
+not satisﬁed. The Power2Round splits public key into high
+and low bits. The Makehint generates the hint to be used in
+the veriﬁcation. Since the split public key is send to different
+computational processes for reducing transmission bandwidth,
+it leads to gaps in the veriﬁcation. The hint can make up for
+it. The Verify determines whether the source of message is
+correct. In addition, the storage capacity of the processor is
+slightly larger than the required. The Move is designed to
+adjust data storage location to fully utilize bandwidth. The
+above ﬁve modules are simple and implemented with no
+optimization according to the ofﬁcial software provided.
+Authorized licensed use limited to: NED UNIV OF ENGINEERING AND TECHNOLOGY. Downloaded on December 09,2026 at 15:18:57 UTC from IEEE Xplore.  Restrictions apply. 
+PAGE4
+438 IEEE TRANSACTIONS ON CIRCUITS AND SYSTEMS—II: EXPRESS BRIEFS, VOL. 71, NO. 1, JANUARY 2024
+Fig. 5. Structure of proposed modular multiplier.
+Fig. 6. The custom instruction format.
+Fig. 7. An example for multiple instructions parallel execution.
+E. Multiple Instructions Parallel Execution
+A strategy for multiple instructions parallel execution is
+adopted. The minimum computing unit is set to a 256-degree
+polynomial in the proposed processor according to the algo-
+rithm. Thus, the operation procedure of Dilithium can be
+broken down into small fragments. Through processing multi
+polynomials in parallel, execution time and storage over-
+head can be saved. And customized instruction sets provide
+high ﬂexibility for the system. The custom instruction for-
+mat is shown in Figure 6. Figure 7 shows how this method is
+worked where Gen means the generating polynomial. There
+are three decoders, with Decoder0 having the highest control
+over DPRAM, followed by Decoder1 and ﬁnally Decoder2.
+Instructions are sequentially read from INS RAM or INS ROM
+and sent to decoders. And whether to immediately read the
+next instruction is determined by the 7-bit ‘Next’ shown in
+Figure 6. When a task in any decoder is completed, a new
+one will be sent to Decoder2, and the unﬁnished instruction
+will move towards higher priority decoder.
+III. I MPLEMENTATION RESULTS AND COMPARISON
+A. Area and Performance Results
+The proposed processor is implemented on the FPGA Zynq
+UltraScale+ with the maximum frequency 300MHz, and the
+detailed resource consumption of each module is shown in
+the Table II. The PRNE occupies 62% and 48% of the total
+look-up-tables (LUTs) and ﬂip-ﬂops (FFs) respectively, since it
+needs to synchronously generate polynomial coefﬁcients meet
+different distributions. The resource on Decoder cannot be
+TABLE II
+THE RESULTS OF RESOURCE CONSUMPTION
+TABLE III
+THE RESULTS OF PERFORMANCE
+ignored as a more complex instruction execution strategy than
+other works is adopted in this design. The performance results
+are shown in Table III. ‘Sign min’ is in the best scenario that
+signature is generated at once and does not go through a loop.
+And ‘Signavg’ is the average result under 1000 simulations.
+B. Comparison With Related Works
+A comparison of resources consumption and performances
+with the related works is shown in Table IV. The proposed
+coprocessor towards Dilithium has the highest operating
+frequency and the shortest execution time, since it has opti-
+mized the critical path of the system and adopted a parallel
+computing structure. Work [8] is implemented in Artix-7
+performing best in the Keygen and Verify. Although their seg-
+mented pipelined processing strategy is not as efﬁcient as multi
+instruction parallel execution, the pipelined NTT proposed by
+them has narrowed the gap. For a fair comparison, we imple-
+mented the proposed processor on the same FPGA platform.
+Beneﬁting for optimization of the multiplier, our design has a
+higher frequency and better performance for all security level.
+Reference [7] divides the signature process into high-level
+two-stage pipeline and uses multi Keccaks. Precomputation
+results in the best performance of this brief in Sign, but at
+the cost of high resources. Work [9] optimized the polyno-
+mial multiplication and coefﬁcient generation that consume
+the most resources. Since they focus on the joint design of
+Authorized licensed use limited to: NED UNIV OF ENGINEERING AND TECHNOLOGY. Downloaded on December 09,2026 at 15:18:57 UTC from IEEE Xplore.  Restrictions apply. 
+PAGE5
+LI et al.: HIGH SPEED POST-QUANTUM CRYPTO-PROCESSOR FOR CRYSTALS-DILITHIUM 439
+TABLE IV
+COMPARISON WITH RELATED WORKS
+Dilithium and Kyber, the results of a single scheme are not
+good. They only provide the results under the best scenario,
+and it need to multiply the results by 3-4 if evaluated by
+means. For evaluating the schemes fairly, Area-Time Product
+(ATP) is introduced. ATP is calculated by multiplying the
+time consumed for all security level by resource consump-
+tion. The smaller ATP presents the preferable efﬁciency of
+the implementation results. It can be seen processor proposed
+in this brief is the best for resource utilization among existing
+solutions. In addition, MM designed in this brief is consist
+of three DSPs in FPGA. When making a fair comparison,
+8 modular multipliers should be taken into account instead of
+24 DSPs.
+C. Future Work
+The proposed processor involves a digital signature scheme
+Dilithium. It is usually used in conjunction with public key
+encryption schemes Kyber in practical applications. Jointly
+implementing and optimizing for common partial coefﬁcient
+generation and polynomial multiplication is an interesting
+and challenging research topic. In addition, security protec-
+tion is also essential for a cryptography hardware accelerator.
+Work [14], [15] has conducted research on side channel attacks
+(SCA) based on error detection for NTT modules. Researching
+protection technology against SCA is important, as PQC are
+moving towards practical applications.
+IV . CONCLUSION
+In this brief, a high speed processor towards post-quantum
+cryptography algorithm Dilithium is implemented on FPGA
+Zynq UltraScale +. It consumes 32035 LUTs and 9707 FFs
+with the maximum frequency 300MHz. A multi-instruction
+parallel execution architecture is proposed reducing execution
+cycle by 50%. Pseudo random number extension generator
+with an absorption accuracy of byte is designed which has
+higher ﬂexibility. And modular multiplier with Karatsuba are
+optimized achieving a 23% delay reduction. Compared with
+the related works, the proposed processor has 3.01 × and
+3.26× improvement in operating frequency and execution time
+respectively for all security level.
+REFERENCES
+[1] P. Shor, “Algorithms for quantum computation: Discrete logarithms and
+factoring,” in Proc. 35th Annu. Symp. Found. Comput. Sci. , Santa Fe,
+NM, USA, 1994, pp. 124–134.
+[2] L. Ducas et al., “CRYSTALS-Dilithium: A lattice-based digital signature
+scheme,” IACR Trans. Cryptograph. Hardw. Embedded Syst., vol. 2018,
+no. 1, pp. 238–268, Feb. 2018.
+[3] M. Bisheh-Niasar, R. Azarderakhsh, and M. Mozaffari-Kermani, “High-
+speed NTT-based polynomial multiplication accelerator for post-
+quantum cryptography,” in Proc. IEEE 28th Symp. Comput. Arithmetic ,
+Lyngby, Denmark, 2021, pp. 94–101.
+[4] M. Bisheh-Niasar, R. Azarderakhsh, and M. Mozaffari-Kermani,
+“Instruction-set accelerated implementation of CRYSTALS-
+Kyber,” IEEE Trans. Circuits Syst. I, Reg. Papers , vol. 68, no. 11,
+pp. 4648–4659, Nov. 2021.
+[5] M. Imran, A. Aikata, S. S. Roy, and S. Pagliarini, “High-speed design
+of post quantum cryptography with optimized hashing and multiplica-
+tion,” IEEE Trans. Circuits Syst. II, Exp. Briefs , early access, May 8,
+2023, doi: 10.1109/TCSII.2023.3273821.
+[6] S. Ricci et al., “Implementing CRYSTALS-Dilithium signature scheme
+on FPGAs,” in Proc. 16th Int. Conf. Availability, Rel. Security ,
+Aug. 2021, pp. 1–11.
+[7] L. Beckwith, D. T. Nguyen, and K. Gaj, “High-performance hardware
+implementation of CRYSTALS-Dilithium,” in Proc. Int. Conf. Field-
+Programmable Technol., Auckland, New Zealand, 2021, pp. 1–10.
+[8] C. Zhao et al., “A compact and high-performance hardware architecture
+for CRYSTALS-Dilithium,” IACR Trans. Cryptogr. Hardw. Embedded
+Syst., vol. 2022, no. 1, pp. 270–295, Nov. 2021.
+[9] A. Aikata, A. C. Mert, M. Imran, S. Pagliarini, and S. S. Roy, “KaLi: A
+crystal for post-quantum security using Kyber and Dilithium,” IEEE
+Trans. Circuits Syst. I, Reg. Papers , vol. 70, no. 2, pp. 747–758,
+Feb. 2023.
+[10] J. Bos et al., “CRYSTALS—Kyber: A CCA-secure module-lattice-based
+KEM,” in Proc. IEEE Eur. Symp. Security Privacy, London, U.K., 2018,
+pp. 353–367.
+[11] A. Li et al., “A ﬂexible instruction-based post-quantum cryptographic
+processor with modulus reconﬁgurable arithmetic unit for module
+LWR&E,” in Proc. IEEE Asian Solid-State Circuits Conf. , Taipei,
+Taiwan, 2022, pp. 1–3.
+[12] S. El Moumni et al., “High throughput implementation of SHA3 hash
+algorithm on ﬁeld programmable gate array (FPGA),” Microelectron. J.,
+vol. 93, Nov. 2019, Art. no. 104615.
+[13] A. Li et al., “A ﬂexible and high-performance lattice-based post-quantum
+crypto secure coprocessor,” IEEE Trans. Ind. Informat. , vol. 19, no. 2,
+pp. 1874–1883, Feb. 2023.
+[14] A. Sarker, A. C. Canto, M. M. Kermani, and R. Azarderakhsh, “Error
+detection architectures for hardware/software co-design approaches of
+number-theoretic transform,” IEEE Trans. Comput.-Aided Design Integr.
+Circuits Syst., vol. 42, no. 7, pp. 2418–2422, Jul. 2023.
+[15] A. Sarker, M. Mozaffari-Kermani, and R. Azarderakhsh, “Hardware con-
+structions for error detection of number-theoretic transform utilized in
+secure cryptographic architectures,” IEEE Trans. Very Large Scale Integr.
+(VLSI) Syst., vol. 27, no. 3, pp. 738–741, Mar. 2019.
+Authorized licensed use limited to: NED UNIV OF ENGINEERING AND TECHNOLOGY. Downloaded on December 09,2026 at 15:18:57 UTC from IEEE Xplore.  Restrictions apply. 

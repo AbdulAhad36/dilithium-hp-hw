@@ -1,0 +1,17 @@
+# RTL case | NIST case | level | operation | clock cycles
+# Board pacing, accepted start to accepted done
+0 | keygen_L2_tg1_tc1 | 2 | keygen | 4741
+1 | keygen_L3_tg2_tc26 | 3 | keygen | 7490
+2 | keygen_L5_tg3_tc51 | 5 | keygen | 11785
+3 | sign_L2_tg13_tc191 | 2 | sign | 12588
+4 | sign_L2_tg8_tc110 | 2 | sign | 12594
+5 | sign_L3_tg3_tc41 | 3 | sign | 17887
+6 | sign_L3_tg10_tc136 | 3 | sign | 17875
+7 | sign_L5_tg5_tc71 | 5 | sign | 25050
+8 | sign_L5_tg24_tc347 | 5 | sign | 25045
+9 | verify_L2_tg1_tc4 | 2 | verify | 7302
+10 | verify_L2_tg8_tc107 | 2 | verify | 6390
+11 | verify_L3_tg3_tc34 | 3 | verify | 10075
+12 | verify_L3_tg10_tc136 | 3 | verify | 10460
+13 | verify_L5_tg5_tc62 | 5 | verify | 14945
+14 | verify_L5_tg12_tc169 | 5 | verify | 13622

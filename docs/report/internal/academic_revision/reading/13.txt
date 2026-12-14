@@ -1,0 +1,1165 @@
+PAGE1
+1158 IEEE TRANSACTIONS ON VERY LARGE SCALE INTEGRA TION (VLSI) SYSTEMS, VOL. 30, NO. 9, SEPTEMBER 2022
+Efﬁcient Implementation of Dilithium Signature
+Scheme on FPGA SoC Platform
+Tengfei Wang , Graduate Student Member, IEEE ,C h iZ h a n g , Pei Cao, and Dawu Gu
+Abstract— In the process of NIST postquantum cryptography
+standardization, module lattice-based Dilithium has been chosen
+as one of the three third-round ﬁnalists for digital signature
+schemes. More evaluations of its implementation efﬁciency on
+different platforms are required for further competition. In this
+article, we present an efﬁcient implementation of Dilithium on
+a ﬁeld-programmable gate array (FPGA) system-on-chip (SoC)
+platform. To achieve a high computation speed, we design a
+hardware architecture to perform the main body of the algorithm,
+and the preprocessing and postprocessing steps are accomplished
+by the processor. For the hardware architecture, we take some
+optimizations on the most time-c onsuming operations, that is,
+polynomial multiplication, hashing, and sampling. Polynomial
+multiplications are accelerated by the radix-4 number theoretic
+transform (NTT) architecture with a conﬂict-free memory map-
+ping scheme. A fast modular multiplication on the Dilithium
+modulus is proposed to support the underlying calculations. For
+hashing and sampling, we design a multipurpose hashing unit and
+a compact sampling unit. The cooperative work of the two units
+accelerates the sampling process signiﬁcantly. We implement
+the Key Generation, Signing, and Veriﬁcation algorithms of
+the round-3 Dilithium at all three security levels on the Xilinx
+Zynq-7000 platform. Compared with existing software/hardware
+codesign for Dilithium on a similar platform, our design achieves
+about 17× and 40× improvements in performance for the Signing
+and Veriﬁcation algorithms, respectively, at the cost of about
+7.8× more look up table (LUT) resources.
+Index Terms — Dilithium, ﬁeld-programmable gate array
+(FPGA), module lattice, number-theoretic transform (NTT),
+postquantum cryptography, system-on-chip (SoC).
+I. I NTRODUCTION
+Q
+UANTUM computation is wid ely regarded as a threat to
+the security of traditional public-key schemes. Running
+on a potential large-scale quantum computer, Shor’s algo-
+rithm [1] can efﬁciently solve the integer factorization problem
+and discrete logarithm problem, which are the basis of Rivest-
+Shamir-Adleman (RSA) and elliptic curve cryptosystems,
+respectively. In 2016, the Ameri can National Institute of Stan-
+dards and Technology (NIST) in itiated a process to develop
+and standardize postquantum public-key algorithms [2], aim-
+ing at resisting quantum computers’ attacks in the future. After
+two rounds of competition, in July 2020, NIST announced
+that seven third-round ﬁnalists and eight alternate candidates
+are being considered for standardization. Among the seven
+Manuscript received 6 January 2022; revised 15 April 2022 and
+11 May 2022; accepted 28 May 2022. Date of publication 29 June 2022;
+date of current version 1 September 2022. This work was supported by
+the National Natural Scienc e Foundation of China under Grant 62072307.
+(Corresponding author: Dawu Gu.)
+The authors are with the School of Electronic Information and Electrical
+Engineering, Shanghai Jiao Tong University, Shanghai 200240, China (e-mail:
+dwgu@sjtu.edu.cn).
+Digital Object Identiﬁer 10.1109/TVLSI.2022.3179459
+ﬁnalists, there are four key establishment schemes named
+Classic McEliece, Kyber, NTRU, and Saber, as well as three
+signature schemes named Dilithium, Falcon, and Rainbow.
+An obvious fact is that ﬁve of the seven third-round ﬁnalists
+are based on structured lattices. The security foundation of
+lattice-based cryptography is the worst-case hardness of sev-
+eral lattice problems, for example, the learning with errors
+(LWEs) problem [3] and its ring variant known as ring-
+LWE (R-LWE) [4]. The application of R-LWE makes the
+calculation of lattice-based cryptography more efﬁcient while
+security is still guaranteed. Therefore, the realization of such
+cryptographic schemes on diverse computing platforms has
+gained more and more attentions [5]. Among the ﬁve third-
+round lattice-based ﬁnalists, Dilithium [6] and Kyber [7] are
+both components of the Cryptographic Suite for Algebraic
+Lattices (CRYSTALS), and they use structured lattices to
+allow fast arithmetic and enable compact key, ciphertext,
+and signature sizes. As one of the remaining lattice-based
+signature schemes, CRYST ALS-Dilithium has a good chance
+to be selected as the ﬁnalized standard. Compared with the
+other lattice-based signature ﬁnalist Falcon [8], which employs
+ﬂoating-point arithmetic at the underlying level, Dilithium is
+more suitable for hardware implementation. However, works
+focused on the hardware implementation of Dilithium are still
+limited, especially for system-on-chip (SoC) platforms, which
+are widely used in practice.
+In this work, we focus on the efﬁcient software/hardware
+codesign implementation for round-3 parameter sets of the
+Dilithium signature sche me. We choose X ilinx Zynq-7000
+ﬁeld-programmable gate array (FPGA) SoC as the target
+platform, which integrates the software programmability of an
+Advanced RISC (reduced instru ction set computer) Machines
+(ARM)-based processor with the hardware programmability
+of an FPGA. In our design, the hardware module plays a
+major role and we make some efforts to improve its efﬁciency.
+In embedded scenarios with high-performance requirements,
+our design would have a signiﬁcant advantage.
+This article is organized as follows: the rest of this section
+contains related work and our contributions. Section II pro-
+vides a brief description of Dilithium and its main opera-
+tions. Section III explains our design decisions and presents
+details of our hardware architecture. The experimental results
+and comparison as well as some discussions are given in
+Section IV. In Section V, we conclude this work.
+A. Related Work
+There have been studies on the hardware implemen-
+tation of Dilithium. Ricci et al. [9] introduced the ﬁrst
+1063-8210 © 2022 I EEE. Personal u se is perm itted, but republication/redistri bution requires IEEE permission.
+See https://www.ieee.org/publications/rights/index.html for more information.
+Authorized licensed use limited to: NED UNIV OF ENGINEERING AND TECHNOLOGY. Downloaded on December 09,2026 at 15:19:47 UTC from IEEE Xplore.  Restrictions apply. 
+PAGE2
+W ANGet al.: EFFICIENT IMPLEMENTA TION OF DILITHIUM SIGNA TURE SCHEME ON FPGA SoC PLA TFORM 1159
+pure VHDL-based implementation targeting Xilinx Virtex-7
+UltraScale+ FPGA, resulting in substantial performance
+primacy over high-level synthesis (HLS)-based implementa-
+tions, but the occupied resources are still large. Furthermore,
+Beckwith et al. [10] achieved performance improvements
+with a lower utilization on the similar high-end FPGA
+for the round-3 D ilithium. Land et al. [11] presented a
+novel set of efﬁcient and compact FPGA implementa-
+tions speciﬁcally targeting a low-end Xilinx Artix-7 series.
+Zhao et al. [12] proposed several optimization methods to
+achieve a compact and high-pe rformance hardware archi-
+tecture on a similar low-end FPGA. However, the under-
+lying optimizations speciﬁcally for Dilithium are not fully
+explored in these hardware-based implementations. In addi-
+tion to the full hardware implementations mentioned above,
+there are works focused on software/hardware codesign of
+Dilithium. Banerjee et al. [13] presented a conﬁgurable lattice
+cryptography processor which is coupled with an efﬁcient
+RISC-V microprocessor to demonstrate NIST second-round
+lattice-based protocols including Dilithium. Zhou et al. [14]
+proposed a fast software/hardware codesign implementation
+for Dilithium on Altera DE2-115 and Xilinx ZYNQ-7020
+FPGA platforms. Nannipieri et al. [15] introduced a dedi-
+cated PostQuantum Arithmetic Logic Unit, embedded directly
+in the pipeline of an RISC- V processor, to accelerate
+CRYSTALS-Kyber and -Dilithium. However, the perfor-
+mances of their works are far less than that of the full
+hardware implementations. For the improvement of perfor-
+mance or efﬁciency, the calculation of number theoretic
+transform (NTT), as well as inverse NTT (INTT), plays an
+important role. Therefore, the hardware implementations of
+NTT have been well researched in many existing works.
+In recent years, Zhang et al. [16] proposed a low-complexity
+NTT/INTT architecture with al l the modular multiplications
+in postprocessing of INTT eliminated. Xing and Li [17]
+adopted rearranged NTT/INTT strategy to decrease com-
+putational complexity. Bisheh-Niasar et al. [18] proposed a
+high-performance hardware architecture for NTT and INTT
+with highly efﬁcient modular reduction. Chen et al. [19] pro-
+posed an efﬁcient conﬂict-free memory mapping scheme that
+supports the conﬁguration for both multiple parallel butterﬂy
+units and arbitrary radix of NTT. These works have given
+all kinds of well-optimized NTT/ INTT architectures, but the
+design of NTT/INTT which is more suitable for Dilithium is
+still required.
+B. Contribution
+The main contributions of this work can be summarized as
+follows.
+1) We present a highly efﬁcient implementation of the
+third-round Dilithium at all three security levels on
+the FPGA SoC platform. In our design, an integrated
+hardware module that implements the main body of Key
+Generation, Signing, and V eriﬁcation algorithms acceler-
+ates the calculation signiﬁ cantly. The high-performance
+processor is used to perform the preprocessing and
+postprocessing steps. Compared with the previous soft-
+ware/hardware codesign of Dilithium on a similar
+platform, our design achieves about 17 × and 40 ×
+improvements in performance for the Signing and V eriﬁ-
+cation algorithms, respectively, at the cost of 7.8 × more
+LUT resources.
+2) We derive a fast modular multiplication for the modulus
+q = 8 380 417 of Dilithium and give the detailed deriva-
+tion process. A similar reduction method can be found
+in existing work. However, previous work did not give
+a strict speciﬁcation for the range after the reduction,
+which may result in computation errors. Our modular
+multiplication not only eliminates such deﬁciencies, but
+also has the advantage of low latency. Based on this
+method, we design a modular multiplication unit that
+takes a constant time of three clock cycles for one exe-
+cution. It supports efﬁcient calculations of NTT/INTT
+as well as coefﬁcientwise multiplication.
+3) We design a high-performance hardware architecture
+to implement the NTT -based polynomial multiplication.
+This architecture can be conﬁgured to perform the NTT,
+the INTT, and the matrix–vector coefﬁcientwise multi-
+plication operations. We take advantage of the radix-4
+algorithms to design the pipelined and parallel data path
+for the NTT/INTT operation. The conﬂict-free memory
+mapping scheme is applied to the four-bank Block
+RAMs that store polynomial matrices and vectors. With
+some modiﬁcations, this architecture achieves better
+efﬁciency in the implementation of Dilithium.
+4) We design a multipurpose hashing unit that can perform
+both SHAKE128 and SHAKE256. According to differ-
+ent purposes of the hashing functions in Dilithium, this
+unit has different working modes. In particular, with
+the appropriate working mode for sampling, a high-
+performance sampling proces s is achieved by a compact
+sampling unit.
+II. P RELIMINARIES
+A. Notation
+Throughout this article, we use the following notation. Let
+/CI
+q denote the ﬁnite prime ﬁeld modulo q,w h e r e q is a
+prime number, and /CI
+q[X] denote the ring of polynomials
+with coefﬁcients in /CI
+q . The polynomials in /CI q[X] modulo
+Xn + 1 form a polynomial ring /CI
+q[X]/(Xn + 1),w h e r en is a
+positive integer, denoted as Rq . Regular font letters denote
+elements in Rq . Bold lower-case letters represent column
+vectors with elements in Rq , for example, s, while the i th entry
+of s is denoted as si . Bold upper-case letters represent matrices
+with elements in Rq , for example, A, while the entry that lies
+in the i th row, j th column of A is denoted as Aij . Polynomials
+in the NTT domain are indicated by a hat. In addition,
+x[a : b] denotes the bit slice from the ath bit to the bth bit of
+an integer x,w h e r ea > b.
+B. Dilithium
+The Dilithium signature scheme is constructed on the “Fiat-
+Shamir with Aborts” approach [20]. Its security has been
+proved, in the random oracle model (ROM), based on the
+hardness of module learning with errors (M-LWEs) [21] and
+Authorized licensed use limited to: NED UNIV OF ENGINEERING AND TECHNOLOGY. Downloaded on December 09,2026 at 15:19:47 UTC from IEEE Xplore.  Restrictions apply. 
+PAGE3
+1160 IEEE TRANSACTIONS ON VERY LARGE SCALE INTEGRA TION (VLSI) SYSTEMS, VOL. 30, NO. 9, SEPTEMBER 2022
+Algorithm 1 Dilithium Key Generation
+Algorithm 2 Dilithium Signing
+module SIS (M-SIS) [22] problems, which can be seen as
+generalizations of their standard and ring variants. The Key
+Generation, Signing, and V eriﬁcation algorithms provided by
+Dilithium are shown in Algorithms 1–3, respectively. More
+details can be found in the supporting documentation of the
+round-3 Dilith ium [23].
+The main algebraic operation performed in this scheme is a
+multiplication of a matrix, whose elements are polynomials in
+/CI
+q[X]/(Xn +1), by a vector of such polynomials. The polyno-
+mial ring /CI
+q[X]/(Xn +1) is chosen specially so that NTT can
+be used to decrease the comple xity of the polynomial multipli-
+cation operation. The underlying level is a prime ﬁeld deﬁned
+by q, which has an important impact on basic operations.
+Moreover, to prevent side-channel attacks [24], Dilithium
+uses uniform sampling to generate secret randomness instead
+of discrete Gaussian sampling. It takes the pseudorandom
+Algorithm 3 Dilithium V eriﬁcation
+sequences generated by an ext endable-output hash function
+SHAKE128 or SHAKE256 of the SHA-3 family as input
+and outputs pseudorandom polynomials through splicing the
+sequences continuously. Therefore, a good implementation
+of SHAKE128/SHAKE256 is required for the efﬁciency of
+Dilithium.
+In the third round, Dilithium gives three parameter sets
+corresponding to NIST security level II, III, and V . The
+parameters such as the matrix dimension (k, l), the sampling
+bound η, γ1, and the rejection threshold β, γ2, ω varied across
+the three sets, while q = 8 380 417, and n = 256 are ﬁxed.
+C. Number Theoretic Transform
+NTT is a generalization of fast Fourier transform (FFT)
+over a ﬁnite ﬁeld, instead of complex numbers. By apply-
+ing NTT, a polynomial in Rq can be transformed from the
+coefﬁcient representation (regular domain) to the point value
+representation (NTT domain) in O(n log n). The multiplication
+of two polynomials in the NTT domain is coefﬁcientwise
+multiplication with a time complexity is O(n). The result can
+be transformed back to the regular domain by applying INTT
+in O(n log n). Therefore, the NTT helps decrease the time
+complexity of multiplication in Rq from schoolbook O(n2) to
+O(n log n). The NTT-based multiplication can be performed
+as
+c = INTT(NTT(a) ◦ NTT(b)) (1)
+where a, b, c ∈ Rq ,a n d◦ denote coefﬁcientwise multiplication
+of the polynomials in the NTT domain.
+In order to compute NTT (a),t h e nth primitive root of
+unity in the ring /CI
+q should exist. In fact, the modulus q
+in Dilithium is chosen such that there exists a 2 nth root of
+unity φ2n = 1753, then the negative wrapped convolution
+technique [25] to avoid doubling the input size of NTT can
+be applied. Therefore, ˆa = NTT(a) can be computed as
+ˆai =
+n−1∑
+j=0
+a jφ(2i+1) j2n , i = 0, 1,..., n − 1. (2)
+The operation a = INTT( ˆa) can be computed as
+ai = 1
+n
+n−1∑
+j=0
+ˆa jφ−(2i+1) j2n , i = 0, 1,..., n − 1. (3)
+Authorized licensed use limited to: NED UNIV OF ENGINEERING AND TECHNOLOGY. Downloaded on December 09,2026 at 15:19:47 UTC from IEEE Xplore.  Restrictions apply. 
+PAGE4
+W ANGet al.: EFFICIENT IMPLEMENTA TION OF DILITHIUM SIGNA TURE SCHEME ON FPGA SoC PLA TFORM 1161
+There are two common algorithms to implement NTT and
+INTT —Cooley-Tukey (CT) butterﬂy and Gentleman-Sande
+(GS) butterﬂy. The strategy of CT butterﬂy is decimation-in-
+time, which accepts inputs in standa rd ordering and outputs
+result in bit-reversed ordering. The strategy of GS butterﬂy is
+decimation-in-frequency, which accepts inputs in bit-reversed
+ordering and outputs result in standard ordering. The combi-
+nation of these two algorithms can eliminate the need for the
+bit-reversal step [26], that is, using the CT butterﬂy in the
+NTT and GS butterﬂy in the INTT.
+D. Hashing and Sampling
+The hash functions adopted in Dilithium are SHAKE128
+and SHAKE256 from the SHA-3 family. They are deﬁned
+as Extendable-Output Functions, which means that the output
+can be extended to any desired length. Both functions are
+based on the same Keccak permutation with a state size of
+1600 bits but have different rates in the sponge construc-
+tion [27]. In Dilithium, the collision-resistant hash function
+named CRH is instantiated as SHAKE-256 with an output
+length of 384 bits, and the hash for random seed ζ as well as
+μ  w1 is also completed by SHAKE-256 with various output
+lengths.
+In addition, Dilithium uses several different sampling algo-
+rithms that generate uniformly distributed polynomials from
+the output strings of hash functions. The function ExpandA
+maps a uniform seed ρ ∈{ 0, 1}256 to a matrix A ∈ Rk×lq
+in NTT domain representation. It takes the output stream of
+SHAKE128 as input, performs rejection sampling on inter-
+preted 23-bits integers, and generates coefﬁcients uniformly
+from the set {0, 1,..., q − 1}. The secret key s1, s2,a n dt h e
+masking vector y are sampled in a similar way. The challenge
+c is generated through the SampleInBall function, which
+comes from Fisher-Y ates shufﬂe [28]. The SampleInBall func-
+tion needs two steps of hashing. The ﬁrst step provides the
+seed and the second step creates the randomness. Both steps
+use SHAKE256 as the hash function.
+III. D ESIGN DECISIONS
+The goal of our design is to implement the Dilithium
+signature scheme as efﬁciently as possible on the FPGA SoC
+platform. Previous software/hardware codesigns usually take
+some time-consuming parts of the algorithm to be acceler-
+ated using dedicated hardware modules and use software to
+schedule these hardware modules. However, extra time costs
+exist since some intermediate values need to be transmitted
+between hardware and software. In the case of Dilithium
+implementation, such intermediate values may be so large
+that negatively impact the overall performance. Full-hardware
+designs can eliminate these extra time costs and offer a
+signiﬁcant improvement in pe rformance but need more logical
+resources. To achieve a highly effective design on the FPGA
+SoC platform, we decide to use a compact hardware module
+to calculate the main body of D ilithium and take advantage
+of the hard processor core to complete the procedures before
+or after data transmission, that is, bit packing and unpacking
+operations. Another consideration is that bit packing and
+Fig. 1. High-level architecture for Dilithium.
+unpacking operations are performed in serial mode, which
+is more suitable for the software to execute. This section
+describes the proposed SoC design for the implementation of
+Dilithium.
+A. High-Level Architecture
+The high-level architecture of our design is shown in Fig. 1.
+There are two main parts in the diagram: the processor and the
+hardware module, which are connected through the Advanced
+eXtensible Interface (AXI) Bus . The processor deals with
+original packed strings, for ex ample, the bit-packed public key
+for the V eriﬁcation algorithm, as well as unpacked polynomials
+generated by a hardware module, for example, unpacked z
+in the Signing algorithm. Therefore, the hardware module
+only needs to deal with data in normal form, which can be
+divided into two types: polynomials in a regular domain or
+NTT domain with a data width of 23 bits and strings with a
+data width of 64 bits. The two types of data are stored with
+two separate RAMs, respectively, in the hardware module, that
+is, Polynomial RAM and SHAKE RAM . The processor can
+send wen, addr, data_in signals to these RAMs. According to
+wen and addr, data_in would be stored in a right location.
+It should be noted that the Polynomial RAM is instantiated
+as a four-bank dual-port block RAM, so the coefﬁcients of
+polynomials can be written or read in four pairs. The Address
+Generator unit and the Memory Map unit is carefully designed
+to make sure there is no conﬂict when the RAMs are accessed.
+After the hardware module accepts all the necessary data, the
+processor can send a start signal to indicate that the algorithm,
+that is, Key Generation, Signing, or V eriﬁcation begins to
+execute. Once the execution ends, the hardware module gives
+a data_val signal to the processor, then the processor can read
+Authorized licensed use limited to: NED UNIV OF ENGINEERING AND TECHNOLOGY. Downloaded on December 09,2026 at 15:19:47 UTC from IEEE Xplore.  Restrictions apply. 
+PAGE5
+1162 IEEE TRANSACTIONS ON VERY LARGE SCALE INTEGRA TION (VLSI) SYSTEMS, VOL. 30, NO. 9, SEPTEMBER 2022
+the desired data and perform th e ﬁnal bit-packing procedures.
+To reduce the overhead caused by the data transmission, the
+hardware module has wide data ports that can load or output
+four coefﬁcients of a polynomial simultaneously.
+The hardware module in Fig. 1 depicts all components used
+in Algorithms 1–3. If we evaluate one of the three algorithms
+individually, some processing units can be removed. For the
+Key Generation algorithm, we can remove the Expand Mask ,
+Sample In Ball ,a n d Verify units. For the Signature algorithm,
+we can remove the Uniform Eta and Verify units. For the V eri-
+ﬁcation algorithm, we can remove the Expand Mask and Uni-
+form Eta units. Moreover, the Support and Check unit, which
+executes supporting algorithms for Dilithium a nd checks the
+rejection conditions, needs to b e modiﬁed according to dif-
+ferent algorithms. The Controller unit works as a ﬁnite-state
+machine (FSM). It controls the entire hardware module to
+execute Key Generation, Signing, or V eriﬁcation algorithm
+in corresponding sequences. The Polynomial Multiplication
+unit executes both NTT and INTT for polynomials, as well
+as the coefﬁcientwise multipli cations for polynomial matrices
+and vectors. Additions and subtractions for polynomial vectors
+are executed by the Support and Check unit, along with
+subsequent operations such as decomposing, checking, or bit-
+packing for hashing. The SHAKE128/256 unit executes both
+SHAKE128 and SHAKE256. Its outputs are either stored in
+SHAKE RAM as hash values or used as random strings for
+sampling. The sampling functions are implemented with four
+units: Expand Matrix, Expand Mask, Uniform Eta,a n dSample
+In Ball , which generate the matrix A, the masking vector y,
+the secret key vectors s1, s2, and the challenge c, respectively.
+The Verify unit exams whether the hash of μ  w1 is the same
+as ˜c. The other two veriﬁcation conditions are checked by the
+Support and Check unit.
+Some of the processing units can work in parallel on
+the condition that there is no data dependence. Take the
+calculation of Algorithm 1 as an example. After sampling for
+the polynomial vector s1, the hardware module can execute the
+NTT for it, while expanding matrix A can also be executed at
+the same time. Besides, s2 can be sampled, while the operation
+As1 is being performed. This mechanism is achieved under the
+schedule of the Controller and helps improve the efﬁciency of
+the hardware module.
+To accelerate the calculation of Dilithium, the major chal-
+lenges for the hardware module a re polynomial multiplication,
+hashing, and sampling. The pol ynomial multiplication mainly
+involves the Polynomial Multiplication unit, and the hashing
+and sampling mainly involve the SHAKE128/256 and sampling
+units. More details about these processing units are described
+below.
+B. Polynomial Multiplication
+The polynomial multiplicatio n is implemented with the
+assistance of NTT in our design. In the hardware module, the
+NTT and INTT, as well as the coefﬁcientwise multiplications
+are performed by the Polynomial Multiplication unit. The
+fundamental arithmetic components of this unit are modu-
+lar multiplication, modular add ition, and modular subtraction
+on /CI
+q . The modular reduction should be accomplished in each
+calculation since the Polynomial RAM has a ﬁxed data width
+of 23 bits.
+1) Modular Multiplication on /CI
+q : The reference imple-
+mentation of Dilithium uses Montgomery algorithm [29] for
+modular reduction after multipli cation. This algorithm is also
+suitable for hardware and has been adopted in some related
+works. But this algorithm requires additional multiplications
+and does not exploit any special property of modulus q.
+Another commonly used algorithm is Barrett reduction [30].
+Banerjee et al. [13] found that Barrett reduction can be more
+efﬁcient in the case of Dilithium modulus q. But the opti-
+mized algorithm contains a longer carry-chain that limits
+the maximum frequency. Land et al. [11] presented a fast
+modular reduction method speciﬁc to Dilithium modulus q.
+However, we ﬁnd a small mistake that the results in some
+cases are not within the interval (−q, 2q) as they said. In their
+reduction method, a 46-bit value s can be reduced by recur-
+sively exploiting the relation 2 23 ≡ 213 − 1i nt h ef o l l o w i n g
+way:
+s[45: 0]≡ 223s[45: 23]+ s[22: 0]
+≡ 213s[45: 23]− s[45: 23]+ s[22: 0]
+≡ 223s[45: 33]+ 213s[32: 23]− s[45: 23]+ z
+...
+≡ 213(s[45: 43]+ s[42: 33]+ s[32: 23])
+− (s[45: 43]+ s[45: 33]+ s[45: 23]) + z
+≡ 213x − y + z
+≡ 223x[11: 10]+ 213x[9: 0]− y + z
+≡ 213(x[11: 10]+ x[9: 0]) − (y + x[11: 10]) + z
+mod q. (4)
+If the result of the reduction at this point is within the interval
+(−q, 2q), the remaining operation is a simple adding q or
+subtracting q. Unfortunately, this condition is not always true.
+We can give a counterexample that if s = 599 479 × 14 329 =
+0 × 1ffffffff, the result of the reduction is 16 768 000, which
+is greater than 2 q. Therefore, a single subtraction after the
+reduction is not enough in this case. Another deﬁciency is
+that the reduction is performed after the multiplication of two
+23-bit values. The multiplication is calculated by DSPs, each
+of which can only perform a signed 25 × 18-bit multiplication.
+As a result, the multiplication before reduction requires two
+DSPs connected in series causing a long delay.
+Despite the deﬁciencies mentioned above, the reduction
+method is more efﬁcient than Montgomery and Barrett algo-
+rithm for Dilithium modulus q. For this reason, we present
+a modiﬁed reduction method based on it and show that such
+deﬁciencies are eliminated.
+Different from (4), our modiﬁed reduction is performed
+together with the multiplication. Let a, b be two elements
+in /CI
+q . They are both 23-bit unsigned integers. In order to
+multiply them using DSP , we ﬁrst divide b into high 11 bits
+and low 12 bits, that is,
+a[22: 0]× b[22: 0]
+= a[22: 0]× (212b[22: 12]+ b[11: 0])
+Authorized licensed use limited to: NED UNIV OF ENGINEERING AND TECHNOLOGY. Downloaded on December 09,2026 at 15:19:47 UTC from IEEE Xplore.  Restrictions apply. 
+PAGE6
+W ANGet al.: EFFICIENT IMPLEMENTA TION OF DILITHIUM SIGNA TURE SCHEME ON FPGA SoC PLA TFORM 1163
+= 212a[22: 0]× b[22: 12]+ a[22: 0]× b[11: 0]
+= 212c[33: 0]+ d[34: 0] (5)
+where c, d can be calculated by two DSPs in parallel. Next,
+we reduce 2 12c[33 : 0] and d[34 : 0] separately by recursively
+exploiting the relation 2 23 ≡ 213 − 1, that is,
+212c[33: 0]≡ 212(211c[33: 11]+ c[10: 0])
+≡ 223c[33: 11]+ 212c[10: 0]
+≡ 213c[33: 11]− c[33: 11]+ 212c[10: 0]
+...
+≡ 213(c[33: 31]+ c[30: 21]+ c[20: 11])
+− (c[33: 31]+ c[33: 21]+ c[33: 11])
++ 212c[10: 0]
+≡ 213x1[11: 0]− y[23: 0]+ z[22: 0]
+≡ r 1[26: 0] mod q (6)
+d[34: 0]≡ 223d[34: 23]+ d[22: 0]
+≡ 213d[34: 23]− d[34: 23]+ d[22: 0]
+...
+≡ 213(d[34: 33]+ d[32: 23])
+− (d[34: 33]+ d[34: 23]) + d[22: 0]
+≡ 213x2[10: 0]− y2[12: 0]+ z2[22: 0]
+≡ r 2[25: 0] mod q (7)
+where r 1, r 2 are signed integers. For a signed integer, we can
+also divide it into high bits and low bits, where the former is
+a signed integer and the latter is an unsigned integer. Now, the
+multiplication can be further reduced as
+a[22: 0]× b[22: 0]≡ r 1[26: 0]+ r 2[25: 0]≡ s[27: 0]
+≡ 223s[27: 23]+ s[22: 0]
+≡ 213s[27: 23]− s[27: 23]+ s[22: 0]
+≡ r[24: 0] mod q (8)
+where s and r are also signed integers. We can explain why the
+range of r is within (−q, 2q).F i r s t ,213s[27: 23]−s[27: 23] is a
+signed integer and its range is [−(213−1) × 15,( 213−1) × 15].
+Second, s[22 : 0] is an unsigned integer and its range is
+[0, 223 − 1]. Finally, r is the sum of the two values, so its
+range is [−(213 − 1) × 15, 223 + 213 × 15 − 16],w h i c h
+is within (−q, 2q). Therefore, we can easily obtain the
+ﬁnal result by at most one addition or subtraction after the
+reduction.
+The hardware architecture f or our modular multiplication is
+shown in Fig. 2. In this architecture, we divide the data path
+into three pipeline stages for a balanced logic delay. In the ﬁrst
+stage, partial products c and d are calculated by two parallel
+DSPs. In the second stage, we get the sum of the two reduced
+partial products. In the last stage, the ﬁnal result is output.
+Notice that the ﬁnal addition or subtraction only needs one
+adder as well as two multiplexers. In the ﬁnal calculation,
+if r is negative, it adds q,o t h e r w i s e ,i ta d d s−q.I ft h er e s u l t
+is negative, which means r is in the range [0, q),t h eﬁ n a l
+result should be r , otherwise, it should be the result after
+addition.
+Algorithm 4 Radix-4 NTT Based on the CT Butterﬂy
+2) NTT/INTT: In the Polynomial Multiplication unit, we use
+the CT butterﬂy for the NTT and GS butterﬂy for the INTT,
+as mentioned in Section II-C. To obtain a high performance,
+we take advantage of the radix-4 NTT multiplication architec-
+ture proposed in [19]. To make this architecture work better
+for Dilithium, we present some modiﬁcations. First, we replace
+the Barrett reduction with our modular multiplication, which
+uses fewer DSPs and has a lower latency. Second, we place
+each of the modular multipliers by 2 −1 in the appropriate
+pipeline stage in case it increases the logic delay in the
+critical path. Finally, we extend the conﬂict-free memory
+mapping scheme to polynomial matrices and vectors. The NTT
+and INTT algorithms adopted in our design are shown in
+Algorithms 4 and 5.
+The Polynomial Multiplication unit works in a fully
+pipelined manner. To depict the data path clearly, we give
+Authorized licensed use limited to: NED UNIV OF ENGINEERING AND TECHNOLOGY. Downloaded on December 09,2026 at 15:19:47 UTC from IEEE Xplore.  Restrictions apply. 
+PAGE7
+1164 IEEE TRANSACTIONS ON VERY LARGE SCALE INTEGRA TION (VLSI) SYSTEMS, VOL. 30, NO. 9, SEPTEMBER 2022
+Fig. 2. Architecture of the modular multiplication unit.
+Algorithm 5 Radix-4 INTT Based on the GS Butterﬂy
+separate ﬁgures corresponding to NTT and INTT, respectively,
+as shown in Figs. 3 and 4. This data path has seven input ports
+and four output ports, which are all 23-bits in width. Four
+of the input ports are for elements of the vector a and the
+other three are for the twiddle factors ω1,ω 2,ω 3. The output
+ports are for the results after each iteration. The input ports
+a0, a1, a2, a3 and the output ports A0, A1, A2, A3 correspond
+to a[4kJ + j], a[4kJ + j + J], a[4kJ + j + 2J], a[4kJ +
+j + 3J], respectively. They interact with the multibank block
+random access memory (BRAMs), which will be explained
+in Section III-B3. Inside this unit, there are four modular
+multipliers, four modular adders , four modular subtracters,
+seven modular multipliers by 2 −1, and several registers. Each
+of the modular multipliers is inst antiated as the unit depicted
+in Fig. 2. The modular multiplier contains two stages of
+pipeline registers and has a latency of three clock cycles.
+To make the butterﬂy unit work in a fully pipelined manner,
+several registers should be added for the data synchronism.
+The modular adder and modular subtracter are implemented
+straightforwardly. It takes only one clock cycle and has the
+logic delay caused by x + y − q or x − y + q,w h e r ex, y
+are the input values. The modular multiplier by 2 −1 does not
+need to perform any multiplication operations. It contains a
+shifter, an adder, and a multiplexer. If the input value x is even,
+it outputs x  1. Otherwise, it outputs (x  1)+(q + 1)/2.
+In Figs. 3 and 4, the registers that are aligned on a vertical
+line are on the same pipeline stage. The total latency of the
+butterﬂy data path is eight clock cycles for both NTT and
+INTT, which means that the pipeline can be divided into
+eight stages. The modular multipliers by 2 −1 are speciﬁcally
+used for INTT. They are placed between two contiguous
+registers that have no other logic circuits. On the data path
+that calculates T1, there are no such registers. We can use
+the precomputed constant value 2 −1ω4 to avoid the modular
+multiplier by 2 −1 on this path. As a result, the modular
+multipliers by 2 −1 do not have any negative effect on the
+overall performance. The critical pa th of this architecture relies
+on the second pipeline stage inside the modular multiplier,
+where it goes through at most four adders or subtracters.
+However, the delay of this stage is not much longer than that of
+the ﬁrst stage, which relies on one DSP . Therefore, the division
+of the pipeline stage is reasonable. According to Algorithms 4
+and 5, the total number of iterations is n/4 · log4 n.W h e n
+n = 256 and the number of pipeline stages is 8, this unit takes
+264 clock cycles to perform one NTT or INTT operation.
+Authorized licensed use limited to: NED UNIV OF ENGINEERING AND TECHNOLOGY. Downloaded on December 09,2026 at 15:19:47 UTC from IEEE Xplore.  Restrictions apply. 
+PAGE8
+W ANGet al.: EFFICIENT IMPLEMENTA TION OF DILITHIUM SIGNA TURE SCHEME ON FPGA SoC PLA TFORM 1165
+Fig. 3. Data path for NTT in the polynomial multiplication unit.
+Fig. 4. Data path for INTT in the polynomial multiplication unit.
+3) Matrix–Vector Multiplication: After the polynomials are
+transformed into the NTT domain, the coefﬁcientwise multi-
+plication can be performed. I n Dilithium, polynomials are ele-
+ments of matrices and vectors. Th erefore, we design the data
+path for the matrix–vector coefﬁcientwise multiplication in the
+Polynomial Multiplication unit. In addition, the polynomial
+matrices and vectors need an appropriate memory mapping
+scheme so that parallelized data access can be realized. For
+this consideration, we adopt the conﬂict-free memory mapping
+scheme proposed in [19] and extend it to polynomial matrices
+and vectors, resulting in favorable memory management for
+polynomials of Dilithium.
+The data path for the matrix–vector coefﬁcientwise multi-
+plication in the Polynomial Multiplication unit is depicted in
+Fig. 5. The hardware resources of NTT and INTT, such as
+the modular multipliers, the modular adders, and the registers,
+are reused here. Four pairs of coefﬁcients are processed in
+parallel, which is contiguous in the paired polynomials. If the
+coefﬁcients are from k × l matrix A and l × 1 vector
+s1, y,o r z, the rightmost registers obtain correct results every
+l clock cycles. Meanwhile, the multiplexers select 0 to the
+modular adders for the next round of accumulations. If this unit
+performs cs1, cs2, ct0 or ct1, the multiplexers select 0 all the
+time, and the rightmost register s obtain correct results every
+cycle. For these cases, we regard s1, s2, t0, t1 as matrices, and c
+as a vector. The matrix–vector coefﬁcientwise multiplication is
+also performed in a pipelined manner. It takes 64 ·u·v+4c l o c k
+cycles to complete th e calculation, where u and v denote the
+row and the column of the matrix, respectively.
+Each of the polynomial matrices and vectors is stored
+in a four-bank dual-port BRAM, which can read four
+coefﬁcients and write four coefﬁcients at the same time.
+Authorized licensed use limited to: NED UNIV OF ENGINEERING AND TECHNOLOGY. Downloaded on December 09,2026 at 15:19:47 UTC from IEEE Xplore.  Restrictions apply. 
+PAGE9
+1166 IEEE TRANSACTIONS ON VERY LARGE SCALE INTEGRA TION (VLSI) SYSTEMS, VOL. 30, NO. 9, SEPTEMBER 2022
+Fig. 5. Data path for the matrix–vector multiplication.
+To avoid the conﬂict when the Polynomial Multiplication unit
+accesses the BRAM, especially for the NTT/INTT operation,
+a carefully designed memory mapping scheme is required.
+Chen et al. [19] proposed a conﬂict-free memory mapping
+scheme for a single polynomial. We apply this scheme to the
+polynomial matrices and vectors. Different from that of [19],
+our memory mapping scheme takes the index of a polynomial
+matrix or vector into consideration. According to the index,
+we give a conﬂict-free memor y mapping for each polynomial
+within a matrix or vector. The memory mapping process is
+s h o w ni nF i g .6 .T h eAddress Generator unit generates i, j, k
+indicating the kth coefﬁcients of the polynomial that lies in
+the i th row, j th column of the matrix. According to these
+values, the Memory Map unit gives the bank index and the
+bank address signals to the four-bank BRAM. The former
+denotes which bank the coefﬁcient would be stored in, and
+the latter denotes the offset o f the storage location within each
+bank. We assume that following the mapping rule of [19], the
+kth coefﬁcient of a polynomial is stored in the BI th bank at
+the address of BA . Then the bank index signal would have the
+value BI ,a n dt h e bank address signal would have the value
+64 · (i · v + j) + BA . The polynomial vector can be treated as
+a speciﬁc case when v = 1.
+C. Hashing and Sampling
+The SHAKE128/256 unit performs hashing functions,
+that is, SHAKE128 and SHAKE256. We modify the
+high-performance core implem entation of the Keccak provided
+by the Keccak team [31]. The core performs the Keccak per-
+mutation in 24 cycles and is shared by both hashing functions,
+with different rates constituted in the upper layer. This unit is
+used in several situations, as mentioned in Section II-D. When
+it works as the CRH function, the rate is set to 1088 bits
+and the output length should be indicated. It absorbs input
+data until the last byte and pads a speciﬁc string at the end.
+The Keccak core executes permutation when the 1600-bit state
+register is prepared. Its output would be feedback for the next
+execution. The SHAKE128/256 unit ends the work when it
+squeezes the hash string with th e desired length. The hash
+string is output as 64 bits per cycle and is ﬁnally written to
+the SHAKE RAM .
+For sampling functions, the working model of the
+SHAKE128/256 unit is a little different. First, the input length
+is determined, while the output length is not. Second, the
+input seed may need to append a 16-bit nonce. Third, the
+output bandwidth is various accord ing to actual requirements.
+Therefore, when the SHAKE128/256 unit works with the
+sampling units, there is no need to indicate the output length.
+Instead, it squeezes a block with the size of 1088 or 1344 bits
+every time and stores it into a buffer when the buffer is
+empty. The sampling unit sends it a signal to indicate whether
+the sampling is over. The buffer outputs the data with the
+desired width per cycle and shifts itself by the width until
+it becomes empty. Meanwhile , the Keccak core executes a
+new permutation and generates the next block. The proce-
+dure that takes a shorter time can be covered by the other
+procedure. Besides, the SHAKE128/256 unit also receives
+a nonce from the sampling unit as the appending of the
+input.
+Following the above description, the function ExpandA
+is implemented by the architecture depicted in Fig. 7.
+In this architecture, the SHAKE128/256 unit is simpliﬁed as
+SHAKE128. It generates a 1344-bit block after each permuta-
+tion and sends a 96-bit value of the block to the Expand Matrix
+unit every clock cycle. The Expand Matrix unit then splits
+the received 96-bit value into f our 23-bit unsigned integers
+a, b, c, d (4 bits are discarded). The integers which are less
+than q can be written to the Polynomial RAM.T h e Controller
+unit generates corresponding address and wen signals for
+them according to the output results of the comparators.
+The addresses are then mapped to the indexes and the inner
+addresses of the four-bank BRAM. To avoid memory conﬂict,
+the addresses must be 4 i –4i + 3 for each writing. If some of
+the four integers are rejected by the comparators in a certain
+clock cycle, the remaining int egers should not be written to the
+BRAM at this time. They are stored in registers to wait for the
+following integers. Only if there are four valid integers, they
+can be written into the BRAM together. The Controller unit
+also sends the sample and the nonce signals to SHAKE128
+when a new polynomial of the matrix is required to be
+sampled. This process does not end until all k × l polynomials
+are written into the Polynomial RAM . We can estimate the
+time it takes. For each polynomial, the SHAKE128 unit needs
+to absorb a 256-bit seed as well as a 16-bit nonce and pad
+it to 1344 bits, which takes 21 cycles. Next, it performs the
+ﬁrst permutation in 24 cycles. Finally, the Expand Matrix unit
+performs sampling while the hash string is output piece by
+piece, which is covered by the fo llowing permutations. The
+output buffer contains at most 56 coefﬁcients, which can be
+sampled within 14 cycles. A polynomial with 256 coefﬁcients
+needs four more rounds of permutations, which takes 24 × 4 =
+96 cycles. The ﬁnal 256−56× 4 = 32 coefﬁcients take another
+eight cycles to be sampled. The acceptance rate is about
+q/223 ≈ 0.999. Therefore, the matrix A can be generated
+Authorized licensed use limited to: NED UNIV OF ENGINEERING AND TECHNOLOGY. Downloaded on December 09,2026 at 15:19:47 UTC from IEEE Xplore.  Restrictions apply. 
+PAGE10
+W ANGet al.: EFFICIENT IMPLEMENTA TION OF DILITHIUM SIGNA TURE SCHEME ON FPGA SoC PLA TFORM 1167
+Fig. 6. Memory mapping proces s for the polynomial matrix.
+Fig. 7. Architecture for implementing the function ExpandA.
+by this architecture in about (21 + 24 + 96 + 8) × k × l =
+149 × k × l clock cycles.
+The sampling for the secret key s1, s2 , and the masking
+vector y is implemented in a similar way. The differences are
+the rejection condition and the received data width. For the
+Expand Matrix unit and the Uniform Eta unit, the buffer size
+is divisible by the received data width, so that the buffer can
+be emptied before the next ﬁlling. However, the Expand Mask
+unit does not have such a condition. It should deal with the
+remaining value in the buffer when a new hash string arrives.
+We use an FSM to solve this problem. According to different
+states of the buffer, we can output the remaining value along
+with some bits of the new string and store the other bits in
+the buffer. The number of states depends on the least common
+multiple of the buffer size and the data width.
+The Sample In Ball unit generates the challenge c using the
+Fisher–Y ates shufﬂe. It absorbs the ﬁrst 64 bits of the hash
+string as the “signs,” which are used to determine whether
+an e wv a l u ei s1o r −1 in each round. Then, it processes
+an 8-bit value per clock cycle. If the value is not greater
+than the current loop index, it would be taken as an address
+of a particular polynomial RAM. The RAM is accessed in
+a “read ﬁrst” manner and it has been initialized to zeroes.
+According to the address, the Sample In Ball unit writes the
+new value to the RAM. Meanwhile, it reads the original value
+stored in that location. The original value would be written
+back to the RAM at the address that is indicated by the loop
+index in the next clock cycle. But if the loop index conﬂicts
+with the new address, the original value should be abandoned
+directly. The new value and the original value are written to the
+RAM through different ports, so the 8-bit hash values can be
+processed continuously. Working with SHAKE256, the Sample
+In Ball unit can generate the challenge c in about 17+24+8+τ
+clock cycles, regardless of the undesired hash values.
+IV . E XPERIMENTAL RESULTS AND COMPARISON
+The hardware module of our design is described with
+V erilog HDL and evaluated on a Xilinx Zynq-7000 FPGA SoC
+platform, which has an XC7Z045FFG900-2 device. We use
+Vivado 2020.2 design suite for simulation, synthesis, and
+implementation. This section presents the experimental results
+for Dilithium at three NIST s ecurity levels (II, III, and V),
+including resource utilization and performance. We then com-
+pare the results with related works and give some discussions
+about the advantage of our design.
+A. Resource Utilization and Performance
+Table I lists the resource utilization and performance of
+some components depicted in Fig. 1. The utilization is mea-
+sured from the complete hardware module that supports all the
+three algorithms of Dilithium. As can be seen from Table I,
+the Polynomial Multiplication unit occupies 2386 LUTs, 932
+ﬂip-ﬂops (FFs), eight DSPs, and one BRAM, which remains
+unchanged across different security levels. Since it performs
+NTT/INTT as well as matrix–vector coefﬁcientwise multipli-
+cations, the performance has four cases. It takes 264 clock
+cycles to perform NTT/INTT for a single polynomial. For
+matrix–vector coefﬁcientwise multiplications, the performance
+depends on the scale of the matrix, which can be k × l,
+l × 1, or k × 1 when the operation is, for example, Ay,
+cs1,o r cs2, respectively. The resource utilization of this unit
+is mainly caused by the modular multipliers, each of which
+occupies 260 LUTs, 36 FFs, and two DSPs on average.
+The twiddle factors are stored in a single-port ROM with
+a data width of 69 and depth of 85, which occupies one
+BRAM. The SHAKE128/256 unit occupies the most LUTs
+and FFs among all the components. In a contrast, the Keccak
+Authorized licensed use limited to: NED UNIV OF ENGINEERING AND TECHNOLOGY. Downloaded on December 09,2026 at 15:19:47 UTC from IEEE Xplore.  Restrictions apply. 
+PAGE11
+1168 IEEE TRANSACTIONS ON VERY LARGE SCALE INTEGRA TION (VLSI) SYSTEMS, VOL. 30, NO. 9, SEPTEMBER 2022
+TABLE I
+RESOURCE UTILIZA TION AND PERFORMANCE OF SELECTED COMPONENTS
+design of [32], which also takes some modiﬁcations for the
+rejection sampling, consumes only 4405 LUTs and 1629 FFs.
+The authors take advantage of an instruction set that results
+in better resource utilization. Regardless of this factor, the
+resource utilization of our design is reasonable. As mentioned
+in Section III-C, we add some control logic and buffer to
+make this unit output the data with the desired width per
+cycle according to different sampling functions. Although this
+measure increases the resources of the SHAKE128/256 unit,
+it makes the sampling procedures efﬁcient. In this way, the
+Sampler unit only needs to receive data with desired width
+every cycle and select the valid data from them. In Table I,
+the four values of t correspond to sampling for A, (s1, s2), y,
+and c, respectively. The Sampler unit consumes few resources
+even though it performs four different sampling functions.
+The Support and Check unit deals with one or one pair
+of coefﬁcients every cycle. The operations include addition,
+subtraction, bit-packing, checking norms, making hints, using
+hints, and decomposing, which are implemented straightfor-
+wardly. The latency depends on the scale of the polynomial
+vectors, which can be l or k.
+In out-of-context synthesis, we obtain the maximum fre-
+quencies of the units mentioned above on Zynq-7000 FPGA.
+We can see that the Polynomial Multiplication unit and the
+Support and Check unit have the same maximum frequency,
+which is the lowest among the four frequency values. The
+critical path of the Support and Check unit relies on a DSP
+along with a short carry chain, whose logic delay is a little
+less than that of the Polynomial Multiplication unit discussed
+in Section III-B. In the Polynomial RAM, we instantiate ﬁve
+four-bank dual-port BRAMs, one for the matrix A, one for the
+secret key (s1, s2, t0) and three for intermediate polynomial
+vectors. The SHAKE RAM is instantiated as a single-port
+BRAM with a data width of 64. The BRAM resources increase
+with the security levels. Other processing units in Fig. 1 are
+rather lightweight so we do not list them here. The utilization
+and performance do not include the ARM processor since the
+components are independent of it when they are running.
+In Table II, the resource utilization and performance for
+Key Generation, Signing, and V eriﬁcation of Dilithium in
+various security levels are listed. For each of the algorithms,
+we design a tailored hardware module in which the nonessen-
+tial units are removed. The combined hardware module, that
+is, a fully functional Dilithium coprocessor that supports all
+three algorithms of Dilithium, is also realized. We evaluate the
+performance by executing each algorithm on random inputs
+1000× and taking the average. The indicator of operations per
+second (OP/s) is also measured . For Signing and V eriﬁcation
+algorithms, we use a ﬁxed pair of public and private keys,
+so that the ExpandA and NTT for s1, s2, t0 can be executed
+once and then stored in BRAMs. The clock cycles of the
+Signing algorithm vary widely in different executions, which
+is inﬂuenced by the number of iterations of the while loop.
+In our design, one iteration that generates a valid signature
+takes about 12 243, 17 491, and 24 336 cycles for security
+level II, III, and V , respectively. Besides, the performance
+of the V eriﬁcation algorithm is measured for valid signatures
+since the norm and hints check of an invalid signature ends
+quickly if it fails. It is noted that the bit packing and unpacking
+for the key and the signature are not involved here, because
+they are accomplished by the processor.
+The maximum frequency of the combined module is lower
+than that of each module. This is mainly caused by the
+increased net delay. Accordin g to Table I, the path with the
+longest logic delay is inside the Polynomial Multiplication
+unit. However, the critical path of the overall hardware module
+Authorized licensed use limited to: NED UNIV OF ENGINEERING AND TECHNOLOGY. Downloaded on December 09,2026 at 15:19:47 UTC from IEEE Xplore.  Restrictions apply. 
+PAGE12
+W ANGet al.: EFFICIENT IMPLEMENTA TION OF DILITHIUM SIGNA TURE SCHEME ON FPGA SoC PLA TFORM 1169
+TABLE II
+RESOURCE UTILIZA TION AND PERFORMANCE OF THE HARDW ARE MODULE FOR DILITHIUM
+TABLE III
+COMPARISON OF FPGA-B ASED DESIGNS FOR DILITHIUM SIGNA TURE SCHEME
+is not inside this unit. Instead, it relies mainly on the net
+delay between the Controller unit and the SHAKE128/256 unit
+due to the high fan-out. The Controller unit in the combined
+module contains more states so that it produces a longer net
+delay.
+B. Comparison With Related Works
+In Table III, we compare our implementation of Dilithium
+at all three security levels with related works. The works
+of [10]–[12] implement the round-3 version of Dilithium
+using full hardware designs. For comparison, we list the
+utilization and performance of our fully functional Dilithium
+coprocessor and calculate the area time product (A TP) by
+multiplying the number of LUTs/FFs by the time in s.F o r
+the resource utilization of DSPs and BRAMs, our design
+only reaches a moderate level among the related works as
+we do not optimize them as much as possible. The work
+of [14] implements the round- 2 version of Dilithium on
+the Zynq-7000 platform using a software/hardware codesign.
+Its performance includes the ARM Cortex-A9 processor. For
+comparison with this work, we list the resource utilization and
+performance of our SoC design for the complete Dilithium
+signature scheme in Table IV. Table IV does not include
+the items of DSPs, BRAMs, and the maximum frequency
+of the hardware module, because these items have the same
+values as those in Table III. The resources of LUTs, FFs,
+and Slices are a bit more than those in Table III, which is
+caused by the connection between the ARM processor and
+the hardware module. The ARM Cortex-A9 is a hard-core
+processor embedded in the Zynq-7000 SoC. It is built on a
+high-performance, low-power (HPL), 28 nm, and high- k metal
+gate (HKMG) process technology [33]. The clock frequency of
+the processor is the default 666.7 MHz, which is independent
+of the hardware module.
+The work of [10] achieves the best performance among
+all the listed works, but the resource utilization is also the
+largest. In their design, the NTT/INTT operation for a single
+Authorized licensed use limited to: NED UNIV OF ENGINEERING AND TECHNOLOGY. Downloaded on December 09,2026 at 15:19:47 UTC from IEEE Xplore.  Restrictions apply. 
+PAGE13
+1170 IEEE TRANSACTIONS ON VERY LARGE SCALE INTEGRA TION (VLSI) SYSTEMS, VOL. 30, NO. 9, SEPTEMBER 2022
+TABLE IV
+RESOURCE AND PERFORMANCE OF THE SoC D ESIGN 1
+polynomial takes similar clock cycles to ours. However, each
+of the units to perform NTT/INTT occupies 4509 LUTs, which
+are about twice as many as ours. For hashing and sampling, the
+utilized resources of their design are also much more than that
+of ours. The efﬁciency of thei r design beneﬁts mainly from
+the reasonable schedule of the algorithms, which increases
+the parallelism at the cost of more resources. The high-end
+platform also provides the advantage of a high frequency.
+According to the A TPs, our design achieves a similar efﬁciency
+using fewer resources on a relat ively lower-end platform.
+The works of [11] and [12] present compact designs for
+Dilithium on the low-end Artix-7 platform. Compared with
+the work of [11], our hardware module has advantages in both
+utilization and performance. The improvement comes mainly
+from two aspects. First, we use four butterﬂy units instead of
+two to accelerate the NTT operation, and these units are reused
+to complete the matrix–vector coefﬁcientwise multiplication.
+Second, our hashing unit has a wider port that is suitable for
+the sampling units to receive four coefﬁcients every clock,
+and the time for some permutations is covered by the sam-
+pling process. In addition, the underlying modular reduction
+in [11] is not rigorous, as mentioned in Section III-B1,
+a n dw eh a v eﬁ x e di t .Z h a o et al. [12] present a compact
+and high-performance design. In their design, the NTT has
+similar efﬁciency to ours, but the KECCAK module adopts a
+high-speed core that takes only 12 cycles for one permutation.
+Besides, the KECCAK module is used to calculate the matrix
+A on the ﬂy and should match the speed of the four-way
+parallel multiplication, so that it occupies a lot of resources.
+For hashing and sampling, their design consumes 19 624
+LUTs and 5029 FFs, while ours consumes only 13 023 LUTs
+and 4510 FFs. However, the performance of our design is
+limited by the latency of 24 cycles for one permutation.
+According to the A TPs, our design has a similar efﬁciency
+with [12] at the cost of fewer resources.
+It should be noted that the hardware modules in [10] and
+[12] are combined to support Dilithium at all three security
+levels. Although our designs for different security levels are
+separated, there is no great difference in resource utilization,
+except for BRAMs, among them. Therefore, the comparison of
+A TP is meaningful, especially for security-level V . In addition,
+our hardware module does not have the overhead of the bit
+packing or unpacking operations at the beginning or end of the
+algorithms, which is an advantage brought by the Zynq-7000
+platform.
+Based on the Zynq-7000 platform, Zhou et al. [14] pre-
+sented a software/hardware codesign of th e round-2 D ilithium.
+Different from our design, their hardware module is only used
+to accelerate polynomial operati ons, and the other parts of the
+algorithms are accomplished by the software. In their hard-
+ware module, the NTT for one polynomial takes 1170 cycles,
+at the cost of 2044 LUTs and 16 DSPs. In a contrast,
+our hardware module can perform NTT for one polynomial
+in 264 cycles, at the cost of 2386 LUTs and eight DSPs.
+We achieve about 4 × improvement on performance with only
+17% more LUTs and 50% fewer DSPs. From a point of view
+of the SoC design, the resource utilization and performance
+are quite different between [ 14] and our work. According to
+Table IV, our SoC design for Dilithium at security-level III
+consumes 20 338 LUTs, which is about 7 .8× as many as
+that of [14]. According to Table III, we use 62 .5% fewer
+DSPs and 3 .5× more BRAMs compared with [14]. On the
+other hand, the performance of our design achieves about
+17× and 40 × improvements for the Signing and V eriﬁcation
+algorithms, respectively. The res ults reﬂect different imple-
+mentation goals of the two designs. The goal of our design is to
+accelerate the calculation with reasonably increased resources.
+The acceleration mainly comes from three reasons. First,
+our hardware module for NTT calculation is more efﬁcient
+than theirs, as mentioned ab ove. Second, they only accelerate
+polynomial operations using hardware, while we accelerate
+nearly all operations of Dilithium. Third, our design has less
+data transmission between software and hardware so that these
+extra time costs can be saved. Moreover, their parameters are
+chosen from the round-2 version, where k = 5a n d l = 4f o r
+security-level III. At the same security level in the round-3
+version, our design uses the parameters k = 6a n d l = 5.
+Therefore, the actual improvements in performance should be
+more pronounced.
+V. C ONCLUSION
+In this work, we present an efﬁcient implementation
+of round-3 Dilithium at all th ree NIST security levels
+on the FPGA SoC platform. We take advantage of the
+high-performance ARM processor on Zynq-7000 to perform
+bit packing and unpacking for keys and signatures at the
+beginning or end of the algorithm, while the main process of
+the algorithm is completed by the designed hardware module.
+The hardware design implement s efﬁcient calculations for
+polynomial multiplication, hash ing, and sampling. Compared
+with the state-of-the-art compact and high-performance imple-
+mentations of Dilithium using full hardware, we achieve a
+similar efﬁciency with fewer resources. Compared with the
+existing software/hardware codesign of Dilithium on a similar
+platform, we achieve about 17 × and 40 × improvements
+in performance for the Signing and V eriﬁcation algorithms,
+respectively, at the cost of 7 .8× more LUT resources.
+REFERENCES
+[1] P . W. Shor, “Algorithms for quantum computation: Discrete logarithms
+and factoring,” in Proc. 35th Annu. Symp. Found. Comput. Sci. , 1994,
+pp. 124–134.
+[2] NIST. (2016). Post-Quantum Cryptography Standardization .
+NIST Computer Security Resource Center. [Online]. Available:
+https://csrc.nist.gov/Projects/Post-Quantum-Cryptography
+Authorized licensed use limited to: NED UNIV OF ENGINEERING AND TECHNOLOGY. Downloaded on December 09,2026 at 15:19:47 UTC from IEEE Xplore.  Restrictions apply. 
+PAGE14
+W ANGet al.: EFFICIENT IMPLEMENTA TION OF DILITHIUM SIGNA TURE SCHEME ON FPGA SoC PLA TFORM 1171
+[3] O. Regev, “On lattices, learning with errors, random linear codes,
+and cryptography,” in Proc. 37th Annu. ACM Symp. Theory Comput.
+(STOC), Baltimore, MD, USA, 2005, pp. 84–93, doi: 10.1145/1060590.
+1060603.
+[4] V . Lyubashevsky, C. Peikert, and O. Regev, “On ideal lattices and
+learning with errors over rings,” J. ACM , vol. 60, no. 6, pp. 1–35,
+Nov. 2013, doi: 10.1145/2535925.
+[5] H. Nejatollahi, N. D. Dutt, S. Ray, F. Regazzoni, I. Banerjee, and
+R. Cammarota, “Post-quantum lattice- based cryptography implementa-
+tions: A survey,” ACM Comput. Surv., vol. 51, no. 6, pp. 129:1–129:41,
+2019, doi: 10.1145/3292548.
+[6] L. Ducas et al. , “CRYSTALS-Dilithium: A lattice-based digital sig-
+nature scheme,” IACR Trans. Cryptograph. Hardw. Embedded Syst. ,
+vol. 2018, no. 1, pp. 238–268, 2018, doi: 10.13154/tches.v2018.i1.
+238-268.
+[7] J. Bos et al., “CRYSTALS—Kyber: A CCA-secure module-lattice-based
+KEM,” in Proc. IEEE Eur. Symp. Secur. Privacy (EuroSP) , London,
+U.K., Apr. 2018, pp. 353–367, doi: 10.1109/EuroSP .2018.00032.
+[8] T. Prest et al. (2020). Falcon. [Online]. Available: https://csrc.nist.gov/
+Projects/post-quantum-cryptography/round-3-submissions
+[9] S. Ricci et al., “Implementing CRYSTALS-Dilithium signature scheme
+on FPGAs,” in Proc. 16th Int. Conf. Availability, Rel. Secur. , Vienna,
+Austria, Aug. 2021, pp. 1:1–1:11, doi: 10.1145/3465481.3465756.
+[10] L. Beckwith, D. T. Nguyen, and K. Gaj, “High-performance
+hardware implementation of CRYSTALS-Dilithium,” in Proc. Int.
+Conf. Field-Program. Technol. (ICFPT) , Dec. 2021, pp. 1–10, doi:
+10.1109/ICFPT52863.2021.9609917.
+[11] G. Land, P . Sasdrich, and T. Güneysu, “A hard crystal—Implementing
+dilithium on reconﬁgurable hardware,” in Proc. Smart Card Res. Adv.
+Appl. 20th Int. Conf. (CARDIS) (Lecture Notes in Computer Science),
+vol. 13173, V . Grosso and T. Pöppelmann, Lübeck, Germany: Springer,
+Nov. 2021, pp. 210–230, doi: 10.1007/978-3-030-97348-3_12.
+[12] C. Zhao et al. , “A compact and high-performance hardware archi-
+tecture for CRYSTALS-Dilithium,” IACR Trans. Cryptograph. Hardw.
+Embedded Syst. , vol. 2022, no. 1, pp. 270–295, Nov. 2021, doi:
+10.46586/tches.v2022.i1.270-295.
+[13] U. Banerjee, T. S. Ukyab, and A. P . Chandrakasan, “Sapphire: A conﬁg-
+urable crypto-processor for post- quantum lattice-based protocols,” IACR
+Trans. Cryptograph. Hardw. Embedded Syst. , vol. 2019, pp. 17–61,
+Aug. 2019, doi: 10.13154/tches.v2019.i4.17-61.
+[14] Z. Zhou, D. He, Z. Liu, M. Luo, and K. R. Choo, “A software/hardware
+co-design of crystals-Dilithium signature scheme,” ACM Trans. Recon-
+ﬁgurable Technol. Syst. , vol. 14, no. 2, pp. 11:1–11:21, 2021, doi:
+10.1145/3447812.
+[15] P . Nannipieri, S. Di Matteo, L. Zu lberti, F. Albicocchi, S. Saponara,
+and L. Fanucci, “A RISC-V post quantum cryptography instruction
+set extension for number theoretic transform to speed-up CRYSTALS
+algorithms,” IEEE Access , vol. 9, pp. 150798–150808, 2021, doi:
+10.1109/ACCESS.2021.3126208.
+[16] N. Zhang, B. Y ang, C. Chen, S. Yin, S. Wei, and L. Liu, “Highly
+efﬁcient architecture of NewHope-NIST on FPGA using low-complexity
+NTT/INTT,” IACR Trans. , vol. 2020, no. 2, pp. 49–72, 2020, doi:
+10.13154/tches.v2020.i2.49-72.
+[17] Y . Xing and S. Li, “A compact hardware implementation of CCA-secure
+key exchange mechanism CRYSTALS-KYBER on FPGA,” IACR Trans.
+Cryptograph. Hardw. Embedded Syst. , vol. 2021, no. 22, pp. 328–356,
+Feb. 2021, doi: 10.46586/tches.v2021.i2.328-356.
+[18] M. Bisheh-Niasar, R. Azarderakhsh, and M. Mozaffari-Kermani,
+“High-speed NTT-based polynomial multiplication accelerator for
+post-quantum cryptography,” in Proc. IEEE 28th Symp. Comput.
+Arithmetic (ARITH) , Lyngby, Denmark, Jun. 2021, pp. 94–101, doi:
+10.1109/ARITH51176.2021.00028.
+[19] X. Chen, B. Y ang, S. Yin, S. Wei, and L. Liu, “CFNTT: Scalable
+radix-2/4 NTT multiplication architecture with an efﬁcient conﬂict-
+free memory mapping scheme,” IACR Trans. Cryptograph. Hardw.
+Embedded Syst. , vol. 2022, no. 1, pp. 94–126, Nov. 2021, doi:
+10.46586/tches.v2022.i1.94-126.
+[20] V . Lyubashevsky, “Fiat-Shamir with aborts: Applications to lattice and
+factoring-based signatures,” in Proc. 15th Int. Conf. Theory Appl. Cryp-
+tol. Inf. Secur., Tokyo, Japan, Dec. 2009, pp. 598–616, doi: 10.1007/978-
+3-642-10366-7_35.
+[21] Z. Brakerski, C. Gentry, and V . V aikuntanathan, “(Leveled) fully
+homomorphic encryption without bootstrapping,” ACM Trans. Comput.
+Theory, vol. 6, no. 3, pp. 13:1–13:36, 2014, doi: 10.1145/2633600.
+[22] E. Kiltz, V . Lyubashevsky, and C. Schaffner, “A concrete treatment of
+Fiat–Shamir signatures in the quantum random-oracle model,” in Proc.
+37th Annu. Int. Conf. Theory Appl. Cryptograph. Techn., Tel Aviv, Israel,
+Apr. 2018, pp. 552–586, doi: 10.1007/978-3-319-78372-7_18.
+[23] S. Bai et al. (2020). Dilithium. [Online]. Available: https://csrc.nist.gov/
+Projects/post-quantum-cryptography/round-3-submissions
+[24] T. Espitau, P .-A. Fouque, B. Gérar d, and M. Tibouchi , “Side-channel
+attacks on BLISS lattice-based signatures: Exploiting branch trac-
+ing against strongSwan and electromagnetic emanations in microcon-
+trollers,” in Proc. ACM SIGSAC Conf. Comput. Commun. Secur., Dallas,
+TX, USA, Oct. 2017, pp. 1857–1874, doi: 10.1145/3133956.3134028.
+[25] F. Winkler, Polynomial Algorithms in Computer Algebra(Texts & Mono-
+graphs in Symbolic Computation). V ienna, Austria: Springer, 1996, doi:
+10.1007/978-3-7091-6571-3.
+[26] P . Longa and M. Naehrig, “Speed ing up the number theoretic trans-
+form for faster ideal lattice-based cryptography,” in Proc. 15th Int.
+Conf. Cryptol. Netw. Secur., Milan, Italy, Nov. 2016, pp. 124–139, doi:
+10.1007/978-3-319-48965-0_8.
+[27] SHA-3 Standard: Permutation-Based Hash and Extendable-
+Output Functions . NIST Tech. Ser. Publications, Gaithersburg,
+MA, USA, 2015. [Online]. Available: https://nvlpubs.nist.gov/
+nistpubs/FIPS/NIST.FIPS.202.pdf
+[28] D. E. Knuth, The Art of Computer Programming, Volume I: Funda-
+mental Algorithms, 3rd ed. Reading, MA, USA: Addison-Wesley, 1997.
+[Online]. Available: https://www.worldcat.org/oclc/312910844
+[29] P . L. Montgomery, “Modular multip lication without trial division,” Math.
+Comput., vol. 44, no. 170, pp. 519–521, Apr. 1985.
+[30] P . Barrett, “Implementing the Rivest Shamir and Adleman public key
+encryption algorithm on a standard digital signal processor,” in Advances
+in Cryptology—CRYPTO , Santa Barbara, CA, USA: Springer, 1986,
+pp. 311–323, doi: 10.1007/3-540-47721-7_24.s
+[31] G. Bertoni, J. Daemen, S. Hoffert, M. Peeters, and G. V . Assche.
+(2020). Keccak in VHDL . [Online]. Available: https://keccak.team/
+hardware.html
+[32] M. Bisheh-Niasar, R. Azarderakhsh, and M. Mozaffari-Kermani,
+“Instruction-set accelerated implementation of CRYSTALS-Kyber,”
+IEEE Trans. Circuits Syst. I, Reg. Papers, vol. 68, no. 11, pp. 4648–4659,
+Nov. 2021, doi: 10.1109/TCSI.2021.3106639.
+[33] Zynq-7000 SoC Technical Reference Manual , Xilinx, San Jose, CA,
+USA, Apr. 2021.
+Authorized licensed use limited to: NED UNIV OF ENGINEERING AND TECHNOLOGY. Downloaded on December 09,2026 at 15:19:47 UTC from IEEE Xplore.  Restrictions apply. 

@@ -1,0 +1,107 @@
+BEGIN 1:sampler_ball:fast:candidate
+    state :  1:tb_main:fast:candidate
+END 
+BEGIN 1:sign_hash_message:fast:candidate
+    prefix_left_r :  1:sign:fast:candidate 1:verify:fast:candidate
+END 
+BEGIN 1:process_dma:fast:candidate
+    pack_output_valid :  1:tb_main:fast:candidate
+    pack_output_ready :  1:tb_main:fast:candidate
+    state :  1:tb_main:fast:candidate
+    produced_r :  1:tb_main:fast:candidate
+    hint_idle_o :  1:tb_main:fast:candidate
+END 
+BEGIN 1:sampler:fast:candidate
+    job_mode_i :  1:tb_main:fast:candidate
+    prepare_ready :  1:tb_main:fast:candidate
+    status_ready_i :  1:tb_main:fast:candidate
+    active_o :  1:tb_main:fast:candidate
+    job_valid_i :  1:tb_main:fast:candidate
+    job_core_i :  1:tb_main:fast:candidate
+    hold_r :  1:tb_main:fast:candidate
+    status_valid_o :  1:tb_main:fast:candidate
+    chunk_capacity :  1:tb_main:fast:candidate
+    hold_core_r :  1:tb_main:fast:candidate
+    status_core_o :  1:tb_main:fast:candidate
+    job_ready_o :  1:tb_main:fast:candidate
+    chunk_fire :  1:tb_main:fast:candidate
+END 
+BEGIN 1:hash_sampler:fast:candidate
+    packet_ready :  1:tb_main:fast:candidate
+    packet_valid :  1:tb_main:fast:candidate
+END 
+BEGIN 1:bitpkg:fast:candidate
+    format_count_r :  1:tb_main:fast:candidate
+END 
+BEGIN 1:verify_input:fast:candidate
+    state :  1:tb_main:fast:candidate
+END 
+BEGIN 1:memory_router:fast:candidate
+    owner_r :  1:bank_fabric:fast:candidate
+END 
+BEGIN 1:ntt_dma:fast:candidate
+    core_busy :  1:tb_main:fast:candidate
+    read_done :  1:tb_main:fast:candidate
+    command_row_next_ready_i :  1:tb_main:fast:candidate
+    state :  1:tb_main:fast:candidate
+    memory_command_valid_o :  1:tb_main:fast:candidate
+    memory_command_ready_i :  1:tb_main:fast:candidate
+END 
+BEGIN 1:sign:fast:candidate
+    r0_reject_row :  1:tb_main:fast:candidate
+    bank_finished_r :  1:tb_main:fast:candidate
+    hint_row_reject_event :  1:tb_main:fast:candidate
+    ctilde_bytes :  1:tb_main:fast:candidate
+    hint_reject :  1:tb_main:fast:candidate
+    z_reject_event :  1:tb_main:fast:candidate
+    state :  1:tb_main:fast:candidate
+    raw_finished_r :  1:tb_main:fast:candidate
+    row_r :  1:tb_main:fast:candidate
+    nonce_base_r :  1:tb_main:fast:candidate
+    r0_reject_event :  1:tb_main:fast:candidate
+    hint_result :  1:tb_main:fast:candidate
+    ctilde_r :  1:tb_main:fast:candidate
+    poly_r :  1:tb_main:fast:candidate
+    format_finished_r :  1:tb_main:fast:candidate
+END 
+BEGIN 1:verify:fast:candidate
+    early_ntt_pending_r :  1:tb_main:fast:candidate
+    digest_r :  1:tb_main:fast:candidate
+    raw_finished_r :  1:tb_main:fast:candidate
+    early_ntt_t1_r :  1:tb_main:fast:candidate
+    format_finished_r :  1:tb_main:fast:candidate
+    bank_finished_r :  1:tb_main:fast:candidate
+    state :  1:tb_main:fast:candidate
+END 
+BEGIN 1:keygen:fast:candidate
+    input_stage_pop :  1:tb_main:fast:candidate
+    row_process :  1:tb_main:fast:candidate
+    input_stage_valid_r :  1:tb_main:fast:candidate
+    state :  1:tb_main:fast:candidate
+    producer :  1:tb_main:fast:candidate
+END 
+BEGIN 1:keccak_sampler:fast:candidate
+    hash_busy :  1:tb_main:fast:candidate
+    hash_valid :  1:tb_main:fast:candidate
+    bridge_pop :  1:tb_main:fast:candidate
+    sampler_input_ready :  1:tb_main:fast:candidate
+    hash_ready :  1:tb_main:fast:candidate
+    sampler_input_valid :  1:tb_main:fast:candidate
+END 
+BEGIN 1:load_decode:fast:candidate
+    committed_r :  1:tb_main:fast:candidate
+    fault_o :  1:tb_main:fast:candidate
+END 
+BEGIN 1:dilithium:fast:candidate
+    op_r :  1:tb_main:fast:candidate
+    v_request :  1:tb_main:fast:candidate
+    request :  1:tb_main:fast:candidate
+    s_request :  1:tb_main:fast:candidate
+    owner_select_r :  1:tb_main:fast:candidate
+    response :  1:tb_main:fast:candidate
+    state :  1:tb_main:fast:candidate
+    k_request :  1:tb_main:fast:candidate
+END 
+BEGIN_UNRESOLVED_HREF
+ 1:tb_main:fast:candidate
+END_UNRESOLVED_HREF

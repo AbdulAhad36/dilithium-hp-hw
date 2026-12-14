@@ -1,0 +1,893 @@
+PAGE1
+Sparse Polynomial Multiplication-based
+High-Performance Hardware Implementation for
+CRYSTALS-Dilithium
+Hang Zhao, Cankun Zhao, Wenping Zhu, Bohan Yang, Shaojun Wei, Leibo Liu ∗
+Beijing National Research Center for Information Science and Technology,
+School of Integrated Circuits, Tsinghua University, Beijing, China.
+{zhao-h21,zck19}@mails.tsinghua.edu.cn; {zhuwp,bohanyang,wsj,liulb}@tsinghua.edu.cn
+∗ Corresponding author.
+Abstract—CRYSTALS-Dilithium has been declared as the ﬁrst
+recommended digital signature algorithm in NIST Post-Quantum
+Cryptography Standardization. The advancement of high-speed
+hardware research for Dilithium is propelled by the need for real-
+time processing of extensive data in numerous digital signature
+applications. To address the slow signature generation speed
+issue, a two-stage pipeline structure was developed to accelerate
+the underlying rejection loop, at a cost of substantial resource
+consumption. In this paper, we present the ﬁrst analysis on
+the possibility of leveraging sparse multiplication in the second
+stage, which can reduce the bit complexity of corresponding
+multiplications by over 85% and lower the storage requirements
+for the secret key by over 68%. Building on this, we propose a
+sparse computing core and a high-speed hybrid architecture for
+Dilithium, with an efﬁcient scheduling mechanism and optimized
+modules. Compared to state-of-the-art high-speed implementa-
+tions on similar platforms, the signature generation speed is at
+least 2× faster . Meanwhile, the area-time-products of signature
+generation achieve 3.6×/4.3×/2.0×/2.1× improvement in terms of
+LUT/FF/DSP/BRAM, respectively.
+Index Terms—CRYSTALS-Dilithium, Post-Quantum Cryptog-
+raphy, Digital Signature, High-Speed, Sparse Polynomial Multi-
+plication, FPGA
+I. I NTRODUCTION
+Conventional public-key cryptosystems, such as RSA and
+ECC, can be broken by Shor’s algorithm [1] with large-
+scale quantum computers [2], [3], posing a serious threat to
+the conﬁdentiality and integrity of communications on the
+Internet and elsewhere. Due to this concern, many researchers
+have begun to study post-quantum cryptography (PQC), which
+survives both classical and quantum computers. The National
+Institute of Standards and Technology (NIST) initiated the
+PQC Standardization Process in December 2016 and an-
+nounced the ﬁrst algorithms to be standardized in July 2022
+[4]. CRYSTALS-Dilithium [5] was selected as the primary
+digital signature algorithm to be implemented due to its high
+efﬁciency, relatively simple implementation, strong theoretical
+security basis, and encouraging cryptanalytic history [6].
+Digital signatures, serving as fundamental cryptographic
+primitives, are widely used in ﬁnance, cloud computing, and
+network communications [7], [8]. These applications require
+efﬁcient handling of large datasets in real-time, emphasizing
+the need for devices to quickly perform signing and ver-
+iﬁcation procedures [9]. Meeting these demands is critical
+for high-speed digital signature hardware to ensure efﬁcient
+data processing and timely data transmission. With the rapid
+advancement of the standardization process, the industry is
+transitioning from classical to post-quantum digital signature
+schemes. Therefore, there is a signiﬁcant need for a high-
+performance Dilithium hardware implementation.
+There have been multiple studies on the hardware im-
+plementation of Dilithium [10]–[13], including several high-
+performance designs. With these existing implementations,
+signature veriﬁcation can already achieve speeds of approx-
+imately 17,500 operations per second on the Xilinx Virtex Ul-
+trascale+ FPGA for NIST security level 5. However, the speed
+of signature generation is signiﬁcantly slower, at only about
+4,600 operations per second. The signature generation process
+has emerged as the primary bottleneck in high-performance
+Dilithium hardware, which limits its wider application.
+The signature generation process is primarily constructed
+through a rejection loop. To speed up this process, the rejection
+loop can be split into two stages, allowing for pipeline pro-
+cessing. The work [10] enables two identical computing cores,
+designed for the number theoretic transform (NTT) operation,
+to concurrently execute these two different stages, resulting
+in high resource consumption. However, polynomial multi-
+plications, the main operations in both stages, have distinct
+characteristics. In particular, the multiplication in the second
+stage is sparse, exhibiting lower bit complexity and storage
+requirements. Using the NTT processing method to handle
+this part of the multiplication would be inefﬁcient. Currently,
+there are no existing studies exploiting sparsity in Dilithium.
+In this work, we address the existing gap in Dilithium
+hardware implementation by conducting a theoretical analysis
+of sparsity and proposing a parallel dual-core architecture
+containing two different computing cores, the NTT core and
+the sparse core. The primary contributions can be summarized
+as follows:
+• We present the ﬁrst theoretical analysis detailing the ben-
+eﬁts of using the sparse processing method in Dilithium.
+This method converts 23-bit modular multiplications into
+3-bit or 4-bit and 13-bit simple additions. Therefore, the
+proposed method reduces the bit complexity of sparse
+150979-8-3503-7394-3/24/$31.00 ©2024 IEEE
+2024 IEEE International Symposium on Hardware Oriented Security and Trust (HOST) | 979-8-3503-7394-3/24/$31.00 ©2024 IEEE | DOI: 10.1109/HOST55342.2024.10545379
+PAGE2
+multiplication and the storage requirements of the secret
+key by 91.2%/87.3%/85.8% and 72.5%/68.8%/71.8% in
+the signature generation, corresponding to security level
+2/3/5, compared to the conventional NTT method.
+• We design an efﬁcient sparse computing core tailored for
+Dilithium. The sparse core is capable of parallel process-
+ing multiple polynomial multiplications by exploiting the
+common multiplicands in sparse multiplications within
+Dilithium. It requires simpler control logic and consumes
+fewer resources compared to conventional NTT cores.
+• A hybrid processing architecture with NTT and sparse
+computing cores, combined with a two-level task schedul-
+ing mechanism and optimized modules, is proposed to
+support high-performance hardware implementation for
+Dilithium. Our design is at least 2× faster and achieves
+the smallest area-time-products in signature generation,
+compared to state-of-the-art high-speed designs on simi-
+lar platforms.
+The rest of this paper is organized as follows. Section II
+introduces the notation used in this paper and provides an
+overview of Dilithium and the rejection loop. Section III
+conducts a theoretical analysis of the advantages of using the
+sparse processing method in Dilithium and introduces an efﬁ-
+cient sparse computing core. Section IV describes the system
+architecture, as well as a two-level task scheduling mechanism
+and several optimized function designs. In Section V, we
+present the results of our implementation and compare them
+with related works. Finally, Section VI concludes this paper.
+II. P RELIMINARIES
+A. Notation
+We let Zq denote the ring of integers modulo q, Zq[X]
+denote the ring of integer polynomials with coefﬁcients in Zq,
+R = Z[X]/(Xn +1 ) denote the ring of integer polynomials
+modulo Xn +1 , and Rq = Zq[X]/(Xn +1) denote the ring
+of integer polynomials modulo Xn+1 with coefﬁcients in Zq.
+The values of n and q are 256 and 223 −213 +1 , respectively,
+in Dilithium. Regular font letters denote elements in R or Rq,
+such as c. Bold lower-case letters represent column vectors
+with coefﬁcients in R or Rq, for instance, s1, while the k-th
+coefﬁcient of the i-th polynomial in s1 is denoted as s1[i][k].
+Bold upper-case letters are matrices, for example, A, while
+the k-th coefﬁcient of the polynomial at row i and column j
+in A is denoted as A[i,j][k].
+B. CRYSTALS-Dilithium
+CRYSTALS-Dilithium is a post-quantum signature scheme,
+which is based on the “Fiat-Shamir with Aborts” approach of
+Lyubashevsky [14], and its security is based on the hardness of
+Module Learning with Errors (MLWE) [15] and Shortest Inte-
+ger Solution (SIS) [16] assumptions. The Dilithium signature
+scheme consists of three algorithms, key generation ( KeyGen),
+signature generation (Sign), and signature veriﬁcation (Verify),
+as presented in Algorithms 1, 2, and 3, respectively. Interested
+readers are referred to [17] for more details. Additionally, the
+parameter sets of all NIST security levels for Dilithium are
+shown in Table I.
+Algorithm 1 KeyGen()
+1: ζ ⇐{ 0,1}256
+2: (ρ,ρ′,K) ∈{ 0,1}256 ×{0,1}512 ×{0,1}256 ⇐ H(ζ)
+3: A ∈ Rk×𝓁q ⇐ ExpandA(ρ)
+4: (s1,s2) ∈ S𝓁η ×Skη ⇐ ExpandS(ρ′)
+5: t ⇐ As1 +s2
+6: (t1,t0) ⇐ Power2Roundq(t,d)
+7: tr ∈{ 0,1}256 ⇐ H(ρ ‖ t1)
+8: return (pk =( ρ,t1),sk =( ρ,K,tr, s1,s2,t0))
+Algorithm 2 Sign(sk,M )
+1: A ∈ Rk×𝓁q ⇐ ExpandA(ρ)
+2: μ ∈{ 0,1}512 ⇐ H(tr ‖ M)
+3: ρ′ ∈{ 0,1}512 ⇐ H(K ‖ μ)( or ρ′ ⇐{ 0,1}512)
+4: κ ⇐ 0,rej ⇐ 1
+5: while rej =1 do
+6: y ∈ ˜S𝓁γ1 ⇐ ExpandMask(ρ′,κ)
+7: κ ⇐ κ+𝓁
+8: w ⇐ Ay
+9: (w1,w0) ⇐ Decomposeq(w)
+10: ˜c ∈{ 0,1}256 ⇐ H(μ ‖ w1)
+11: c ∈ Bτ ⇐ SampleInBall(˜c)
+12: z ⇐ y+cs1
+13: r0 ⇐ w0 −cs2
+14: if ‖z‖∞ <γ 1 −β and ‖r0‖∞ <γ 2 −β then
+15: h ⇐ MakeHint′q(r0 +ct0,w1)
+16: if ‖ct0‖∞ <γ 2 and ∑hi ≤ ω then
+17: rej ⇐ 0
+18: return σ =( ˜c,z,h)
+Algorithm 3 Verify(pk,M,σ =( ˜c,z,h))
+1: A ∈ Rk×𝓁q ⇐ ExpandA(ρ)
+2: μ ∈{ 0,1}512 ⇐ H(H(ρ ‖ t1) ‖ M)
+3: c ⇐ SampleInBall(˜c)
+4: w′1 ⇐ UseHintq(h,Az−ct1 ·2d,2γ2)
+5: return [[‖z‖∞ <γ 1 − β]] and [[˜c =H (μ ‖ w1′)]] and
+[[∑hi ≤ ω]]
+The KeyGen algorithm generates a keypair consisting of a
+public key pk and a secret key sk. Subsequently, these keys
+are distributed to the veriﬁer and signer, respectively. In the
+signing process, the Sign algorithm takes the secret key sk
+and the message M to generate the signature σ, which is the
+most complex and costly algorithm in Dilithium. During the
+veriﬁcation process, the Verify algorithm receives the public
+key pk, message M, and signature σ to determine whether to
+accept or reject the signature.
+The most computationally expensive operation in Dilithium
+is multiplication over the polynomial ring Zq[X]/(Xn +1 ),
+2024 IEEE International Symposium on Hardware Oriented Security and Trust (HOST) 151
+PAGE3
+TABLE I
+PARAMETERS OF DILITHIUM
+NIST Security Level 235
+q [modulus] 8380417 8380417 8380417
+d [dropped bits from t] 13 13 13
+τ [# of ±1’s in c] 39 49 60
+γ1 [y coefﬁcient range] 217 219 219
+γ2 [low-order range] (q − 1)/88 ( q − 1)/32 ( q − 1)/32
+(κ,𝓁) [Vector Dimensions] (4, 4) (6 , 5) (8 , 7)
+η [secret key range] 242
+Average Repetitions 4.25 5 .13 .85
+involving Ay, cs1, cs2, and ct0. The other major time-
+consuming operation is hashing, which includes functions H,
+ExpandA, ExpandS, ExpandMask, and SampleInBall. Addi-
+tionally, several individualized functions are used to reduce
+the length of the public key, i.e., Power2Round, Decompose,
+MakeHint, and UseHint.
+There are numerous consecutive polynomial multiplications
+in Dilithium. The operands for these multiplications are matri-
+ces and vectors, where the elements are polynomials in Rq.I n
+general, these multiplications fall into two categories, matrix-
+vector multiplication for dense multiplication, for instance,
+Ay, and polynomial-vector multiplication for sparse multi-
+plication, such as cs1, cs2, and ct0.
+In polynomial-vector multiplications, all vectors are multi-
+plied by the common polynomial factor denoted as c, which is
+sparse and ternary. Speciﬁcally, τ out of the 256 coefﬁcients
+(39,49,60 for Levels 2,3,5) take on values of either 1 or -1,
+with the remaining coefﬁcients being 0. The coefﬁcients within
+the vectors have a low bit-width (3 or 4 bits for s1 and s2,1 3
+bits for t0).
+C. Rejection Loop
+The Sign algorithm is constructed through a rejection loop
+where a fresh signature is generated until it satisﬁes some
+security properties. This rejection loop consists of two stages,
+corresponding to Lines 6-11 and 12-17 in Algorithm 2, as
+illustrated in Fig. 1.
+In the ﬁrst stage, a uniformly sampled vector y using
+SHAKE-256 is generated to compute w = Ay. Then, the
+high-order bits of w (denoted as w1) are hashed with the
+message M to generate the challenge c. The main operations
+are hashing, sampling, dense multiplications, Decompose, and
+SampleInBall. In the second stage, the challenge c is used to
+calculate cs1, cs2, and ct0 for executing norm checks and
+generating the signature z and h. The main operations are
+sparse multiplications, norm checks, and MakeHint.
+If the signature passes all correctness and security checks,
+the σ containing (˜c,z,h) is packed and sent to the veriﬁer.
+Otherwise, it is recalculated through the rejection loop. De-
+pending on the security level, the average number of repeti-
+tions required for a valid signature ranges from 3.85 to 5.1.
+At security level 3, there is an 11.2% probability of requiring
+more than 10 attempts in the rejection loop.
+Fig. 1. Rejection Loop.
+To accelerate the Sign algorithm, these two stages can be
+executed concurrently using two computing cores, dedicated
+to dense and sparse multiplications respectively.
+III. S PARSE POLYNOMIAL MULTIPLICATION
+This section presents a comprehensive theoretical analysis
+of the advantages of calculating sparse polynomial multipli-
+cations through the sparse processing method over the NTT
+processing. The proposed method signiﬁcantly reduces bit
+complexity and storage requirements. Based on this method,
+an efﬁcient sparse computing core for parallel processing of
+multiple multiplications is introduced.
+A. Theoretical Analysis
+In the second stage of the rejection loop, the main operation
+is sparse polynomial multiplication, namely cs1, cs2, and ct0,
+as mentioned in Section II-C. Previous works typically use the
+NTT processing method to calculate sparse polynomial multi-
+plications, treating them as dense polynomial multiplications,
+including the reference software implementation submitted to
+NIST [18]. This method, described as Equation 1, requires
+N
+2 logN, N, and N2 logN modular multiplications for NTT,
+pointwise multiplication, and inverse NTT (INTT) operations,
+respectively [19]. It is worth noting that NTT is a modular
+operation, converting 3-bit or 4-bit s1, s2 and 13-bit t0 into
+23-bit frequency domain representation.
+152 2024 IEEE International Symposium on Hardware Oriented Security and Trust (HOST)
+PAGE4
+c = INTT (NTT (a)⊙NTT (b)) (1)
+where a,b,c ∈ Rq, and the symbol ⊙ denotes pointwise
+multiplication.
+Sparse polynomial multiplications can also be calculated
+using the sparse processing method [20], which converts
+complex modular multiplication into simple additions. We rep-
+resent the sparse polynomial c as two sets of indices and signs
+corresponding to its non-zero coefﬁcients. For example, the
+sets cτ = {c0,c 1,...,c τ−1} and sτ = {s0,s 1,...,s τ−1}, where
+si is 1 or −1, express the polynomial c(x)= s0xc0 +s1xc1 +
+...+sτ−1xcτ −1 . Therefore, the product of a dense polynomial
+t(x) and the sparse polynomial c(x) can be simply calculated
+through accumulation. For example, the k-th coefﬁcient of the
+product z(x)= c(x)t(x)mod( xn +1) is calculated as shown
+in Equation 2.
+zk =
+τ∑
+i=0
+(−1)⌊ci +jn ⌋sitj (2)
+in which, j =( k −ci)mod n.
+The difference between the NTT and sparse processing
+methods for polynomial multiplication is shown in Fig. 2. The
+dimensions of the vectors {s1, s2, t0} are {𝓁, κ, κ}. It should
+be noted that the NTT operations for s1, s2 and t0 can be
+precomputed, in the NTT processing method. The analysis is
+conducted taking the Sign algorithm at security level 5 as an
+example.
+Fig. 2. The difference between NTT and sparse processing methods.
+If sparse polynomial multiplication is calculated using the
+NTT processing method, as in [10], the NTT, pointwise mul-
+tiplication, and INTT operations require n2 logn, (𝓁+κ+κ)n,
+and n2(𝓁+κ+κ)log n modular multiplications, respectively,
+where n is 256. The precomputed data, converted to the
+frequency domain representation, i.e., ˆs1, ˆs2, and ˆt0,h a v ea
+bit-width of 23 bits. Therefore, the precomputed data require
+23n(𝓁 + κ + κ) bits of storage space. For security level 5,
+where the values of κ and 𝓁 are 8 and 7, respectively, the
+NTT processing method requires a total of 30,464 23-bit
+modular multiplications, equivalent to 700,672 23-bit modular
+additions. In addition, the precomputed data require 135,424
+bits of storage space.
+In contrast, the proposed processing method converts 23-bit
+modular multiplications into simpler 3-bit or 13-bit additions.
+The accumulation operation only needs nτ(𝓁+κ) 3-bit addi-
+tions, andnτκ 13-bit additions. Furthermore, the storage space
+required for s1, s2, and t0 amounts to [3(𝓁+κ)+13 κ]n bits.
+For security level 5, where the value of τ is 60, the proposed
+method only needs 230,400 3-bit additions and 122,880 13-
+bit additions. Moreover, the storage space required is 38,144
+bits. As a result, the bit complexity is reduced by 85.8%, and
+storage requirements drop by 71.8%.
+Furthermore, the bit complexity is reduced by 91.2% and
+87.3%, accompanied by a corresponding reduction in storage
+requirements of 72.5% and 68.8%, at security level 2 and
+3. This is a signiﬁcant advancement in both computational
+efﬁciency and storage requirements.
+The results of 3-bit additions and 13-bit additions do not
+exceed 9 bits and 19 bits, respectively, which are both less than
+the 23-bit modulus. Therefore, sparse multiplication can be
+computed without modular reduction, leading to lower latency
+and reduced resource usage.
+B. Sparse Computing Core
+Considering that all vectors are multiplied by the common
+polynomial factor in polynomial-vector multiplications, an
+efﬁcient sparse computing core capable of parallel handling
+multiple multiplications is proposed, as shown in Fig. 3.
+After the SampleInBall function, the sparse polynomial c is
+represented as index and sign sets of non-zero coefﬁcients.
+During the secret key exchange, the vectors, i.e., s1, s2, and
+t0, are stored in the BRAM array. The coefﬁcients at the
+same positions for all polynomials in the vectors are stored at
+one address in the BRAM array. Therefore, the BRAM Array
+required bandwidth is proportional to the dimension (κ, 𝓁) and
+bit width (α, β) of the vectors.
+Fig. 3. Schematic architecture of the sparse computing core.
+Each processing element (PE) unit requires two input sig-
+nals (secret data and sign set) and one output signal (partial
+sum), and contains a selector, an adder tree, and a local
+register. When calculating the n-th coefﬁcient of cs1, cs2,
+ct0, we can fetch all the corresponding secret data ( 𝓁 +2 κ
+polynomials) from BRAM Array at once, and distribute them
+to each PE. The sign set is broadcast to all PEs to determine the
+input secret values as original or negative values. The PE keeps
+2024 IEEE International Symposium on Hardware Oriented Security and Trust (HOST) 153
+PAGE5
+the accumulation of partial sums for the same coefﬁcient in the
+local register. The number of cycles required to calculate one
+coefﬁcient depends on the value of τ ({39,49,60} for Level
+{2,3,5}). To speed up the calculation, we can conﬁgure the
+adder tree for PEs and take advantage of the dual-port BRAMs.
+During polynomial multiplication, τ remains constant, and
+the calculation time is only determined by τ, independent of
+the position of -1/1 inc. This ensures that the sparse computing
+core operates in a constant timing format. Considering side-
+channel protection, the variable c is public and does not need
+protection. However, the secret vectors s1 and s2 have to be
+protected, in order to avoid trivial key recovery attacks leading
+to signature forgeries [21]. In unprotected implementations,
+s1 and s2 are vulnerable to side-channel attacks for both the
+sparse and NTT processing methods. However, in the protected
+implementation of the sparse processing method, some mask-
+ing schemes can take advantage of the low bit-width property
+to signiﬁcantly reduce the side-channel masking overhead of
+s1 and s2, such as the hybrid masking proposed in [22].
+IV . HARDW ARE ARCHITECTURE
+This section presents the overall architecture design, con-
+taining two datapaths for the different stages of the rejection
+loop. Then, a two-level task scheduling mechanism is intro-
+duced to concurrently schedule hardware resources, enhancing
+system performance and efﬁciency. Finally, several optimized
+functional units are proposed to achieve high speed and reduce
+resource overhead.
+A. System Architecture
+The system architecture of our implementation is illustrated
+in Fig. 4, consisting of two different datapaths and a BRAM
+array. Blue indicates the NTT datapath, green indicates the
+sparse datapath, and yellow indicates the BRAM array. For
+clarity, the controller and packing/unpacking modules are not
+displayed.
+Fig. 4. System architecture for CRYSTALS-Dilithium.
+The NTT datapath and the sparse datapath, each equipped
+with a unique computing core capable of executing NTT-based
+or sparse-based polynomial multiplications, efﬁciently handle
+the different stages of the rejection loop. These two stages of
+the rejection loop exhibit data dependencies, leading to data
+correlation between the two datapaths. These correlated data
+are transferred through the BRAM array.
+Our architecture supports three algorithms, KeyGen, Sign,
+and Verify. The Sign and Verify are executed using both
+datapaths, while the KeyGen is only mapped to the NTT
+datapath. Due to the presence of the sparse datapath, the
+dataﬂow in the NTT datapath remains consistent across all
+algorithms. It only requires the sequential execution of NTT,
+MAC, and INTT operations once, simplifying memory access
+and enabling control logic sharing. The following provides a
+brief overview of the two datapaths and the BRAM array.
+The NTT datapath contains Keccak, Sample, Post NTT
+modules, and the NTT computing core. The Keccak module
+is designed for SHAKE-128 and SHAKE-256 based on an
+instance of the Keccak algorithm [23] from the SHA-3 family
+[24]. The generation of matrix ˆA consumes the most execution
+time of the Keccak module. When using static keys (i.e. a long-
+term use of a single key), matrix ˆA can be precomputed in
+Sign and Verify to accelerate algorithm execution. Following
+the precomputation of matrix ˆA, the demand for pseudo-
+random numbers drops. Therefore, we use only one Keccak
+core, which performs the permutation in 24 cycles, equivalent
+to one cycle per round. The Sample module consists of a
+SampleInBall module and a rejection sampling module. The
+former is designed to directly obtain the index and sign sets
+of non-zero coefﬁcients in polynomial c for further sparse
+multiplication, as introduced in Section IV-C. The latter is used
+for time-shared sampling vectors and matrices, including s1,
+s2, and ˆA. The high-speed pipelined NTT core, equipped with
+eight butterﬂy units, is designed for pipelined NTTs/INTTs
+and 8-way parallel pointwise multiplications, which is based
+on the Radix-2 Multipath Delay Commutator (R2MDC) ar-
+chitecture proposed in [25]. The Post NTT module includes
+Decompose, Power2Round, and UseHint modules, achieving
+pipelined processing to reduce storage and bandwidth require-
+ments while accelerating data processing.
+The sparse datapath consists of the Sparse computing core
+and the Post Sparse module. The Sparse core, detailed in
+Section III-B, is capable of concurrently processing multiple
+sparse polynomial multiplications. The Post Sparse module is
+speciﬁcally designed for subsequent post-sparse processing,
+including norm checks and MakeHint′q, similar to the Post
+NTT module.
+The BRAM array comprises a data storage area and a data
+swap area. The data storage area is used to store matrix ˆA
+and the secret key ( s1, s2, and t0). The data swap area is
+designed for data transmission from the NTT to the sparse
+datapath and data buffer for intermediate results. The NTT
+core fetches eight coefﬁcients per cycle for MAC operations,
+requiring a bandwidth of23×8 = 184bits for matrix ˆA. These
+eight coefﬁcients are stored at the same address in 5 BRAMs,
+each conﬁgured as 1024×36 memory. The extra 4 bits are
+concatenated and stored in other BRAMs which will never be
+accessed simultaneously. This approach results in almost 100%
+utilization of each memory row for matrix ˆA, surpassing the
+89% reported in similar works [10] and [11].
+154 2024 IEEE International Symposium on Hardware Oriented Security and Trust (HOST)
+PAGE6
+B. Two-level Task Scheduling Mechanism
+A two-level task scheduling mechanism is proposed for
+Dilithium to enhance system performance and efﬁciency.
+The Sign operation is taken as the example to illustrate
+the scheduling mechanism, as it is the most complex and
+resource-hungry primitive in Dilithium, requiring both the
+NTT datapath and the sparse datapath. In the signing process, a
+uniformly sampled matrix A is precomputed, followed by the
+execution of the rejection loop. Therefore, our primary goal is
+to optimize the scheduling of the rejection loop. Fig. 5 brieﬂy
+shows the timing schedule. For clarity, the horizontal length of
+various operations is not proportional to the processing time.
+The rejection loop can be divided into two stages to achieve
+stage-level parallelism. These two stages from different loops
+can be executed concurrently, with each being mapped to its
+respective datapath, as illustrated in Fig. 5. The second stage
+of the n-th rejection loop can run simultaneously with the ﬁrst
+stage of the (n+1)-th rejection loop, thereby reducing cycle
+overhead. In other words, the workspace of the sparse datapath
+can be hidden within the workspace of the NTT datapath.
+Fig. 5. Timing schedule for Signature Genration.
+The ﬁrst stage generates and stores vectorsy and w0, which
+are then read by the second stage for subsequent processing.
+Therefore, there exists data dependency between these two
+stages. To avoid data overwriting, the ping-pong mode is
+implemented by instantiating two groups of BRAMs as the
+data swap area, enabling alternate reading and writing for
+continuous data transmission. The majority of modules within
+the architecture are only used in a single stage. For instance,
+the Keccak and Sample modules are invoked only in the
+ﬁrst stage. Through our two-level task scheduling mechanism,
+more time slices can be allocated to these modules, reducing
+idle time and ensuring efﬁcient utilization of system resources,
+ultimately improving hardware efﬁciency.
+In addition, module-level parallelism is achieved by im-
+plementing parallel processing among multiple modules, fur-
+ther reducing idle time and improving hardware resource
+utilization. For example, the NTT, Post NTT, and Keccak
+modules are scheduled in parallel for operations such as
+INTT, Decompose, and H to achieve pipeline processing.
+Therefore, our scheduling mechanism enables the parallel
+execution of operations from coarse-grained to ﬁne-grained,
+i.e., from stage-level to module-level.
+In this work, the two-level task scheduling point is set
+after the SampleInBall operation, which handles the two
+stages of the rejection loop without structural hazards and
+keeps module-level parallelism. In contrast, the work [10]
+sets the scheduling point after the INTT operation on the
+vector w, causing a break in the pipeline processing of INTT,
+Decompose, and H, thereby leading to throughput reduction.
+Compared to theirs, our work keeps continuous pipeline pro-
+cessing, achieving better performance and enhancing hardware
+efﬁciency.
+The rejection condition is checked during the second stage.
+If the conditions are violated, the sparse datapath will con-
+tinue with the fresh results from the parallel NTT datapath.
+Conversely, if the conditions are met, the NTT datapath will
+halt and output the generated signature.
+C. Other Optimized Function Units
+SampleInBall Module. The SampleInBall function gener-
+ates the challenge c, in set Bτ , which is referred to as an
+“inside-out” version of the Fisher-Yates shufﬂe [26], as seen in
+Algorithm 4. Due to the sequential data movement, implement-
+ing this algorithm efﬁciently in hardware is challenging. [12]
+used a shift register to record all indices and sign bits of the
+non-zero coefﬁcients. They rotated through the shift register
+and compared the stored indices with the newly sampled one,
+resulting in a very long sampling time, about 2000 clock cycles
+for security level 5.
+Algorithm 4 SampleInBall(ρ)
+1: Initialize c = c0c1 ...c 255 =0 0... 0
+2: for i = 256−τ to 255 do
+3: j ⇐{ 0,1,...,i }
+4: s ⇐{ 0,1}
+5: ci ⇐ cj
+6: cj ⇐ (−1)s
+7: return c
+In this paper, we propose a method to separately store
+indices and sign bits, processing one sampled data per cycle.
+Since indices are not replaced once sampled, we store them
+in the idle areas of the BRAM array. The sign bits will be
+continuously replaced with the sampling of the indices, so they
+are stored in the registers. A 2-bit register is used to indicate
+one coefﬁcient of the polynomial. One of the bits, called the
+ﬂag bit, denotes whether the coefﬁcient is 0, and the other is
+used to mark the sign bit, as 1 or -1. Each time a new index
+is sampled, the index is stored in BRAMs, and the ﬂag and
+sign bits in the registers are re-identiﬁed accordingly.
+In conclusion, the proposed SampleInBall module can di-
+rectly obtain the index representation of the sparse polynomial
+c and process one sampled data in only one cycle.
+Storage-free MAC scheme. The MAC operation of matrix-
+vector multiplication, i.e., ˆAˆy, calculates continuous pointwise
+multiplications in the frequency domain by multiplexing the
+NTT core and produces a large number of partial sums that
+2024 IEEE International Symposium on Hardware Oriented Security and Trust (HOST) 155
+PAGE7
+need to be temporarily stored. To reduce the storage overhead,
+the blocked algorithm for MAC operation is presented in
+Algorithm 5. Instead of operating on entire polynomial rows
+of matrix ˆA sequentially, the blocked algorithm operates on
+submatrices or blocks.
+Algorithm 5 Blocked(ˆA,ˆy)
+1: Initialize ˆw[κ][n]=0
+2: for K =0 to κ−1 do
+3: for B =0 to ⌈n/(N ×D)−1⌉ do
+4: for L =0 to 𝓁−1 do
+5: for i =0 to D −1 do ⊿ N×D block
+6: for j =0 to N −1 do
+7: t = N ×D ×B +N ×i+j
+8: ˆw[K][t]= ˆw[K][t]+ ˆA[K,L][t]·ˆy[L][t]
+9: return ˆw
+The dimensions of matrix ˆA and vector ˆy are (κ, 𝓁) and 𝓁,
+respectively. Thus, the matrix-vector multiplication ˆAˆy can
+be arranged as κ-dimensional vector-vector multiplications.
+The vector-vector multiplication requires n × 𝓁 pointwise
+multiplications, mapping onto the N ×D register array of the
+NTT core, where N and D denote the number and pipeline
+levels of butterﬂy units respectively. The blocked algorithm
+keeps the partial sums in the register array and computes on a
+submatrix of size N ×D, minimizing the reading and writing
+of partial sums. Fig. 6 illustrates how vectors are divided
+into blocks, and the blocked algorithm sequentially fetches
+the N ×D coefﬁcients of the polynomials.
+Fig. 6. The MAC operation processed with blocked algorithm.
+V. I MPLEMENTATION AND HARDW ARE EV ALUATION
+In this section, we present the resource utilization and
+performance results of our implementation and compare them
+with state-of-the-art designs. The proposed architecture is
+described in Verilog and the results are generated for Xilinx
+Virtex Ultrascale+ (XCVU7P) and Artix-7 (XC7A200T) FP-
+GAs with the default strategy for synthesis and implementation
+using Vivado 2020.2 tool.
+A. Resource utilization
+The resource utilization of the overall implementation and
+its major components is summarized in Table II. The proposed
+design uses 30,323 LUTs (3.8%), 13,585 FFs (0.9%), 16
+DSPs (0.4%) and 28 BRAMs (1.9%) on the Virtex Ultrascale+
+XCVU7P platform. The additional sparse core consumes about
+9.2% of LUTs and 4.5% of FFs in the total resource overhead,
+less than the NTT core which accounts for about 11.3%
+of LUTs and 13.7% of FFs. Moreover, the sparse core is
+designed without the instantiation of DSPs, while the NTT
+core requires 16 DSPs. The Keccak module occupies 26.7%
+of LUTs and 31.7% of FFs within the total resource allocation.
+This is because, in pursuit of high-performance goals, the
+Keccak module contains input and output registers, enabling
+simultaneously running permutations and absorption or rejec-
+tion sampling. Through extensive resource sharing between
+modules, our design effectively reduces resource utilization
+while achieving high performance. Speciﬁcally, the rejection
+sampling module in the Sample component is designed for
+time-shared sampling of s1, s2, and ˆA.
+TABLE II
+RESOURCE UTILIZATION
+Components LUTs FFs DSPs BRAMs
+Sparse 2,778 615 0 0
+Post Sparse 861 486 0 0
+NTT 3,441 1,859 16 0
+Post NTT 592 345 0 0
+Keccak 8,110 4,313 0 0
+Sample 3,293 1,027 0 0
+BRAM Array (Storage) 00 0 1 9
+BRAM Array (Swap) 00 09
+Total 30,323 13,585 16 28
+B. Performance evaluation
+Table III compares the performance results and resource
+usage of our implementation with related works for round-3
+Dilithium. We report our results for both Virtex Ultrascale+
+and Artix-7 FPGAs to ensure a comprehensive and fair
+comparison. Depending on the speciﬁc application scenario,
+Dilithium can be used with either ephemeral or static keys,
+i.e., with a fresh key pair for every session or long-term use
+of a single key, such as in TLS [27] or CA [28]. As a result,
+we report our results considering both ephemeral and static
+keys (including/excluding the precomputation step).
+To the best of our knowledge, there are several existing
+hardware implementations for Dilithium, including both high-
+performance designs [10] and lightweight implementations
+[11]–[13]. This work, [10] and [11] use an identical archi-
+tecture to support all security levels, while each architecture
+in [12] is designed for a speciﬁc security level. Additionally,
+[13] only reports results for security level 5, focusing on the
+best-case scenario where a valid signature is generated after
+the ﬁrst iteration. We compare our results with related works
+at security level 5 in the following discussion.
+The number of operations per second (OP/s) is used to
+evaluate the performance of all implementations, as shown
+156 2024 IEEE International Symposium on Hardware Oriented Security and Trust (HOST)
+PAGE8
+TABLE III
+COMPARISON WITH EXISTING WORKS
+Work Plat. Security Sign V erify KeyGen Freq. ResourcesLevel Cycle[k] t[ μs] Cycle[k] t[ μs] Cycle[k] t[ μs] [MHz] LUTs FFs DSPs BRAMs
+Thisa
+VUS+
+II 10.7/12.8 39/47 1.9/4.2 7/16 3.9 14
+273 30,323 13,585 16 28III 17.6/21.4 65/78 2.8/6.9 10/25 6.5 24
+V 20.7/27.6 76/101 4.2/11.5 15/42 10.9 40
+Ar.-7
+II 10.7/12.8 90/108 1.9/4.2 16/36 3.9 33
+119 30,304 13,559 16 28III 17.6/21.4 148/180 2.8/6.9 24/58 6.5 54
+V 20.7/27.6 174/232 4.2/11.5 35/97 10.9 91
+[10]b
+VUS+
+II 29.9 117 6.6 26 4.9 19
+256 53,907 28,435 16 29III 49.4 193 9.7 39 8.3 32
+V 55.0 215 13.6 57 14.0 55
+Ar.-7
+II 29.9 258 6.6 57 4.9 42
+116 53,187 28,318 16 29III 49.4 426 9.7 84 8.3 71
+V 55.0 475 13.6 126 14.0 121
+[11]a Ar.-7
+II 28.1/31.6 290/326 4.4 46 4.1 43
+96.9 29,998 10,366 10 11III 44.7/49.5 461/511 6.2 64 5.9 60
+V 49.0/55.3 506/571 9.0 93 8.8 90
+[12]c Ar.-7
+II 67.0 411 8.8 54 18.8 115 163 27,433 10,681 15 45
+III 105.1 725 12.1 83 33.1 228 145 30,900 11,372 21 45
+V 112.1 801 16.5 118 51.0 364 140 44,653 13,814 31 45
+[13]b,+ Ar.-7 V 113.9 699 67.9 416 63.2 387 163 13,975 6,845 4 35
+a Static/Ephemeral keys (Excluding/Including the precomputation step). b Ephemeral keys (Including the precomputation step).
+c Static keys (Excluding the precomputation step). + Signing in the best-case scenario where a valid signature is generated after the ﬁrst iteration.
+in Fig. 7. A higher OP/s value indicates better design perfor-
+mance. Our design performs Sign at speeds of 9,895/13,192
+and 4,313/5,750 OP/s on Virtex Ultrascale+ and Artix-7
+FPGAs when using ephemeral or static keys, respectively,
+making it the fastest compared with related works. This can be
+attributed to our two computing cores and efﬁcient scheduling
+mechanisms. While our design primarily emphasizes acceler-
+ating the Sign operation, its performance in Verify and KeyGen
+is also comparable to that of related works.
+Fig. 7. Operations/second comparison.
+Additionally, we use the area-time-product (ATP) metric to
+quantify the efﬁciency of an implementation, as illustrated in
+Fig. 8. The ATPs are measured by multiplying the number of
+LUTs/FFs by the time in s and the number of DSPs/BRAMs
+by the time in ms. A lower ATP value signiﬁes better design
+efﬁciency. Our implementation shows optimal efﬁciency in
+the Sign operation, whether using ephemeral or static keys.
+Furthermore, compared to the high-performance implementa-
+tion [10], our design improves hardware efﬁciency for Verify
+and KeyGen. While aiming for high performance, our design
+also achieves better efﬁciency in Sign and Verify operations
+when using static keys, as well as in the Sign operation
+when using ephemeral keys, compared to existing lightweight
+implementation [11].
+This work and the design by Beckwith et al. [10] both
+implement an overlapped processing method to speed up
+the Sign operation. Considering high-performance application
+scenarios, we compare detailed results on the Virtex Ultra-
+scale+ platform. Our design is 2.1×/1.4× faster for Sign/Verify
+than theirs, while consuming 43.7% and 52.2% fewer LUTs
+and FFs with a comparable number of DSPs and BRAMs.
+According to the ATPs measured by LUT/FF/DSP/BRAM, our
+design achieves 3.8×/4.5×/2.1×/2.2× and 2.4×/2.8×/1.4×/1.4×
+higher efﬁciency for Sign and Verify, respectively. These
+improvements come mainly from two aspects. First, our timing
+schedule is more compact by achieving module-level paral-
+lelism, keeping continuous pipeline processing. Second, our
+design uses only one Keccak core and introduces the sparse
+core to replace one of the NTT cores, while sharing resources
+extensively, thereby reducing resource usage. As a result, our
+2024 IEEE International Symposium on Hardware Oriented Security and Trust (HOST) 157
+PAGE9
+Fig. 8. ATP metric comparison. (Platform: Artix-7)
+design achieves lower latency and better efﬁciency.
+Zhao et al. [11] propose a compact architecture by using
+several optimizations, including compact function modules and
+a segmented pipelined processing method. Our design is 2.9×
+and 2.5× faster for Sign when using static and ephemeral
+keys, respectively. These improvements come at the expense
+of 1.3×, 1.6×, and 2.5× the FFs, DSPs, and BRAMs re-
+sources. Meanwhile, our design achieves 2.9×/2.2×/1.8×/1.1×
+and 2.4×/1.9×/1.5×/1.0× higher efﬁciency, according to the
+ATPs measured by LUT/FF/DSP/BRAM. While our primary
+focus is accelerating the Sign operation, our design is 2.7×
+faster and achieves 2.6×/2.0×/1.7×/1.0× higher efﬁciency in
+terms of ATPs measured by LUT/FF/DSP/BRAM, for Verify,
+when using static keys. The improved performance can be
+attributed to two main factors. First, we design two computing
+cores and introduce a two-level task scheduling mechanism,
+enabling the parallel execution of dense and sparse polynomial
+multiplications. Second, our Keccak core performs one round
+permutation per cycle, shortening the critical path and allowing
+our design to run at a higher frequency.
+Land et al. [12] present a DSP-oriented implementation to
+reduce the resource overhead of LUTs and FFs. Our design
+achieves 4.6×/3.4× lower latency for Sign and Verify, respec-
+tively. Additionally, we consume 32.1%, 48.4%, and 37.8%
+fewer LUTs, DSPs, and BRAMs resources, while maintaining
+a comparable number of FFs. In terms of ATPs measured
+by LUT/FF/DSP/BRAM, our design achieves 6.8×/4.7×/8.9×/
+7.4× and 5.0×/3.4×/6.5×/5.4× efﬁciency improvement for Sign
+and Verify, respectively. These improvements mainly come
+from two reasons. First, we introduce one more computing
+core, the sparse core, to accelerate polynomial multiplication
+with very small extra costs. Second, we implement extensive
+resource sharing between different modules. Speciﬁcally, our
+NTT core supports multiply-accumulate operations, eliminat-
+ing the need for an additional dedicated MAC module.
+In [13], Gupta et al. target a low-area implementation by
+using multiple optimization strategies such as resource and
+control logic sharing. For a fair comparison, we present our
+results for the best-case scenario, where the Sign operation
+can be performed in 126μs. Compared to our implementation,
+their design achieves a reduction of 53.9%, 49.5%, and 75.0%
+in LUTs, FFs, and DSPs, but requires an additional 7 BRAMs.
+Despite the increase in resource consumption, our design
+performs Sign and Verify in 126μs and 97 μs, respectively,
+which is 5.5×/4.3× faster than [13]. In terms of ATPs mea-
+sured by LUT/FF/DSP/BRAM, our design achieves 2.6×/2.8×/
+1.4×/6.9× and 2.0×/2.2×/1.1×/5.4× higher efﬁciency for Sign
+and Verify. These improvements mainly come from our two
+computing cores and efﬁcient scheduling mechanisms.
+VI. C ONCLUSION
+This paper introduces a high-performance hardware ar-
+chitecture for CRYSTALS-Dilithium, which signiﬁcantly en-
+hances the speed of signature generation. The inherent sparsity
+in Dilithium is ﬁrst utilized in this paper to achieve lower bit
+complexity and storage requirements, compared to the NTT
+processing method. On this basis, we design an additional
+efﬁcient sparse computing core, dedicated to parallel executing
+sparse polynomial multiplications. Furthermore, our two-level
+task scheduling mechanism achieves higher stage-level and
+module-level parallelism, reducing idle time and increasing
+module utilization. Compared with state-of-the-art high-speed
+158 2024 IEEE International Symposium on Hardware Oriented Security and Trust (HOST)
+PAGE10
+hardware implementations on similar platforms, our design is
+at least 2× faster in signature generation and has the smallest
+ATPs. The proposed design suites real-time high-throughput
+application scenarios, including ﬁnance, cloud computing, and
+network communication.
+ACKNOWLEDGMENT
+This work is supported in part by the National Key R&D
+Program of China (Grant No. 2023YFB4403500), and in part
+by the National Natural Science Foundation of China (Grant
+No. 62274102), and in part by the National Key R&D Program
+of China (Grant No.2021YFB2701201).
+REFERENCES
+[1] P. W. Shor, “Algorithms for quantum computation: discrete logarithms
+and factoring,” in Proceedings 35th annual symposium on foundations
+of computer science . Ieee, 1994, pp. 124–134.
+[2] L. Chen, S. Jordan, Y .-K. Liu, D. Moody et al., Report on post-quantum
+cryptography. US Department of Commerce, National Institute of
+Standards and Technology, 2016, vol. 12.
+[3] C. Gidney and M. Eker ˚a, “How to factor 2048 bit rsa integers in 8 hours
+using 20 million noisy qubits,” Quantum, vol. 5, p. 433, 2021.
+[4] NIST. (2016) Post-quantum cryptography standardization. NIST
+Computer Security Resource Center. [Online]. Available: https:
+//csrc.nist.gov/projects/post-quantum-cryptography
+[5] L. Ducas, E. Kiltz, T. Lepoint, V . Lyubashevsky, P. Schwabe, G. Seiler,
+and D. Stehl ´e, “Crystals-dilithium: A lattice-based digital signature
+scheme,” IACR Transactions on Cryptographic Hardware and Embedded
+Systems, pp. 238–268, 2018.
+[6] G. Alagic, D. Apon, D. Cooper, Q. Dang, T. Dang, J. Kelsey,
+J. Lichtinger et al. , “Status report on the third round of the nist post-
+quantum cryptography standardization process,” National Institute of
+Standards and Technology, Gaithersburg , 2022.
+[7] P. Rewagad and Y . Pawar, “Use of digital signature with difﬁe hellman
+key exchange and aes encryption algorithm to enhance data security in
+cloud computing,” in 2013 International Conference on Communication
+Systems and Network Technologies . IEEE, 2013, pp. 437–439.
+[8] C. K. Wong and S. S. Lam, “Digital signatures for ﬂows and multicasts,”
+in Proceedings Sixth International Conference on Network Protocols
+(Cat. No. 98TB100256) . IEEE, 1998, pp. 198–209.
+[9] A. A. Yavuz, A. Mudgerikar, A. Singla, I. Papapanagiotou, and
+E. Bertino, “Real-time digital signatures for time-critical networks,”
+IEEE Transactions on Information F orensics and Security , vol. 12,
+no. 11, pp. 2627–2639, 2017.
+[10] L. Beckwith, D. T. Nguyen, and K. Gaj, “High-performance hardware
+implementation of crystals-dilithium,” in 2021 International Conference
+on Field-Programmable Technology (ICFPT) . IEEE, 2021, pp. 1–10.
+[11] C. Zhao, N. Zhang, H. Wang, B. Yang, W. Zhu, Z. Li, M. Zhu, S. Yin,
+S. Wei, and L. Liu, “A compact and high-performance hardware archi-
+tecture for crystals-dilithium.” IACR Trans. Cryptogr . Hardw. Embed.
+Syst., vol. 2022, no. 1, pp. 270–295, 2022.
+[12] G. Land, P. Sasdrich, and T. G ¨uneysu, “A hard crystal-implementing
+dilithium on reconﬁgurable hardware,” in International Conference on
+Smart Card Research and Advanced Applications , 2021, pp. 210–230.
+[13] N. Gupta, A. Jati, A. Chattopadhyay, and G. Jha, “Lightweight hardware
+accelerator for post-quantum digital signature crystals-dilithium,” IEEE
+Transactions on Circuits and Systems I: Regular Papers , 2023.
+[14] V . Lyubashevsky, “Fiat-shamir with aborts: Applications to lattice and
+factoring-based signatures,” Advances in Cryptology–ASIACRYPT 2009 ,
+pp. 598–616, 2009.
+[15] A. Langlois and D. Stehl ´e, “Worst-case to average-case reductions for
+module lattices,” Designs, Codes and Cryptography , vol. 75, no. 3, pp.
+565–599, 2015.
+[16] E. Kiltz, V . Lyubashevsky, and C. Schaffner, “A concrete treatment
+of ﬁat-shamir signatures in the quantum random-oracle model,” in
+Advances in Cryptology–EUROCRYPT 2018 , 2018, pp. 552–586.
+[17] S. Bai, L. Ducas, E. Kiltz, T. Lepoint, V . Lyubashevsky, P. Schwabe,
+G. Seiler, and D. Stehl´e, “Crystals-dilithium algorithm speciﬁcations and
+supporting documentation (version 3.1),” NIST Post-Quantum Cryptog-
+raphy Standardization Round , vol. 3, 2021.
+[18] NIST. (2023) Post-quantum cryptography round 3 submis-
+sions. NIST Computer Security Resource Center. [Online].
+Available: https://csrc.nist.gov/Projects/post-quantum-cryptography/
+post-quantum-cryptography-standardization/round-3-submissions
+[19] N. Zhang, B. Yang, C. Chen, S. Yin, S. Wei, and L. Liu, “Highly efﬁcient
+architecture of newhope-nist on fpga using low-complexity ntt/intt,”
+IACR Trans. Cryptogr . Hardw. Embed. Syst. , pp. 49–72, 2020.
+[20] T. P ¨oppelmann, L. Ducas, and T. G ¨uneysu, “Enhanced lattice-based
+signatures on reconﬁgurable hardware,” in Cryptographic Hardware and
+Embedded Systems–CHES 2014 . Springer, 2014, pp. 353–370.
+[21] M. Azouaoui, O. Bronchain, G. Cassiers, C. Hoffmann, Y . Kuzovkova
+et al. , “Protecting dilithium against leakage: Revisited sensitivity anal-
+ysis and improved implementations,” Cryptology ePrint Archive , 2022.
+[22] A. Aikata, A. Basso, G. Cassiers, A. C. Mert, and S. S. Roy, “Kavach:
+Lightweight masking techniques for polynomial arithmetic in lattice-
+based cryptography,” IACR Trans. Cryptogr . Hardw. Embed. Syst. , pp.
+366–390, 2023.
+[23] G. Bertoni, J. Daemen, M. Peeters, and G. Van Assche, “Keccak sponge
+function family main document,” Submission to NIST (Round 2) , vol. 3,
+no. 30, pp. 320–337, 2009.
+[24] M. J. Dworkin, “Sha-3 standard: Permutation-based hash and
+extendable-output functions,” 2015.
+[25] S. He and M. Torkelson, “A new approach to pipeline fft processor,” in
+Proceedings of International Conference on Parallel Processing . IEEE,
+1996, pp. 766–770.
+[26] D. E. Knuth, “The art of computer programming, volume 1: Fundamen-
+tal algorithms addison-wesley,” Reading, Mass , 1997.
+[27] E. Rescorla, “The transport layer security (tls) protocol version 1.3,”
+Tech. Rep., 2018.
+[28] M. R. Thompson, A. Essiari, and S. Mudumbai, “Certiﬁcate-based
+authorization policy in a pki environment,” ACM Transactions on
+Information and System Security (TISSEC) , vol. 6, no. 4, pp. 566–588,
+2003.
+2024 IEEE International Symposium on Hardware Oriented Security and Trust (HOST) 159

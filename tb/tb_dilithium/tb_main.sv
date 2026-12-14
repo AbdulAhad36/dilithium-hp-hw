@@ -55,6 +55,7 @@ module tb_main;
 
   parameter bit DIAGNOSTIC = 1;
   parameter bit PROTOCOL = 0;
+  localparam bit BOARD_MATCH = !PROTOCOL;
   parameter bit CYCLE_REFERENCE = 0;
   parameter bit MUX_PROOF_ONLY = 0;
   parameter bit ALLOW_FATAL_PACK_DRAIN = 0;
@@ -229,6 +230,8 @@ module tb_main;
   string token, hex0, hex1, hex2;
   logic [7:0] frame0[6000], frame1[65535], frame2[65535];
   logic key_held = 0, signature_held = 0;
+  logic sign_input_offer, verify_input_offer;
+  int board_output_words = 0;
   logic [95:0] key_snapshot;
   logic [94:0] signature_snapshot;
   always @(negedge clk) cycles++;
@@ -427,8 +430,24 @@ module tb_main;
     end
   endtask
 
-  assign key_ready_i=!rst && cycles%13>3 && !(PROTOCOL && abort_phase==3 && key_type_o==0 && key_index_o>=20);
-  assign signature_ready_i=!rst && cycles%11>2 && !(PROTOCOL && abort_phase==7 && signature_index_o>=10);
+  // Match the board's RUN state, input cutoff and output RAM capacity.
+  wire board_output_ready = done_ready_i && board_output_words < 1024;
+  assign sign_input_valid_i = sign_input_offer && (!BOARD_MATCH || !done_valid_o);
+  assign verify_input_valid_i = verify_input_offer && (!BOARD_MATCH || !done_valid_o);
+  assign key_ready_i = !rst && (BOARD_MATCH ? board_output_ready :
+      cycles % 13 > 3 && !(PROTOCOL && abort_phase == 3 && key_type_o == 0 && key_index_o >= 20));
+  assign signature_ready_i = !rst && (BOARD_MATCH ? board_output_ready :
+      cycles % 11 > 2 && !(PROTOCOL && abort_phase == 7 && signature_index_o >= 10));
+
+  if (BOARD_MATCH) begin : board_capture
+    always @(posedge clk) begin
+      if (rst || (start_valid_i && start_ready_o)) board_output_words <= 0;
+      else if (key_valid_o || signature_valid_o) begin
+        if (!board_output_ready) $fatal(1, "Board output buffer cannot accept a word");
+        board_output_words <= board_output_words + 1;
+      end
+    end
+  end
 
   function automatic bit reset_point;
     case (abort_phase)
@@ -551,22 +570,26 @@ module tb_main;
   task automatic feed_frame(input int frame, length);
     int index, amount, watchdog;
     logic [63:0] data;
+    bit transferred;
     index = 0;
     watchdog = 0;
+    // The board advances an empty frame on one RUN clock. For a nonempty
+    // frame it has the next word ready immediately after a transfer.
+    if (BOARD_MATCH && length == 0) @(negedge clk);
     while (index * 8 < length && !done_valid_o) begin
-      @(negedge clk);
+      if (!BOARD_MATCH) @(negedge clk);
       data   = '1;
       amount = length - index * 8 >= 8 ? 8 : length - index * 8;
       for (int lane = 0; lane < amount; lane++)
       data[8*lane+:8]=frame==0?frame0[8*index+lane]:frame==1?frame1[8*index+lane]:frame2[8*index+lane];
       if (op == 1) begin
-        sign_input_valid_i = 1;
+        sign_input_offer   = 1;
         sign_input_data_i  = data;
         sign_input_index_i = 16'(index);
         sign_input_bytes_i = 4'(amount);
         sign_input_last_i  = index * 8 + amount == length;
       end else begin
-        verify_input_valid_i = 1;
+        verify_input_offer   = 1;
         verify_input_data_i  = data;
         verify_input_index_i = 16'(index);
         verify_input_bytes_i = 4'(amount);
@@ -579,16 +602,30 @@ module tb_main;
         if (scenario == 9 && frame == 1) verify_input_index_i = 1;
         if (scenario == 10 && frame == 2) verify_input_index_i = 1;
       end
-      @(posedge clk);
-      while (!(op == 1 ? sign_input_ready_o : verify_input_ready_o) && !done_valid_o) begin
+      if (BOARD_MATCH) begin
+        // Check for completion on the falling edge so an early Verify verdict
+        // can end the input loop before the next rising edge accepts done.
+        do begin
+          @(posedge clk);
+          transferred = op == 1 ? sign_input_valid_i && sign_input_ready_o :
+                                  verify_input_valid_i && verify_input_ready_o;
+          @(negedge clk);
+          if (watchdog++ > 100000)
+            $fatal(1, "Board input timeout case%0d op%0d frame%0d", current, op, frame);
+        end while (!transferred && !done_valid_o);
+        if (transferred) index++;
+      end else begin
         @(posedge clk);
-        if (watchdog++ > 100000)
-          $fatal(1, "Main input timeout case%0d op%0d frame%0d", current, op, frame);
+        while (!(op == 1 ? sign_input_ready_o : verify_input_ready_o) && !done_valid_o) begin
+          @(posedge clk);
+          if (watchdog++ > 100000)
+            $fatal(1, "Main input timeout case%0d op%0d frame%0d", current, op, frame);
+        end
+        if (op == 1 ? sign_input_ready_o : verify_input_ready_o) index++;
+        @(negedge clk);
       end
-      if (op == 1 ? sign_input_ready_o : verify_input_ready_o) index++;
-      @(negedge clk);
-      if (op == 1) sign_input_valid_i = 0;
-      else verify_input_valid_i = 0;
+      if (op == 1) sign_input_offer = 0;
+      else verify_input_offer = 0;
     end
   endtask
   // Skip blank space and full-line # comments before the next input command.
@@ -623,12 +660,12 @@ module tb_main;
     start_rnd_i = 0;
     start_signature_len_i = 0;
     done_ready_i = 0;
-    sign_input_valid_i = 0;
+    sign_input_offer = 0;
     sign_input_data_i = '1;
     sign_input_bytes_i = 0;
     sign_input_index_i = '1;
     sign_input_last_i = 1;
-    verify_input_valid_i = 0;
+    verify_input_offer = 0;
     verify_input_data_i = '1;
     verify_input_bytes_i = 0;
     verify_input_index_i = '1;
@@ -660,12 +697,14 @@ module tb_main;
     end
     if (!input_file || !output_file || $fscanf(input_file, "%s %d", token, n) != 2)
       $fatal(1, "Prepare compact main fixtures");
-    if (!DIAGNOSTIC && !PROTOCOL) begin
-      cycle_file = $fopen({capture_dir, "/cycles.txt"}, "w");
+    if (BOARD_MATCH) begin
+      cycle_file = $fopen({capture_dir, DIAGNOSTIC ? "/cycles_diagnostic.txt" : "/cycles.txt"}, "w");
       if (!cycle_file) $fatal(1, "Cannot open NIST Full cycle report");
       $fdisplay(cycle_file, "# RTL case | NIST case | level | operation | clock cycles");
+      if (BOARD_MATCH) $fdisplay(cycle_file, "# Board pacing, accepted start to accepted done");
     end
     $fdisplay(output_file, "%s %0d", token, n);
+    if (BOARD_MATCH) $fdisplay(output_file, "# Board pacing, accepted start to accepted done");
     $fdisplay(output_file, "# First line: source token, number of cases.");
     $fdisplay(output_file, "# J - Case start: case op original_case level_code job_id");
     $fdisplay(output_file, "# Op: 0=KeyGen, 1=Sign, 2=Verify. Level codes: 0=2, 1=3, 2=5.");
@@ -743,11 +782,17 @@ module tb_main;
       #1;
       if (!start_ready_o) $fatal(1, "Main not ready");
       $fdisplay(output_file, "J %0d %0d %0d %0d %0d", serial, op, original, level, id);
+      if (BOARD_MATCH) begin
+        @(posedge clk);
+        if (!start_ready_o) $fatal(1, "Board benchmark command was not accepted");
+        start_cycle = cycles;
+      end
       @(negedge clk);
       start_valid_i = 0;
       // Deliberate garbage on the nonselected stream must never gain credit.
-      sign_input_valid_i = op != 1;
-      verify_input_valid_i = op != 2;
+      sign_input_offer = !BOARD_MATCH && op != 1;
+      verify_input_offer = !BOARD_MATCH && op != 2;
+      if (BOARD_MATCH) done_ready_i = 1;
       fork : transaction
         begin
           for (int frame = 0; frame < frame_count; frame++)
@@ -767,8 +812,8 @@ module tb_main;
             $fdisplay(output_file, "X %0d", abort_phase);
             rst = 1;
             start_valid_i = 0;
-            sign_input_valid_i = 0;
-            verify_input_valid_i = 0;
+            sign_input_offer = 0;
+            verify_input_offer = 0;
             reset_happened = 1;
           end
         end
@@ -876,6 +921,12 @@ module tb_main;
         $fatal(1, "Invalid main command/frame produced crypto output or input credit");
       if (done_id_o != start_id_i || !dut.response.idle || start_ready_o || !busy_o)
         $fatal(1, "Main completion owner/retirement gate");
+      if (BOARD_MATCH) begin
+        // RUN starts after command acceptance. The board adds one on the
+        // clock that accepts completion, before leaving RUN.
+        @(posedge clk);
+        if (!done_valid_o || !done_ready_i) $fatal(1, "Board benchmark completion was not accepted");
+      end
       case_cycles = cycles - start_cycle;
       report_sign_schedule();
       $fdisplay(output_file, "D %0d %0d %0d %0d %0d %0d %0d %0d", done_code_o, done_stage_o,
@@ -911,29 +962,31 @@ module tb_main;
         $fflush(text_file);
       end
       report_keygen_schedule();
-      saved_completion = {
-        done_code_o,
-        done_stage_o,
-        done_detail_o,
-        verify_accept_o,
-        done_id_o,
-        sign_attempts_o,
-        sign_rejections_o,
-        sign_next_nonce_o
-      };
-      repeat (3) begin
-        @(negedge clk);
-        if(!done_valid_o || {done_code_o,done_stage_o,done_detail_o,verify_accept_o,done_id_o,sign_attempts_o,sign_rejections_o,sign_next_nonce_o}!==saved_completion)
-          $fatal(1, "Main completion changed under backpressure");
+      if (!BOARD_MATCH) begin
+        saved_completion = {
+          done_code_o,
+          done_stage_o,
+          done_detail_o,
+          verify_accept_o,
+          done_id_o,
+          sign_attempts_o,
+          sign_rejections_o,
+          sign_next_nonce_o
+        };
+        repeat (3) begin
+          @(negedge clk);
+          if(!done_valid_o || {done_code_o,done_stage_o,done_detail_o,verify_accept_o,done_id_o,sign_attempts_o,sign_rejections_o,sign_next_nonce_o}!==saved_completion)
+            $fatal(1, "Main completion changed under backpressure");
+        end
+        done_ready_i = 1;
       end
-      sign_input_valid_i = 0;
-      verify_input_valid_i = 0;
-      done_ready_i = 1;
+      sign_input_offer = 0;
+      verify_input_offer = 0;
       @(negedge clk);
       done_ready_i = 0;
       completed++;
       $display("COMPACT_MAIN_CASE_PASS:case%0d op%0d level%0d cycles%0d", serial, op, level,
-               cycles - start_cycle - 4);
+               BOARD_MATCH ? case_cycles : cycles - start_cycle - 4);
     end
     if (PROTOCOL && (resets != 12 || busy_checks != 44 || completed != 88))
       $fatal(1, "Incomplete main protocol campaign");

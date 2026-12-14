@@ -1,6 +1,7 @@
 """Compare software/hardware text outputs without running either model."""
 
 import argparse
+import csv
 import hashlib
 import json
 import re
@@ -85,7 +86,7 @@ def compare(sw, hw):
     return summary, lines, failed_cases
 
 
-def check_capture(directory, suite='full'):
+def check_capture(directory, suite='full', board_cycles=None):
     # Keep source and input freshness checks when replaying a capture.
     from prepare_nist import CAPTURE_STEMS, nist_source_token
 
@@ -108,6 +109,14 @@ def check_capture(directory, suite='full'):
     lines = (directory / f'{stem}_outputs.txt').read_text().splitlines()
     if not lines or lines[0] != f'{token} {len(selected)}':
         raise ValueError('NIST capture token or case count mismatch')
+    measured_cycles = []
+    if board_cycles is not None:
+        if lines[1:2] != ['# Board pacing, accepted start to accepted done']:
+            raise ValueError('FPGA cycle comparison requires a NIST capture with board pacing')
+        input_rows = [line.split() for line in inputs.decode('ascii').splitlines()[1:]
+                      if line.strip() and not line.lstrip().startswith('#')]
+        if len(input_rows) != len(selected):
+            raise ValueError('NIST fixture case count mismatch')
     current=None;seen=0;footer=False;counts=[0,0,0];byte_count=0;verdicts=[0,0];digests=0;resets=errors=encoding_invalid=0
     for line in lines[1:]:
         if not line.strip() or line.lstrip().startswith('#'):
@@ -166,6 +175,13 @@ def check_capture(directory, suite='full'):
             if op==1 and (signature!=c['signature'] or attempts!=model['attempts'] or rejected!=set(range(1,attempts)) or (reported_attempts,rejections,nonce)!=(attempts,attempts-1,model['next_nonce'])):raise ValueError('Incomplete main signature/retry counters')
             if op==2 and (seen_digest!=(c['material'] is not None) or (reported_attempts,rejections,nonce)!=(0,0,0)):raise ValueError('Main Verify digest/foreign Sign counters')
             if op==2:verdicts[0 if accept else 1]+=1
+            if board_cycles is not None:
+                operation = ("keygen", "sign", "verify")[op]
+                level = (2, 3, 5)[current['p']]
+                # Case labels live in the hashed input fixture, not in the
+                # expected-results records used for the cryptographic checks.
+                label = input_rows[seen - 1][17]
+                measured_cycles.append((label, operation, level, cycles))
             counts[op]+=1;current=None
         elif tag=='X':
             if current is None or abort<0 or a!=['X',str(abort)] or seen_digest:raise ValueError('Unexpected main reset')
@@ -192,6 +208,40 @@ def check_capture(directory, suite='full'):
         print(f'  {byte_count:,} key and signature bytes matched the published NIST values.')
         print(f'  Verify: {verdicts[0]} valid, {verdicts[1]} invalid, {digests} digests matched.')
     print(f'  Source token: {token}')
+    if board_cycles is not None:
+        report = 'board_cycle_comparison_diagnostic.csv' if suite == 'diagnostic' else 'board_cycle_comparison.csv'
+        compare_board_cycles(board_cycles, measured_cycles, directory / report)
+
+
+def compare_board_cycles(board_csv, measured_cycles, report):
+    board = {}
+    with board_csv.open(newline='', encoding='utf-8-sig') as stream:
+        for row in csv.DictReader(stream):
+            label = row['case']
+            cycles = int(row['cycles'])
+            if label in board or cycles <= 0:
+                raise ValueError(f'Invalid or duplicate FPGA cycle count for {label}')
+            board[label] = (row['operation'], int(row['level']), cycles)
+
+    rows = []
+    seen = set()
+    for label, operation, level, sim_cycles in measured_cycles:
+        if label in seen or label not in board or board[label][:2] != (operation, level):
+            raise ValueError(f'Missing, duplicate or mismatched FPGA cycle case {label}')
+        seen.add(label)
+        fpga_cycles = board[label][2]
+        rows.append((label, operation, level, sim_cycles, fpga_cycles, sim_cycles - fpga_cycles))
+
+    with report.open('w', newline='', encoding='utf-8') as stream:
+        writer = csv.writer(stream)
+        writer.writerow(('case', 'operation', 'level', 'questa_cycles', 'fpga_cycles', 'questa_minus_fpga'))
+        writer.writerows(rows)
+    matched = sum(row[-1] == 0 for row in rows)
+    print(f'FPGA cycle comparison: {matched}/{len(rows)} exact matches, {len(rows) - matched} differences.')
+    if matched != len(rows):
+        label, _, _, sim_cycles, fpga_cycles, delta = max(rows, key=lambda row: abs(row[-1]))
+        print(f'  Largest difference: {label}, Questa {sim_cycles:,}, FPGA {fpga_cycles:,} ({delta:+,} cycles).')
+    print(f'  Per-case report: {report}')
 
 
 
@@ -256,6 +306,84 @@ def compare_uvm_keys(directory, basename):
         return count, byte_count
 
 
+# SG-P01 BEGIN: Decode the signature fields after checking the output word sequence.
+def compare_signature_fields(level, signature, expected):
+    from prepare_nist import verify_unpack_math
+
+    k, l = ((4, 4), (6, 5), (8, 7))[level]
+    ctilde_bytes = (32, 48, 64)[level]
+    poly_bytes = 256 * (18 if level == 0 else 20) // 8
+    hint_bytes = (80, 55, 75)[level] + k
+    length = ctilde_bytes + l * poly_bytes + hint_bytes
+    if len(signature) != length or len(expected) != length:
+        raise ValueError('Signature length does not match the field boundaries')
+    ctilde, z, hint, bad_norm = verify_unpack_math(1, level, signature)
+    ref_ctilde, ref_z, ref_hint, ref_bad_norm = verify_unpack_math(1, level, expected)
+    if ctilde != ref_ctilde or hint is None or ref_hint is None or bad_norm or ref_bad_norm:
+        raise ValueError('Challenge digest, norm, or canonical hint encoding failed')
+    for name, actual, reference, count in (('z', z, ref_z, l), ('hint', hint, ref_hint, k)):
+        for poly in range(count):
+            start = 256 * poly
+            if actual[start:start + 256] != reference[start:start + 256]:
+                raise ValueError(f'Wrong {name} polynomial {poly}')
+# SG-P01 END
+
+
+# SG-C04 / SG-P01 BEGIN: Reconstruct the exact transferred signature from the DUT.
+def verify_uvm_signatures(directory, basename):
+    from prepare_nist import verify_equation_material
+
+    field_check = directory.name == 'SG-P01'
+    with (directory / 'uvm_inputs.txt').open(encoding='ascii') as inputs, (
+        directory / 'uvm_expected.txt'
+    ).open(encoding='ascii') as expected, (
+        directory / f'{basename}_outputs.txt'
+    ).open(encoding='ascii') as capture:
+        input_rows, expected_rows, actual_rows = map(fixture_rows, (inputs, expected, capture))
+        header = next(input_rows, [])
+        if len(header) != 2 or next(expected_rows, []) != header or next(actual_rows, []) != header:
+            raise ValueError('UVM inputs, expectations, and capture must have matching headers')
+        count = int(header[1])
+        if count < 1:
+            raise ValueError('UVM expected case count must be positive')
+        byte_count = 0
+        for case in range(count):
+            command, answer = next(input_rows, []), next(expected_rows, [])
+            if (len(command) != (15 if field_check else 14) or len(answer) != 10 or
+                    command[0] != str(case) or command[1] != '1' or answer[0] != str(case)):
+                raise ValueError(f'Case {case} has a missing or malformed fixture row')
+            level, ctx_len, msg_len, sig_len = map(int, (command[2], *command[4:7]))
+            body = bytes.fromhex(command[13])
+            if len(body) != ctx_len + msg_len or level not in (0, 1, 2):
+                raise ValueError(f'Case {case} has an invalid message length or level')
+            signature = bytearray()
+            for offset in range(0, sig_len, 8):
+                word = next(actual_rows, [])
+                length = min(8, sig_len - offset)
+                if (len(word) != 6 or word[:3] != ['S', str(case), str(offset // 8)] or
+                        len(word[3]) != 16 or int(word[4]) != length or
+                        int(word[5]) != (offset + length == sig_len)):
+                    raise ValueError(f'Case {case} has a missing or malformed signature word at byte {offset}')
+                signature.extend(bytes.fromhex(word[3])[::-1][:length])
+            if next(actual_rows, []) != ['D', str(case)]:
+                raise ValueError(f'Case {case} is missing a checked retirement')
+            if field_check:
+                compare_signature_fields(level, bytes(signature), bytes.fromhex(answer[7]))
+            else:
+                public_key = bytes.fromhex(answer[9])
+                if len(public_key) != 1312 + 640 * level:
+                    raise ValueError(f'Case {case} has an invalid public-key length')
+                digest = verify_equation_material(level, public_key, bytes(signature),
+                                                  body[:ctx_len], body[ctx_len:])
+                if not digest['accept']:
+                    raise ValueError(f'Case {case}: independent verification rejected the captured signature')
+            byte_count += sig_len
+        if any(next(rows, None) is not None for rows in (input_rows, expected_rows, actual_rows)):
+            raise ValueError('Extra UVM data after the last signature')
+    return count, byte_count
+# SG-C04 / SG-P01 END
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--sw", type=Path, help="Software output text file")
@@ -264,6 +392,7 @@ def main():
                         help="Compare all cases present (default), or select one operation")
     parser.add_argument("--report", type=Path, default=Path("comparison_hw_sw.txt"))
     parser.add_argument("--capture-dir", type=Path, help="Check the detailed NIST RTL capture")
+    parser.add_argument("--board-cycles", type=Path, help="Compare a board-paced NIST capture to an FPGA cycle CSV")
     parser.add_argument("--uvm-dir", type=Path, nargs="+", help="Check one or more UVM test folders")
     parser.add_argument("--uvm-basename", choices=("uvm", "uvm_negative"), default="uvm")
     parser.add_argument("--suite", choices=("full", "diagnostic", "protocol"), default="full",
@@ -273,16 +402,29 @@ def main():
                  args.sw is not None or args.hw is not None))
     if modes != 1 or (args.sw is None) != (args.hw is None):
         parser.error("Select --capture-dir, --uvm-dir, or both --sw and --hw")
+    if args.board_cycles is not None and (args.capture_dir is None or args.suite == 'protocol'):
+        parser.error("--board-cycles requires a full or diagnostic NIST capture")
     try:
         if args.uvm_dir is not None:
             results = []
             for directory in args.uvm_dir:
                 try:
-                    count, byte_count = compare_uvm_keys(directory, args.uvm_basename)
+                    if directory.name in ('SG-C04', 'SG-P01'):
+                        count, byte_count = verify_uvm_signatures(directory, args.uvm_basename)
+                    else:
+                        count, byte_count = compare_uvm_keys(directory, args.uvm_basename)
                 except (OSError, ValueError) as error:
                     raise ValueError(f'{directory.name}: {error}') from error
                 results.append((directory, count, byte_count))
             for directory, count, byte_count in results:
+                if directory.name == 'SG-P01':
+                    print(f'SG-P01 DECODE PASS: {count}/{count} captured signatures decoded and compared '
+                          f'({byte_count:,} bytes).')
+                    continue
+                if directory.name == 'SG-C04':
+                    print(f'SG-C04 VERIFY PASS: {count}/{count} captured signatures accepted '
+                          f'by independent verification ({byte_count:,} bytes).')
+                    continue
                 print(f'{directory.name} PASS   {count}/{count} cases checked, '
                       f'{byte_count:,} key bytes matched')
             total = sum(count for _, count, _ in results)
@@ -290,7 +432,7 @@ def main():
             print(f'UVM PASS      {len(results)} {test_label} passed, {total} cases checked')
             return 0
         if args.capture_dir is not None:
-            check_capture(args.capture_dir, args.suite)
+            check_capture(args.capture_dir, args.suite, args.board_cycles)
             return 0
         if args.report.resolve() in (args.sw.resolve(), args.hw.resolve()):
             raise ValueError("Report must not overwrite an input file")

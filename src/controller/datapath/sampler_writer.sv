@@ -32,6 +32,11 @@ module sampler_writer #(parameter bit SHORT_MASK_BURSTS = 0) (
     output logic done_core_o,
     output logic [15:0] done_id_o,
     output logic [2:0] done_code_o,
+    // Decoded polynomials use context zero and report a successful write.
+    input tri0 manual_status_valid_i,
+    input tri0 [15:0] manual_status_id_i,
+    output logic manual_done_valid_o,
+    input tri0 manual_done_ready_i,
     output logic fault_o,
     output logic [1:0] active_o,
     output logic idle_o,
@@ -68,7 +73,8 @@ module sampler_writer #(parameter bit SHORT_MASK_BURSTS = 0) (
   logic [91:0] regroup_data;
   logic normal_offer, regroup_offer, normal_ready;
   logic job_fault_r, packet_fault_r, completion_fault_r, memory_fault_r;
-  logic status_active, status_bad, status_words_complete, status_count_bad;
+  logic status_active, status_bad, manual_status_active, manual_status_bad;
+  logic [1:0] words_complete, count_bad, context_written;
   // One shared normal-word handoff,not a per-bank/key/polynomial buffer.
   // Register occupancy drives admission;RAM collision/ready cannot feed back
   // through the live decoder packet or its address formatting.
@@ -142,10 +148,18 @@ module sampler_writer #(parameter bit SHORT_MASK_BURSTS = 0) (
   assign regroup_start[1] = job_valid_i && job_ready_o && job_core_i && job_mode_i == 1;
   assign status_active = status_valid_i && active_r[status_core_i];
   assign status_bad = status_id_i != id_r[status_core_i] || status_code_i != 0;
-  assign status_words_complete = words_r[status_core_i] == (secret_r[status_core_i] ? 7'd16 : 7'd64);
-  assign status_count_bad = coefficients_r[status_core_i] != 9'd256;
+  for (genvar core = 0; core < 2; core++) begin : completion
+    assign words_complete[core] = words_r[core] == (secret_r[core] ? 7'd16 : 7'd64);
+    assign count_bad[core] = coefficients_r[core] != 9'd256;
+    assign context_written[core] = words_complete[core] && !count_bad[core] &&
+                                   !pending_context[core];
+  end
   assign done_valid_o = !rst && !fault_o && status_active && !status_bad &&
-                       status_words_complete && !status_count_bad && !pending_context[status_core_i];
+                        context_written[status_core_i];
+  assign manual_status_active = manual_status_valid_i && active_r[0];
+  assign manual_status_bad = manual_status_id_i != id_r[0];
+  assign manual_done_valid_o = !rst && !fault_o && manual_status_active && !manual_status_bad &&
+                               context_written[0];
   assign done_core_o = status_core_i;
   assign done_id_o = status_id_i;
   assign done_code_o = status_code_i;
@@ -315,9 +329,11 @@ module sampler_writer #(parameter bit SHORT_MASK_BURSTS = 0) (
         started_r[b] <= 0;
         if (memory_done_error_i[1][b]) memory_fault_r <= 1;
       end
-      if (status_active && (status_bad || (status_words_complete && status_count_bad)))
+      if ((status_active && (status_bad || (words_complete[status_core_i] && count_bad[status_core_i]))) ||
+          (manual_status_active && (manual_status_bad || (words_complete[0] && count_bad[0]))))
         completion_fault_r <= 1;
       if (status_ready_o) active_r[status_core_i] <= 0;
+      if (manual_done_valid_o && manual_done_ready_i) active_r[0] <= 0;
       if (closed_r && active_r == 0 && started_r == 0 &&
           write_pending_r == 0 && normal_count_r == 0 && !regroup_valid) begin
         closed_r <= 0;
@@ -328,6 +344,8 @@ module sampler_writer #(parameter bit SHORT_MASK_BURSTS = 0) (
   // synthesis translate_off
   always @(posedge clk)
     if (!rst) begin
+      if (status_valid_i && manual_status_valid_i)
+        $fatal(1, "Sampler and decoder offered status to the writer together");
       if (normal_count_r > 2) $fatal(1, "Normal writer queue overflow");
       if(normal_ready && (normal_bank!=bank_r[normal_core] ||
       normal_address!=base_r[normal_core]+10'(words_r[normal_core])))
@@ -387,8 +405,11 @@ module secret_regroup (
     for (int lane = 0; lane < 16; lane++)
     bad |= input_data_i[4*lane+:4] > 4 && input_data_i[4*lane+:4] < 12;
   end
+  // A bad packet still raises a fault on this edge and cannot be paired.
+  // After reset, the valid low packets overwrite these private slots before
+  // any high packet can read them. Keep validation off the RAM write enable.
   always_ff @(posedge clk)
-    if (push && !bad && !high_quarter)
+    if (push && !high_quarter)
       delay_r[delay_address] <= input_data_i;
 
   always_ff @(posedge clk or posedge rst) begin

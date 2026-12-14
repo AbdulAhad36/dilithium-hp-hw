@@ -2,13 +2,13 @@
 
 ## Latest measurement
 
-The December 6, 2026 Vivado `impl_1` core fit on Artix-7 (XC7A200T-FBG484-3) met **5.880 ns (170.068 MHz)** after post-route optimization. Worst setup slack was **0.000 ns** at report precision, setup TNS was **0.000 ns**, and worst hold slack was **+0.088 ns**, with zero failing setup or hold endpoints. The placed design used **47,961 LUTs, 26,493 flip-flops, 8 DSPs and 19 BRAM36 tiles**. [Final timing](../../../FPGA/Vivado/dilithium/dilithium_vivado.runs/impl_1/dilithium_timing_summary_postroute_physopted.rpt#L127) · [Placed utilization](../../../FPGA/Vivado/dilithium/dilithium_vivado.runs/impl_1/dilithium_utilization_placed.rpt#L34)
+The December 11, 2026 Vivado `impl_1` core fit on Artix-7 (XC7A200T-FBG484-3) met **5.880 ns (170.068 MHz)** after an extra `AggressiveExplore` pass on the routed checkpoint. Worst setup slack was **+0.007 ns**, worst hold slack was **+0.095 ns**, and TNS and THS were both **0.000 ns**, with zero failing setup or hold endpoints. Worst pulse-width slack was **+1.890 ns**, with zero failures. Estimated Fmax from setup slack is **170.27 MHz**. The final checkpoint uses **44,985 LUTs, 22,971 flip-flops, 8 DSPs and 18.5 BRAM36 tiles**. [Final timing](../../../sim/dilithium/work_guard/clock_460_screen/local_control_screen/timing_closure/post_route_timing.rpt#L127) · [Final utilization](../../../sim/dilithium/work_guard/clock_460_screen/local_control_screen/timing_closure/post_route_utilization.rpt#L34)
 
-The December 6 full NIST comparison passed **345/345 cases** across 75 KeyGen, 180 Sign and 90 Verify cases. It matched **1,054,960 key and signature bytes**, 70 Verify digests and all 18 valid / 72 invalid Verify verdicts. The verified run’s cycle file matches the linked copy byte for byte. [Per-case cycle records](../../../sim/dilithium/results/NIST_full/cycles.txt)
+The December 11 NIST comparison with DE1-SoC pacing passed **345/345 cases** across 75 KeyGen, 180 Sign and 90 Verify cases. It matched **1,054,960 key and signature bytes**, 70 Verify digests and all 18 valid / 72 invalid verdicts. The extra implementation pass used the same RTL. [Per-case cycle records](../../../sim/dilithium/results/NIST_board_match/cycles.txt)
 
 ## How cycles and rates are calculated
 
-At each operation's completion, the testbench records `end_cycle − start_cycle`. The count includes input and output pacing during the operation. [Start count](../../../tb/tb_dilithium/tb_main.sv#L738) · [Elapsed cycles](../../../tb/tb_dilithium/tb_main.sv#L879) · [Write cycle report](../../../tb/tb_dilithium/tb_main.sv#L898)
+The testbench counts from the accepted start command through accepted completion. It feeds inputs when the core is ready and takes outputs using the same interface pacing as the board wrapper. [Start count](../../../tb/tb_dilithium/tb_main.sv#L785) · [Elapsed cycles](../../../tb/tb_dilithium/tb_main.sv#L924) · [Write cycle report](../../../tb/tb_dilithium/tb_main.sv#L949)
 
 ```text
 Clock frequency (MHz)    = 1,000 ÷ 5.880 ≈ 170.068
@@ -18,28 +18,28 @@ Latency estimate (µs)    = cycles × 5.880 ÷ 1,000
 Operation-rate estimate  = 1,000,000,000 ÷ (5.880 × cycles)
 ```
 
-Rates use the fitted core clock and simulated cycle counts. Board-level throughput will depend on the host interface and any additional stalls.
+Rates use the closed Artix-7 clock target and simulated cycle counts. Board throughput also depends on the host interface and any additional stalls.
 
 ## Full NIST cycle results
 
 | Operation | Level | Cases | Total cycles or fastest case | Cycles per operation | Estimated latency (µs) | Estimated operations/s |
 | --- | ---: | ---: | --- | ---: | ---: | ---: |
-| KeyGen average | 2 | 25 | 122,699 | 4,907.96 | 28.859 | 34,651.47 |
-| Sign best observed | 2 | 60 | [sign_L2_tg8_tc116](../../../sim/dilithium/results/NIST_full/cycles.txt#L132) | 13,063 | 76.810 | 13,019.06 |
-| Sign average | 2 | 60 | 2,473,146 | 41,219.10 | 242.368 | 4,125.95 |
-| Verify average (valid only) | 2 | 6 | 43,959 | 7,326.50 | 43.080 | 23,212.72 |
-| Verify average (all cases) | 2 | 30 | 177,422 | 5,914.07 | 34.775 | 28,756.53 |
-| KeyGen average | 3 | 25 | 194,833 | 7,793.32 | 45.825 | 21,822.28 |
-| Sign best observed | 3 | 60 | [sign_L3_tg15_tc219](../../../sim/dilithium/results/NIST_full/cycles.txt#L190) | 18,540 | 109.015 | 9,173.03 |
-| Sign average | 3 | 60 | 3,254,982 | 54,249.70 | 318.988 | 3,134.91 |
-| Verify average (valid only) | 3 | 6 | 63,271 | 10,545.17 | 62.006 | 16,127.58 |
-| Verify average (all cases) | 3 | 30 | 246,228 | 8,207.60 | 48.261 | 20,720.80 |
-| KeyGen average | 5 | 25 | 299,208 | 11,968.32 | 70.374 | 14,209.85 |
-| Sign best observed | 5 | 60 | [sign_L5_tg12_tc168](../../../sim/dilithium/results/NIST_full/cycles.txt#L154) | 26,053 | 153.192 | 6,527.77 |
-| Sign average | 5 | 60 | 4,366,223 | 72,770.38 | 427.890 | 2,337.05 |
-| Verify average (valid only) | 5 | 6 | 84,038 | 14,006.33 | 82.357 | 12,142.22 |
-| Verify average (all cases) | 5 | 30 | 357,336 | 11,911.20 | 70.038 | 14,277.99 |
+| KeyGen average | 2 | 25 | 118,596 | 4,743.84 | 27.894 | 35,850.29 |
+| Sign best observed | 2 | 60 | [sign_L2_tg8_tc116](../../../sim/dilithium/results/NIST_board_match/cycles.txt#L133) | 12,561 | 73.859 | 13,539.37 |
+| Sign average | 2 | 60 | 2,349,173 | 39,152.88 | 230.219 | 4,343.69 |
+| Verify average (valid only) | 2 | 6 | 43,114 | 7,185.67 | 42.252 | 23,667.68 |
+| Verify average (all cases) | 2 | 30 | 171,709 | 5,723.63 | 33.655 | 29,713.30 |
+| KeyGen average | 3 | 25 | 187,216 | 7,488.64 | 44.033 | 22,710.14 |
+| Sign best observed | 3 | 60 | [sign_L3_tg15_tc219](../../../sim/dilithium/results/NIST_board_match/cycles.txt#L191) | 17,846 | 104.934 | 9,529.76 |
+| Sign average | 3 | 60 | 3,087,619 | 51,460.32 | 302.587 | 3,304.84 |
+| Verify average (valid only) | 3 | 6 | 62,725 | 10,454.17 | 61.470 | 16,267.97 |
+| Verify average (all cases) | 3 | 30 | 241,538 | 8,051.27 | 47.341 | 21,123.14 |
+| KeyGen average | 5 | 25 | 291,322 | 11,652.88 | 68.519 | 14,594.51 |
+| Sign best observed | 5 | 60 | [sign_L5_tg5_tc64](../../../sim/dilithium/results/NIST_board_match/cycles.txt#L111) | 25,002 | 147.012 | 6,802.18 |
+| Sign average | 5 | 60 | 4,257,600 | 70,960.00 | 417.245 | 2,396.67 |
+| Verify average (valid only) | 5 | 6 | 83,055 | 13,842.50 | 81.394 | 12,285.93 |
+| Verify average (all cases) | 5 | 30 | 350,044 | 11,668.13 | 68.609 | 14,575.43 |
 
-Sign averages include retries. The comparison table uses valid-only Verify averages. Across all 90 Verify cases, the mixed average is **8,677.62 clocks**.
+Sign averages include retries. The comparison table uses all 30 Verify cases at each level. Across all 90 Verify cases, the average is **8,481.01 clocks**.
 
 [Comparison table](COMPARISION.md) · [Simulation commands](../verification/OUTPUT_SIM_COMAPRE.md)

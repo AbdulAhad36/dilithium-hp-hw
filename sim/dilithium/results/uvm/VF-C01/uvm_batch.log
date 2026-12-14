@@ -1,0 +1,804 @@
+# set DILITHIUM_RUN verification
+# verification
+#  set DILITHIUM_UVM_SUITE VF-C01
+# VF-C01
+#  set DILITHIUM_UVM_OUT sim/dilithium/work_guard/verification_coverage
+# sim/dilithium/work_guard/verification_coverage
+#  do sim/dilithium/run_uvm.do
+# D:/GitHub/dilithium-hp-hw
+# D:/GitHub/dilithium-hp-hw/sim/dilithium
+# D:/GitHub/dilithium-hp-hw
+# 1
+# 0
+# full
+# all
+# keygen seed-patterns same-seed-levels invalid-command seed-input seed-expansion key-switch completion-stall command-latch ntt-terms unused-inputs public-key-hash job-ids key-fields t1-memory inverse-add early-ready reset-start repeat-keygen key-word-stalls memory-reuse matrix-ring busy-start key-bit-boundaries pre-ntt pk-host-stall pk-hash-stall pk-both-stall memory-roles matrix-coefficients rounding-boundaries
+# VF-C01
+# D:/GitHub/dilithium-hp-hw/sim/dilithium/results
+# D:/GitHub/dilithium-hp-hw/sim/dilithium/work
+# D:/GitHub/dilithium-hp-hw/sim/dilithium/work_guard/verification_coverage/work
+# D:/GitHub/dilithium-hp-hw/sim/dilithium/prepare_nist.py
+# D:/GitHub/dilithium-hp-hw/sim/dilithium/compare_nist_outputs.py
+# D:/GitHub/dilithium-hp-hw/dilithium-sw-model/golden/golden.py
+# 0
+# keygen KG-C01 seed-patterns KG-C02 same-seed-levels KG-C05 invalid-command KG-C09 seed-input KG-A01 seed-expansion KG-A02 key-switch KG-P02 completion-stall KG-P09 command-latch KG-C08 ntt-terms KG-A12 unused-inputs KG-C10 public-key-hash KG-P07 job-ids KG-C06 key-fields KG-P03 t1-memory KG-M03 inverse-add KG-A14 early-ready KG-P10 reset-start KG-C11 repeat-keygen KG-C04 key-word-stalls KG-P08 memory-reuse KG-M07 matrix-ring KG-M02 busy-start KG-C07 key-bit-boundaries KG-P01 pre-ntt KG-A09 pk-host-stall KG-P04 pk-hash-stall KG-P05 pk-both-stall KG-P06 memory-roles KG-M01 matrix-coefficients KG-A03 rounding-boundaries KG-A15 SG-R02 SG-R02 SG-R03 SG-R03 SG-R01 SG-R01 SG-A05 SG-A05 SG-A06 SG-A06 SG-A09 SG-A09 VF-A02 VF-A02 SG-C01 SG-C01 VF-C01 VF-C01
+# D:/GitHub/dilithium-hp-hw/sim/dilithium/work_guard/verification_coverage/NIST_board_match
+# 0
+# NIST_PREPARE_PASS:VF-C01; 90 published cases
+# QuestaSim-64 vmap 2024.1 Lib Mapping Utility 2024.02 Feb  1 2024
+# vmap cyclonev_ver D:/GitHub/dilithium-hp-hw/sim/dilithium/cyclonev_sim_libs/questasim64_2024_1/cyclonev_ver 
+# Modifying sim/dilithium/work_guard/verification_coverage/modelsim.ini
+# dilithium_uvm_work
+# QuestaSim-64 vmap 2024.1 Lib Mapping Utility 2024.02 Feb  1 2024
+# vmap dilithium_uvm_work D:/GitHub/dilithium-hp-hw/sim/dilithium/work_guard/verification_coverage/work 
+# Modifying sim/dilithium/work_guard/verification_coverage/modelsim.ini
+# D:/GitHub/dilithium-hp-hw/FPGA/Quartus/dilithium
+# fileda6d0e0
+# QuestaSim-64 vlog 2024.1 Compiler 2024.02 Feb  1 2024
+# Start time: 01:46:05 on Dec 12,2026
+# vlog -sv -work dilithium_uvm_work D:/GitHub/dilithium-hp-hw/src/keccak/keccak_pkg.sv 
+# -- Compiling package keccak_pkg
+# 
+# Top level modules:
+# 	--none--
+# End time: 01:46:05 on Dec 12,2026, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# QuestaSim-64 vlog 2024.1 Compiler 2024.02 Feb  1 2024
+# Start time: 01:46:05 on Dec 12,2026
+# vlog -sv "+cover=sbceft" -work dilithium_uvm_work D:/GitHub/dilithium-hp-hw/src/keccak/keccak_param_unit.sv 
+# -- Compiling package keccak_param_unit_sv_unit
+# -- Importing package keccak_pkg
+# -- Compiling module keccak_param_unit
+# 
+# Top level modules:
+# 	keccak_param_unit
+# End time: 01:46:05 on Dec 12,2026, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# QuestaSim-64 vlog 2024.1 Compiler 2024.02 Feb  1 2024
+# Start time: 01:46:05 on Dec 12,2026
+# vlog -sv "+cover=sbceft" -work dilithium_uvm_work D:/GitHub/dilithium-hp-hw/src/keccak/keccak_absorb_unit.sv 
+# -- Compiling package keccak_absorb_unit_sv_unit
+# -- Importing package keccak_pkg
+# -- Compiling module keccak_absorb_unit
+# 
+# Top level modules:
+# 	keccak_absorb_unit
+# End time: 01:46:05 on Dec 12,2026, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# QuestaSim-64 vlog 2024.1 Compiler 2024.02 Feb  1 2024
+# Start time: 01:46:06 on Dec 12,2026
+# vlog -sv "+cover=sbceft" -work dilithium_uvm_work D:/GitHub/dilithium-hp-hw/src/keccak/theta_step.sv 
+# -- Compiling package theta_step_sv_unit
+# -- Importing package keccak_pkg
+# -- Compiling module theta_step
+# 
+# Top level modules:
+# 	theta_step
+# End time: 01:46:06 on Dec 12,2026, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# QuestaSim-64 vlog 2024.1 Compiler 2024.02 Feb  1 2024
+# Start time: 01:46:06 on Dec 12,2026
+# vlog -sv "+cover=sbceft" -work dilithium_uvm_work D:/GitHub/dilithium-hp-hw/src/keccak/rho_step.sv 
+# -- Compiling package rho_step_sv_unit
+# -- Importing package keccak_pkg
+# -- Compiling module rho_step
+# 
+# Top level modules:
+# 	rho_step
+# End time: 01:46:06 on Dec 12,2026, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# QuestaSim-64 vlog 2024.1 Compiler 2024.02 Feb  1 2024
+# Start time: 01:46:06 on Dec 12,2026
+# vlog -sv "+cover=sbceft" -work dilithium_uvm_work D:/GitHub/dilithium-hp-hw/src/keccak/pi_step.sv 
+# -- Compiling package pi_step_sv_unit
+# -- Importing package keccak_pkg
+# -- Compiling module pi_step
+# 
+# Top level modules:
+# 	pi_step
+# End time: 01:46:06 on Dec 12,2026, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# QuestaSim-64 vlog 2024.1 Compiler 2024.02 Feb  1 2024
+# Start time: 01:46:06 on Dec 12,2026
+# vlog -sv "+cover=sbceft" -work dilithium_uvm_work D:/GitHub/dilithium-hp-hw/src/keccak/chi_step.sv 
+# -- Compiling package chi_step_sv_unit
+# -- Importing package keccak_pkg
+# -- Compiling module chi_step
+# 
+# Top level modules:
+# 	chi_step
+# End time: 01:46:06 on Dec 12,2026, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# QuestaSim-64 vlog 2024.1 Compiler 2024.02 Feb  1 2024
+# Start time: 01:46:06 on Dec 12,2026
+# vlog -sv "+cover=sbceft" -work dilithium_uvm_work D:/GitHub/dilithium-hp-hw/src/keccak/iota_step.sv 
+# -- Compiling package iota_step_sv_unit
+# -- Importing package keccak_pkg
+# -- Compiling module iota_step
+# 
+# Top level modules:
+# 	iota_step
+# End time: 01:46:06 on Dec 12,2026, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# QuestaSim-64 vlog 2024.1 Compiler 2024.02 Feb  1 2024
+# Start time: 01:46:06 on Dec 12,2026
+# vlog -sv "+cover=sbceft" -work dilithium_uvm_work D:/GitHub/dilithium-hp-hw/src/keccak/keccak_step_unit.sv 
+# ** Warning: D:/GitHub/dilithium-hp-hw/src/keccak/keccak_step_unit.sv(15): (vlog-13314) Defaulting port 'state_array_i' kind to 'var' rather than 'wire' due to default compile option setting of -svinputport=relaxed.
+# -- Compiling package keccak_step_unit_sv_unit
+# -- Importing package keccak_pkg
+# -- Compiling module keccak_step_unit
+# ** Warning: D:/GitHub/dilithium-hp-hw/src/keccak/keccak_step_unit.sv(15): (vlog-13314) Defaulting port 'state_array_i' kind to 'var' rather than 'wire' due to default compile option setting of -svinputport=relaxed.
+# 
+# Top level modules:
+# 	keccak_step_unit
+# End time: 01:46:06 on Dec 12,2026, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 2
+# QuestaSim-64 vlog 2024.1 Compiler 2024.02 Feb  1 2024
+# Start time: 01:46:06 on Dec 12,2026
+# vlog -sv "+cover=sbceft" -work dilithium_uvm_work D:/GitHub/dilithium-hp-hw/src/keccak/keccak_output_unit.sv 
+# ** Warning: D:/GitHub/dilithium-hp-hw/src/keccak/keccak_output_unit.sv(19): (vlog-13314) Defaulting port 'state_array_i' kind to 'var' rather than 'wire' due to default compile option setting of -svinputport=relaxed.
+# -- Compiling package keccak_output_unit_sv_unit
+# -- Importing package keccak_pkg
+# -- Compiling module keccak_output_unit
+# ** Warning: D:/GitHub/dilithium-hp-hw/src/keccak/keccak_output_unit.sv(19): (vlog-13314) Defaulting port 'state_array_i' kind to 'var' rather than 'wire' due to default compile option setting of -svinputport=relaxed.
+# 
+# Top level modules:
+# 	keccak_output_unit
+# End time: 01:46:06 on Dec 12,2026, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 2
+# QuestaSim-64 vlog 2024.1 Compiler 2024.02 Feb  1 2024
+# Start time: 01:46:06 on Dec 12,2026
+# vlog -sv "+cover=sbceft" -work dilithium_uvm_work D:/GitHub/dilithium-hp-hw/src/keccak/keccak_core.sv 
+# -- Compiling package keccak_core_sv_unit
+# -- Importing package keccak_pkg
+# -- Compiling module keccak_core
+# 
+# Top level modules:
+# 	keccak_core
+# End time: 01:46:06 on Dec 12,2026, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# QuestaSim-64 vlog 2024.1 Compiler 2024.02 Feb  1 2024
+# Start time: 01:46:06 on Dec 12,2026
+# vlog -sv "+cover=sbceft" -work dilithium_uvm_work D:/GitHub/dilithium-hp-hw/src/keccak/keccak_dual_interleaved.sv 
+# -- Compiling package keccak_dual_interleaved_sv_unit
+# -- Importing package keccak_pkg
+# -- Compiling module keccak_dual_interleaved
+# 
+# Top level modules:
+# 	keccak_dual_interleaved
+# End time: 01:46:07 on Dec 12,2026, Elapsed time: 0:00:01
+# Errors: 0, Warnings: 0
+# QuestaSim-64 vlog 2024.1 Compiler 2024.02 Feb  1 2024
+# Start time: 01:46:07 on Dec 12,2026
+# vlog -sv -work dilithium_uvm_work D:/GitHub/dilithium-hp-hw/src/sampler/sampler_pkg.sv 
+# -- Compiling package sampler_pkg
+# 
+# Top level modules:
+# 	--none--
+# End time: 01:46:07 on Dec 12,2026, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# QuestaSim-64 vlog 2024.1 Compiler 2024.02 Feb  1 2024
+# Start time: 01:46:07 on Dec 12,2026
+# vlog -sv "+cover=sbceft" -work dilithium_uvm_work D:/GitHub/dilithium-hp-hw/src/sampler/sampler_input_prepare.sv 
+# -- Compiling module sampler_input_prepare
+# 
+# Top level modules:
+# 	sampler_input_prepare
+# End time: 01:46:07 on Dec 12,2026, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# QuestaSim-64 vlog 2024.1 Compiler 2024.02 Feb  1 2024
+# Start time: 01:46:07 on Dec 12,2026
+# vlog -sv "+cover=sbceft" -work dilithium_uvm_work D:/GitHub/dilithium-hp-hw/src/sampler/sampler_mask_unpack.sv 
+# -- Compiling module sampler_mask_unpack
+# 
+# Top level modules:
+# 	sampler_mask_unpack
+# End time: 01:46:07 on Dec 12,2026, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# QuestaSim-64 vlog 2024.1 Compiler 2024.02 Feb  1 2024
+# Start time: 01:46:07 on Dec 12,2026
+# vlog -sv "+cover=sbceft" -work dilithium_uvm_work D:/GitHub/dilithium-hp-hw/src/sampler/sampler_secret_lane.sv 
+# -- Compiling module sampler_secret_lane
+# 
+# Top level modules:
+# 	sampler_secret_lane
+# End time: 01:46:07 on Dec 12,2026, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# QuestaSim-64 vlog 2024.1 Compiler 2024.02 Feb  1 2024
+# Start time: 01:46:07 on Dec 12,2026
+# vlog -sv "+cover=sbceft" -work dilithium_uvm_work D:/GitHub/dilithium-hp-hw/src/sampler/sampler_compact.sv 
+# -- Compiling module sampler_compact
+# ** Warning: D:/GitHub/dilithium-hp-hw/src/sampler/sampler_compact.sv(8): (vlog-13314) Defaulting port 'data_i' kind to 'var' rather than 'wire' due to default compile option setting of -svinputport=relaxed.
+# 
+# Top level modules:
+# 	sampler_compact
+# End time: 01:46:07 on Dec 12,2026, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 1
+# QuestaSim-64 vlog 2024.1 Compiler 2024.02 Feb  1 2024
+# Start time: 01:46:07 on Dec 12,2026
+# vlog -sv "+cover=sbceft" -work dilithium_uvm_work D:/GitHub/dilithium-hp-hw/src/sampler/sampler_ball.sv 
+# -- Compiling module sampler_ball
+# -- Importing package sampler_pkg
+# 
+# Top level modules:
+# 	sampler_ball
+# End time: 01:46:07 on Dec 12,2026, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# QuestaSim-64 vlog 2024.1 Compiler 2024.02 Feb  1 2024
+# Start time: 01:46:07 on Dec 12,2026
+# vlog -sv "+cover=sbceft" -work dilithium_uvm_work D:/GitHub/dilithium-hp-hw/src/sampler/sampler.sv 
+# -- Compiling module sampler
+# -- Importing package sampler_pkg
+# 
+# Top level modules:
+# 	sampler
+# End time: 01:46:07 on Dec 12,2026, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# QuestaSim-64 vlog 2024.1 Compiler 2024.02 Feb  1 2024
+# Start time: 01:46:07 on Dec 12,2026
+# vlog -sv -work dilithium_uvm_work D:/GitHub/dilithium-hp-hw/src/ntt/ntt_pkg.sv 
+# -- Compiling package ntt_pkg
+# 
+# Top level modules:
+# 	--none--
+# End time: 01:46:08 on Dec 12,2026, Elapsed time: 0:00:01
+# Errors: 0, Warnings: 0
+# QuestaSim-64 vlog 2024.1 Compiler 2024.02 Feb  1 2024
+# Start time: 01:46:08 on Dec 12,2026
+# vlog -sv "+cover=sbceft" -work dilithium_uvm_work D:/GitHub/dilithium-hp-hw/src/ntt/mod_mul.sv 
+# -- Compiling package mod_mul_sv_unit
+# -- Importing package ntt_pkg
+# -- Compiling module mod_mul
+# 
+# Top level modules:
+# 	mod_mul
+# End time: 01:46:08 on Dec 12,2026, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# QuestaSim-64 vlog 2024.1 Compiler 2024.02 Feb  1 2024
+# Start time: 01:46:08 on Dec 12,2026
+# vlog -sv "+cover=sbceft" -work dilithium_uvm_work D:/GitHub/dilithium-hp-hw/src/ntt/butterfly_fused.sv 
+# -- Compiling module butterfly_fused
+# -- Importing package ntt_pkg
+# -- Compiling module dsp_fused_chain
+# -- Compiling module butterfly_reduce
+# 
+# Top level modules:
+# 	butterfly_fused
+# End time: 01:46:08 on Dec 12,2026, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# QuestaSim-64 vlog 2024.1 Compiler 2024.02 Feb  1 2024
+# Start time: 01:46:08 on Dec 12,2026
+# vlog -sv "+cover=sbceft" -work dilithium_uvm_work D:/GitHub/dilithium-hp-hw/src/ntt/butterfly_unit.sv 
+# -- Compiling package butterfly_unit_sv_unit
+# -- Importing package ntt_pkg
+# -- Compiling module butterfly_unit
+# 
+# Top level modules:
+# 	butterfly_unit
+# End time: 01:46:08 on Dec 12,2026, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# QuestaSim-64 vlog 2024.1 Compiler 2024.02 Feb  1 2024
+# Start time: 01:46:08 on Dec 12,2026
+# vlog -sv "+cover=sbceft" -work dilithium_uvm_work D:/GitHub/dilithium-hp-hw/src/ntt/twiddle_rom.sv 
+# -- Compiling package twiddle_rom_sv_unit
+# -- Importing package ntt_pkg
+# -- Compiling module twiddle_rom
+# 
+# Top level modules:
+# 	twiddle_rom
+# End time: 01:46:08 on Dec 12,2026, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# QuestaSim-64 vlog 2024.1 Compiler 2024.02 Feb  1 2024
+# Start time: 01:46:08 on Dec 12,2026
+# vlog -sv "+cover=sbceft" -work dilithium_uvm_work D:/GitHub/dilithium-hp-hw/src/ntt/ntt_core.sv 
+# -- Compiling package ntt_core_sv_unit
+# -- Importing package ntt_pkg
+# -- Compiling module ntt_core
+# 
+# Top level modules:
+# 	ntt_core
+# End time: 01:46:08 on Dec 12,2026, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# QuestaSim-64 vlog 2024.1 Compiler 2024.02 Feb  1 2024
+# Start time: 01:46:08 on Dec 12,2026
+# vlog -sv "+cover=sbceft" -work dilithium_uvm_work D:/GitHub/dilithium-hp-hw/src/controller/helpers/dilithium_pkg.sv 
+# -- Compiling package dilithium_pkg
+# 
+# Top level modules:
+# 	--none--
+# End time: 01:46:08 on Dec 12,2026, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# QuestaSim-64 vlog 2024.1 Compiler 2024.02 Feb  1 2024
+# Start time: 01:46:08 on Dec 12,2026
+# vlog -sv "+cover=sbceft" -work dilithium_uvm_work D:/GitHub/dilithium-hp-hw/src/controller/memory/memory_banks.sv 
+# -- Compiling module memory_banks
+# -- Compiling module poly_bram
+# -- Compiling module bank_request_pipe
+# 
+# Top level modules:
+# 	memory_banks
+# End time: 01:46:08 on Dec 12,2026, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# QuestaSim-64 vlog 2024.1 Compiler 2024.02 Feb  1 2024
+# Start time: 01:46:08 on Dec 12,2026
+# vlog -sv "+cover=sbceft" -work dilithium_uvm_work D:/GitHub/dilithium-hp-hw/src/controller/memory/memory.sv 
+# -- Compiling module memory
+# -- Compiling module bank_fabric
+# -- Compiling module memory_port
+# -- Compiling module memory_router
+# 
+# Top level modules:
+# 	bank_fabric
+# End time: 01:46:09 on Dec 12,2026, Elapsed time: 0:00:01
+# Errors: 0, Warnings: 0
+# QuestaSim-64 vlog 2024.1 Compiler 2024.02 Feb  1 2024
+# Start time: 01:46:09 on Dec 12,2026
+# vlog -sv "+cover=sbceft" -work dilithium_uvm_work D:/GitHub/dilithium-hp-hw/src/controller/datapath/sampler_writer.sv 
+# -- Compiling module sampler_writer
+# -- Compiling module secret_regroup
+# 
+# Top level modules:
+# 	sampler_writer
+# End time: 01:46:09 on Dec 12,2026, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# QuestaSim-64 vlog 2024.1 Compiler 2024.02 Feb  1 2024
+# Start time: 01:46:09 on Dec 12,2026
+# vlog -sv "+cover=sbceft" -work dilithium_uvm_work D:/GitHub/dilithium-hp-hw/src/controller/process/poly_process.sv 
+# -- Compiling module poly_process
+# -- Importing package dilithium_pkg
+# -- Compiling module power2round
+# -- Compiling module cnb
+# -- Compiling module mhint
+# 
+# Top level modules:
+# 	poly_process
+# End time: 01:46:09 on Dec 12,2026, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# QuestaSim-64 vlog 2024.1 Compiler 2024.02 Feb  1 2024
+# Start time: 01:46:09 on Dec 12,2026
+# vlog -sv "+cover=sbceft" -work dilithium_uvm_work D:/GitHub/dilithium-hp-hw/src/controller/process/bitpkg.sv 
+# -- Compiling module bitpkg
+# -- Compiling module bitunpkg
+# 
+# Top level modules:
+# 	bitpkg
+# 	bitunpkg
+# End time: 01:46:09 on Dec 12,2026, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# QuestaSim-64 vlog 2024.1 Compiler 2024.02 Feb  1 2024
+# Start time: 01:46:09 on Dec 12,2026
+# vlog -sv "+cover=sbceft" -work dilithium_uvm_work D:/GitHub/dilithium-hp-hw/src/controller/datapath/keccak_sampler.sv 
+# -- Compiling module keccak_sampler
+# 
+# Top level modules:
+# 	keccak_sampler
+# End time: 01:46:09 on Dec 12,2026, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# QuestaSim-64 vlog 2024.1 Compiler 2024.02 Feb  1 2024
+# Start time: 01:46:09 on Dec 12,2026
+# vlog -sv "+cover=sbceft" -work dilithium_uvm_work D:/GitHub/dilithium-hp-hw/src/controller/datapath/load_decode.sv 
+# -- Compiling module load_decode
+# 
+# Top level modules:
+# 	load_decode
+# End time: 01:46:09 on Dec 12,2026, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# QuestaSim-64 vlog 2024.1 Compiler 2024.02 Feb  1 2024
+# Start time: 01:46:09 on Dec 12,2026
+# vlog -sv "+cover=sbceft" -work dilithium_uvm_work D:/GitHub/dilithium-hp-hw/src/controller/datapath/hash_sampler.sv 
+# -- Compiling module hash_sampler
+# 
+# Top level modules:
+# 	hash_sampler
+# End time: 01:46:09 on Dec 12,2026, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# QuestaSim-64 vlog 2024.1 Compiler 2024.02 Feb  1 2024
+# Start time: 01:46:09 on Dec 12,2026
+# vlog -sv "+cover=sbceft" -work dilithium_uvm_work D:/GitHub/dilithium-hp-hw/src/controller/datapath/ntt_dma.sv 
+# -- Compiling module ntt_dma
+# -- Importing package ntt_pkg
+# 
+# Top level modules:
+# 	ntt_dma
+# End time: 01:46:09 on Dec 12,2026, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# QuestaSim-64 vlog 2024.1 Compiler 2024.02 Feb  1 2024
+# Start time: 01:46:09 on Dec 12,2026
+# vlog -sv "+cover=sbceft" -work dilithium_uvm_work D:/GitHub/dilithium-hp-hw/src/controller/datapath/process_dma.sv 
+# -- Compiling module process_dma
+# -- Importing package dilithium_pkg
+# 
+# Top level modules:
+# 	process_dma
+# End time: 01:46:10 on Dec 12,2026, Elapsed time: 0:00:01
+# Errors: 0, Warnings: 0
+# QuestaSim-64 vlog 2024.1 Compiler 2024.02 Feb  1 2024
+# Start time: 01:46:10 on Dec 12,2026
+# vlog -sv "+cover=sbceft" -work dilithium_uvm_work D:/GitHub/dilithium-hp-hw/src/controller/datapath/datapath.sv 
+# -- Compiling module datapath
+# -- Importing package dilithium_pkg
+# -- Importing package ntt_pkg
+# 
+# Top level modules:
+# 	datapath
+# End time: 01:46:10 on Dec 12,2026, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# QuestaSim-64 vlog 2024.1 Compiler 2024.02 Feb  1 2024
+# Start time: 01:46:10 on Dec 12,2026
+# vlog -sv "+cover=sbceft" -work dilithium_uvm_work D:/GitHub/dilithium-hp-hw/src/controller/process/hint_codec.sv 
+# -- Compiling module hint_codec
+# -- Compiling module hintpkg
+# -- Compiling module hintunpkg
+# 
+# Top level modules:
+# 	hint_codec
+# 	hintpkg
+# 	hintunpkg
+# End time: 01:46:10 on Dec 12,2026, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# QuestaSim-64 vlog 2024.1 Compiler 2024.02 Feb  1 2024
+# Start time: 01:46:10 on Dec 12,2026
+# vlog -sv "+cover=sbceft" -work dilithium_uvm_work D:/GitHub/dilithium-hp-hw/src/controller/verify_input.sv 
+# -- Compiling module verify_input
+# -- Importing package dilithium_pkg
+# 
+# Top level modules:
+# 	verify_input
+# End time: 01:46:10 on Dec 12,2026, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# QuestaSim-64 vlog 2024.1 Compiler 2024.02 Feb  1 2024
+# Start time: 01:46:10 on Dec 12,2026
+# vlog -sv "+cover=sbceft" -work dilithium_uvm_work D:/GitHub/dilithium-hp-hw/src/controller/process/sign_hash_message.sv 
+# -- Compiling module sign_hash_message
+# 
+# Top level modules:
+# 	sign_hash_message
+# End time: 01:46:10 on Dec 12,2026, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# QuestaSim-64 vlog 2024.1 Compiler 2024.02 Feb  1 2024
+# Start time: 01:46:10 on Dec 12,2026
+# vlog -sv "+cover=sbceft" -work dilithium_uvm_work D:/GitHub/dilithium-hp-hw/src/controller/verify.sv 
+# -- Compiling module verify
+# -- Importing package dilithium_pkg
+# 
+# Top level modules:
+# 	verify
+# End time: 01:46:10 on Dec 12,2026, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# QuestaSim-64 vlog 2024.1 Compiler 2024.02 Feb  1 2024
+# Start time: 01:46:10 on Dec 12,2026
+# vlog -sv "+cover=sbceft" -work dilithium_uvm_work D:/GitHub/dilithium-hp-hw/src/controller/keygen.sv 
+# -- Compiling module keygen
+# -- Importing package dilithium_pkg
+# 
+# Top level modules:
+# 	keygen
+# End time: 01:46:10 on Dec 12,2026, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# QuestaSim-64 vlog 2024.1 Compiler 2024.02 Feb  1 2024
+# Start time: 01:46:10 on Dec 12,2026
+# vlog -sv "+cover=sbceft" -work dilithium_uvm_work D:/GitHub/dilithium-hp-hw/src/controller/sign_input.sv 
+# -- Compiling module sign_input
+# 
+# Top level modules:
+# 	sign_input
+# End time: 01:46:11 on Dec 12,2026, Elapsed time: 0:00:01
+# Errors: 0, Warnings: 0
+# QuestaSim-64 vlog 2024.1 Compiler 2024.02 Feb  1 2024
+# Start time: 01:46:11 on Dec 12,2026
+# vlog -sv "+cover=sbceft" -work dilithium_uvm_work D:/GitHub/dilithium-hp-hw/src/controller/sign.sv 
+# -- Compiling module sign
+# -- Importing package dilithium_pkg
+# 
+# Top level modules:
+# 	sign
+# End time: 01:46:11 on Dec 12,2026, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# QuestaSim-64 vlog 2024.1 Compiler 2024.02 Feb  1 2024
+# Start time: 01:46:11 on Dec 12,2026
+# vlog -sv "+cover=sbceft" -work dilithium_uvm_work D:/GitHub/dilithium-hp-hw/src/controller/dilithium.sv 
+# -- Compiling module dilithium
+# -- Importing package dilithium_pkg
+# 
+# Top level modules:
+# 	dilithium
+# End time: 01:46:11 on Dec 12,2026, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# QuestaSim-64 vlog 2024.1 Compiler 2024.02 Feb  1 2024
+# Start time: 01:46:11 on Dec 12,2026
+# vlog -sv -work dilithium_uvm_work D:/GitHub/dilithium-hp-hw/tb_uvm/tb_uvm_dilithium/dilithium_if.sv 
+# -- Compiling interface dilithium_if
+# -- Importing package dilithium_pkg
+# 
+# Top level modules:
+# 	--none--
+# End time: 01:46:11 on Dec 12,2026, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# QuestaSim-64 vlog 2024.1 Compiler 2024.02 Feb  1 2024
+# Start time: 01:46:11 on Dec 12,2026
+# vlog -sv -L mtiUvm "+incdir+D:/GitHub/dilithium-hp-hw/tb_uvm/tb_uvm_dilithium" -work dilithium_uvm_work D:/GitHub/dilithium-hp-hw/tb_uvm/tb_uvm_dilithium/dilithium_uvm_pkg.sv D:/GitHub/dilithium-hp-hw/tb_uvm/tb_uvm_dilithium/tb_top.sv 
+# -- Compiling package dilithium_uvm_pkg
+# -- Importing package mtiUvm.uvm_pkg (uvm-1.1d Built-in)
+# ** Note: (vlog-2286) D:/GitHub/dilithium-hp-hw/tb_uvm/tb_uvm_dilithium/dilithium_uvm_pkg.sv(3): Using implicit +incdir+C:/questasim64_2024.1/uvm-1.1d/../verilog_src/uvm-1.1d/src from import uvm_pkg
+# -- Importing package dilithium_pkg
+# -- Compiling module tb_top
+# -- Importing package dilithium_uvm_pkg
+# 
+# Top level modules:
+# 	tb_top
+# End time: 01:46:12 on Dec 12,2026, Elapsed time: 0:00:01
+# Errors: 0, Warnings: 0
+# Running UVM tests: VF-C01
+# vsim -L cyclonev_ver -coverage -sv_seed 20261024 -wlf D:/GitHub/dilithium-hp-hw/sim/dilithium/work_guard/verification_coverage/uvm/VF-C01/uvm.wlf dilithium_uvm_work.tb_top "+UVM_TESTNAME=dilithium_regression_test" "+DILITHIUM_BASENAME=uvm" "+DILITHIUM_SUITE_COUNT=1" "+DILITHIUM_SUITE_0_NAME=VF-C01" "+DILITHIUM_SUITE_0_DIR=D:/GitHub/dilithium-hp-hw/sim/dilithium/work_guard/verification_coverage/uvm/VF-C01" "+DILITHIUM_CHECK_VF_C01" 
+# Start time: 01:46:13 on Dec 12,2026
+# ** Note: (vsim-3812) Design is being optimized...
+# Support of the MGLS_LICENSE_FILE and LM_LICENSE_FILE licensing environment variables will be discontinued starting with the 2025.1 release. Please update to using the SALT_LICENSE_SERVER variable.
+# Please contact Siemens EDA Customer Support (https://support.sw.siemens.com/) for assistance.
+# ** Warning: F:/altera/quartus/eda/sim_lib/mentor/cyclonev_atoms_ncrypt.v(38): (vopt-2241) Connection width does not match width of port '<protected>'.<protected>
+# ** Warning: F:/altera/quartus/eda/sim_lib/mentor/cyclonev_atoms_ncrypt.v(38): (vopt-2241) Connection width does not match width of port '<protected>'.<protected>
+# ** Warning: F:/altera/quartus/eda/sim_lib/mentor/cyclonev_atoms_ncrypt.v(38): (vopt-2241) Connection width does not match width of port '<protected>'.<protected>
+# ** Warning: F:/altera/quartus/eda/sim_lib/mentor/cyclonev_atoms_ncrypt.v(38): (vopt-2241) Connection width does not match width of port '<protected>'.<protected>
+# ** Warning: D:/GitHub/dilithium-hp-hw/src/keccak/keccak_step_unit.sv(15): (vopt-13314) Defaulting port 'state_array_i' kind to 'var' rather than 'wire' due to default compile option setting of -svinputport=relaxed.
+# ** Warning: D:/GitHub/dilithium-hp-hw/src/keccak/keccak_output_unit.sv(19): (vopt-13314) Defaulting port 'state_array_i' kind to 'var' rather than 'wire' due to default compile option setting of -svinputport=relaxed.
+# ** Warning: D:/GitHub/dilithium-hp-hw/src/sampler/sampler_compact.sv(8): (vopt-13314) Defaulting port 'data_i' kind to 'var' rather than 'wire' due to default compile option setting of -svinputport=relaxed.
+# ** Warning: D:/GitHub/dilithium-hp-hw/src/sampler/sampler_compact.sv(8): (vopt-13314) Defaulting port 'data_i' kind to 'var' rather than 'wire' due to default compile option setting of -svinputport=relaxed.
+# ** Warning: D:/GitHub/dilithium-hp-hw/src/ntt/butterfly_fused.sv(182): (vopt-2685) [TFMPC] - Too few port connections for 'product_dsp'.  Expected 22, found 7.
+# ** Warning: D:/GitHub/dilithium-hp-hw/src/ntt/butterfly_fused.sv(182): (vopt-2718) [TFMPC] - Missing connection for port 'dftout'.
+# ** Warning: D:/GitHub/dilithium-hp-hw/src/ntt/butterfly_fused.sv(182): (vopt-2718) [TFMPC] - Missing connection for port 'scanout'.
+# ** Warning: D:/GitHub/dilithium-hp-hw/src/ntt/butterfly_fused.sv(182): (vopt-2718) [TFMPC] - Missing connection for port 'resultb'.
+# ** Warning: D:/GitHub/dilithium-hp-hw/src/ntt/butterfly_fused.sv(182): (vopt-2718) [TFMPC] - Missing connection for port 'resulta'.
+# ** Warning: D:/GitHub/dilithium-hp-hw/src/ntt/butterfly_fused.sv(182): (vopt-2718) [TFMPC] - Missing connection for port 'sub'.
+# ** Warning: D:/GitHub/dilithium-hp-hw/src/ntt/butterfly_fused.sv(182): (vopt-2718) [TFMPC] - Missing connection for port 'negate'.
+# ** Warning: D:/GitHub/dilithium-hp-hw/src/ntt/butterfly_fused.sv(182): (vopt-2718) [TFMPC] - Missing connection for port 'accumulate'.
+# ** Warning: D:/GitHub/dilithium-hp-hw/src/ntt/butterfly_fused.sv(182): (vopt-2718) [TFMPC] - Missing connection for port 'loadconst'.
+# ** Warning: D:/GitHub/dilithium-hp-hw/src/ntt/butterfly_fused.sv(182): (vopt-2718) [TFMPC] - Missing connection for port 'chainin'.
+# ** Warning: D:/GitHub/dilithium-hp-hw/src/ntt/butterfly_fused.sv(182): (vopt-2718) [TFMPC] - Missing connection for port 'scanin'.
+# ** Warning: D:/GitHub/dilithium-hp-hw/src/ntt/butterfly_fused.sv(182): (vopt-2718) [TFMPC] - Missing connection for port 'coefselb'.
+# ** Warning: D:/GitHub/dilithium-hp-hw/src/ntt/butterfly_fused.sv(182): (vopt-2718) [TFMPC] - Missing connection for port 'bz'.
+# ** Warning: D:/GitHub/dilithium-hp-hw/src/ntt/butterfly_fused.sv(182): (vopt-2718) [TFMPC] - Missing connection for port 'by'.
+# ** Warning: D:/GitHub/dilithium-hp-hw/src/ntt/butterfly_fused.sv(182): (vopt-2718) [TFMPC] - Missing connection for port 'bx'.
+# ** Warning: D:/GitHub/dilithium-hp-hw/src/ntt/butterfly_fused.sv(182): (vopt-2718) [TFMPC] - Missing connection for port 'coefsela'.
+# ** Warning: D:/GitHub/dilithium-hp-hw/src/ntt/butterfly_fused.sv(192): (vopt-2685) [TFMPC] - Too few port connections for 'add_dsp'.  Expected 22, found 7.
+# ** Warning: D:/GitHub/dilithium-hp-hw/src/ntt/butterfly_fused.sv(192): (vopt-2718) [TFMPC] - Missing connection for port 'dftout'.
+# ** Warning: D:/GitHub/dilithium-hp-hw/src/ntt/butterfly_fused.sv(192): (vopt-2718) [TFMPC] - Missing connection for port 'chainout'.
+# ** Warning: D:/GitHub/dilithium-hp-hw/src/ntt/butterfly_fused.sv(192): (vopt-2718) [TFMPC] - Missing connection for port 'scanout'.
+# ** Warning: D:/GitHub/dilithium-hp-hw/src/ntt/butterfly_fused.sv(192): (vopt-2718) [TFMPC] - Missing connection for port 'resultb'.
+# ** Warning: D:/GitHub/dilithium-hp-hw/src/ntt/butterfly_fused.sv(192): (vopt-2718) [TFMPC] - Missing connection for port 'sub'.
+# ** Warning: D:/GitHub/dilithium-hp-hw/src/ntt/butterfly_fused.sv(192): (vopt-2718) [TFMPC] - Missing connection for port 'negate'.
+# ** Warning: D:/GitHub/dilithium-hp-hw/src/ntt/butterfly_fused.sv(192): (vopt-2718) [TFMPC] - Missing connection for port 'accumulate'.
+# ** Warning: D:/GitHub/dilithium-hp-hw/src/ntt/butterfly_fused.sv(192): (vopt-2718) [TFMPC] - Missing connection for port 'loadconst'.
+# ** Warning: D:/GitHub/dilithium-hp-hw/src/ntt/butterfly_fused.sv(192): (vopt-2718) [TFMPC] - Missing connection for port 'scanin'.
+# ** Warning: D:/GitHub/dilithium-hp-hw/src/ntt/butterfly_fused.sv(192): (vopt-2718) [TFMPC] - Missing connection for port 'coefselb'.
+# ** Warning: D:/GitHub/dilithium-hp-hw/src/ntt/butterfly_fused.sv(192): (vopt-2718) [TFMPC] - Missing connection for port 'bz'.
+# ** Warning: D:/GitHub/dilithium-hp-hw/src/ntt/butterfly_fused.sv(192): (vopt-2718) [TFMPC] - Missing connection for port 'by'.
+# ** Warning: D:/GitHub/dilithium-hp-hw/src/ntt/butterfly_fused.sv(192): (vopt-2718) [TFMPC] - Missing connection for port 'bx'.
+# ** Warning: D:/GitHub/dilithium-hp-hw/src/ntt/butterfly_fused.sv(192): (vopt-2718) [TFMPC] - Missing connection for port 'coefsela'.
+# ** Warning: D:/GitHub/dilithium-hp-hw/src/ntt/butterfly_fused.sv(192): (vopt-2718) [TFMPC] - Missing connection for port 'az'.
+# ** Note: (vopt-143) Recognized 1 FSM in module "dilithium(fast)".
+# ** Note: (vopt-143) Recognized 1 FSM in module "ntt_core(fast)".
+# ** Note: (vopt-143) Recognized 1 FSM in module "verify(fast)".
+# ** Note: (vopt-143) Recognized 1 FSM in module "bitunpkg(fast)".
+# ** Note: (vopt-143) Recognized 3 FSMs in module "keygen(fast)".
+# ** Note: (vopt-143) Recognized 1 FSM in module "sampler_ball(fast)".
+# ** Note: (vopt-143) Recognized 1 FSM in module "sign_input(fast)".
+# ** Note: (vopt-143) Recognized 1 FSM in module "load_decode(fast)".
+# ** Note: (vopt-143) Recognized 1 FSM in module "sign_hash_message(fast)".
+# ** Note: (vopt-143) Recognized 2 FSMs in module "sign(fast)".
+# ** Note: (vopt-143) Recognized 2 FSMs in module "hint_codec(fast)".
+# ** Note: (vopt-143) Recognized 1 FSM in module "bitpkg(fast)".
+# ** Note: (vopt-143) Recognized 1 FSM in module "keccak_core(fast)".
+# ** Note: (vopt-143) Recognized 1 FSM in module "process_dma(fast)".
+# ** Note: (vsim-12126) Error and warning message counts have been restored: Errors=0, Warnings=40.
+# //  Questa Sim-64
+# //  Version 2024.1 win64 Feb  1 2024
+# //
+# // Unpublished work. Copyright 2024 Siemens
+# //
+# // This material contains trade secrets or otherwise confidential information
+# // owned by Siemens Industry Software Inc. or its affiliates (collectively,
+# // "SISW"), or its licensors. Access to and use of this information is strictly
+# // limited as set forth in the Customer's applicable agreements with SISW.
+# //
+# // This material may not be copied, distributed, or otherwise disclosed outside
+# // of the Customer's facilities without the express written permission of SISW,
+# // and may not be used in any way not expressly authorized by SISW.
+# //
+# Loading sv_std.std
+# Loading work.dilithium_if(fast)
+# Loading work.dilithium_pkg(fast)
+# Loading mtiUvm.uvm_pkg(fast)
+# Loading work.dilithium_uvm_pkg(fast)
+# Loading mtiUvm.questa_uvm_pkg(fast)
+# Loading work.tb_top(fast)
+# Loading work.ntt_pkg(fast)
+# Loading work.twiddle_rom_sv_unit(fast)
+# Loading work.ntt_core_sv_unit(fast)
+# Loading work.sampler_pkg(fast)
+# Loading work.keccak_pkg(fast)
+# Loading work.keccak_output_unit_sv_unit(fast)
+# Loading work.keccak_absorb_unit_sv_unit(fast)
+# Loading work.iota_step_sv_unit(fast)
+# Loading work.chi_step_sv_unit(fast)
+# Loading work.pi_step_sv_unit(fast)
+# Loading work.rho_step_sv_unit(fast)
+# Loading work.theta_step_sv_unit(fast)
+# Loading work.keccak_step_unit_sv_unit(fast)
+# Loading work.keccak_param_unit_sv_unit(fast)
+# Loading work.keccak_core_sv_unit(fast)
+# Loading work.keccak_dual_interleaved_sv_unit(fast)
+# Loading work.dilithium(fast)
+# Loading cyclonev_ver.cyclonev_mac(fast)
+# Loading cyclonev_ver.cyclonev_mac(fast__1)
+# Loading work.power2round(fast)
+# Loading C:/questasim64_2024.1/uvm-1.1d\win64\uvm_dpi.dll
+# ----------------------------------------------------------------
+# UVM-1.1d
+# (C) 2007-2013 Mentor Graphics Corporation
+# (C) 2007-2013 Cadence Design Systems, Inc.
+# (C) 2006-2013 Synopsys, Inc.
+# (C) 2011-2013 Cypress Semiconductor Corp.
+# ----------------------------------------------------------------
+# 
+#   ***********       IMPORTANT RELEASE NOTES         ************
+# 
+#   You are using a version of the UVM library that has been compiled
+#   with `UVM_NO_DEPRECATED undefined.
+#   See http://www.eda.org/svdb/view.php?id=3313 for more details.
+# 
+#   You are using a version of the UVM library that has been compiled
+#   with `UVM_OBJECT_MUST_HAVE_CONSTRUCTOR undefined.
+#   See http://www.eda.org/svdb/view.php?id=3770 for more details.
+# 
+#       (Specify +UVM_NO_RELNOTES to turn off this notice)
+# 
+# UVM_INFO verilog_src/questa_uvm_pkg-1.2/src/questa_uvm_pkg.sv(277) @ 0: reporter [Questa UVM] QUESTA_UVM-1.2.3
+# UVM_INFO verilog_src/questa_uvm_pkg-1.2/src/questa_uvm_pkg.sv(278) @ 0: reporter [Questa UVM]  questa_uvm::init(+struct)
+# UVM_INFO @ 0: reporter [RNTST] Running test dilithium_regression_test...
+# UVM_INFO @ 0: reporter [UVMTOP] UVM testbench topology:
+# -----------------------------------------------------------------
+# Name                       Type                       Size  Value
+# -----------------------------------------------------------------
+# uvm_test_top               dilithium_regression_test  -     @472 
+#   env                      dilithium_env              -     @845 
+#     agent                  dilithium_agent            -     @852 
+#       driver               dilithium_driver           -     @1023
+#         rsp_port           uvm_analysis_port          -     @1038
+#         seq_item_port      uvm_seq_item_pull_port     -     @1030
+#       monitor              dilithium_monitor          -     @899 
+#         observed           uvm_analysis_port          -     @906 
+#       sequencer            dilithium_sequencer        -     @914 
+#         rsp_export         uvm_analysis_export        -     @921 
+#         seq_item_export    uvm_seq_item_pull_imp      -     @1015
+#         arbitration_queue  array                      0     -    
+#         lock_queue         array                      0     -    
+#         num_last_reqs      integral                   32    'd1  
+#         num_last_rsps      integral                   32    'd1  
+#     coverage               dilithium_coverage         -     @882 
+#       analysis_imp         uvm_analysis_imp           -     @889 
+#     scoreboard             dilithium_scoreboard       -     @859 
+#       accepted             uvm_analysis_port          -     @874 
+#       observed             uvm_analysis_imp           -     @866 
+# -----------------------------------------------------------------
+# 
+# VF-C01 START  Published NIST signature verification cases (90 cases)
+# UVM_INFO D:/GitHub/dilithium-hp-hw/tb_uvm/tb_uvm_dilithium/dilithium_scoreboard.sv(633) @ 7042750: uvm_test_top.env.scoreboard [CHECKED] VF-C01 case0 op2 level-code0 checked (1/90 complete)
+# UVM_INFO D:/GitHub/dilithium-hp-hw/tb_uvm/tb_uvm_dilithium/dilithium_scoreboard.sv(633) @ 48649250: uvm_test_top.env.scoreboard [CHECKED] VF-C01 case1 op2 level-code0 checked (2/90 complete)
+# UVM_INFO D:/GitHub/dilithium-hp-hw/tb_uvm/tb_uvm_dilithium/dilithium_scoreboard.sv(633) @ 99732750: uvm_test_top.env.scoreboard [CHECKED] VF-C01 case2 op2 level-code0 checked (3/90 complete)
+# UVM_INFO D:/GitHub/dilithium-hp-hw/tb_uvm/tb_uvm_dilithium/dilithium_scoreboard.sv(633) @ 147267250: uvm_test_top.env.scoreboard [CHECKED] VF-C01 case3 op2 level-code0 checked (4/90 complete)
+# UVM_INFO D:/GitHub/dilithium-hp-hw/tb_uvm/tb_uvm_dilithium/dilithium_scoreboard.sv(633) @ 188873750: uvm_test_top.env.scoreboard [CHECKED] VF-C01 case4 op2 level-code0 checked (5/90 complete)
+# UVM_INFO D:/GitHub/dilithium-hp-hw/tb_uvm/tb_uvm_dilithium/dilithium_scoreboard.sv(633) @ 238754750: uvm_test_top.env.scoreboard [CHECKED] VF-C01 case5 op2 level-code0 checked (6/90 complete)
+# UVM_INFO D:/GitHub/dilithium-hp-hw/tb_uvm/tb_uvm_dilithium/dilithium_scoreboard.sv(633) @ 280361250: uvm_test_top.env.scoreboard [CHECKED] VF-C01 case6 op2 level-code0 checked (7/90 complete)
+# UVM_INFO D:/GitHub/dilithium-hp-hw/tb_uvm/tb_uvm_dilithium/dilithium_scoreboard.sv(633) @ 287374750: uvm_test_top.env.scoreboard [CHECKED] VF-C01 case7 op2 level-code0 checked (8/90 complete)
+# UVM_INFO D:/GitHub/dilithium-hp-hw/tb_uvm/tb_uvm_dilithium/dilithium_scoreboard.sv(633) @ 329546750: uvm_test_top.env.scoreboard [CHECKED] VF-C01 case8 op2 level-code0 checked (9/90 complete)
+# UVM_INFO D:/GitHub/dilithium-hp-hw/tb_uvm/tb_uvm_dilithium/dilithium_scoreboard.sv(633) @ 371283250: uvm_test_top.env.scoreboard [CHECKED] VF-C01 case9 op2 level-code0 checked (10/90 complete)
+# UVM_INFO D:/GitHub/dilithium-hp-hw/tb_uvm/tb_uvm_dilithium/dilithium_scoreboard.sv(633) @ 378296750: uvm_test_top.env.scoreboard [CHECKED] VF-C01 case10 op2 level-code0 checked (11/90 complete)
+# UVM_INFO D:/GitHub/dilithium-hp-hw/tb_uvm/tb_uvm_dilithium/dilithium_scoreboard.sv(633) @ 419903250: uvm_test_top.env.scoreboard [CHECKED] VF-C01 case11 op2 level-code0 checked (12/90 complete)
+# UVM_INFO D:/GitHub/dilithium-hp-hw/tb_uvm/tb_uvm_dilithium/dilithium_scoreboard.sv(633) @ 472618250: uvm_test_top.env.scoreboard [CHECKED] VF-C01 case12 op2 level-code0 checked (13/90 complete)
+# UVM_INFO D:/GitHub/dilithium-hp-hw/tb_uvm/tb_uvm_dilithium/dilithium_scoreboard.sv(633) @ 519262250: uvm_test_top.env.scoreboard [CHECKED] VF-C01 case13 op2 level-code0 checked (14/90 complete)
+# UVM_INFO D:/GitHub/dilithium-hp-hw/tb_uvm/tb_uvm_dilithium/dilithium_scoreboard.sv(633) @ 574122250: uvm_test_top.env.scoreboard [CHECKED] VF-C01 case14 op2 level-code0 checked (15/90 complete)
+# UVM_INFO D:/GitHub/dilithium-hp-hw/tb_uvm/tb_uvm_dilithium/dilithium_scoreboard.sv(633) @ 644933250: uvm_test_top.env.scoreboard [CHECKED] VF-C01 case15 op2 level-code1 checked (16/90 complete)
+# UVM_INFO D:/GitHub/dilithium-hp-hw/tb_uvm/tb_uvm_dilithium/dilithium_scoreboard.sv(633) @ 655378750: uvm_test_top.env.scoreboard [CHECKED] VF-C01 case16 op2 level-code1 checked (17/90 complete)
+# UVM_INFO D:/GitHub/dilithium-hp-hw/tb_uvm/tb_uvm_dilithium/dilithium_scoreboard.sv(633) @ 716511250: uvm_test_top.env.scoreboard [CHECKED] VF-C01 case17 op2 level-code1 checked (18/90 complete)
+# UVM_INFO D:/GitHub/dilithium-hp-hw/tb_uvm/tb_uvm_dilithium/dilithium_scoreboard.sv(633) @ 782070250: uvm_test_top.env.scoreboard [CHECKED] VF-C01 case18 op2 level-code1 checked (19/90 complete)
+# UVM_INFO D:/GitHub/dilithium-hp-hw/tb_uvm/tb_uvm_dilithium/dilithium_scoreboard.sv(633) @ 846192750: uvm_test_top.env.scoreboard [CHECKED] VF-C01 case19 op2 level-code1 checked (20/90 complete)
+# UVM_INFO D:/GitHub/dilithium-hp-hw/tb_uvm/tb_uvm_dilithium/dilithium_scoreboard.sv(633) @ 909548250: uvm_test_top.env.scoreboard [CHECKED] VF-C01 case20 op2 level-code1 checked (21/90 complete)
+# UVM_INFO D:/GitHub/dilithium-hp-hw/tb_uvm/tb_uvm_dilithium/dilithium_scoreboard.sv(633) @ 919993750: uvm_test_top.env.scoreboard [CHECKED] VF-C01 case21 op2 level-code1 checked (22/90 complete)
+# UVM_INFO D:/GitHub/dilithium-hp-hw/tb_uvm/tb_uvm_dilithium/dilithium_scoreboard.sv(633) @ 981126250: uvm_test_top.env.scoreboard [CHECKED] VF-C01 case22 op2 level-code1 checked (23/90 complete)
+# UVM_INFO D:/GitHub/dilithium-hp-hw/tb_uvm/tb_uvm_dilithium/dilithium_scoreboard.sv(633) @ 1048082750: uvm_test_top.env.scoreboard [CHECKED] VF-C01 case23 op2 level-code1 checked (24/90 complete)
+# UVM_INFO D:/GitHub/dilithium-hp-hw/tb_uvm/tb_uvm_dilithium/dilithium_scoreboard.sv(633) @ 1109215250: uvm_test_top.env.scoreboard [CHECKED] VF-C01 case24 op2 level-code1 checked (25/90 complete)
+# UVM_INFO D:/GitHub/dilithium-hp-hw/tb_uvm/tb_uvm_dilithium/dilithium_scoreboard.sv(633) @ 1119660750: uvm_test_top.env.scoreboard [CHECKED] VF-C01 case25 op2 level-code1 checked (26/90 complete)
+# UVM_INFO D:/GitHub/dilithium-hp-hw/tb_uvm/tb_uvm_dilithium/dilithium_scoreboard.sv(633) @ 1180793250: uvm_test_top.env.scoreboard [CHECKED] VF-C01 case26 op2 level-code1 checked (27/90 complete)
+# UVM_INFO D:/GitHub/dilithium-hp-hw/tb_uvm/tb_uvm_dilithium/dilithium_scoreboard.sv(633) @ 1251012750: uvm_test_top.env.scoreboard [CHECKED] VF-C01 case27 op2 level-code1 checked (28/90 complete)
+# UVM_INFO D:/GitHub/dilithium-hp-hw/tb_uvm/tb_uvm_dilithium/dilithium_scoreboard.sv(633) @ 1261458250: uvm_test_top.env.scoreboard [CHECKED] VF-C01 case28 op2 level-code1 checked (29/90 complete)
+# UVM_INFO D:/GitHub/dilithium-hp-hw/tb_uvm/tb_uvm_dilithium/dilithium_scoreboard.sv(633) @ 1322590750: uvm_test_top.env.scoreboard [CHECKED] VF-C01 case29 op2 level-code1 checked (30/90 complete)
+# UVM_INFO D:/GitHub/dilithium-hp-hw/tb_uvm/tb_uvm_dilithium/dilithium_scoreboard.sv(633) @ 1421163250: uvm_test_top.env.scoreboard [CHECKED] VF-C01 case30 op2 level-code2 checked (31/90 complete)
+# UVM_INFO D:/GitHub/dilithium-hp-hw/tb_uvm/tb_uvm_dilithium/dilithium_scoreboard.sv(633) @ 1518377250: uvm_test_top.env.scoreboard [CHECKED] VF-C01 case31 op2 level-code2 checked (32/90 complete)
+# UVM_INFO D:/GitHub/dilithium-hp-hw/tb_uvm/tb_uvm_dilithium/dilithium_scoreboard.sv(633) @ 1606991750: uvm_test_top.env.scoreboard [CHECKED] VF-C01 case32 op2 level-code2 checked (33/90 complete)
+# UVM_INFO D:/GitHub/dilithium-hp-hw/tb_uvm/tb_uvm_dilithium/dilithium_scoreboard.sv(633) @ 1620849750: uvm_test_top.env.scoreboard [CHECKED] VF-C01 case33 op2 level-code2 checked (34/90 complete)
+# UVM_INFO D:/GitHub/dilithium-hp-hw/tb_uvm/tb_uvm_dilithium/dilithium_scoreboard.sv(633) @ 1717407250: uvm_test_top.env.scoreboard [CHECKED] VF-C01 case34 op2 level-code2 checked (35/90 complete)
+# UVM_INFO D:/GitHub/dilithium-hp-hw/tb_uvm/tb_uvm_dilithium/dilithium_scoreboard.sv(633) @ 1806457250: uvm_test_top.env.scoreboard [CHECKED] VF-C01 case35 op2 level-code2 checked (36/90 complete)
+# UVM_INFO D:/GitHub/dilithium-hp-hw/tb_uvm/tb_uvm_dilithium/dilithium_scoreboard.sv(633) @ 1895071750: uvm_test_top.env.scoreboard [CHECKED] VF-C01 case36 op2 level-code2 checked (37/90 complete)
+# UVM_INFO D:/GitHub/dilithium-hp-hw/tb_uvm/tb_uvm_dilithium/dilithium_scoreboard.sv(633) @ 1983686250: uvm_test_top.env.scoreboard [CHECKED] VF-C01 case37 op2 level-code2 checked (38/90 complete)
+# UVM_INFO D:/GitHub/dilithium-hp-hw/tb_uvm/tb_uvm_dilithium/dilithium_scoreboard.sv(633) @ 1997544250: uvm_test_top.env.scoreboard [CHECKED] VF-C01 case38 op2 level-code2 checked (39/90 complete)
+# UVM_INFO D:/GitHub/dilithium-hp-hw/tb_uvm/tb_uvm_dilithium/dilithium_scoreboard.sv(633) @ 2086158750: uvm_test_top.env.scoreboard [CHECKED] VF-C01 case39 op2 level-code2 checked (40/90 complete)
+# UVM_INFO D:/GitHub/dilithium-hp-hw/tb_uvm/tb_uvm_dilithium/dilithium_scoreboard.sv(633) @ 2180122750: uvm_test_top.env.scoreboard [CHECKED] VF-C01 case40 op2 level-code2 checked (41/90 complete)
+# UVM_INFO D:/GitHub/dilithium-hp-hw/tb_uvm/tb_uvm_dilithium/dilithium_scoreboard.sv(633) @ 2268737250: uvm_test_top.env.scoreboard [CHECKED] VF-C01 case41 op2 level-code2 checked (42/90 complete)
+# UVM_INFO D:/GitHub/dilithium-hp-hw/tb_uvm/tb_uvm_dilithium/dilithium_scoreboard.sv(633) @ 2362064250: uvm_test_top.env.scoreboard [CHECKED] VF-C01 case42 op2 level-code2 checked (43/90 complete)
+# UVM_INFO D:/GitHub/dilithium-hp-hw/tb_uvm/tb_uvm_dilithium/dilithium_scoreboard.sv(633) @ 2375922250: uvm_test_top.env.scoreboard [CHECKED] VF-C01 case43 op2 level-code2 checked (44/90 complete)
+# UVM_INFO D:/GitHub/dilithium-hp-hw/tb_uvm/tb_uvm_dilithium/dilithium_scoreboard.sv(633) @ 2464536750: uvm_test_top.env.scoreboard [CHECKED] VF-C01 case44 op2 level-code2 checked (45/90 complete)
+# UVM_INFO D:/GitHub/dilithium-hp-hw/tb_uvm/tb_uvm_dilithium/dilithium_scoreboard.sv(633) @ 2471550250: uvm_test_top.env.scoreboard [CHECKED] VF-C01 case45 op2 level-code0 checked (46/90 complete)
+# UVM_INFO D:/GitHub/dilithium-hp-hw/tb_uvm/tb_uvm_dilithium/dilithium_scoreboard.sv(633) @ 2513156750: uvm_test_top.env.scoreboard [CHECKED] VF-C01 case46 op2 level-code0 checked (47/90 complete)
+# UVM_INFO D:/GitHub/dilithium-hp-hw/tb_uvm/tb_uvm_dilithium/dilithium_scoreboard.sv(633) @ 2561945750: uvm_test_top.env.scoreboard [CHECKED] VF-C01 case47 op2 level-code0 checked (48/90 complete)
+# UVM_INFO D:/GitHub/dilithium-hp-hw/tb_uvm/tb_uvm_dilithium/dilithium_scoreboard.sv(633) @ 2613237250: uvm_test_top.env.scoreboard [CHECKED] VF-C01 case48 op2 level-code0 checked (49/90 complete)
+# UVM_INFO D:/GitHub/dilithium-hp-hw/tb_uvm/tb_uvm_dilithium/dilithium_scoreboard.sv(633) @ 2620250750: uvm_test_top.env.scoreboard [CHECKED] VF-C01 case49 op2 level-code0 checked (50/90 complete)
+# UVM_INFO D:/GitHub/dilithium-hp-hw/tb_uvm/tb_uvm_dilithium/dilithium_scoreboard.sv(633) @ 2661857250: uvm_test_top.env.scoreboard [CHECKED] VF-C01 case50 op2 level-code0 checked (51/90 complete)
+# UVM_INFO D:/GitHub/dilithium-hp-hw/tb_uvm/tb_uvm_dilithium/dilithium_scoreboard.sv(633) @ 2704341250: uvm_test_top.env.scoreboard [CHECKED] VF-C01 case51 op2 level-code0 checked (52/90 complete)
+# UVM_INFO D:/GitHub/dilithium-hp-hw/tb_uvm/tb_uvm_dilithium/dilithium_scoreboard.sv(633) @ 2746682250: uvm_test_top.env.scoreboard [CHECKED] VF-C01 case52 op2 level-code0 checked (53/90 complete)
+# UVM_INFO D:/GitHub/dilithium-hp-hw/tb_uvm/tb_uvm_dilithium/dilithium_scoreboard.sv(633) @ 2799403750: uvm_test_top.env.scoreboard [CHECKED] VF-C01 case53 op2 level-code0 checked (54/90 complete)
+# UVM_INFO D:/GitHub/dilithium-hp-hw/tb_uvm/tb_uvm_dilithium/dilithium_scoreboard.sv(633) @ 2852125250: uvm_test_top.env.scoreboard [CHECKED] VF-C01 case54 op2 level-code0 checked (55/90 complete)
+# UVM_INFO D:/GitHub/dilithium-hp-hw/tb_uvm/tb_uvm_dilithium/dilithium_scoreboard.sv(633) @ 2859138750: uvm_test_top.env.scoreboard [CHECKED] VF-C01 case55 op2 level-code0 checked (56/90 complete)
+# UVM_INFO D:/GitHub/dilithium-hp-hw/tb_uvm/tb_uvm_dilithium/dilithium_scoreboard.sv(633) @ 2900745250: uvm_test_top.env.scoreboard [CHECKED] VF-C01 case56 op2 level-code0 checked (57/90 complete)
+# UVM_INFO D:/GitHub/dilithium-hp-hw/tb_uvm/tb_uvm_dilithium/dilithium_scoreboard.sv(633) @ 2957145750: uvm_test_top.env.scoreboard [CHECKED] VF-C01 case57 op2 level-code0 checked (58/90 complete)
+# UVM_INFO D:/GitHub/dilithium-hp-hw/tb_uvm/tb_uvm_dilithium/dilithium_scoreboard.sv(633) @ 3001683750: uvm_test_top.env.scoreboard [CHECKED] VF-C01 case58 op2 level-code0 checked (59/90 complete)
+# UVM_INFO D:/GitHub/dilithium-hp-hw/tb_uvm/tb_uvm_dilithium/dilithium_scoreboard.sv(633) @ 3008697250: uvm_test_top.env.scoreboard [CHECKED] VF-C01 case59 op2 level-code0 checked (60/90 complete)
+# UVM_INFO D:/GitHub/dilithium-hp-hw/tb_uvm/tb_uvm_dilithium/dilithium_scoreboard.sv(633) @ 3076758750: uvm_test_top.env.scoreboard [CHECKED] VF-C01 case60 op2 level-code1 checked (61/90 complete)
+# UVM_INFO D:/GitHub/dilithium-hp-hw/tb_uvm/tb_uvm_dilithium/dilithium_scoreboard.sv(633) @ 3138612750: uvm_test_top.env.scoreboard [CHECKED] VF-C01 case61 op2 level-code1 checked (62/90 complete)
+# UVM_INFO D:/GitHub/dilithium-hp-hw/tb_uvm/tb_uvm_dilithium/dilithium_scoreboard.sv(633) @ 3211692250: uvm_test_top.env.scoreboard [CHECKED] VF-C01 case62 op2 level-code1 checked (63/90 complete)
+# UVM_INFO D:/GitHub/dilithium-hp-hw/tb_uvm/tb_uvm_dilithium/dilithium_scoreboard.sv(633) @ 3222137750: uvm_test_top.env.scoreboard [CHECKED] VF-C01 case63 op2 level-code1 checked (64/90 complete)
+# UVM_INFO D:/GitHub/dilithium-hp-hw/tb_uvm/tb_uvm_dilithium/dilithium_scoreboard.sv(633) @ 3294131750: uvm_test_top.env.scoreboard [CHECKED] VF-C01 case64 op2 level-code1 checked (65/90 complete)
+# UVM_INFO D:/GitHub/dilithium-hp-hw/tb_uvm/tb_uvm_dilithium/dilithium_scoreboard.sv(633) @ 3355264250: uvm_test_top.env.scoreboard [CHECKED] VF-C01 case65 op2 level-code1 checked (66/90 complete)
+# UVM_INFO D:/GitHub/dilithium-hp-hw/tb_uvm/tb_uvm_dilithium/dilithium_scoreboard.sv(633) @ 3365709750: uvm_test_top.env.scoreboard [CHECKED] VF-C01 case66 op2 level-code1 checked (67/90 complete)
+# UVM_INFO D:/GitHub/dilithium-hp-hw/tb_uvm/tb_uvm_dilithium/dilithium_scoreboard.sv(633) @ 3430222250: uvm_test_top.env.scoreboard [CHECKED] VF-C01 case67 op2 level-code1 checked (68/90 complete)
+# UVM_INFO D:/GitHub/dilithium-hp-hw/tb_uvm/tb_uvm_dilithium/dilithium_scoreboard.sv(633) @ 3503672250: uvm_test_top.env.scoreboard [CHECKED] VF-C01 case68 op2 level-code1 checked (69/90 complete)
+# UVM_INFO D:/GitHub/dilithium-hp-hw/tb_uvm/tb_uvm_dilithium/dilithium_scoreboard.sv(633) @ 3564804750: uvm_test_top.env.scoreboard [CHECKED] VF-C01 case69 op2 level-code1 checked (70/90 complete)
+# UVM_INFO D:/GitHub/dilithium-hp-hw/tb_uvm/tb_uvm_dilithium/dilithium_scoreboard.sv(633) @ 3629941250: uvm_test_top.env.scoreboard [CHECKED] VF-C01 case70 op2 level-code1 checked (71/90 complete)
+# UVM_INFO D:/GitHub/dilithium-hp-hw/tb_uvm/tb_uvm_dilithium/dilithium_scoreboard.sv(633) @ 3640386750: uvm_test_top.env.scoreboard [CHECKED] VF-C01 case71 op2 level-code1 checked (72/90 complete)
+# UVM_INFO D:/GitHub/dilithium-hp-hw/tb_uvm/tb_uvm_dilithium/dilithium_scoreboard.sv(633) @ 3710105750: uvm_test_top.env.scoreboard [CHECKED] VF-C01 case72 op2 level-code1 checked (73/90 complete)
+# UVM_INFO D:/GitHub/dilithium-hp-hw/tb_uvm/tb_uvm_dilithium/dilithium_scoreboard.sv(633) @ 3771238250: uvm_test_top.env.scoreboard [CHECKED] VF-C01 case73 op2 level-code1 checked (74/90 complete)
+# UVM_INFO D:/GitHub/dilithium-hp-hw/tb_uvm/tb_uvm_dilithium/dilithium_scoreboard.sv(633) @ 3832370750: uvm_test_top.env.scoreboard [CHECKED] VF-C01 case74 op2 level-code1 checked (75/90 complete)
+# UVM_INFO D:/GitHub/dilithium-hp-hw/tb_uvm/tb_uvm_dilithium/dilithium_scoreboard.sv(633) @ 3920985250: uvm_test_top.env.scoreboard [CHECKED] VF-C01 case75 op2 level-code2 checked (76/90 complete)
+# UVM_INFO D:/GitHub/dilithium-hp-hw/tb_uvm/tb_uvm_dilithium/dilithium_scoreboard.sv(633) @ 4017575250: uvm_test_top.env.scoreboard [CHECKED] VF-C01 case76 op2 level-code2 checked (77/90 complete)
+# UVM_INFO D:/GitHub/dilithium-hp-hw/tb_uvm/tb_uvm_dilithium/dilithium_scoreboard.sv(633) @ 4110785250: uvm_test_top.env.scoreboard [CHECKED] VF-C01 case77 op2 level-code2 checked (78/90 complete)
+# UVM_INFO D:/GitHub/dilithium-hp-hw/tb_uvm/tb_uvm_dilithium/dilithium_scoreboard.sv(633) @ 4199399750: uvm_test_top.env.scoreboard [CHECKED] VF-C01 case78 op2 level-code2 checked (79/90 complete)
+# UVM_INFO D:/GitHub/dilithium-hp-hw/tb_uvm/tb_uvm_dilithium/dilithium_scoreboard.sv(633) @ 4288014250: uvm_test_top.env.scoreboard [CHECKED] VF-C01 case79 op2 level-code2 checked (80/90 complete)
+# UVM_INFO D:/GitHub/dilithium-hp-hw/tb_uvm/tb_uvm_dilithium/dilithium_scoreboard.sv(633) @ 4376628750: uvm_test_top.env.scoreboard [CHECKED] VF-C01 case80 op2 level-code2 checked (81/90 complete)
+# UVM_INFO D:/GitHub/dilithium-hp-hw/tb_uvm/tb_uvm_dilithium/dilithium_scoreboard.sv(633) @ 4465243250: uvm_test_top.env.scoreboard [CHECKED] VF-C01 case81 op2 level-code2 checked (82/90 complete)
+# UVM_INFO D:/GitHub/dilithium-hp-hw/tb_uvm/tb_uvm_dilithium/dilithium_scoreboard.sv(633) @ 4553857750: uvm_test_top.env.scoreboard [CHECKED] VF-C01 case82 op2 level-code2 checked (83/90 complete)
+# UVM_INFO D:/GitHub/dilithium-hp-hw/tb_uvm/tb_uvm_dilithium/dilithium_scoreboard.sv(633) @ 4567715750: uvm_test_top.env.scoreboard [CHECKED] VF-C01 case83 op2 level-code2 checked (84/90 complete)
+# UVM_INFO D:/GitHub/dilithium-hp-hw/tb_uvm/tb_uvm_dilithium/dilithium_scoreboard.sv(633) @ 4656330250: uvm_test_top.env.scoreboard [CHECKED] VF-C01 case84 op2 level-code2 checked (85/90 complete)
+# UVM_INFO D:/GitHub/dilithium-hp-hw/tb_uvm/tb_uvm_dilithium/dilithium_scoreboard.sv(633) @ 4670188250: uvm_test_top.env.scoreboard [CHECKED] VF-C01 case85 op2 level-code2 checked (86/90 complete)
+# UVM_INFO D:/GitHub/dilithium-hp-hw/tb_uvm/tb_uvm_dilithium/dilithium_scoreboard.sv(633) @ 4684046250: uvm_test_top.env.scoreboard [CHECKED] VF-C01 case86 op2 level-code2 checked (87/90 complete)
+# UVM_INFO D:/GitHub/dilithium-hp-hw/tb_uvm/tb_uvm_dilithium/dilithium_scoreboard.sv(633) @ 4782014250: uvm_test_top.env.scoreboard [CHECKED] VF-C01 case87 op2 level-code2 checked (88/90 complete)
+# UVM_INFO D:/GitHub/dilithium-hp-hw/tb_uvm/tb_uvm_dilithium/dilithium_scoreboard.sv(633) @ 4879241250: uvm_test_top.env.scoreboard [CHECKED] VF-C01 case88 op2 level-code2 checked (89/90 complete)
+# UVM_INFO D:/GitHub/dilithium-hp-hw/tb_uvm/tb_uvm_dilithium/dilithium_scoreboard.sv(633) @ 4967855750: uvm_test_top.env.scoreboard [CHECKED] VF-C01 case89 op2 level-code2 checked (90/90 complete)
+# VF-C01 PASS   90/90 cases checked
+# UVM_INFO verilog_src/uvm-1.1d/src/base/uvm_objection.svh(1267) @ 4967872000: reporter [TEST_DONE] 'run' phase is ready to proceed to the 'extract' phase
+# UVM PASS      1 test passed, 90 cases checked
+# 
+# --- UVM Report Summary ---
+# 
+# ** Report counts by severity
+# UVM_INFO :   95
+# UVM_WARNING :    0
+# UVM_ERROR :    0
+# UVM_FATAL :    0
+# ** Report counts by id
+# [CHECKED]    90
+# [Questa UVM]     2
+# [RNTST]     1
+# [TEST_DONE]     1
+# [UVMTOP]     1
+# ** Note: $finish    : C:/questasim64_2024.1/win64/../verilog_src/uvm-1.1d/src/base/uvm_root.svh(430)
+#    Time: 4967872 ns  Iteration: 61  Instance: /tb_top
+# Break in Task uvm_pkg/uvm_root::run_test at C:/questasim64_2024.1/win64/../verilog_src/uvm-1.1d/src/base/uvm_root.svh line 430
+# Stopped at C:/questasim64_2024.1/win64/../verilog_src/uvm-1.1d/src/base/uvm_root.svh line 430
+# OVERALL FUNCTIONAL COVERAGE (raw defined bins): 53 / 170 = 31.18%; 117 misses
+# DUT MODULE CODE COVERAGE (raw enabled bins): 115583 / 188244 = 61.40%
+# SHARED DUT PACKAGE CODE COVERAGE: 12 / 107 = 11.21%
+# OVERALL DUT CODE COVERAGE (modules + executable service package): 115595 / 188351 = 61.37%
+# Raw code total sums enabled statement, branch, condition, expression, toggle and inferred FSM bins; it is not a mean of percentages. No coverage percentage ceiling is applied.
+# UVM coverage and waveforms: D:/GitHub/dilithium-hp-hw/sim/dilithium/work_guard/verification_coverage/uvm/VF-C01
+# Per-test checked cases and latency: D:/GitHub/dilithium-hp-hw/sim/dilithium/work_guard/verification_coverage/uvm
+#  quit -f
+# End time: 01:58:14 on Dec 12,2026, Elapsed time: 0:12:01
+# Errors: 0, Warnings: 40

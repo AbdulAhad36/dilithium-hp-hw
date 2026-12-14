@@ -200,9 +200,10 @@ module load_decode #(
       .done_id_o(unpack_done_id)
   );
 
-  // No reset on payload;reset/new-command invalidates queue ownership.
+  // The write pointer selects a free slot when unpack_ready is high.
+  // Only packet_push publishes that slot and advances the write pointer.
   always @(posedge clk)
-    if (packet_push) begin
+    if (unpack_ready) begin
       if (packet_write_r) packet1_r <= unpack_data;
       else packet0_r <= unpack_data;
     end

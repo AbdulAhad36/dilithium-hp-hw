@@ -72,12 +72,29 @@ class dilithium_config extends uvm_object;
       );
       if (rc != 14 || c.serial != cases.size() - suite.first_case)
         `uvm_fatal("FIXTURE", "Malformed input row")
-      if (sign_rejection_test(suite.name)) begin
-        int mode;
-        if ($fscanf(f, "%d", mode) != 1 || mode != 1 || c.op != 1 || c.ctx != 0)
-          `uvm_fatal(suite.name, "Rejection KAT requires the internal Sign interface")
-        c.internal_message = 1;
+      // SG-I04 / SG-I07: Read the targeted frame, word, and malformed wire value.
+      if (sign_framing_variants(suite.name) != 0) begin
+        if ($fscanf(f, "%d %d %d %d %d %d %d", c.frame_variant, c.bad_frame, c.bad_frame_word,
+                    c.bad_wire_index, c.bad_wire_bytes, c.bad_wire_last, c.extra_key_word) != 7 ||
+            c.op != 1 || !(c.bad_frame inside { -1, 0, 1 }) ||
+            c.frame_variant < 0 || c.frame_variant >= sign_framing_variants(suite.name) ||
+            !(c.bad_wire_index inside {[-1:65535]}) || !(c.bad_wire_bytes inside {[-1:15]}) ||
+            !(c.bad_wire_last inside {[-1:1]}))
+          `uvm_fatal(suite.name, "Invalid Sign framing fixture")
       end
+      // SG-C01 / VF-C01 BEGIN (shared): Read the published internal/external mode.
+      if (sign_rejection_test(suite.name) || sign_mu_test(suite.name) || verify_mu_test(suite.name) ||
+          suite.name inside {"SG-C01", "VF-C01", "VF-A02"}) begin
+        int mode, expected_op;
+        expected_op = verify_mu_test(suite.name) || suite.name inside {"VF-C01", "VF-A02"} ? 2 : 1;
+        if ($fscanf(f, "%d", mode) != 1 || !(mode inside {0, 1}) ||
+            c.op != expected_op || (mode == 1 && c.ctx != 0 && suite.name != "SG-C12"))
+          `uvm_fatal(suite.name, "Invalid Sign or Verify interface in fixture")
+        if ((suite.name inside {"SG-R02", "SG-R03"}) && mode != 1)
+          `uvm_fatal(suite.name, "Rejection KAT requires the internal Sign interface")
+        c.internal_message = mode == 1;
+      end
+      // SG-C01 / VF-C01 END
       c.serial = cases.size();
       c.plan_test = suite.name;
       cases.push_back(c);

@@ -1,0 +1,1864 @@
+PAGE1
+CRYSTALS-Dilithium
+Algorithm Speciﬁcations and Supporting Documentation
+(Version 3.1)
+Shi Bai, Léo Ducas, Eike Kiltz, Tancrède Lepoint, Vadim Lyubashevsky,
+Peter Schwabe, Gregor Seiler and Damien Stehlé
+1 Florida Atlantic University
+2 CWI, The Netherlands
+3 Ruhr Universität Bochum, Germany
+4 Google, USA
+5 IBM Research Europe, Switzerland
+6 Max Planck Institute for Security and Privacy, Germany & Radboud University, The
+Netherlands
+7 IBM Research Europe and ETH, Switzerland
+8 ENS de Lyon, France
+February 8, 2021
+The most up-to-date versions of our speciﬁcation document and code can be
+accessed at:
+https://pq-crystals.org/dilithium/
+and
+https://github.com/pq-crystals/dilithium/tree/round3
+PAGE2
+2 CRYSTALS-Dilithium
+Changelog (Round 1→ Round 2)
+We ﬁrst describe the diﬀerences between the round 1 submission ofDilithium and the
+current version. The only conceptual design change that we made is to allow the option
+for the scheme to be either randomized or deterministic (whereas the round 1 version was
+only deterministic). The diﬀerence between the two versions of the scheme is one line
+in which a seed is chosen at random (in the randomized version) or as a hash of a key
+together with the message (in the deterministic version). To allow for this small diﬀerence
+between the deterministic and randomized version, the functionExpandMask now takes
+a 48 byte seed as input instead of a key and the message. As a minor additional change
+we have harmonized the nonces of the various expansion functions for the matrixA, the
+masking vector y and the secret vectorss1, s2 to all be16-bit integers.
+The other changes were in the implementation. We made various optimizations in the
+signing algorithm. The most important optimization is how the rejection condition based
+on the low part of the vectorw and the hint vector is computed. Our AVX2 optimized
+implementation now makes more use of vectorization and includes a simpler assembler
+NTT implementation using macros.
+We also introduced a version of the algorithm that usesAES, rather thanSHAKE to
+expand the public matrixA, the secret vectorss1, s2 and the masking vectory from
+a seed. This is mainly done to showcase the improved eﬃciency of our scheme once
+hardware-support for SHAKE becomes widely available (as it is forAES).
+Changelog (Round 2→ Round 3)
+• Combined the ﬁrst two parameter sets (which used4× 3 and 5× 4 public key
+matrices) into one NIST level 2 set which has a4× 4 public key matrix. We also
+introduced a level 5 parameter set.
+• Instead of always outputting a challenge polynomial with60 non-zero coeﬃcients
+(and thus having257-bit entropy), we now output ones with39 and 49, which have
+192 and 225 bits of entropy, for security levels2 and 3, respectively. This entropy is
+enough for the respected security levels (because only second-preimage resistance
+is needed in the proof) and has the eﬀect of somewhat decreasing the rejection
+probability.
+• Decreased the number of dropped bits from the public keyt from 14 to 13, which
+has the eﬀect of increasing the SIS hardness of the scheme at the expense of slightly
+increasing the public key size.
+• The masking polynomialy is now sampled from a range where each coeﬃcient has
+a power-of-2 number of possibilities, making the sampling noticeably simpler to
+implement. Because the previous range was already very close to a power-of-2, this
+change has no eﬀect on the security of the scheme.
+• Changed the way the “challenge”c is sampled and transmitted. It is now sampled
+in two stages. In the ﬁrst, a hash outputting a 32-byte challenge seed˜c is created by
+the prover, and this is what is included in the signature. The polynomial challenge
+used in the signature scheme is then created using SHAKE with˜c as the seed. This
+saves 8 bytes in the signature size.
+• Updated the concrete security analysis, providing reﬁned estimates in the gate cost
+metric, based on recent progress on predicting the behavior and the costs of lattice
+algorithms.
+• Made some miscellaneous small changes to the NIST level 3 parameter set.
+PAGE3
+CRYSTALS-Dilithium 3
+1 Introduction
+We present the digital signature schemeDilithium, whose security is based on the hardness
+of ﬁnding short vectors in lattices. Our scheme was designed with the following criteria in
+mind:
+Simple to implement securely. The most compact lattice-based signature schemes
+[DDLL13, DLP14] crucially require the generation of secret randomness from the dis-
+crete Gaussian distribution. Generating such samples in a way that is secure against
+side-channel attacks is highly non-trivial and can easily lead to insecure implementations,
+as demonstrated in [BHLY16, EFGT17, PBY17]. While it may be possible that a very
+careful implementation can prevent such attacks, it is unreasonable to assume that a
+universally-deployed scheme containing many subtleties will always be expertly imple-
+mented. Dilithium therefore only uses uniform sampling, as was originally proposed for
+signatures in [Lyu09, GLP12]. Furthermore, all other operations (such as polynomial
+multiplication and rounding) are easily implemented in constant time.
+Be conservative with parameters. Since we are aiming for long-term security, we have
+analyzed the applicability of lattice attacks from a very favorable, to the attacker, viewpoint.
+In particular, we are considering (quantum) algorithms whose space requirements are on
+the same order as the time ones. Such algorithms are currently unrealistic, and there seem
+to be serious obstacles in removing the space requirement, but we are allowing for the
+possibility that improvements may occur in the future.
+Minimize the size of public key + signature. Since many applications require the
+transmission of both the public key and the signature (e.g. certiﬁcate chains), we designed
+our scheme to minimize the sum of these parameters. Under the restriction that we avoid
+(discrete) Gaussian sampling, to the best of our knowledge,Dilithium has the smallest
+combination of signature and public key sizes of any lattice-based scheme with the same
+security levels.
+Be modular – easy to vary security. The two operations that constitute nearly the
+entirety of the signing and veriﬁcation procedures are expansion of an XOF (we use
+SHAKE-128 and SHAKE-256), and multiplication in the polynomial ringZq[X]/(X n + 1).
+Highly eﬃcient implementations of our algorithm will therefore need to optimize these
+operations and make sure that they run in constant time. For all security levels, our
+scheme uses the same ring withq = 223− 213 + 1 and n = 256. Varying security simply
+involves doing more/less operations over this ring and doing more/less expansion of the
+XOF. In other words, once an optimized implementation is obtained for some security
+level, it is easy to obtain an optimized implementation for a higher/lower level.
+1.1 Overview of the Basic Approach
+The design of the scheme is based on the “Fiat-Shamir with Aborts” approach [Lyu09,
+Lyu12] and bears most resemblance to the schemes proposed in [GLP12, BG14]. For
+readers who are unfamiliar with the general framework of such signature schemes, we
+present a simpliﬁed (and less eﬃcient) version of our scheme in Fig. 1. This version is a
+slightly modiﬁed version of the scheme from [BG14]. We will now go through each of its
+components to give the reader an idea of how such schemes work.
+PAGE4
+4 CRYSTALS-Dilithium
+Gen
+01 A← Rk×𝓁q
+02 (s1, s2)← S𝓁η× S kη
+03 t := As1 + s2
+04 return (pk = (A, t), sk = (A, t, s1, s2))
+Sign(sk, M )
+05 z :=⊥
+06 while z =⊥ do
+07 y← S𝓁γ1−1
+08 w1 := HighBits(A y, 2γ2)
+09 c∈ Bτ := H(M‖ w1)
+10 z := y + cs1
+11 if‖z‖∞≥γ1−β or‖LowBits(A y− cs2, 2γ2)‖∞≥γ2−β, then z :=⊥
+12 return σ = (z, c)
+Verify(pk, M,σ = (z, c))
+13 w′1 := HighBits(Az− ct, 2γ2)
+14 if return J‖z‖∞ <γ 1−βK and Jc = H (M‖ w′1)K
+Figure 1: Template for our signature scheme without public key compression.
+Key Generation. The key generation algorithm generates ak×𝓁 matrix A each of whose
+entries is a polynomial in the ringRq = Zq[X]/(X n + 1). As previously mentioned, we will
+always haveq = 223− 213 + 1 and n = 256. Afterwards, the algorithm samples random
+secret key vectorss1 and s2. Each coeﬃcient of these vectors is an element ofRq with
+small coeﬃcients of size at mostη. Finally, the second part of the public key is computed
+as t = As1 + s2. All algebraic operations in this scheme are assumed to be over the
+polynomial ringRq.
+Signing Procedure. The signing algorithm generates a masking vector of polynomialsy
+with coeﬃcients less thanγ1. The parameterγ1 is set strategically – it is large enough
+that the eventual signature does not reveal the secret key (i.e. the signing algorithm is
+zero-knowledge), yet small enough so that the signature is not easily forged. The signer
+then computes A yand sets w1 to be the “high-order” bits of the coeﬃcients in this
+vector. In particular, every coeﬃcient w in A ycan be written in a canonical way as
+w = w1· 2γ2 +w0 where|w0|≤ γ2; w1 is then the vector comprising all thew1’s. The
+challengec is then created as the hash of the message andw1. The outputc is a polynomial
+in Rq with exactlyτ±1’s and the rest0’s. The reason for this distribution is thatc has
+small norm and comes from a domain of sizelog2
+(256
+τ
+)
++τ, which we would like to be
+between 128 and 256. The potential signature is then computed asz = y +cs1.
+If z were directly output at this point, then the signature scheme would be insecure
+due to the fact that the secret key would be leaked. To avoid the dependency ofz on the
+secret key, we use rejection sampling. The parameterβ is set to be the maximum possible
+coeﬃcient ofcsi. Sincec hasτ±1’s and the maximum coeﬃcient insi isη, it’s easy to see
+that β≤τ·η. If any coeﬃcient ofz is larger thanγ1−β, then we reject and restart the
+signing procedure. Also, if any coeﬃcient of the low-order bits ofAz−ct is greater than
+γ2−β, we restart. The ﬁrst check is necessary for security, while the second is necessary
+for both security and correctness. The while loop in the signing procedure keeps being
+repeated until the preceding two conditions are satisﬁed. The parameters are set such that
+the expected number of repetitions is not too high (e.g. around 4).
+PAGE5
+CRYSTALS-Dilithium 5
+Veriﬁcation. The veriﬁer ﬁrst computesw′1 to be the high-order bits ofAz−ct, and then
+accepts if all the coeﬃcients ofz are less thanγ1−β and ifc is the hash of the message and
+w′1. Let us look at why veriﬁcation works, in particular as to whyHighBits(Az−ct, 2γ2) =
+HighBits(A y, 2γ2). The ﬁrst thing to notice is thatAz−ct = A y−cs2. So all we really
+need to show is that
+HighBits(A y, 2γ2) = HighBits(A y−cs2, 2γ2). (1)
+The reason for this is that a valid signature will have‖LowBits(A y−cs2, 2γ2)‖∞ <γ 2−β.
+And since we know that the coeﬃcients ofcs2 are smaller thanβ, we know that adding
+cs2 is not enough to cause any carries by increasing any low-order coeﬃcient to have
+magnitude at leastγ2. Thus Eq. (1) is true and the signature veriﬁes correctly.
+1.2 Dilithium
+The basic template in Fig. 1 is rather ineﬃcient, as is. The most glaring (but trivially
+ﬁxed) ineﬃciency is that the public key consists of a matrix ofk·𝓁 polynomials, which
+could have a rather large representation. The ﬁx is simply to haveA generated from some
+seed ρ using SHAKE-128, and this is a standard technique. The public key is therefore
+(ρ, t) and its size is dominated byt. The novelty ofDilithium over the previous schemes
+(e.g. [BG14] and qTESLA [ABB+19], which is a particular instantiation of the [BG14]
+framework) is that we also shrink the bit-representation size oft by a factor slightly larger
+than two at the expense of increasing the signature by less than100 bytes.
+The main observation for obtaining this very favorable trade-oﬀ is that when the veriﬁer
+computes w′1 in Line 13, the high-order bits ofAz−ct do not depend too much on the
+low orderbits of t because t is being multiplied by a very low-weight polynomialc. In
+our scheme, some low-order bits oft are not included in the public key, and so the veriﬁer
+cannot always correctly compute the high-order bits ofAz− ct. To make up for this,
+the signer includes some “hints” as part of the signature, which are essentially the carries
+caused by adding in the product ofc with the missing low-order bits oft. With this hint,
+the veriﬁer is able to correctly computew′1.
+Additionally, we give an option for making our scheme deterministic using the standard
+technique of adding a seed to the secret key and using this seed together with the message
+to produce the randomnessy in Line 07. The recent result of Kiltz et al. [KLS18] showed
+that the fewer diﬀerent signatures the adversary sees for the same messages, the tighter the
+reduction is in the quantum random oracle model between the signature scheme and the
+underlying hardness assumptions. While it’s not clear as to whether there is an improved
+quantum attack for randomized signatures, we suggest the deterministic version as the
+default option except in scenarios where an adversary can mount side-channel attacks that
+exploit determinism [SBB+18, PSS+18]. Our full scheme in Fig. 4 also makes use of basic
+optimizations such as pre-hashing the messageM so as to not rehash it with every signing
+attempt.
+Implementation Considerations. The main algebraic operation performed in the scheme
+is a multiplication of a matrixA, whose elements are polynomials inZq[X]/(X 256 + 1),
+by a vectory of such polynomials. In our NIST Level 3 parameter setting,A is a 6× 5
+matrix and therefore consists of30 polynomials. Thus the multiplicationA yinvolves 30
+polynomial multiplications. As in many lattice-based schemes that are based on operations
+over polynomial rings, we have chosen our ring so that the multiplication operation has
+a very eﬃcient implementation via the Number Theoretic Transform (NTT), which is
+just a version of FFT that works over the ﬁnite ﬁeldZq rather than over the complex
+numbers. To enable the “fully-splitting” NTT algorithm, we need to choose a primeq so
+that the groupZ∗q has an element of order2n = 512; or equivalentlyq≡ 1 ( mod 512). If
+PAGE6
+6 CRYSTALS-Dilithium
+r is such an element, thenX 256 + 1 = (X−r)(X−r 3)··· (X−r 511) and thus one can
+equivalently represent any polynomiala∈ Zq[X]/(X 256+1) in its CRT (Chinese Remainder
+Theorem) form as(a(r),a(r 3),..., a(r 2n−1)). The advantage of this representation is that
+the product of two polynomials is coordinate-wise. Therefore the most expensive parts of
+polynomial multiplication are the transformationsa→ ˆa and the inverseˆa→ a – these
+are the NTT and inverse NTT operations.
+The above-mentioned advantage of using the NTT representation is even more pro-
+nounced due to the fact that when doing the multiplicationA y, one needs to compute
+much fewer NTTs than the dimension of the matrix. Since the matrix is uniformly random,
+one can generate (and store) it already in NTT form. Doing the multiplication of this
+matrix by a vectory∈ R5q then only involves doing5 NTT computations to converty into
+the NTT representation1, then doing pointwise multiplications to obtainA yin NTT form,
+followed by6 inverse NTT multiplications.
+The other major time-consuming operation is the expansion of a seedρ into the
+polynomial matrix A. The matrix A is needed for both signing and veriﬁcation, therefore
+a good implementation of SHAKE-128 is important for the eﬃciency of the scheme.
+For our AVX2 optimized implementation of the NTT we take the approach of using
+integer, rather than ﬂoating point, arithmetic. Although we pack only4 coeﬃcients into
+one vector register of256 bits, which is the same density that is also used by ﬂoating
+point implementations, we can improve on the multiplication speed by about a factor of
+2. We achieved this speed-up by carefully scheduling the instructions and interleaving
+the multiplications and reductions during the NTT so that parts of the multiplication
+latencies are hidden.
+Security. Following the basic approach from [Lyu12], the security of the signature scheme
+in Figure 1 can be proved, in the Random Oracle model (ROM), based on the hardness of
+two problems. The ﬁrst is the standard LWE (over polynomial rings) problem which asks
+to distinguish (A, t := As1 + s2) from (A, u), where u is uniformly random. The other
+problem is, what was called theSelfTargetMSISproblem in [KLS18], which is the problem
+of ﬁnding a vector
+
+)
+z
+c
+v
+(
+[ with small coeﬃcients and a message (digest)µ satisfying
+H
+
+µ‖ [ A| t| I]·
+
+)
+z
+c
+v
+(
+[
+
+ = c,
+where A and t are uniformly random andI is the identity matrix. In theROM, one can
+get a (non-tight) reduction using the forking lemma [PS00, BN06] from the standardMSIS
+problem of ﬁnding az′ with small coeﬃcients satisfyingAz′ = 0 to SelfTargetMSIS. One
+can follow this exact approach to proveDilithium secure in theROM based on the hardness
+of ML WEand SIS.
+In the Quantum Random Oracle model (QROM), where the adversary can queryH in
+superposition, the situation is a little diﬀerent. It was shown in [KLS18] that Dilithium is
+still based onML WEand SelfTargetMSISin the QROM, even with a tight reduction when
+the scheme is deterministic. But one can no longer directly use the forking lemma (since
+it’s a type of rewinding) to give a quantum reduction fromMSIS to SelfTargetMSIS. There
+are still good reasons to believe that theSelfTargetMSISproblem, and thereforeDilithium,
+is secure in theQROM. Firstly, there are no natural signature schemes constructed from
+Σ-protocols using the Fiat-Shamir transform that are secure in theROM but not in the
+QROM. Also, it is possible to set parameters ofDilithium (while leaving the design of the
+1The vectors, likey, which we multiplyA with contain only coeﬃcients and so cannot be generated
+directly in NTT form.
+PAGE7
+CRYSTALS-Dilithium 7
+scheme the same) so that theSelfTargetMSISproblem becomes information-theoretically
+hard, thus leaving this version ofDilithium secure in theQROM based on justML WE. An
+instantiation of such parameters in [KLS18] results in a scheme with signatures and public
+keys that are 2X and 5X larger, respectively. While we do not deem this to be a good
+trade-oﬀ, the existence of such a scheme gives us added conﬁdence in the security of the
+optimized Dilithium.
+Very recently, two new works narrowed the gap even more between security in the
+ROM and the QROM. The work of [DFMS19] showed that if the underlyingΣ-protocol is
+collapsing and has special soundness, then its Fiat-Shamir transform is a secure signature
+in the QROM. Special soundness of theDilithium Σ-protocol is directly implied by the
+hardness ofMSIS [Lyu12, DKL+18]. Furthermore, [DFMS19] conjecture, that theDilithium
+Σ-protocol is collapsing. The work of [LZ19] further showed that the collapsing property
+does have a reduction fromML WE. The reduction is rather non-tight, but it does give
+even more aﬃrmation that there is nothing fundamentally insecure about the construction
+of Dilithium or any natural scheme built via the Fiat-Shamir framework whose security can
+be proven in theROM. In our opinion, evidence is certainly mounting that the distinction
+between signatures secure in theROM and QROM will soon become treated in the same
+way as the distinction between schemes secure in the standard model andROM – there
+will be some theoretical diﬀerences, but security in practice will be the same.
+PAGE8
+8 CRYSTALS-Dilithium
+Table 1:Output sizes, security, and performance of Dilithium. The formulas for the sizes
+of the public key and signature are given in Section 5.4. The numbers in parentheses for
+SIS security are for the strongly-unforgeable (i.e. hard to come up with a second distinct
+signature for an already-seen message/signature pair) version of the signature scheme,
+where the coeﬃcient length comes from Eq. (8), rather than Eq. (7) for the unparenthesized
+version. Due to the rejection sampling, there is a noticeable diﬀerence between the median
+and average signing times, and so we measure both.
+NIST Security Level 2 3 5
+Output Size
+public key size (bytes) 1312 1952 2592
+signature size (bytes) 2420 3293 4595
+LWE Hardness (Core-SVP and reﬁned)
+BKZ block-sizeb (GSA) 423 624 863
+Classical Core-SVP 123 182 252
+Quantum Core-SVP 112 165 229
+BKZ block-sizeb (simulation) 433 638 883
+log2 Classical Gates (see App. C.5) 159 217 285
+log2 Classical Memory (see App. C.5) 98 139 187
+SIS Hardness (Core-SVP)
+BKZ block-sizeb 423 (417) 638 (602) 909 (868)
+Classical Core-SVP 123 (121) 186 (176) 265 (253)
+Quantum Core-SVP 112 (110) 169 (159) 241 (230)
+Performance (Unoptimized Reference Code, Skylake)
+Gen median cycles 300, 751 544 , 232 819 , 475
+Sign median cycles 1, 081, 174 1 , 713, 783 2 , 383, 399
+Sign average cycles 1, 355, 434 2 , 348, 703 2 , 856, 803
+Verify median cycles 327, 362 522 , 267 871 , 609
+Performance (AVX2, Skylake)
+Gen median cycles 124, 031 256 , 403 298 , 050
+Sign median cycles 259, 172 428 , 587 538 , 986
+Sign average cycles 333, 013 529 , 106 642 , 192
+Verify median cycles 118, 412 179 , 424 279 , 936
+Performance (AVX2+AES, Skylake)
+Gen median cycles 70, 548 153 , 856 153 , 936
+Sign median cycles 194, 892 296 , 201 344 , 578
+Sign average cycles 251, 144 366 , 470 418 , 157
+Verify median cycles 72, 633 102 , 396 151 , 066
+PAGE9
+CRYSTALS-Dilithium 9
+2 Basic Operations
+2.1 Ring Operations
+We letR and Rq respectively denote the ringsZ[X]/(X n + 1) and Zq[X]/(X n + 1), forq
+an integer. Throughout this document, the value ofn will always be256 and q will be the
+prime 8380417 = 223− 213 + 1. Regular font letters denote elements inR or Rq (which
+includes elements inZ and Zq) and bold lower-case letters represent column vectors with
+coeﬃcients inR or Rq. By default, all vectors will be column vectors. Bold upper-case
+letters are matrices. For a vectorv, we denote byvT its transpose. The boolean operator
+JstatementK evaluates to1 if statement is true, and to0 otherwise.
+Modular reductions. For an even (resp. odd) positive integerα, we deﬁner′ = r mod±α
+to be the unique elementr′ in the range−α2 < r′≤ α2 (resp.−α−12 ≤ r′≤ α−12 ) such that
+r′≡ r modα. We will sometimes refer to this as acentered reduction moduloα.2 For
+any positive integerα, we deﬁner′ = r mod+α to be the unique elementr′ in the range
+0≤ r′ <α such thatr′≡ r modα. When the exact representation is not important, we
+simply writer modα.
+Sizes of elements. For an elementw∈ Zq, we write‖w‖∞ to mean|w mod±q|. We
+deﬁne the𝓁∞ and 𝓁2 norms forw = w0 +w1X +... +wn−1X n−1∈ R:
+‖w‖∞ = maxi ‖wi‖∞, ‖w‖ =
+√
+‖w0‖2∞ +... +‖wn−1‖2∞.
+Similarly, forw = (w1,..., wk)∈ Rk, we deﬁne
+‖w‖∞ = maxi ‖wi‖∞, ‖w‖ =
+√
+‖w1‖2 +... +‖wk‖2.
+We will writeSη to denote all elementsw∈ R such that‖w‖∞≤η. We will write˜Sη, to
+denote the set{w mod±2η : w∈ R}. Note thatSη and ˜Sη are very similar except that˜Sη
+does not contain any polynomials with−η coeﬃcients.
+2.2 NTT domain representation
+Our modulus q is chosen such that there exists a 512-th root of unity r modulo q.
+Concretely, we always work withr = 1753. This implies that the cyclotomic polynomial
+X 256 + 1splits into linear factorsX−r i modulo q with i = 1, 3, 5,..., 511. By the Chinese
+remainder theorem our cyclotomic ringRq is thus isomorphic to the product of the rings
+Zq[X]/(X−r i)∼= Zq. In this product of rings it is easy to multiply elements since the
+multiplication is pointwise there. The isomorphism
+a↦→
+(
+a(r),a(r 3),..., a(r 511)) : Rq→∏
+i
+Zq[X]/(X−r i)
+can be computed quickly with the help of the Fast Fourier Transform. SinceX 256 + 1 =
+X 256−r 256 = (X 128−r 128)(X 128 +r 128) one can ﬁrst compute the map
+Zq[X]/(X 256 + 1)→ Zq[X]/(X 128−r 128)× Zq[X]/(X 128 +r 128)
+and then continue separately with the two reduced polynomials of degree less than
+128 noting that X 128 +r 128 = X 128− r 384. The Fast Fourier Transform is also called
+2We draw the reader’s attention to the fact that for evenα, the range includesα/2 but not−α/2. This
+is a somewhat less standard choice, but deﬁning things in this way makes some parts of the scheme (in
+particular, the bit-packing of the public key) more eﬃcient.
+PAGE10
+10 CRYSTALS-Dilithium
+Number Theory Transform (NTT) in this case where the ground ﬁeld is a ﬁnite ﬁeld.
+Natural fast NTT implementations do not output vectors with coeﬃcients in the order
+a(r),a(r 3),..., a(r 511). Therefore we deﬁne the NTT domain representationˆa = NTT(a)∈
+Z256q of a polynomiala∈ Rq to have coeﬃcients in the order as output by our reference
+NTT. Concretely,
+ˆa = NTT(a) = (a(r0),a(−r0),..., a(r127),a(−r127))
+where ri = r brv(128+i) with brv(k) the bitreversal of the8 bit numberk. With this notation,
+and because of the isomorphism property, we haveab = NTT−1(NTT(a)NTT(b)). For vectors
+y and matrices A, the representations ˆy = NTT(y) and ˆA = NTT(A) mean that every
+polynomial yi and ai,j comprising y and A is in NTT domain representation. We give
+further detail about our NTT implementations in Section 5.6.
+2.3 Hashing
+Our scheme uses several diﬀerent algorithms that hash strings in{0, 1}∗ onto domains of
+various forms. Below we give the high level descriptions of these functions and defer the
+details of how exactly they are used in the signature scheme to Section 5.3.
+Hashing to a Ball. Let Bτ denote the set of elements ofR that haveτ coeﬃcients that
+are either−1 or 1 and the rest are0. We have|Bτ| = 2τ·(256τ ). For our signature scheme,
+we will need a cryptographic hash function that hashes ontoBτ in two steps. The ﬁrst
+step consists of using a2nd pre-image resistant cryptographic hash function to map{0, 1}∗
+onto the domain{0, 1}256. The second stage consists of an XOF (e.g. SHAKE-256) that
+maps the output of the ﬁrst stage to an element ofBτ. The reason for this two-step
+process is that the output of the ﬁrst stage allows for a very simple, compact description
+of an element inBτ (under the assumption that the XOF is indistinguishable from a
+purely-random function). The algorithm we will use to create a random element inBτ is
+sometimes referred to as an “inside-out” version of the Fisher-Yates shuﬄe [Knu97], and
+its high-level description is in Fig. 2.3 The XOF in the second stage is used to create the
+randomness needed for this algorithm (in Steps 03 and 04) using the output of the ﬁrst
+stage as the seed.
+SampleInBall(ρ)
+01 Initialize c = c0c1... c255 = 00... 0
+02 for i := 256−τ to 255
+03 j←{ 0, 1,..., i}
+04 s←{ 0, 1}
+05 ci := cj
+06 cj := (−1)s
+07 return c
+Figure 2:Create a random256-element array withτ±1’s and 256−τ 0′s using the input
+seed ρ (and an XOF) to generate the randomness needed in Steps 03 and 04.
+Expanding the MatrixA. The function ExpandA maps a uniform seedρ∈{ 0, 1}256 to
+a matrix A∈ Rk×lq in NTT domain representation. The matrix A is only needed for
+multiplication. Hence, for the sake of faster implementations, the expansion function
+ExpandA does not outputA∈ Rk×lq = (Zq[X]/(X 256 + 1))k×l. Instead it outputsˆA∈ Z256q ,
+3Normally, the algorithm should begin ati = 0, but since there are256−τ 0’s, the ﬁrst256−τ− 1
+iterations would just be setting components ofc to 0.
+PAGE11
+CRYSTALS-Dilithium 11
+which is interpreted as the NTT domain representation ofA. As A needs to be sampled
+uniformly and the NTT is an isomorphism, ExpandA also needs to sample uniformly
+in this representation. To be compatible to Dilithium, an implementation whose NTT
+produces diﬀerently ordered vectors than our reference NTT needs to sample coeﬃcients
+in a non-consecutive order.
+Sampling the vectorss1 and s2. The function ExpandS, used for generating the secret
+vectors in key generation, maps a seedρ′ to (s1, s2)∈ S𝓁η×S kη.
+Sampling the vectorsy. The functionExpandMask, used for deterministically generating
+the randomness of the signature scheme, maps a seedρ′ and a nonceκ to y∈ ˜S lγ1.
+Hashing. The functionH used in our signature scheme is the extended output function
+(XOF) SHAKE-256 mapping onto the speciﬁed domain.
+2.4 High/Low Order Bits and Hints
+To reduce the size of the public key, we will need some simple algorithms that extract
+“higher-order” and “lower-order” bits of elements inZq. The goal is that when given an
+arbitrary elementr∈ Zq and another small elementz∈ Zq, we would like to be able to
+recover the higher order bits ofr +z without needing to storez. We therefore deﬁne
+algorithms that taker,z and produce a1-bit hinth that allows one to compute the higher
+order bits ofr +z just usingr and h. This hint is essentially the “carry” caused byz in
+the addition.
+There are two diﬀerent ways in which we will break up elements inZq into their “high-
+order” bits and “low-order” bits. The ﬁrst algorithm,Power2Roundq, is the straightforward
+bit-wise way to break up an elementr = r1· 2d + r0 where r0 = r mod± 2d and r1 =
+(r−r0)/2d.
+Notice that if we choose the representatives ofr1 to be non-negative integers between0
+and⌊q/2d⌋, then the distance (moduloq) between any twor1· 2d and r′1· 2d is usually
+≥ 2d, except for the border case. In particular, the distance moduloq between⌊q/2d⌋· 2d
+and 0 could be very small. This is problematic in the case that we would like to produce a
+1-bit hint, as adding a small number tor can actually cause the high-order bits ofr to
+change by more than1.
+We avoid having the high-order bits change by more than1 with a simple tweak. We
+select anα that is a divisor ofq− 1 and writer = r1·α +r0 in the same way as before.
+For the sake of simplicity, we assume thatα is even (which is possible, asq is odd). The
+possible r1·α’s are now{0,α, 2α,..., q− 1}. Note that the distance betweenq− 1 and
+0 is 1, and so we removeq− 1 from the set of possibler1·α’s, and simply round the
+corresponding r’s to 0. Because q− 1 and 0 diﬀer by1, all this does is possibly increase
+the magnitude of the remainderr0 by 1. This procedure is called Decomposeq. Using
+this procedure as a sub-routine, we can deﬁne theMakeHintq and UseHintq routines that
+produce a hint and, respectively, use the hint to recover the high-order bits of the sum.
+For notational convenience, we also deﬁneHighBitsq and LowBitsq routines that simply
+extract r1 and r0, respectively, from the output ofDecomposeq.
+ThebelowLemmasstatethepropertiesofthesesupportingalgorithmsthatarenecessary
+for the correctness and security of our scheme. Their proofs can be found in Appendix A.
+Lemma 1. Suppose that q andα are positive integers satisfying q> 2α, q≡ 1 ( mod α)
+and α even. Let r and z be vectors of elements in Rq where‖z‖∞≤ α/2, and let h, h′
+be vectors of bits. Then theHighBitsq, MakeHintq, and UseHintq algorithms satisfy the
+following properties:
+PAGE12
+12 CRYSTALS-Dilithium
+Power2Roundq(r, d)
+08 r := r mod+ q
+09 r0 := r mod± 2d
+10 return
+(
+(r− r0)/2d, r0)
+MakeHintq(z, r,α )
+11 r1 := HighBitsq(r,α )
+12 v1 := HighBitsq(r + z,α )
+13 return Jr1⁄= v1K
+UseHintq(h, r,α )
+14 m := (q− 1)/α
+15 (r1, r0) := Decomposeq(r,α )
+16 if h = 1 and r0 > 0 return (r1 + 1) mod+ m
+17 if h = 1 and r0≤ 0 return (r1− 1) mod+ m
+18 return r1
+Decomposeq(r,α )
+19 r := r mod+ q
+20 r0 := r mod±α
+21 if r− r0 = q− 1
+22 then r1 := 0; r0 := r0− 1
+23 else r1 := (r− r0)/α
+24 return (r1, r0)
+HighBitsq(r,α )
+25 (r1, r0) := Decomposeq(r,α )
+26 return r1
+LowBitsq(r,α )
+27 (r1, r0) := Decomposeq(r,α )
+28 return r0
+Figure 3: Supporting algorithms forDilithium.
+1. UseHintq(MakeHintq(z, r,α ), r,α ) = HighBitsq(r + z,α ).
+2. Let v1 = UseHintq(h, r,α ). Then‖r− v1·α‖∞≤α + 1. Furthermore, if the number
+of 1’s in h isω, then all except at mostω coeﬃcients ofr− v1·α will have magnitude
+at mostα/2 after centered reduction modulo q.
+3. For any h, h′, if UseHintq(h, r,α ) = UseHintq(h′, r,α ), then h = h′.
+Lemma 2. If‖s‖∞≤β and‖LowBitsq(r,α )‖∞ <α/ 2−β, then
+HighBitsq(r,α ) = HighBitsq(r + s,α ).
+Lemma 3. Let (r1, r0) = Decomposeq(r,α ), (w1, w0) = Decomposeq(r + s,α ), and
+‖s‖∞≤β. Then
+‖s + r0‖∞ <α/ 2−β⇐⇒ w1 = r1∧‖ w0‖∞ <α/ 2−β.
+3 Signature
+The Key Generation, Signing, and Veriﬁcation algorithms for our signature scheme are
+presented in Fig. 4. We present the deterministic version of the scheme in which the ran-
+domness used in the signing procedure is generated (using SHAKE-256) as a deterministic
+function of the message and a small secret key. Since our signing procedure may need to
+be repeated several times until a signature is produced, we also append a counter in order
+to make the SHAKE-256 output diﬀer with each signing attempt of the same message.
+Also due to the fact that each (possibly long) message may require several iterations to
+sign, we compute an initial digest of the message using a collision-resistant hash function,
+and use this digest in place of the message throughout the signing procedure.
+As discussed in Section 1.2, the main design improvement ofDilithium over the scheme
+in Fig. 1 is that the public key size is approximately halved at the expense of fewer than a
+hundred extra bytes in the signature. To accomplish the size reduction, the key generation
+algorithm outputs t1 := Power2Roundq(t,d) as the public key instead oft as in Fig. 1.
+This means that instead of⌈logq⌉ bits per coeﬃcient, the public key requires⌈logq⌉− d
+PAGE13
+CRYSTALS-Dilithium 13
+Gen
+01 ζ←{ 0, 1}256
+02 (ρ,ρ′, K )∈{ 0, 1}256×{ 0, 1}512×{ 0, 1}256 := H(ζ) ⊿ H is instantiated as SHAKE-256
+03 A∈ Rk×𝓁q := ExpandA(ρ) ⊿ A is generated and stored in NTT Representation asˆA
+04 (s1, s2)∈ S𝓁η× S kη := ExpandS(ρ′)
+05 t := As1 + s2 ⊿ Compute As1 as NTT−1( ˆA· NTT(s1))
+06 (t1, t0) := Power2Roundq(t, d)
+07 tr∈{ 0, 1}256 := H(ρ‖ t1)
+08 return (pk = (ρ, t1), sk = (ρ, K, tr, s1, s2, t0))
+Sign(sk, M )
+09 A∈ Rk×𝓁q := ExpandA(ρ) ⊿ A is generated and stored in NTT Representation asˆA
+10 µ∈{ 0, 1}512 := H(tr‖ M )
+11 κ := 0, (z, h) :=⊥
+12 ρ′∈{ 0, 1}512 := H(K‖µ) (or ρ′←{ 0, 1}512 for randomized signing)
+13 while (z, h) =⊥ do ⊿ Pre-compute ˆs1 := NTT(s1), ˆs2 := NTT(s2), and ˆt0 := NTT(t0)
+14 y∈ ˜S𝓁γ1 := ExpandMask(ρ′,κ )
+15 w := A y ⊿ w := NTT−1( ˆA· NTT(y))
+16 w1 := HighBitsq(w, 2γ2)
+17 ˜c∈{ 0, 1}256 := H(µ‖ w1)
+18 c∈ Bτ := SampleInBall(˜c) ⊿ Store c in NTT representation asˆc = NTT(c)
+19 z := y + cs1 ⊿ Compute cs1 as NTT−1(ˆc· ˆs1)
+20 r0 := LowBitsq(w− cs2, 2γ2) ⊿ Compute cs2 as NTT−1(ˆc· ˆs2)
+21 if‖z‖∞≥γ1−β or‖r0‖∞≥γ2−β, then (z, h) :=⊥
+22 else
+23 h := MakeHintq(−ct0, w− cs2 + ct0, 2γ2) ⊿ Compute ct0 as NTT−1(ˆc· ˆt0)
+24 if‖ct0‖∞≥γ2 or the # of1’s in h is greater thanω, then (z, h) :=⊥
+25 κ :=κ +𝓁
+26 return σ = (˜c, z, h)
+Verify(pk, M,σ = (˜c, z, h))
+27 A∈ Rk×𝓁q := ExpandA(ρ) ⊿ A is generated and stored in NTT Representation asˆA
+28 µ∈{ 0, 1}512 := H(H(ρ‖ t1)‖ M )
+29 c := SampleInBall(˜c)
+30 w′1 := UseHintq(h, Az− ct1· 2d, 2γ2) ⊿ Compute as NTT−1( ˆA· NTT(z)− NTT(c)· NTT(t1· 2d))
+31 return J‖z‖∞ <γ 1−βK and J˜c = H (µ‖ w′1)K and J# of 1’s inh is ≤ωK
+Figure 4: The pseudo-code for deterministic and randomized versions ofDilithium. The
+only diﬀerence between the two versions is in Line 12, whereρ′ is either a function of the
+key and message, or is chosen completely at random.
+PAGE14
+14 CRYSTALS-Dilithium
+bits. In our instantiations,q≈ 223 and d = 13, which means that instead of23 bits in
+each public key coeﬃcient, there are instead10.
+The main complication due to not having the entiret in the public key is that the
+veriﬁcation algorithm is no longer able to exactly computew′1 in Line 13 in Fig. 1. In
+order to do this, the veriﬁcation algorithm will need the high order bits ofAz−ct, but it
+can only computeAz−ct1· 2d = Az−ct +ct0. Even though the high-order bits ofct0
+are 0,its presence in the sum creates “carries” which may have an eﬀect on the higher bits.
+The signer thus sends these carries as a hint to the veriﬁer. Heuristically, based on our
+parameter choices, there should not be more thanω positions in which a carry is caused.
+The signer therefore simply sends the positions in which these carries occur (these are the
+extra bytes inDilithium compared to the signature in Fig. 1), which allows the veriﬁer to
+compute the high order bits ofAz−ct.
+3.1 Implementation Notes and Eﬃciency Trade-oﬀs
+To keep the size of the public (and secret) key small, both theSign and Verify procedures
+begin with extracting the matrixA (or more accurately, its NTT domain representation
+ˆA) from the seedρ. If storage space is not a factor, thenˆA can be pre-computed and be
+part of the secret/public key. The signer can additionally pre-compute the NTT domain
+representations ofs1, s2, t0 to slightly speed up the signing operation. At the other extreme,
+if the signer wants to store as small a secret key as possible, he only needs to store a
+32-byte secret seedζ which is used to generate the randomness to createρ, K, and s1, s2 in
+the key generation algorithm. Furthermore, one can also keep the memory for intermediate
+computations low by only keeping the parts of the NTT domain representation that one is
+currently working with.
+3.2 Deterministic vs. Randomized Signatures
+Dilithium gives an option of producing either deterministic (i.e. the signature of a particular
+messageisalwaysthesame)orrandomizedsignatures. Theonlyimplementationaldiﬀerence
+between the two options occurs on Line 12 where the seedρ′ is either derived from the
+message and a key (in deterministic signing) or is chosen completely at random (for
+randomized signing).
+One may want to consider randomized signatures in situations where the side channel
+attacks of [SBB+18, PSS+18] exploiting determinism are applicable. Another situation
+where one may want to avoid determinism is when the signer does not wish to revealthe
+message that is being signed. While there is no timing leakage of the secret key, there is
+timing leakage of the message if the scheme is deterministic. Since the randomness of the
+scheme is derived from the message, the number of aborts for a particular message will
+always be the same.
+3.3 Correctness
+In this section, we prove the correctness of the signature scheme.
+If‖ct0‖∞ <γ 2, then by Lemma 1 we know that
+UseHintq(h, w−cs2 +ct0, 2γ2) = HighBitsq(w−cs2, 2γ2).
+Since w = A yand t = As1 + s2, we have that
+w−cs2 = A y−cs2 = A(z−cs1)−cs2 = Az−ct, (2)
+and w−cs2 +ct0 = Az−ct1· 2d. Therefore the veriﬁer computes
+UseHintq(h, Az−ct1· 2d, 2γ2) = HighBitsq(w−cs2, 2γ2).
+PAGE15
+CRYSTALS-Dilithium 15
+Table 2:Parameters of Dilithium
+NIST Security Level 2 3 5
+Parameters
+q [modulus] 8380417 8380417 8380417
+d [dropped bits fromt] 13 13 13
+τ [# of±1’s inc] 39 49 60
+challenge entropy [log
+(256
+τ
+)
++τ] 192 225 257
+γ1 [y coeﬃcient range] 217 219 219
+γ2 [low-order rounding range] (q− 1)/88 ( q− 1)/32 ( q− 1)/32
+(k,𝓁 ) [dimensions of A] (4, 4) (6 , 5) (8 , 7)
+η [secret key range] 2 4 2
+β [τ·η] 78 196 120
+ω [max. # of 1’s in the hinth] 80 55 75
+Repetitions (from Eq. (5)) 4.25 5 .1 3 .85
+Furthermore, becauseβ is set such that‖cs2‖∞≤β and the signer checks in Line 21
+that LowBitsq(w−cs2, 2γ2)<γ 2−β, Lemma 2 implies that
+HighBitsq(w−cs2, 2γ2) = HighBitsq(w−cs2 +cs2, 2γ2) = HighBitsq(w, 2γ2) = w1. (3)
+Therefore, the w′1 computed by the veriﬁer in the input to the hash function is the
+same as thew1 of the signer. And thus the veriﬁcation procedure will always accept.
+3.4 Number of Repetitions
+We now want to compute the probability that Step 21 will set(z, h) to⊥. The probability
+that‖z‖∞ < γ1−β can be computed by considering each coeﬃcient separately. For
+each coeﬃcientσ of cs1, the corresponding coeﬃcient ofz will be between−γ1 +β + 1
+and γ1−β− 1 (inclusively) whenever the corresponding coeﬃcient of yi is between
+−γ1 +β + 1−σ and γ1−β− 1−σ. The size of this range is2(γ1−β)− 1, and the
+coeﬃcients of y have 2γ1− 1 possibilities. Thus the probability that every coeﬃcient ofy
+is in the good range is
+(2(γ1−β)− 1
+2γ1− 1
+)256·𝓁
+=
+(
+1− βγ1− 1/2)𝓁n≈ e−256·β𝓁/γ1, (4)
+where we used the fact that our values ofγ1 are large compared to1/2.
+We now move to computing the probability that we have
+‖r0‖∞ =‖LowBitsq(w−cs2, 2γ2)‖∞ <γ 2−β.
+If we (heuristically) assume that the low order bits are uniformly distributed modulo2γ2,
+then there is a (2(γ2−β)− 1
+2γ2
+)256·k
+≈ e−256·βk/γ2
+probability that all the coeﬃcients are in the good range (using the fact that our values
+of β are large compared to1/2). Therefore, the probability that Step 21 passes is
+≈ e−256·β(𝓁/γ1+k/γ2). (5)
+PAGE16
+16 CRYSTALS-Dilithium
+It is more diﬃcult to formally compute the probability that Step 24 results in a restart.
+The parameters were set such that heuristically(z, h) =⊥ with probability between1 and
+2%. Therefore the vast majority of the loop repetitions will be caused by Step 21.
+We would like to stress that the expected number of iterations is independent of the
+secret key s1, s2 and therefore no information about them can be gained by an attack that
+counts the iterations.
+4 Dilithium Challenge and Extended Security Parameters
+Table 3: Challenge and Extended Security Parameters for Dilithium. The numbers in
+parentheses for SIS security are for the strongly-unforgeable (i.e. hard to come up with
+a second distinct signature for an already-seen message/signature pair) version of the
+signature scheme.
+Challenge and Extended Sets 1- - 1- 5+ 5++
+q 8380417 8380417 8380417 8380417
+d 10 13 13 13
+weight ofc 24 30 60 60
+challenge entropy 135 160 257 257
+γ1 217 217 219 219
+γ2 (q− 1)/128 ( q− 1)/128 ( q− 1)/32 ( q− 1)/32
+(k,𝓁 ) (2 , 2) (3 , 3) (9 , 8) (10 , 9)
+η 6 3 2 2
+β 144 90 120 120
+ω 10 80 85 90
+pk size (bytes) 864 992 2912 3232
+sig size (bytes) 1196 1843 5246 5892
+Exp. reps (from Eq. (5)) 5.2 4 .87 4 .59 5 .48
+BKZ block-sizeb to break SIS 190 (165) 305 (305) 1055 (1005) 1200 (1145)
+Core-SVP Classical 55 (49) 89 (89) 308 (293) 360 (334)
+BKZ block-sizeb to break LWE 200 305 1020 1175
+Core-SVP Classical 58 89 298 343
+In addition to the parameters presented in Table 1 and Table 2 which correspond to
+various NIST security levels, we also give parameters that are below and above these
+levels. The purpose of the two parameter sets below NIST level 1 (called 1- - and 1-) is to
+encourage cryptanalysis and to be an early warning in case the SIS and LWE problems are
+easier than expected. The 1- - level has less than 60-bits of Core-SVP security, and it is
+therefore conceivable that a non-trivial computational eﬀort could break these parameters
+in the next several years. It can also be a good gauge of progress on the computational
+problems underlying Dilithium. The 1- security level, on the other hand, has approximately
+90 bits of Core-SVP security and BKZ block-size of around 300. Breaking SVP or LWE
+at this level in the near future without a gargantuan computational eﬀort would indicate
+that a big cryptanalytical leap has been made, and one should therefore consider the NIST
+level 2 proposed parameters to be in danger. In this case, an immediate switch to levels3
+or 5 would be strongly encouraged.
+At the other end of the spectrum, we also propose parameters that are above NIST level
+5, which we call 5+ and 5++. For these parameter sets, we do not increase the hardness
+PAGE17
+CRYSTALS-Dilithium 17
+of any symmetric primitives (e.g. PRFs or collision-resistant hash functions) that are
+used inside our protocol, but only increase the security of the underlying lattice problems.
+The goal of these parameter sets is to show what the parameters would be should there
+be a moderate improvement in lattice cryptanalysis. In terms of Core-SVP hardness,
+the 5++ level has about twice the required security of NIST level 3, and is therefore a
+good representative of what the parameters may look like if moderate improvements in
+lattice-based cryptanalysis necessitate a change. Such a change would be recommended
+in case some future cryptanalytic eﬀort begins to threaten the security of the level3
+parameter set.
+5 Implementation Details
+5.1 Alternative way of decomposing and computing the hints
+In the pseudo-code for signing in Figure 4, the decomposition functionDecompose is called
+3 times per iteration of the rejection sampling loop. We have presented the algorithm
+in this way for the ease of exposition and for compatibility with the security proofs
+in [KLS18, DKL+18]. In the implementation, we use an alternative and faster way of
+computing the hint vectorh and the rejection condition based on the low partw0 of w.
+First note that Lemma 3 says that instead of computing(r1, r0) = Decomposeq(w−cs2,α )
+and checking whether‖r0‖∞ < γ2−β and r1 = w1, it is equivalent to just check that
+‖w0− cs2‖∞ < γ2−β, where w0 is the low part ofw. If this check passes,w0− cs2
+is the low part ofw−cs2. Next, recall that by the deﬁnition of theMakeHint function,
+a coeﬃcient of a polynomial inh as computed in Figure 4 is non-zero precisely if the
+high parts of the corresponding coeﬃcients ofw−cs2 and w−cs2 +ct0 diﬀer. Now, we
+have already computed the full decompositionw =αw1 + w0 of w, and we know that
+αw1 +( w0−cs2) is the correct decomposition ofw−cs2. But then,αw1 +( w0−cs2 +ct0)
+is the correct decomposition ofw−cs2 +ct0 (i.e. the high part isw1) if and only if each
+coeﬃcient of w0−cs2 +ct0 lies in the interval(−γ2,γ 2], or, when some coeﬃcient is−γ2
+and the corresponding coeﬃcient ofw1 is zero. The last condition is due to the border case
+in the Decompose function. On the other hand, if these conditions are not true, then the
+high parts must diﬀer and it then follows that for computing the hint vectorh it suﬃces
+to just check these conditions on the coeﬃcients ofw0−cs2 +ct0.
+5.2 Bit-packing
+We now describe how we encode vectors as byte strings. This is needed for absorbing
+them into SHAKE and deﬁning the data layout of the keys and signature. To reduce the
+computation time spent on SHAKE and the sizes of keys and signatures, we use bit-packing.
+The general rule that we will follow is that if the range what a elementx is in consists
+exclusively of non-negative integers, then we simply pack the integerx. Ifx is from a range
+[−a,b] that may contain some negative integers, then we pack the positive integerb−x.
+We begin with the vectorw1. It consists ofk polynomials w1,1,..., w1,k in Rq with
+coeﬃcients that are roundings of elements inZq with respect toα = 2γ2. It follows that
+its coeﬃcients lie in{0,..., 15} for NIST levels3 and 5, and in{0,..., 43} for NIST level
+2. These can be represented by4 and, respectively, 6, bits each. This allowsw1 to be
+packed in a string ofk· 256· 4/8 = k· 128, respectivelyk· 192 bytes. For NIST security
+levels 3 and 5, each byte encodes two consecutive coeﬃcients of a polynomialw1,i in its
+low 4 bits and high4 bits, respectively. See Figure 5 for an explanation of the exact bit
+packing. For NIST security level 2, the packing looks as in Figure 6.
+Next we turn to the vectort1, which is the power-of-two rounding oft. Note that
+q− 1 = 223− 213 = (210− 1)213, which shows that the coeﬃcients of thek polynomials
+PAGE18
+18 CRYSTALS-Dilithium
+c1 c2 c3 c4 c5 c6
+. . . 
+. . . 
+Byte 1 Byte 2 Byte 3
+. . . 
+Byte 1 Byte 2 Byte 3
+c1 c2 c3 c4 . . . 
+. . . 
+Byte 1 Byte 2 Byte 3
+c1 c2 c3 . . . 
+. . . 
+Byte 1 Byte 2 Byte 3
+c1 . . . c2
+. . . 
+Byte 1 Byte 2 Byte 3
+c1 . . . 
+c1
+. . . 
+Byte 1 Byte 2 Byte 3
+c2 c3 c4 c5 c6 c7 c8 . . . 
+Figure 5: Bit-packing w1 for NIST levels 3 and 5. Thek polynomials comprising w1 are
+w1,1,..., w1,k and we letc1,..., c256 be the coeﬃcients ofw1,1 (with the lower powers ﬁrst),
+c257,..., c512 be the coeﬃcients ofw1,2, etc.
+c1 c2 c3 c4 c5 c6
+. . . 
+. . . 
+Byte 1 Byte 2 Byte 3
+. . . 
+Byte 1 Byte 2 Byte 3
+c1 c2 c3 c4 . . . 
+. . . 
+Byte 1 Byte 2 Byte 3
+c1 c2 c3 . . . 
+. . . 
+Byte 1 Byte 2 Byte 3
+c1 . . . c2
+. . . 
+Byte 1 Byte 2 Byte 3
+c1 . . . 
+c1
+. . . 
+Byte 1 Byte 2 Byte 3
+c2 c3 c4 c5 c6 c7 c8 . . . 
+Figure 6: Bit-packing w1 for NIST level 2
+of t1 lie in{0,..., 210− 1} and can be represented by10 bits each. These 10 bits per
+coeﬃcient, in little-endian byte-order, are bit-packed. In totalt1 needs k· 256· 10/8 = 320k
+bytes. See Figure 7 for an explanation of the exact bit packing.
+c1 c2 c3 c4 c5 c6
+. . . 
+. . . 
+Byte 1 Byte 2 Byte 3
+. . . 
+Byte 1 Byte 2 Byte 3
+c1 c2 c3 c4 . . . 
+. . . 
+Byte 1 Byte 2 Byte 3
+c1 c2 c3 . . . 
+. . . 
+Byte 1 Byte 2 Byte 3
+c1 . . . c2
+. . . 
+Byte 1 Byte 2 Byte 3
+c1 . . . 
+c1
+. . . 
+Byte 1 Byte 2 Byte 3
+c2 c3 c4 c5 c6 c7 c8 . . . 
+Figure 7: Bit-packing t1. The k polynomials comprising t1 are t1,1,..., t1,k and we let
+c1,..., c256 be the coeﬃcients oft1,1 (with the lower powers ﬁrst),c257,..., c512 be the
+coeﬃcients oft1,2, etc.
+The coeﬃcients of the polynomials of t0 can be written in the form212− v with
+v∈{ 0,..., 213− 1}. These v in little endian byte-order are bit-packed. This results in
+256· 13/8 bytes per polynomial andk· 256· 13/8 = 416k bytes for t0. See Figure 8 for an
+explanation of the exact bit packing.
+The polynomials ins1 and s2 have coeﬃcients with inﬁnity norm at mostη. So every
+coeﬃcient of these polynomials is equivalent moduloq toη−c with somec∈{ 0,..., 2η}. In
+the bit packing the values forc are stored so that each polynomial needs256⌈log(2η + 1)⌉/8
+bytes. This amounts to256· 3/8 = 96 bytes for NIST levels2 and 5, and 256· 4/8 = 128
+bytes for level 3. The bit-packing is done similarly to the case ofw1, t1 and t0. See Figure
+9 for an explanation of the exact bit packing.
+Finally, z contains polynomials whose coeﬃcients are equivalent moduloq to γ1−c
+with c∈{ 0,..., 2γ1− 1} and these valuesc are bit packed. For NIST levels 3 and 5,
+bit-packing z requires l· 256· 20/8 = 640l bytes and blocks of2 coeﬃcients are stored in5
+consecutive bytes. See Figure 10 for an explanation of the exact bit packing. For NIST
+level 2, the bit-packing ofz requires l· 256· 18/8 = 576l bytes
+PAGE19
+CRYSTALS-Dilithium 19
+c1 c2 c3 c4 c5 c6
+. . . 
+. . . 
+Byte 1 Byte 2 Byte 3
+. . . 
+Byte 1 Byte 2 Byte 3
+c1 c2 c3 c4 . . . 
+. . . 
+Byte 1 Byte 2 Byte 3
+c1 c2 c3 . . . 
+. . . 
+Byte 1 Byte 2 Byte 3
+c1 . . . c2
+. . . 
+Byte 1 Byte 2 Byte 3
+c1 . . . 
+c1
+. . . 
+Byte 1 Byte 2 Byte 3
+c2 c3 c4 c5 c6 c7 c8 . . . 
+Figure 8:Bit-packing t0. Thek polynomials comprising t0 are t0,1,..., t0,k with ci deﬁned
+such that 213−c1,..., 213−c256 are the coeﬃcients oft0,1 (with the lower powers ﬁrst),
+213−c257,..., 213−c512 are the coeﬃcients oft0,2, etc.
+c1 c2 c3 c4 c5 c6
+. . . 
+. . . 
+Byte 1 Byte 2 Byte 3
+. . . 
+Byte 1 Byte 2 Byte 3
+c1 c2 c3 c4 . . . 
+. . . 
+Byte 1 Byte 2 Byte 3
+c1 c2 c3 . . . 
+. . . 
+Byte 1 Byte 2 Byte 3
+c1 . . . c2
+. . . 
+Byte 1 Byte 2 Byte 3
+c1 . . . 
+c1
+. . . 
+Byte 1 Byte 2 Byte 3
+c2 c3 c4 c5 c6 c7 c8 . . . 
+Figure 9: Bit-packing si. The 𝓁 polynomials comprising s1 are s1,1,..., s1,𝓁 and we let
+η−c1,...,η −c256 be the coeﬃcients ofs1,1 (with thelowerpowersﬁrst), η−c257,...,η −c512
+be the coeﬃcients ofs1,2, etc. whereci∈{ 0,..., 2η}. The k polynomials comprising s2
+are s2,1,..., s2,𝓁 and we letη−c1,...,η −c256 be the coeﬃcients ofs2,1 (with the lower
+powers ﬁrst),c257,..., c512 be the coeﬃcients ofs2,2, etc. ci∈{ 0,..., 2η}. The above
+picture is for parameter sets whereci requires three bits per coeﬃcient. Packing four bits
+per coeﬃcient is done in the obvious manner and looks like the packing ofwi in Figure 5.
+5.3 Hashing
+Hashing to a Ball. The functionH in Line 17 of Figure 4 absorbs the concatenation ofµ
+and w1 into SHAKE-256, and produces a32-byte output ˜c. We now precisely specify the
+operation of the functionSampleInBall : ˜c↦→ c∈ Bτ described in Figure 2 as it is used in
+our signature scheme. TheSampleInBall routine absorbs the32 bytes of˜c into SHAKE-256.
+Throughout its operations the function squeezes SHAKE-256 in order to obtain a stream
+of random bytes of variable length. The ﬁrstτ bits in the ﬁrst8 bytes of this random
+stream are interpreted asτ random sign bitssi∈{ 0, 1}, i = 0,...,τ − 1. The remaining
+64−τ bits are discarded. In each iteration of the for loop in the Algorithm in Figure 2,
+we use rejection sampling on elements from{0,..., 255} until we obtain aj∈{ 0,..., i}.
+An element in{0,..., 255} is obtained by interpreting the next byte of the random stream
+from SHAKE-256 as a number in this set. For the signs the correspondingsi−196 is used.
+Expanding the MatrixA. The function ExpandA maps a uniform seedρ∈{ 0, 1}256 to
+a matrix A∈ Rk×lq in NTT domain representation. It computes each polynomialˆai,j∈ Rq
+of ˆA separately. For the coeﬃcientˆai,j it absorbs the32 bytes ofρ immediately followed
+by two bytes representing0≤ 256∗i +j < 216 in little-endian byte order into SHAKE-128.
+In the AES variantρ is used as the key and256i +j is extended to a12-byte nonce for
+AES in counter mode. The output stream of SHAKE-128 or AES256ctr is interpreted
+as a sequence of integers between0 and 223− 1. This is done by setting the highest bit
+of every third byte to zero and interpreting blocks of3 consecutive bytes in little endian
+byte order. So for example the three bytesb0, b1 and b2 are used to get the integer
+0≤ b′2· 216 +b1· 28 +b0≤ 223− 1 where b′2 is the logical AND ofb2 and 2128− 1. Finally,
+ExpandA performs rejection sampling on these23-bit integers to sample the256 coeﬃcients
+PAGE20
+20 CRYSTALS-Dilithium
+c1 c2 c3 c4 c5 c6
+. . . 
+. . . 
+Byte 1 Byte 2 Byte 3
+. . . 
+Byte 1 Byte 2 Byte 3
+c1 c2 c3 c4 . . . 
+. . . 
+Byte 1 Byte 2 Byte 3
+c1 c2 c3 . . . 
+. . . 
+Byte 1 Byte 2 Byte 3
+c1 . . . c2
+. . . 
+Byte 1 Byte 2 Byte 3
+c1 . . . 
+c1
+. . . 
+Byte 1 Byte 2 Byte 3
+c2 c3 c4 c5 c6 c7 c8 . . . 
+Figure 10: Bit-packing z. The𝓁 polynomials comprising z are z1,..., z𝓁 and we letγ1−
+c1,...,γ 1−c256 be the coeﬃcients ofz1 (with the lower powers ﬁrst),γ1−c257,...,γ 1−c512
+be the coeﬃcients ofz2, etc. In the above, each coeﬃcient ofz uses 20 bits. The packing
+for level 2, where each coeﬃcient is18 bits looks analogously.
+ai,j(r0),ai,j(−r0),..., ai,j(r127)ai,j(−r127) of ˆai,j uniformly from the set{0,..., q− 1} in
+the order of our NTT domain representation.
+Sampling the vectorss1 and s2. The function ExpandS mapsρ′ to (s1, s2)∈ S𝓁η×S kη. It
+computes each of the𝓁+k polynomials in s1 and s2 independently. For thei-th polynomial,
+0≤ i <𝓁 +k, it absorbs the64 bytes ofρ′ concatenated with 2 bytes representingi in
+little endian byte order into SHAKE-256. In the AES variant, the ﬁrst32 bytes ofρ′ are
+used as the key andi is extended to a12 byte nonce for AES-256 in counter mode. Then
+the output bytes are used to create a sequence of uniformly random positive numbers in
+the range{0,..., 2η} by performing rejection sampling. Concretely, the lower and uppper
+four bits of each output byte are interpreted as two integers in{0,..., 15}. Then, in the
+case ofη = 2, an integer is accepted when it is less than15 and then reduced modulo5.
+In the case ofη = 4, an integer is accepted when it is less then2η + 1 = 9. Finally, the
+polynomial coeﬃcients are obtained by subtracting the positive numbers fromη.
+Sampling the vectorsy. The function ExpandMask maps (ρ′,κ ) to y∈ ˜S lγ1, whereκ≥ 0.
+It computes each of thel coeﬃcients of y, which are polynomials in˜Sγ1, independently.
+For thei-th polynomial, 0≤ i <𝓁 , it absorbs the64 bytes ofρ′ concatenated with the2
+bytes representingκ +i in little endian byte order into SHAKE-256. In the AES variant,
+the ﬁrst 32 bytes ofρ′ are used as the key andκ +i is zero-padded to a12 byte nonce for
+AES-256 in counter mode. Then the output bytes are used to create a positive number in
+the range{0,..., 2γ1− 1}, and then the integers comprisingy are obtained by subtracting
+this positive number fromγ1. Becauseγ1 is a power of2, no rejection sampling is required.
+Because γ1 is 217 and 219, for diﬀerent security levels, generating the consecutive integers
+comprising y involves either taking18 or 20 bits at a time from the byte stream.
+Other uses of H. In Line 07,H is called with inputsρ‖ t1. The function absorbs the32
+bytes ofρ followed by thek· 256· 9/8 bytes of the bit-packed representation oft1 into
+SHAKE-256 and takes the ﬁrst32 bytes of the ﬁrst output block of SHAKE-256 as the
+output hash. In line 10, the input istr‖ M. Here the concatenation oftr and the message
+string M are absorbed into SHAKE-256 and the ﬁrst64 output bytes are used as the
+resulting hash. The inputK‖µ on line 12 is handled in the same way.
+5.4 Data layout of keys and signature
+Public key. The public key, containingρ and t1, is stored as the concatenation of the
+bit-packed representations ofρ and t1 in this order. Therefore, it has a size of32 + 320k
+bytes.
+PAGE21
+CRYSTALS-Dilithium 21
+Secret key. The secret key containsρ, K, tr, s1, s2 and t0 and is also stored as the
+concatenation of the bit-packed representation of these quantities in the given order.
+Consequently, a secret key requires32 + 32 + 32 + 32((k +𝓁)·⌈ log(2η + 1)⌉ + 13k) bytes.
+As mentioned previously, the signer also has the option of simply storing the32-byte value
+ζ and then simply re-deriving all the other elements of the secret key.
+Signature. The signature byte string is the concatenation of a bit packed representation
+of ˜c and encodings ofz and h, in this order. The packing ofz was described in Fig. 10 and
+the challenge˜c has 32 bytes and so does not require any special packing procedure. We
+now describe the encoding ofh, which needsω +k bytes. Together all the polynomials in
+the vector h have at mostω non-zero coeﬃcients. It is thus suﬃcient to store the locations
+of these non-zero coeﬃcients. Each of the ﬁrstω bytes of the byte string representingh
+is the indexi of the next non-zero coeﬃcient in its polynomial, i.e.0≤ i≤ 255, or zero
+if there are no more non-zero coeﬃcients. The bytes numbersω up toω +k− 1 record
+the k positions j of the polynomial boundaries in the string ofω coeﬃcient indices, where
+0≤ j≤ω.
+Therefore, a signature requires32l· (1 + logγ1) +ω +k + 32 bytes.
+5.5 Constant time implementation
+Our reference implementation does not branch depending on secret data and does not
+access memory locations that depend on secret data. For the modular reductions that
+are needed for the arithmetic inRq we never use the ’%’ operator of the C programming
+language. Instead we use Montgomery reductions without the correction steps and special
+reduction routines that are speciﬁc to our modulusq. For computing the rounding functions
+described in Section 2.4, we have implemented branching-free algorithms. On the other
+hand, when it is safe to reveal information, we have not tried to make the code constant-
+time. This includes the computation of the challenges and the rejection conditions in the
+signing algorithm. When performing rejection sampling, our code reveals which of the
+conditions was the reason for the rejection, and in case of the norm checks, which coeﬃcient
+violated the bound. This is safe since the rejection probabilities for each coeﬃcient are
+independent of secret data. The challenges reveal information aboutH(µ‖ w1) also in the
+case of rejectedy, but this does not reveal any information about the secret key when H
+is modelled as a random oracle andw1 has high min-entropy.
+5.6 Reference implementation
+Our reference NTT is a natural iterative implementation for32 bit signed integers that
+uses Cooley-Tukey butterﬂies in the forward transform and Gentleman-Sande butterﬂies in
+the inverse transform. For modular reductions after multiplying with a precomputed root
+of unity we use the Montgomery algorithm as was already done before in e.g. [ADPS16].
+In order that the reduced values are correct representatives, the precomputed roots contain
+the Montgomery factor232 mod q. We also use Montgomery reductions after the pointwise
+product of the polynomials in the NTT domain representations. Since we cannot get the
+Montgomery factor in at this point, these products are in fact Hensel remainders. We
+then make use of the fact that the NTT transform is linear and multiply by an additional
+Montgomery factor after the inverse NTT when we divide out the factor256.
+The implementations of the functionsExpandA initially squeeze a number of output
+blocks of SHAKE-128 that give enough randomness with high probability. In the case
+of ExpandA, which samples uniform polynomials and hence needs at least3· 256 = 768
+random bytes per polynomial,5 blocks from SHAKE-128 of168 bytes each are at least
+needed for one polynomial. They suﬃce with probability greater than1− 2−132.
+PAGE22
+22 CRYSTALS-Dilithium
+5.7 AVX2 optimized implementation
+We have written an optimized implementation of Dilithium for CPUs that support the
+AVX2 instruction set. Since the two most time-consuming operations are polynomial
+multiplication and the expansion of the matrix and vectors, the optimized implementation
+speeds up these two operations.
+For polynomial multiplication, we use a vectorized version of the NTT. This NTT
+achieves a full multiplication of two polynomials including three NTTs and the pointwise
+multiplication in less than5000 Haswell cycles and is about a factor of4.5 faster than the
+reference C code compiled using gcc with full machine-speciﬁc optimizations turned on.
+Contrary to some other implementations (e.g. [ADPS16]), we do not use ﬂoating point
+instructions. When using ﬂoating point instructions, modular reductions are easily done by
+multiplying with a ﬂoating point inverse ofq and rounding to get the quotient from which
+the remainder can be computed with another multiplication and a subtraction. Instead
+of this approach we use integer instructions only and the same Montgomery reduction
+methodology as in the reference C code. When compared to the ﬂoating point NTT from
+[ADPS16] applied to the Dilithium primeq = 223− 213 + 1, our integer NTT is about two
+times faster.
+At any time our AVX2 optimized NTT has32 signed integer coeﬃcients, of32 bits
+each, loaded into8 AVX2 vector registers. Each of these vector registers then contains
+4 extended 64 bit coeﬃcients. So after three levels of NTT the reduced polynomials ﬁt
+completely into these8 registers and we can transform them to linear factors without
+further loads and stores. In the second to last and last level the polynomials have degree
+less than 4. This means that every polynomial ﬁts into one register but only half of the
+coeﬃcients need to be multiplied by roots of unity. For this reason we shuﬄe the vectors
+in order to group together coeﬃcients that need to be multiplied. The instruction that we
+use for this task areperm2i128, vpunpcklqdq and vpunpckhqdq. The vectors are shuﬄed
+already in levels4 and 5 which has the advantage of cheaper loads for the constant roots of
+unity. The multiplications are performed using thevpmuldq instruction. This instruction
+computes a full64 bit product of two32 bit integers. It has a latency of5 cycles on both
+Haswell and Skylake. In each level of the NTT half of the coeﬃcients need to be multiplied.
+Therefore we can do four vector multiplications and Montgomery reductions in parallel.
+This hides some of the latency of the multiplication instructions.
+For faster matrix and vector expansion, we use a vectorized SHAKE implementation
+that operates on4 parallel sponges and hence can absorb and squeeze blocks in and out of
+these 4 sponges at the same time. For sampling this means that up to four coeﬃcients can
+be sampled simultaneously.
+5.8 Computational Eﬃciency
+We have performed timing experiments with our reference implementation on a Skylake
+CPU. The results are presented in Table 1. They include the number of CPU cycles needed
+by the three operations key generation, signing and signature veriﬁcation. These numbers
+are the medians of 1000 executions each. Signing was performed with a message size of32
+bytes. The computer we have used is a laptop with an Intel Core i7-6600U CPU that runs
+at a base clock frequency of up 2600 Mhz. The code was compiled with gcc 7.3.0.
+6 Security Reductions
+The standard security notion for digital signatures isUF-CMA security, which is security
+under chosen message attacks. In this security model, the adversary gets the public key and
+has access to a signing oracle to sign messages of his choice. The adversary’s goal is to come
+up with a valid signature of a new message. A slightly stronger security requirement that
+PAGE23
+CRYSTALS-Dilithium 23
+is sometimes useful isSUF-CMA (Strong Unforgeability under Chosen Message Attacks),
+which also allows the adversary to win by producing a diﬀerent signature of a message
+that he has already seen.
+It can be shown that in the (classical) random oracle model,Dilithium is SUF-CMA
+secure based on the hardness of the standardML WEand MSIS lattice problems. The
+reduction, however, is not tight. Furthermore, since we also care about quantum attackers,
+we need to consider the security of the scheme when the adversary can query the hash
+function on a superposition of inputs (i.e. security in the quantum random oracle model –
+QROM). Since the classical security proof uses the “forking lemma” (which is essentially
+rewinding), the reduction does not transfer over to the quantum setting.
+There are no counter-examples of schemes whose security is actually aﬀected by the
+non-tightness of the reduction. For example, schemes like Schnorr signatures [Sch89], GQ
+signatures [GQ88], etc. all set their parameters ignoring the non-tightness of the reduction.
+Furthermore, the only known uses of the additional power of quantum algorithms against
+schemes whose security is based on quantum-resistant problems under a classical reduction
+involve “Grover-type” algorithms that improve exhaustive search (although it has been
+shown that there cannot be a “black-box” proof that the Fiat-Shamir transform is secure
+in the QROM [ARU14]).
+The reason that there haven’t been any attacks taking advantage of the non-tightness
+of the reduction is possibly due to the fact that there is an intermediate problem which is
+tightly equivalent, even under quantum reductions, to theUF-CMA security of the signature
+scheme. This problem is essentially a “convolution” of the underlying mathematical
+problem (such asMSIS or discrete log) with a cryptographic hash functionH. It would
+appear that as long as there is no relationship between the structure of the math problem
+and H, solving this intermediate problem is not easier than solving the mathematical
+problem.4
+Below, we will introduce the assumptions upon whose hardness theSUF-CMA security
+of our scheme is based. The ﬁrst two assumptions,ML WEand MSIS, are standard lattice
+problems which are a generalization of L WE, Ring-L WE, SIS, and Ring-SIS. The third
+problem, SelfTargetMSIS is the aforementioned problem that’s based on the combined
+hardness of MSIS and the hash functionH. In the classical ROM, there is a (non-tight)
+reduction from MSIS to SelfTargetMSIS.
+6.1 Assumptions
+The ML WEProblem. For integersm,k, and a probability distributionD : Rq→ [0, 1],
+we say that the advantage of algorithmA in solving the decisionalML WEm,k,D problem
+over the ringRq is
+AdvML WEm,k,D :=⏐⏐Pr[b = 1| A← Rm×kq ; t← Rmq ;b← A(A, t)]
+− Pr[b = 1| A← Rm×kq ; s1← Dk; s2← Dm;b← A(A, As1 + s2)]⏐⏐.
+The MSIS Problem. To an algorithmA we associate the advantage functionAdvMSISm,k,γ
+to solve the (Hermite Normal Form)MSISm,k,γ problem over the ringRq as
+AdvMSISm,k,γ(A) := Pr[0<‖y‖∞≤γ∧ [ I| A ]· y = 0| A← Rm×kq ; y← A(A)].
+The SelfTargetMSISProblem. Suppose thatH :{0, 1}∗→ Bτ is a cryptographic hash
+function. To an algorithmA we associate the advantage function
+4In the ROM, there is indeed a (non-tight) reduction using the forking lemma that states that solving
+this problem is as hard as solving the underlying mathematical problem.
+PAGE24
+24 CRYSTALS-Dilithium
+AdvSelfTargetMSISH,m,k,γ (A) :=
+Pr
+[
+0≤‖ y‖∞≤γ
+∧H(µ‖ [ I| A ]· y) = c
+⏐⏐⏐⏐ A← Rm×kq ;(y :=[rc],µ)← A|H(·)⟩(A)] .
+Classical Hardness ofSelfTargetMSIS. We now sketch theclassical reduction fromMSIS
+to SelfTargetMSIS. In this scenario, the attackerA is classical and only has classical access
+to the functionH modeled as a random oracle. This reduction is a standard application of
+rewinding / forking lemma, and therefore we only give a sketch.
+Suppose A makes queriesH(µ1‖ w1),..., H′(µk‖ wk) and receives randomly-chosen
+responses c1,..., ck, and ﬁnally outputsµi, y =
+[
+r
+ci
+]
+satisfying H(µi‖ [ I| A ]· y) = ci
+for some 1≤ i≤ k. The reduction then rewindsA to the point where he made the query
+H(µi‖ wi) and reprograms the response to another randomly-chosenc′i. The forking
+lemma then states that the successfulA has a≈ 1/k chance to create a forgery on the
+same i. That is, he will outputµi, y′ =
+[r′
+c′i
+]
+satisfying H(µi‖ [ I| A ]· y′) = c′i. We
+therefore have that[ I| A ]· (y− y′) = 0 and y− y′⁄= 0 because ci⁄= c′i. Furthermore,
+all the coeﬃcients ofyi− y′i are small, thus giving a solution toMSIS.
+6.2 Signature Scheme Security
+The concrete security ofDilithium was analyzed in [KLS18], where it was shown that ifH is
+a quantum random oracle (i.e., a quantum-accessible perfect hash function), the advantage
+of an adversaryA breaking the SUF-CMA security of the signature scheme is
+AdvSUF-CMADilithium (A)≤ AdvML WEk,𝓁,D (B) + AdvSelfTargetMSISH,k,𝓁+1,ζ (C) + AdvMSISk,𝓁,ζ′(D) + 2−254 , 5 (6)
+for D a uniform distribution overSη, and
+ζ = max{γ1−β, 2γ2 + 1 + 2d−1·τ}, (7)
+ζ′ = max{2(γ1−β), 4γ2 + 2}. (8)
+Furthermore, if the running times and success probabilities (i.e. advantages) ofA, B, C, D
+are tA,tB,tC,tD,ϵ A,ϵ B,ϵ C,ϵ D, then the lower bound ontA/ϵA is within a small multiplicative
+factor of minti/ϵi for i∈{ B, C, D}.
+Intuitively, the ML WEassumption is needed to protect against key-recovery, the
+SelfTargetMSISis the assumption upon which new message forgery is based, and theMSIS
+assumption is needed for strong unforgeability. We will now sketch some parts of the
+security proof that are relevant to the concrete parameter setting.
+6.2.1 UF-CMA Security Sketch
+It was shown in [KLS18] that for zero-knowledge deterministic signature schemes, if an
+adversary having quantum access toH and classical access to a signing oracle can produce a
+forgery of a new message, then there is also an adversary who can produce a forgery without
+access to the signing oracle (so he only gets the public key).6 The latter security model is
+5To simplify the concrete security bound, we assume thatExpandA produces a uniform matrixA∈ Rk×𝓁q ,
+ExpandMask(K,·) is a perfect pseudo-random function, andH is a perfect collision-resistant hash function.
+6It was also shown in [KLS18] that the “deterministic” part of the requirement can be relaxed. The
+security proof simply loses a factor of the number of diﬀerent signatures produced per message in its
+tightness. Thus, for example, if one were to implement the signature scheme (with the same secret key) on
+several devices with diﬀerent random-number generators, the security of the scheme would not be aﬀected
+much.
+PAGE25
+CRYSTALS-Dilithium 25
+called UF-NMA – unforgeability under no-message attack. By theML WEassumption, the
+public key (A, t = As1 + s2) is indistinguishable from(A, t) where t is chosen uniformly
+at random. The proof that our signature scheme is zero-knowledge is fairly standard and
+follows the framework from [Lyu09, Lyu12, BG14]. It is formally proved in [KLS18]7 and
+we sketch the proof in Appendix B.
+If we thus assume that theML WEk,𝓁,D problem is hard, whereD is the distribution that
+samples a uniform integer in the range[−η,η ], then to proveUF-NMA security, we only
+need to analyze the hardness of the experiment where the adversary receives a random
+(A, t) and then needs to output a valid message/signature pairM, (z, h,c) such that
+• ‖z‖∞ <γ 1−β
+• H(µ‖ UseHintq(h, Az−ct1· 2d, 2γ2)) = c
+• # of 1’s in h is≤ω
+Lemma 1 implies that one can rewrite
+2γ2· UseHintq(h, Az−ct1· 2d, 2γ2) = Az−ct1· 2d + u, (9)
+where‖u‖∞≤ 2γ2 + 1. Furthermore, onlyω coeﬃcients of u will have magnitude greater
+than γ2. If we writet = t1· 2d + t0 where‖t0‖∞≤ 2d−1, then we can rewrite Eq. (9) as
+Az−ct1· 2d + u = Az−c(t− t0) + u = Az−ct + (ct0 + u) = Az−ct + u′. (10)
+Note that the worst-case upper-bound foru′ is
+‖u′‖∞≤‖ ct0‖∞ +‖u‖∞≤‖ c‖1·‖ t0‖∞ +‖u‖∞≤τ· 2d−1 + 2γ2 + 1.
+Thus a (quantum) adversary who is successful at creating a forgery of a new message is
+able to ﬁndz,c, u′,M such that‖z‖∞ <γ 1−β,‖c‖∞ = 1,‖u′‖∞≤τ· 2d−1 + 2γ2 + 1,
+and M∈{ 0, 1}∗ such that
+H
+
+µ‖ 12γ2· [ A| t| Ik ]·
+
+)
+z
+c
+u′
+(
+[
+
+ = c. (11)
+For simplicity of notation, we can deﬁne the functionH′ such thatH(µ‖ x) = H′(µ‖
+2γ2x), and so Eq. (11) becomes
+H′
+
+µ‖ [ A| t| Ik ]·
+
+)
+z
+c
+u′
+(
+[
+
+ = c.8 (12)
+Since (A, t) is completely random, this is exactly the deﬁnition of theSelfTargetMSIS
+problem from above.
+A standard forking lemma argument sketched in Section 6.1 can be used to show that
+an adversary solving the above problem in the (standard) random oracle model can be
+used to solve theMSIS problem. While giving a reduction using the forking lemma is a
+good “sanity check”, it is not particularly useful for setting parameters due to its lack of
+tightness. So how does one set parameters? The Fiat-Shamir transform has been used
+for over3 decades (and we have been aware of the non-tightness of the forking lemma for
+two of them), yet the parameter settings for schemes employing it have ignored this loss
+7In that paper, it is actually proved that the underlying zero-knowledge proof is zero-knowledge and
+then the security of the signature scheme follows via black box transformations.
+8Notice that the diﬀerence between H and H′ is just a change in the format of the input.
+PAGE26
+26 CRYSTALS-Dilithium
+in tightness. Implicitly, therefore, these schemes rely on the exact hardness of analogues
+(based on various assumptions such as discrete log [Sch89], one-wayness of RSA [GQ88],
+etc.) of the problem in Eq. (12).
+The intuition for the security of the problem in Eq. (12) (and its discrete log, RSA,
+etc. analogues) is as follows: sinceH is a cryptographic hash function whose structure is
+completely independent of the algebraic structure of its inputs, choosing someµ “strategi-
+cally” should not help – so the problem would be equally hard if theµ were ﬁxed. Then,
+again relying on the independence ofH′ and the algebraic structure of its inputs, the only
+approach for obtaining a solution appears to be picking somew, computingH′(µ‖ w) = c,
+and then ﬁndingz, u′ such that Az + u′ = w +ct.9 The hardness of ﬁnding suchz, u′
+with 𝓁∞-norms less than in Eq. (7) such that
+Az + u′ = t′ (13)
+for some t′ is the problem whose concrete security we will be analyzing. Note that this
+bound is somehwat conservative because in Eq. (12)‖z‖∞ <γ 1−β≪τ· 2d−1 + 2γ2 + 1.
+Furthermore, onlyω coeﬃcients of u′ can be larger thanτ· 2d−1 +γ2. Thus most of
+the coeﬃcients of the solution(z, u′) to Eq. (13) generated by a real forgery must have
+coeﬃcients noticeably smaller than the maximum in Eq. (7).
+6.2.2 The Addition of the Strong Unforgeabilty Property
+To handle the strong-unforgeability requirement, one needs to handle an additional case.
+Intuitively, the reduction fromUF-CMA to UF-NMA used the fact that a forgery of a
+new message will necessarily require the use of a challengec for which the adversary has
+never seen a valid signature (i.e.,(z, h,c) was never an output by the signing oracle). To
+prove strong-unforgeability, we also have to consider the case where the adversary sees a
+signature (z, h,c) for µ and then only changes(z, h). In other words, the adversary ends
+up with two valid signatures such that
+UseHintq(h, Az−ct1· 2d, 2γ2) = UseHintq(h′, Az′−ct1· 2d, 2γ2).
+By Lemma 1, the above equality can be shown to imply that there exist‖z‖∞≤ 2(γ1−β)
+and‖u‖∞≤ 4γ2 + 2 such that Az + u = 0.
+6.3 Concrete Security Analysis
+In Appendix C, we describe the best known lattice attacks against the problems in Eq. (6)
+upon which the security of our signature scheme is based. The best attacks involve
+ﬁnding short vectors in some lattice. The main diﬀerence between theML WEand MSIS
+problems is that theML WEproblem involves ﬁnding a short vector in a lattice in which
+an “unusually short” vector exists. TheMSIS problem, on the other hand, involves just
+ﬁnding a short vector in a random lattice. In knapsack terminology, theML WEproblem is
+a low-density knapsack, whileMSIS is a high-density knapsack instance. The analysis for
+the two instances is slightly diﬀerent and we analyze theML WEproblem in Appendix C.2
+and the MSIS problem (as well asSelfTargetMSIS) in Appendix C.3.
+We ﬁrst follow thecore-SVP hardnessmethodology from [ADPS16], based on the
+asymptotic costs of sieving [BDGL16a, Laa15]. It is signiﬁcantly more conservative than
+prior ones used in lattice-based cryptography. We describe how we use it for MLWE and
+MSIS in sections C.2 and C.3. However, recent progresses in sieving in practice seems to
+mandate more reﬁned estimates; we sketch such reﬁnements in Section C.5 (the full details
+are provided in the Kyber Round 3 speciﬁcation document). It expresses security in terms
+of the number of gates required for the computation, in the RAM model; because the
+9This is indeed the intuition in the proof sketch in the classical random oracle model in Section 6.1.
+PAGE27
+CRYSTALS-Dilithium 27
+algorithm of [ADPS16] makes random access to an exponentially large amount of memory,
+it is quite likely that any realistic implementation will be signiﬁcantly more expensive.
+While the ML WEand MSIS problems are deﬁned over polynomial rings, we do not
+currently have any way of exploiting this ring structure, and therefore the best attacks are
+mounted by simply viewing these problems asL WEand SIS problems. The L WEand SIS
+problems are exactly as in the deﬁnitions ofML WEand MSIS in Section 6.1 with the ring
+Rq being replaced byZq.
+6.4 Conservative Choices for the MSIS Problem.
+The security ofDilithium is based on the hardness ofL WEand SIS-type problems. lattice-
+based encryption schemes are based solely on theL WEproblem and its derivatives with
+added structure (e.g.ML WE, NTRU, etc.), it’s natural thatL WE-type problems will receive
+more attention in the future. While both problems are quite similar in that they require
+ﬁnding short vectors in a particular lattice and, furthermore, the best algorithms have
+the same core component, we believe it makes sense to be a little more conservative with
+the parameters on theSIS side. We have already been quite conservative in discounting
+the fact that only very few (i.e.ω) coeﬃcients of the solution can be at the maximum
+𝓁∞-length and the fact that we lost an additive factor ofτ· 2d−1 because we wanted to
+obtain a reduction from the inhomogeneousSIS problem with the targett rather than t1,
+even though we don’t know of any improved attack against the latter.
+There is one more place in which we could have been even more conservative against
+attacks that are not known to exist. Theclassical reduction from SelfTargetMSISto MSIS
+sketched in section 6.1 increases the𝓁∞-norm of the extracted solution by a factor of2.
+More speciﬁcally, the length of the vectoryi− y′i is twice the length of theζ in Eq. (7).
+There are no known algorithms that take advantage of this, and we did not take this
+reduction loss into account when computing the hardness of theSIS problem. For the
+sake of added conservativism, we now give the hardness ofSIS assuming that there is
+indeed some possible exploit of this factor loss. Instead of classical Core-SVPSIS security
+124, 186, and 265 for NIST levels 2,3, and 5, one would have corresponding security of
+115, 172, and 256. So even in this ultra-conservative case, there is still ample SIS security
+in our parameter sets.
+6.5 Changing Security Levels
+The most straightforward way of raising/lowering the security ofDilithium is by changing
+the values of(k,𝓁 ) and then adapting the value ofη (and thenβ and ω) accordingly as in
+Table 2. Increasing(k,𝓁 ) by 1 each results in the public key increasing by≈ 300 bytes and
+the signature by≈ 700 bytes; and increases security by≈ 30 bits.
+A diﬀerent manner in which to increase security would be by lowering the values ofγ1
+and/orγ2. This would make forging signatures (whose hardness is based on the underlying
+SIS problem) more diﬃcult. Rather than increasing the size of the public key / signature,
+the negative eﬀect of lowering theγi is that signing would require more repetitions. One
+could similarly increase the value ofη in order to make theL WEproblem harder at the
+expense of more repetitions.10 Because the increase in running time is rather dramatic
+(e.g. halving bothγi would end up squaring the number of required repetitions as per
+Eq. (5)), we recommend increasing(k,𝓁 ) when needing to “substantially” increase security.
+Changing theγi should be reserved only for slight “tweaks” in the security levels.
+10The two changes in this paragraph may require loweringd so as to keep the value‖ct0‖∞ smaller
+than γ2 with high probability. Loweringd will increase the size of the public key.
+PAGE28
+28 CRYSTALS-Dilithium
+References
+[ABB+19] Erdem Alkim, Paulo S. L. M. Barreto, Nina Bindel, Patrick Longa, and
+Jeﬀerson E. Ricardini. The lattice-based digital signature scheme qtesla.
+Cryptology ePrint Archive, Report 2019/085, 2019.https://eprint.iacr.
+org/2019/085. 5
+[ADH+19] Martin R Albrecht, Léo Ducas, Gottfried Herold, Elena Kirshanova, Ea-
+monn W Postlethwaite, and Marc Stevens. The general sieve kernel and
+new records in lattice reduction. In Annual International Conference on
+the Theory and Applications of Cryptographic Techniques, pages 717–746.
+Springer, 2019. 37
+[ADPS16] Erdem Alkim, Léo Ducas, Thomas Pöppelmann, and Peter Schwabe. Post-
+quantum key exchange – a new hope. InProceedings of the 25th USENIX
+Security Symposium, pages 327–343. USENIX Association, 2016.http://
+cryptojedi.org/papers/#newhope. 21, 22, 26, 27, 35, 37, 38
+[AG11] Sanjeev Arora and Rong Ge. New algorithms for learning in presence of
+errors. In ICALP (1), pages 403–415, 2011. 36
+[AGPS19] Martin R Albrecht, Vlad Gheorghiu, Eamonn W Postlethwaite, and John M
+Schanck. Estimating quantum speedups for lattice sieves. Technical report,
+Cryptology ePrint Archive, Report 2019/1161, 2019. 37, 38
+[AGVW17] Martin R Albrecht, Florian Göpfert, Fernando Virdia, and Thomas Wunderer.
+Revisiting the expected cost of solving uSVP and applications to LWE.
+In Tsuyoshi Takagi and Thomas Peyrin, editors,Advances in Cryptology –
+ASIACRYPT 2017, volume 10211 ofLNCS, pages 65–102. Springer, 2017.
+https://eprint.iacr.org/2017/815. 37
+[APS15] Martin R. Albrecht, Rachel Player, and Sam Scott. On the concrete hardness
+of learning with errors. J. Mathematical Cryptology, 9(3):169–203, 2015.
+https://eprint.iacr.org/2015/046. 37
+[ARU14] Andris Ambainis, Ansis Rosmanis, and Dominique Unruh. Quantum attacks
+on classical proof systems: The hardness of quantum rewinding. InFOCS,
+pages 474–483, 2014. 23
+[BDGL16a] Anja Becker, Léo Ducas, Nicolas Gama, and Thijs Laarhoven. New directions
+in nearest neighbor searching with applications to lattice sieving. InSODA ’16
+Proceedings of the twenty-seventh annual ACM-SIAM symposium on Discrete
+Algorithms, pages 10–24. SIAM, 2016. https://eprint.iacr.org/2015/
+1128. 26, 37
+[BDGL16b] Anja Becker, Léo Ducas, Nicolas Gama, and Thijs Laarhoven. New directions
+in nearest neighbor searching with applications to lattice sieving. InSODA,
+pages 10–24. SIAM, 2016. 33
+[BG14] Shi Bai and Steven D. Galbraith. An improved compression technique for
+signatures based on learning with errors. InCT-RSA, pages 28–47, 2014. 3,
+5, 25, 33
+[BHLY16] Leon Groot Bruinderink, Andreas Hülsing, Tanja Lange, and Yuval Yarom.
+Flush, gauss, and reload - A cache attack on the BLISS lattice-based signature
+scheme. InCHES, pages 323–345, 2016. 3
+PAGE29
+CRYSTALS-Dilithium 29
+[BKW03] Avrim Blum, Adam Kalai, and Hal Wasserman. Noise-tolerant learning, the
+parity problem, and the statistical query model.J. ACM, 50(4):506–519,
+2003. 36
+[BN06] Mihir Bellare and Gregory Neven. Multi-signatures in the plain public-key
+model and a general forking lemma. In Ari Juels, Rebecca N. Wright, and
+Sabrina De Capitani di Vimercati, editors,Proceedings of the 13th ACM
+Conference on Computer and Communications Security, CCS 2006, pages
+390–399. ACM, 2006. 6
+[BS16] Jean-François Biasse and Fang Song. Eﬃcient quantum algorithms for com-
+puting class groups and solving the principal ideal problem in arbitrary degree
+number ﬁelds. InSODA, pages 893–902. SIAM, 2016. 36
+[CDPR16] Ronald Cramer, Léo Ducas, Chris Peikert, and Oded Regev. Recovering
+short generators of principal ideals in cyclotomic rings. InEUROCRYPT (2),
+volume 9666 ofLecture Notes in Computer Science, pages 559–585. Springer,
+2016. 36
+[CDW17] Ronald Cramer, Léo Ducas, and Benjamin Wesolowski. Short Stickelberger
+class relations and application to ideal-SVP. InEUROCRYPT (1), volume
+10210 ofLecture Notes in Computer Science, pages 324–348, 2017. 36
+[CGS14] Peter Campbell, Michael Groves, and Dan Shepherd. Soliloquy: A cautionary
+tale. In ETSI 2nd Quantum-Safe Crypto Workshop, pages 1–9, 2014. 36
+[CN11a] Yuanmi Chen and Phong Q. Nguyen. BKZ 2.0: Better lattice security
+estimates. In ASIACRYPT, volume 7073 ofLecture Notes in Computer
+Science, pages 1–20. Springer, 2011. 33
+[CN11b] Yuanmi Chen and Phong Q. Nguyen. BKZ 2.0: Better lattice security esti-
+mates. In Dong Hoon Lee and Xiaoyun Wang, editors,Advances in Cryptology
+– ASIACRYPT 2011, volume 7073 ofLNCS, pages 1–20. Springer, 2011.http:
+//www.iacr.org/archive/asiacrypt2011/70730001/70730001.pdf. 37
+[DDLL13] Léo Ducas, Alain Durmus, Tancrède Lepoint, and Vadim Lyubashevsky.
+Lattice signatures and bimodal gaussians. InCRYPTO (1), pages 40–56,
+2013. 3
+[DFMS19] Jelle Don, Serge Fehr, Christian Majenz, and Christian Schaﬀner. Security of
+the ﬁat-shamir transformation in the quantum random-oracle model. Cryp-
+tology ePrint Archive, Report 2019/190, 2019.https://eprint.iacr.org/
+2019/190. 7
+[DKL+18] Léo Ducas, Eike Kiltz, Tancrède Lepoint, Vadim Lyubashevsky, Peter
+Schwabe, Gregor Seiler, and Damien Stehlé. Crystals-dilithium: A lattice-
+based digital signature scheme.IACR Trans. Cryptogr. Hardw. Embed. Syst.,
+2018(1):238–268, 2018. 7, 17
+[DLP14] Léo Ducas, Vadim Lyubashevsky, and Thomas Prest. Eﬃcient identity-based
+encryption over NTRU lattices. InASIACRYPT, pages 22–41, 2014. 3
+[DSDGR20] Dana Dachman-Soled, Léo Ducas, Huijing Gong, and Mélissa Rossi. Lwe with
+side information: Attacks and concrete security estimation. 2020.https:
+//eprint.iacr.org/2020/292.pdf. 37, 38
+PAGE30
+30 CRYSTALS-Dilithium
+[Duc18] Léo Ducas. Shortest vector from lattice sieving: a few dimensions for free. In
+Annual International Conference on the Theory and Applications of Crypto-
+graphic Techniques, pages 125–145. Springer, 2018. 37, 38
+[EFGT17] Thomas Espitau, Pierre-Alain Fouque, Benoît Gérard, and Mehdi Tibouchi.
+Side-channel attacks on BLISS lattice-based signatures: Exploiting branch
+tracing against strongswan and electromagnetic emanations in microcon-
+trollers. In CCS, pages 1857–1874, 2017. 3
+[GLP12] Tim Güneysu, Vadim Lyubashevsky, and Thomas Pöppelmann. Practical
+lattice-based cryptography: A signature scheme for embedded systems. In
+CHES, pages 530–547, 2012. 3
+[GQ88] Louis C. Guillou and Jean-Jacques Quisquater. A "paradoxical" indentity-
+based signature scheme resulting from zero-knowledge. InCRYPTO, pages
+216–231, 1988. 23, 26
+[HPS11] Guillaume Hanrot, Xavier Pujol, and Damien Stehlé. Algorithms for the
+shortest and closest lattice vector problems. InIWCC, volume 6639 ofLecture
+Notes in Computer Science, pages 159–190. Springer, 2011. 33
+[KF17] Paul Kirchner and Pierre-Alain Fouque. Revisiting lattice attacks on over-
+stretched NTRU parameters. InEUROCRYPT (1), volume 10210 ofLecture
+Notes in Computer Science, pages 3–26, 2017. 36
+[KLS18] Eike Kiltz, Vadim Lyubashevsky, and Christian Schaﬀner. A concrete treat-
+ment of ﬁat-shamir signatures in the quantum random-oracle model. In
+EUROCRYPT, pages 552–586, 2018. 5, 6, 7, 17, 24, 25
+[Knu97] Donald Knuth.The Art of Computer Programming, volume 2. Addison-Wesley,
+3 edition, 1997. page 145. 10
+[Laa15] Thijs Laarhoven.Search problems in cryptography. PhD thesis, Eindhoven
+University of Technology, 2015. 26, 33
+[Lyu09] Vadim Lyubashevsky. Fiat-Shamir with aborts: Applications to lattice and
+factoring-based signatures. InASIACRYPT, pages 598–616, 2009. 3, 25
+[Lyu12] Vadim Lyubashevsky. Lattice signatures without trapdoors. InEUROCRYPT,
+pages 738–755, 2012. 3, 6, 7, 25, 33
+[LZ19] Qipeng Liu and Mark Zhandry. Revisiting post-quantum ﬁat-shamir. Cryp-
+tology ePrint Archive, Report 2019/262, 2019.https://eprint.iacr.org/
+2019/262. 7
+[MLB17] Artur Mariano, Thijs Laarhoven, and Christian Bischof. A parallel variant
+of LDSieve for the SVP on lattices. In2017 25th Euromicro International
+Conference on Parallel, Distributed and Network-based Processing (PDP),
+pages 23–30. IEEE, 2017. 37
+[PBY17] Peter Pessl, Leon Groot Bruinderink, and Yuval Yarom. To BLISS-B or not
+to be: Attacking strongswan’s implementation of post-quantum signatures.
+In CCS, pages 1843–1855, 2017. 3
+[PS00] DavidPointchevalandJacquesStern. Securityargumentsfordigitalsignatures
+and blind signatures.J. Cryptology, 13(3):361–396, 2000. 6
+PAGE31
+CRYSTALS-Dilithium 31
+[PSS+18] Damian Poddebniak, Juraj Somorovsky, Sebastian Schinzel, Manfred Lochter,
+and Paul Rösler. Attacking deterministic signature schemes using fault attacks.
+In EuroS&P, pages 338–352, 2018. 5, 14
+[SBB+18] Niels Samwel, Lejla Batina, Guido Bertoni, Joan Daemen, and Ruggero
+Susella. Breaking ed25519 in wolfssl. InCT-RSA, pages 1–20, 2018. 5, 14
+[Sch89] Claus-Peter Schnorr. Eﬃcient identiﬁcation and signatures for smart cards.
+In CRYPTO, pages 239–252, 1989. 23, 26
+[SE94] Claus-Peter Schnorr and M. Euchner. Lattice basis reduction: Improved
+practical algorithms and solving subset sum problems. Math. Program.,
+66:181–199, 1994. 33
+[YD17] Yang Yu and Léo Ducas. Second order statistical behavior of lll and bkz.
+In International Conference on Selected Areas in Cryptography, pages 3–22.
+Springer, 2017. 37
+A Proofs for Rounding Algorithm Properties
+The three lemmas below prove each of the three parts of Lemma 1.
+Lemma 4. Let r,z∈ Zq with‖z‖∞≤α/2. Then
+UseHintq (MakeHintq(z,r,α ),r,α ) = HighBitsq(r +z,α ).
+Proof. The output of Decomposeq is an integerr1 such that 0≤ r1 < (q− 1)/α and
+another integer r0 such that‖r0‖∞ ≤ α/2. Because ‖z‖∞ ≤ α/2, the integer v1 :=
+HighBitsq(r +z,α ) either stays the same asr1 or becomesr1± 1 modulo m = (q− 1)/α.
+More precisely, ifr0 > 0, then−α/2 < r0 +z≤ α. This implies thatv1 is eitherr1 or
+r1 + 1 mod m. If r0≤ 0, then we have−α≤ r0 +z≤α/2. In this case, we havev1 = r1
+or r1− 1 mod m.
+The MakeHintq routine checks whetherr1 = v1 and outputs 0 if this is so, and1 if
+r1⁄= v1. The UseHintq routine uses the “hint”h to either outputr1 (if y = 0) or, depending
+on whetherr0 > 0 or not, output eitherr1 + 1 mod+m or r1− 1 mod+m.
+The lemma below shows thatr is not too far away from the output of theUseHintq
+algorithm. This will be necessary for the security of the scheme.
+Lemma 5. Let (h,r) ∈ {0, 1}× Zq and let v1 = UseHintq(h,r,α ). If h = 0, then
+‖r−v1·α‖∞≤α/2; else‖r−v1·α‖∞≤α + 1.
+Proof. Let (r1,r0) := Decomposeq(r,α ). We go through all three cases of theUseHintq
+procedure.
+Case 1 (h = 0): We havev1 = r1 and
+r−v1·α = r1·α +r0−r1·α = r0,
+which by deﬁnition has absolute value at mostα/2.
+Case 2 (h = 1 and r0 > 0): We havev1 = r1 + 1−κ· (q− 1)/α for κ = 0 or 1. Thus
+r−v1·α = r1·α +r0− (r1 + 1−κ· (q− 1)/α)·α
+=−α +r0 +κ· (q− 1).
+After centered reduction moduloq, the latter has magnitude≤α.
+PAGE32
+32 CRYSTALS-Dilithium
+Case 3 (h = 1 and r0≤ 0): We havev1 = r1− 1 +κ· (q− 1)/α for κ = 0 or 1. Thus
+r−v1·α = r1·α +r0− (r1− 1 +κ· (q− 1)/α)·α
+=α +r0−κ· (q− 1).
+After centered reduction moduloq, the latter quantity has magnitude≤α + 1.
+The next lemma will play a role in proving the strong existential unforgeability of
+our signature scheme. It states that two diﬀerenth,h′ cannot lead toUseHintq(h,r,α ) =
+UseHintq(h′,r,α ).
+Lemma 6. Let r∈ Zq and h,h′∈{ 0, 1}. If UseHintq(h,r,α ) = UseHintq(h′,r,α ), then
+h = h′.
+Proof. Note thatUseHintq(0,r,α ) = r1 and UseHintq(1,r,α ) is equal to(r1±1) mod+(q−
+1)/α. Since (q− 1)/α≥ 2, we have thatr1⁄= (r1± 1) mod+(q− 1)/α.
+We now prove Lemma 2 and Lemma 3.
+Proof. (Of Lemma 2) We prove the lemma for integers, rather than vectors of polynomials,
+since theHighBits function works independently on each coeﬃcient. If‖LowBitsq(r,α )‖∞ <
+α/2−β, thenr = r1·α +r0 where−α/2 +β <r0≤α/2 +β. Thenr +s = r1·α + (r0 +s)
+and−α/2< r0 +s≤α/2. Therefore r +s mod±α = r0 +s, and thus
+(r +s)− ((r +s) mod±α) = r1·α = r− (r mod±α),
+and the claim in the Lemma follows.
+Proof. (Of Lemma 3) We ﬁrst prove the forward direction. By the same proof as inLemma 2,
+since‖r0+s‖∞ <α/ 2, we know thatw1 = r1. We can therefore write(r +s) = r1·α+r0+s.
+Since‖r0 +s‖∞ <α , we know that
+w0 = LowBitsq(r +s,α ) = r1·α +r0 +s mod±α = r0 +s.
+To prove the other direction, write
+r1·α +r0 +s = r +s = w1·α +w0 = r1·α +w0,
+and thereforer0 +s = w0.
+B Zero-Knowledge Proof
+The security of our scheme does not rely on the part of the public keyt0 being secret and
+so we will be assuming that the public key ist rather than t1.
+We want to ﬁrst compute the probability that some particular(z,c) is generated in
+Step 19 taken over the randomness ofy and the random oracleH which is modeled as a
+random function. We have
+Pr[z,c] = Pr[c]· Pr[y = z−cs1| c].
+Whenever z has all its coeﬃcients less thanγ1−β then the above probability is
+exactly the same for every such tuple(z,c). This is because ‖csi‖∞ ≤ β, and thus
+‖z−cs1‖∞≤γ1− 1, which is a valid value ofy. Therefore, if we only outputz when all
+its coeﬃcients have magnitudes less thanγ1−β, then the resulting distribution will be
+uniformly random overS𝓁γ1−β−1×Bτ.
+PAGE33
+CRYSTALS-Dilithium 33
+The simulation of the signature follows [Lyu12, BG14]. The simulator picks a uniformly
+random (z,c) in S𝓁γ1−β−1×Bτ, after which it also makes sure that
+‖r0‖∞ =‖LowBitsq(w−cs2, 2γ2)‖∞ <γ 2−β.
+By Equation (2), we know that w− cs2 = Az− ct, and therefore the simulator can
+perfectly simulate this as well.
+If z does indeed satisfy‖LowBitsq(w−cs2, 2γ2)‖∞ <γ 2−β, then as long as‖cs2‖∞≤β
+(which is how we setβ), we will have
+r1 = HighBitsq(w−cs2, 2γ2) = HighBitsq(w, 2γ2) = w1.
+We can then program
+H(µ‖ w1)← c.
+Unless we have already set the value ofH(µ‖ w1) to something else (which only happens
+with negligible probability), the resulting pair(z,c) has the same distribution as in a
+genuine signature ofµ.
+All the other steps (after Step 21) of the signing algorithm are performed using public
+information and are therefore simulatable.
+C Concrete Security
+C.1 Lattice Reduction and Core-SVP Hardness
+The best known algorithm for ﬁnding very short non-zero vectors in Euclidean lattices is
+the Block–Korkine–Zolotarev algorithm (BKZ) [SE94], proposed by Schnorr and Euchner
+in 1991. More recently, it was proven to quickly converge to its ﬁx-point [HPS11] and
+improved in practice [CN11a]. Yet, what it achieves asymptotically remains unchallenged.
+BKZ with block-sizeb makes calls to an algorithm that solves the Shortest lattice
+Vector Problem (SVP) in dimensionb. The security of our scheme relies on the necessity
+to run BKZ with a large block-size b and the fact that the cost of solving SVP is
+exponential inb. The best known classical SVP solver [BDGL16b] runs in time≈ 2cC·b
+with cC = log2
+√
+3/2≈ 0.292. The best known quantum SVP solver [Laa15, Sec. 14.2.10]
+runs in time≈ 2cQ·b with cQ = log2√13/9≈ 0.265. One may hope to improve these run-
+times, but going below≈ 2cP·b with cP = log2√4/3≈ 0.2075 would require a theoretical
+breakthrough. Indeed, the best known SVP solvers rely on covering theb-dimensional
+sphere with cones of center-to-edge angleπ/3: this requires2cP·b cones. The subscripts C,
+Q, P respectively stand for Classical, Quantum and Paranoid.
+ThestrengthofBKZincreaseswith b. Moreconcretely, givenasinputabasis (c1,..., cn)
+of ann-dimensional lattice, BKZ repeatedly uses theb-dimensional SVP-solver on lattices
+of the form(ci+1(i),..., cj(i)) where i≤ n, j = min(n,i +b) and where ck(i) denotes
+the projection of ck orthogonally to the vectors (c1,..., ci). The eﬀect of these calls
+is to ﬂatten the curve of the𝓁i = log2‖ci(i− 1)‖’s (for i = 1,..., n). At the start of
+the execution, the𝓁i’s typically decrease fast, at least locally. As BKZ preserves the
+determinant of theci’s, the sum of the𝓁i’s remains constant throughout the execution,
+and after a (small) polynomial number of SVP calls, BKZ has made the𝓁i’s decrease less.
+It can be heuristically estimated that for suﬃciently largeb, the local slope of the𝓁i’s
+converges to
+slope(b) = 1b− 1 log2
+( b
+2πe(π·b)1/b
+)
+,
+unless the local input𝓁i’s are already too small or too large. The quantityslope(b) decreases
+with b, implying that the largerb the ﬂatter the output𝓁i’s.
+PAGE34
+34 CRYSTALS-Dilithium
+0 i0
+𝓁i
+log2 q
+Zone 1
+Zone 3
+0 i0
+𝓁i
+log2 q
+Zone 1
+Zone 2
+Zone 3
+Before reduction After b-BKZ with smallb
+0 i0
+𝓁i
+log2 q
+Zone 2
+Zone 3
+0 i0
+𝓁i
+log2 q
+Zone 2
+After b-BKZ with med. b After b-BKZ with largeb
+Figure 11:Evolution of Gram-Schmidt length in log-scale under BKZ reduction for various
+blocksizes. The area under the curves remains constant, and the slope in Zone 2 decrease
+with the blocksize. Note that Zone 3 may disappear before Zone 1, depending on the shape
+of the input basis.
+In our case, the input𝓁i’s are of the following form (cf. Fig. 11). The ﬁrst ones
+are all equal tolog2q and the last ones are all equal to0. BKZ will ﬂatten the jump,
+decreasing 𝓁i’s with smalli’s and increasing𝓁i’s with largei’s. However, the local slope
+slope(b) may not be suﬃciently small to make the very ﬁrst𝓁i’s decrease and the very
+last 𝓁i’s increase. Indeed, BKZ will not increase (resp. increase) some𝓁i’s if these are
+already smaller (resp. larger) than ensured by the local slope guarantee. In our case, the
+𝓁i’s are always of the following form at the end of the execution:
+• The ﬁrst𝓁i’s are constant equal tolog2q (this is the possibly empty Zone 1).
+• Then they decrease linearly, with slopeslope(b) (this is the never-empty Zone 2).
+• The last𝓁i’s are constant equal to0 (this is the possibly empty Zone 3).
+The graph is continuous, i.e., if Zone 1 (resp. Zone 3) is not empty, then Zone 2 starts
+with 𝓁i = log2q (resp. ends with𝓁i = 0).
+C.2 Solving ML WE
+Any ML WE𝓁,k,D instance for some distributionD can be viewed as an LWE instance of
+dimensions 256·𝓁and 256·k. Indeed, the above can be rewritten as ﬁndingvec(s1), vec(s2)∈
+Z256·𝓁× Z256·k from (rot(A), vec(t)), where vec(·) maps a vector of ring elements to
+the vector obtained by concatenating the coeﬃcients of its coordinates, androt(A)∈
+Z256·k×256·𝓁q is obtained by replacing all entriesaij∈ Rq of A by the 256× 256 matrix
+whose z-th column isvec
+(
+x z−1·aij).
+Given an LWE instance, there are two lattice-based attacks. The primal attack and
+the dual attack. Here, the primal attack consists in ﬁnding a short non-zero vector in the
+lattice Λ ={x∈ Zd : Mx = 0 mod q} where M = (rot(A)[1:m]|Im|vec(t)[1:m]) is anm×d
+matrix whered = 256·𝓁 +m + 1 and m≤ 256·k. Indeed, it is sometime not optimal to
+use all the given equations in lattice attacks.
+We tried all possible numberm of rows, and, for each trial, we increased the blocksize ofb
+until the value𝓁d−b obtained as explained above was deemed suﬃciently large. As explained
+PAGE35
+CRYSTALS-Dilithium 35
+in [ADPS16, Sec. 6.3], if2𝓁d−b is greater than the expected norm of(vec(s1), vec(s2)) after
+projection orthogonally to the ﬁrstd−b vectors, it is likely that theML WEsolution can
+be easily extracted from the BKZ output.
+The dual attack consists in ﬁnding a short non-zero vector in the latticeΛ′ ={(x, y)∈
+Zm× Zd : MT x + y = 0 mod q)}, M = (rot(A)[1:m]) is anm×d matrix whered = 256·𝓁
+and m ≤ 256· k. Again, for each value of m, we increased the value ofb until the
+value𝓁1 obtained as explained above was deemed suﬃciently small according the analysis
+of [ADPS16, Sec. 6.3].
+C.3 Solving MSIS and SelfTargetMSIS
+As per the discussion in Section 6.2.1, the best known attack against theSelfTargetMSIS
+problem involves either breaking the security ofH or solving the problem in Eq. (13). The
+latter amounts to solving theMSISk,𝓁+1,ζ problem for the matrix[ A| t′ ]. 11
+Note that theMSIS instance can be mapped to aSIS256·k,256·(𝓁+1),ζ instance by consid-
+ering the matrixrot(A|t′)∈ Z256·k×256·(𝓁+1)q . The attack against theMSISk,𝓁,ζ′ instance
+in Eq. (6) can similarly be mapped to aSIS256·k,256·𝓁,ζ′ instance by considering the matrix
+rot(A)∈ Z256·k×256·𝓁q . The attacker may consider a subset ofw columns, and let the
+solution coeﬃcients corresponding to the dismissed columns be zero.
+Remark 1. An unusual aspect here is that we are considering the inﬁnity norm, rather
+than the Euclidean norm. Further, for our speciﬁc parameters, the Euclidean norms of the
+solutions are aboveq. In particular, the vector(q, 0,..., 0)T belongs to the lattice, has
+Euclidean norm below that of the solution, but its inﬁnity norm above the requirement.
+This raises diﬃculties in analyzing the strength of BKZ towards solving our inﬁnity norm
+SIS instances: indeed, even with small values ofb, the ﬁrst𝓁i’s are short (they correspond
+to q-vectors), even though they are not solutions.
+For each numberw of selected columns and for each value ofb, we compute the
+estimated BKZ output𝓁i’s, as explained above. We then consider the smallesti such that
+𝓁i is below log2q and the largestj such that𝓁j above 0. These correspond to the vectors
+that were modiﬁed by BKZ, with smallest and largest indices, respectively. In fact, for
+the same cost as a call to the SVP-solver, we can obtain
+√
+4/3
+b
+vectors with Euclidean
+norm≈ 2𝓁i after projection orthogonally to the ﬁrsti− 1 basis vectors. Now, let us look
+closely at the shape of such a vector. As the ﬁrsti− 1 basis vectors are the ﬁrsti− 1
+canonical unit vectors multiplied byq, projecting orthogonally to these consists in zeroing
+the ﬁrst i− 1 coordinates. The remaining w− i + 1 coordinates have total Euclidean
+norm≈ 2𝓁i≈ q, and the lastw−j coordinates are 0. We heuristically assume that these
+coordinates have similar magnitudesσ≈ 2𝓁i/√j−i + 1; we model each such coordinate
+as a Gaussian of standard deviationσ. We assume that each one of our
+√
+4/3
+b
+vectors
+has its ﬁrsti− 1 coordinates independently uniformly distributed moduloq, and ﬁnally
+compute the probability that all coordinates in both ranges[0,i− 1] and [i,j] are less than
+B in absolute value. Our cost estimate is the inverse of that probability multiplied by the
+run-time of ourb-dimensional SVP-solver.
+Forgetting q-vectors. For all the parameter sets in Table 1 and Table 2, the best
+parametrization of the attack above kept the basis in a shape with a non-trivial Zone 1.
+We note that the coordinates in this range have a quite lower probability of passing the
+𝓁∞ constraint than coordinates in Zone 2. We therefore considered a strategy consisting
+of “forgetting” theq-vectors, by re-randomizing the input basis before running the BKZ
+11Note that a solution to Eq. (13) would require the coeﬃcient in from oft′ to be±1, while we’re
+allowing any small polynomial. Furthermore, as discussed after Eq. (13), some parts of the real solution
+are smaller than the boundζ, but we’re ignoring this for the sake of being conservative with our analysis.
+PAGE36
+36 CRYSTALS-Dilithium
+0 i0
+𝓁i
+log2q
+Zone 1
+Zone 2
+Zone 3
+0 i0
+𝓁i
+Zone 2
+Zone 3
+Keeping q-vectors Forgetting q-vectors
+Figure 12:Eﬀect of forgettingq-vectors by randomization, under the same BKZ-blocksize
+b.
+algorithm. For the same blocksizeb, this makes Zone 1 of the output basis disappear
+(BKZ does not ﬁnd theq-vectors), at the cost of producing a basis with ﬁrst vectors of
+larger Euclidean norms. This is depicted in Fig. 12.
+It turns out that this strategy always improves over the previous strategy for the
+parameter ranges considered in Table 2. We therefore used this strategy for our security
+estimates.
+C.4 On Other Attacks
+For our parameters, the BKW [BKW03] and Arora–Ge [AG11] families of algorithms are
+far from competitive.
+Algebraic attacks. One speciﬁcity of our LWE and SIS instances is that they are inherited
+from ML WEand MSIS instances. One may wonder whether the extra algebraic structure
+of the resulting lattices can be exploited by an attacker. The line of work of [CGS14,
+BS16, CDPR16, CDW17] did indeed ﬁnd new cryptanalytic results on certain algebraic
+lattices, but [CDW17] mentions serious obstacles towards breaking cryptographic instances
+of Ring-LWE. By switching from Ring-LWE toML WE, we get even further away from
+those weak algebraic lattice problems.
+Dense sublattice attacks. Kirchner and Fouque [KF17] showed that the existence of
+many linearly independent and unexpectedly short lattice vectors (much shorter than
+Minkowski’s bound) helps BKZ run better than expected in some cases. This could
+happen for our primal L WEattack, by extending M = ( rot(A)[1:m]|Im|vec(t)[1:m]) to
+(rot(A)[1:m]|Im|rot(t)[1:m]): the associated lattice now has256 linearly independent short
+vectors rather than a single one. The Kirchner-Fouque analysis of BKZ works best if both
+q and the ratio between the number of unexpectedly short vectors and the lattice dimension
+are high. In the NTRU case, for example, the ratio is1/2, and, for some schemes derived
+from NTRU, the modulusq is also large. We considered this reﬁned analysis of BKZ in
+our setup, but, to become relevant for our parameters, it requires a parameterb which
+is higher than needed with the usual analysis of BKZ. Note that [KF17] also arrived to
+the conclusion that this attack is irrelevant in the small modulus regime, and is mostly a
+threat to fully homomorphic encryption schemes and cryptographic multilinear maps.
+Note that, once again, the switch from Ring-LWE toML WEtakes us further away
+from lattices admitting unconventional attacks. Indeed, the dimension ratio of the dense
+sub-lattice is 1/2 in NTRU, at most1/3 in lattices derived from Ring-LWE, and at most
+1/(𝓁 + 2) in lattices derived fromML WE.
+PAGE37
+CRYSTALS-Dilithium 37
+Specialized attack against𝓁∞-SIS. At last, we would like to mention that it is not clear
+whether the attack sketched in Appendix C.3 above forSIS in inﬁnity norm is optimal.
+Indeed, as we have seen, this approach produces many vectors, with some rather large
+uniform coordinates (at indices1,..., i), and smaller Gaussian ones (at indicesi,..., j). In
+our current analysis, we simply hope that one of the vector satisﬁes the𝓁∞ bound. Instead,
+one could combine them in ways that decrease the size of the ﬁrst (large) coeﬃcients, while
+letting the other (small) coeﬃcients grow a little bit.
+This situation created by the use of𝓁∞-SIS (see Remark 1) has — to the best of our
+knowledge — not been studied in detail. After a preliminary analysis, we do not consider
+such an improved attack a serious threat to our concrete security claims, especially in light
+of the approximations already made in favor of the adversary.
+C.5 Beyond Core-SVP Hardness
+At the time the core-SVP hardness measure was introduced by [ADPS16], the best
+implementations of sieving [BDGL16a, MLB17] had performance signiﬁcantly worse than
+the 2.292b CPU cycles proposed as a conservative estimate by this methodology. This
+was due to substantial polynomial, or even sub-exponential, overheads hidden in the
+complexity analysis of 2.292b+o(b) given in [BDGL16a]. Before the work of [ADPS16],
+securityestimatesoflatticeschemesweretypicallybasedonthecostofSVPviaenumeration
+given in [CN11b, APS15], leading to much more aggressive parameters. Beyond the cost
+of SVP-calls, this methodology also introduced a diﬀerent prediction of when BKZ solves
+LWE which was later conﬁrmed in [AGVW17] and reﬁned in [DSDGR20].
+While doubts were expressed to whether sieving would ever outperform the super-
+exponential, yetpracticallysmaller, costsofenumeration[ CN11b]forrelevantcryptographic
+dimensions, signiﬁcant progress on sieving algorithms [Duc18, ADH+19] has brought the
+cross-over point down to dimension aboutb = 80. In fact, the current SVP records are
+now held by algorithms that employ sieving12. These progresses mandates a revision
+and reﬁnement of Dilithium security estimates, especially regading classical attacks. In
+particular, while it was pretty clear from experiments than the costs hidden in theo(b)
+before those improvement were positive both in practice and asymptotically, the dimensions
+for free technique of [Duc18] oﬀers a sub-exponential speed-up, making it a priori unclear
+whether the totalo(b) term is positive or negative, both asymptotically and concretely.
+C.5.1 Cost of MLWE
+We follow the same methodology as for the Kyber Round 3 speciﬁcation document to
+count the number of gates required to solve MLWE. This analysis reﬁnes the core-SVP
+methodology in the following ways:
+• It uses the probabilistic simulation of [DSDGR20] rather the the GSA-intersect model
+of [ADPS16, AGVW17] to determine the BKZ blocksizeb for a successful attack.
+The required blocksize is somewhat larger (by an added term between10 and 20 for
+our parameters), because of a “tail” phenomenon [YD17],
+• It accounts for the “few dimensions for free” introduced in [Duc18], which permits
+to solve SVP in dimensionβ while running sieving in a somewhat smaller dimension
+b′ = b−o(b),
+• It relies on the concrete estimation for the cost of sieving in gates from [AGPS19]
+• It accounts for the number of calls to the SVP oracle,
+12https://www.latticechallenge.org/svp-challenge/
+PAGE38
+38 CRYSTALS-Dilithium
+• It dismisses the dual attack as realistically more expensive than the primal one,
+noting that the analysis of [ADPS16] (also used here) by assuming that the sieve
+provides 2.208b many vectors as short as the shortest one. First, most of those vectors
+are larger by a factor
+√
+4/3, secondly the trick of exploiting all those vectors is not
+compatible with the “dimension for free” trick of [Duc18].
+The scripts for these reﬁned estimates are provided in a git branch of the leaky-LWE-
+estimator of [DSDGR20],13 and lead to the estimates given in Table 4. We refer to the
+Kyber Round 3 speciﬁcation document for the details of this analysis. We point out that
+it is paired with a detailed discussion of the “known unknowns”, providing a plausible
+conﬁdence interval for these estimates. For the classical hardness of LWE at Levels 1 and
+2, it is estimated that the true cost is no more than a16 bits away from this estimate, in
+either direction.
+We also note that a similar reﬁned count of quantum gates seems essentially irrelevant:
+the work of [AGPS19] concluded that quantum speed-up of sieving are rather tenuous,
+while the quantum security target for each level is signiﬁcantly lower that the classical
+target.
+Table 4:Reﬁned estimates for the MLWE hardness
+n b b′ log2(gates) log2(memory in bits)
+Dilithium Level 2 2049 433 394 158.6 97.8
+Dilithium Level 3 2654 638 587 216.7 138.7
+Dilithium Level 5 3540 883 818 285.4 187.4
+n: Optimal lattice dimension for the attack
+b: BKZ blocksize
+b′: Sieving dimension accounting for “dimensions for free”
+C.5.2 Cost of MSIS
+Ideally, one would also like to have similar reﬁned estimates for the MSIS problem in the
+𝓁∞-norm. However this requires further technical considerations. We strongly suspect that
+the reﬁned cost of MSIS would be somewhat larger than of LWE, with the main reason
+being, as for the MLWE dual attack, the trick of exploiting all the vectors outputted
+by sieving is not compatible with the “dimension for free” trick of [Duc18]. We plan to
+provide such a reﬁned analysis in the near future.
+13https://github.com/lducas/leaky-LWE-Estimator/tree/NIST-round3

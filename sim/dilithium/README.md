@@ -32,16 +32,24 @@ custom KeyGen keys also use GCC for the C golden model.
 | `DILITHIUM_RUN` | `verification` (default) runs UVM only. `nist` runs the standalone NIST test only. `all` runs the standalone test first, followed by UVM. |
 | `DILITHIUM_NIST_CASES` | `full` (default) runs all supported cases for the selected operation. `diagnostic` runs a short subset. `protocol` checks command errors and reset recovery. |
 | `DILITHIUM_OPERATION` | `all` (default), `keygen`, `sign`, or `verify` selects operations for the standalone NIST test. `protocol` requires `all`. |
-| `DILITHIUM_FAST` | `1` (default) skips waveform logging and broad signal access for NIST and UVM. `0` enables broad signal access and shows waves in the GUI. UVM coverage works in both modes. |
-| `DILITHIUM_UVM_SUITE` | Select one verification-plan test ID, such as `KG-P03`. `all` (default) runs the KeyGen UVM tests. Select either Sign rejection test by its ID. |
+| `DILITHIUM_FAST` | `1` (default) skips waveform logging and broad signal access for the integrated runs. `0` enables broad signal access and shows waves in the GUI. Focused UVM tests keep the visibility required by their checks. |
+| `DILITHIUM_UVM_SUITE` | Select one test ID or set `all` to run every implemented UVM suite. The no-selector verification run uses the 31 integrated KeyGen suites. |
 | `DILITHIUM_UVM_OUT` | Sets an alternate output root for the run. The default is `sim/dilithium/results/`. |
 | `DILITHIUM_INJECT_BAD_KEY` | `1` deliberately corrupts an observed key word so the scoreboard reports a mismatch during simulation. |
 | `DILITHIUM_UVM_KEYGEN`, `DILITHIUM_UVM_SEED_PATTERNS` | Older shortcuts for KG-C01 and KG-C02. Set one to `1` in verification mode with no explicit `DILITHIUM_UVM_SUITE`. |
 
+Run every implemented UVM suite from PowerShell with the following command.
+This includes the integrated KeyGen, Sign, and Verify tests and the focused
+UVM tests. Their testbench sources are in `tb_uvm/tb_uvm_dilithium/`.
+
+```powershell
+vsim -c -do "set DILITHIUM_UVM_SUITE all; do run_uvm.do; quit -f"
+```
+
 ## Full NIST test
 
 ```powershell
-vsim -do "set DILITHIUM_RUN nist; set DILITHIUM_NIST_CASES full; set DILITHIUM_OPERATION all; do run_uvm.do"
+vsim -do "set DILITHIUM_RUN nist; do run_uvm.do"
 ```
 
 The launcher calls `prepare_nist.py` to write the input and expected files,
@@ -60,7 +68,22 @@ Diagnostic mode also enables Questa DUT code coverage. After the case
 comparison passes, read `OVERALL DUT CODE COVERAGE` in the Transcript.
 The database and reports are saved as `nist_diagnostic.ucdb`,
 `nist_diagnostic_code.rpt`, and `nist_diagnostic_package_code.rpt`
-under `results/NIST_full/`.
+under `results/NIST_board_match/`.
+
+## Match the DE1-SoC benchmark
+
+Full and diagnostic NIST runs automatically use the board's pacing. The
+testbench presents preloaded input words as soon as they are available,
+accepts output words like the board's capture RAM, and counts from the accepted
+start to the accepted completion. JTAG transfers are outside this interval.
+All 345 supported cases still go through the usual NIST output comparison.
+
+Open `results/NIST_board_match/cycles.txt` for the Questa counts and
+`results/NIST_board_match/board_cycle_comparison.csv` for the per-case comparison
+with the saved DE1-SoC run. A positive difference means Questa used more clocks.
+The diagnostic run writes `cycles_diagnostic.txt` and
+`board_cycle_comparison_diagnostic.csv` in the same folder. Select `protocol` for
+the separate campaign with transport stalls, command errors, and reset checks.
 
 ## UVM KeyGen NIST cases
 
@@ -70,6 +93,175 @@ vsim -do "set DILITHIUM_RUN verification; set DILITHIUM_UVM_SUITE KG-C01; do run
 
 KG-C01 uses 75 KeyGen cases. `prepare_nist.py` reads the published seeds and
 expected keys. The scoreboard compares both hardware keys against those bytes as they arrive.
+
+## UVM NIST Sign and Verify cases
+
+```powershell
+vsim -do "set DILITHIUM_RUN verification; set DILITHIUM_UVM_SUITE SG-C01; do run_uvm.do"
+vsim -do "set DILITHIUM_RUN verification; set DILITHIUM_UVM_SUITE VF-C01; do run_uvm.do"
+```
+
+Run one command at a time. SG-C01 checks the published signature bytes for all
+180 supported Sign cases. VF-C01 checks the published verdict for all 90
+supported Verify cases. Both suites cover all three security levels and both
+message interfaces. Each suite keeps its inputs, expected results, and reports
+in its own test ID folder under `results/uvm/`.
+
+## UVM Verify verdicts and message hashing
+
+```powershell
+vsim -do "set DILITHIUM_UVM_SUITE VF-C02; do run_uvm.do"
+vsim -do "set DILITHIUM_UVM_SUITE VF-C09; do run_uvm.do"
+vsim -do "set DILITHIUM_UVM_SUITE VF-C12; do run_uvm.do"
+```
+
+VF-C02 checks C-reference verdicts for original and changed messages.
+VF-C09 checks the digest at three SHAKE256 block boundaries. VF-C12 checks
+that both message interfaces produce the same digest and accept the same
+signature. Each test writes to its own folder under `results/uvm/`.
+
+## UVM random KeyGen and repeated Sign
+
+```powershell
+vsim -do "set DILITHIUM_UVM_SUITE KG-C12; do run_uvm.do"
+vsim -do "set DILITHIUM_UVM_SUITE SG-C03; do run_uvm.do"
+vsim -do "set DILITHIUM_UVM_SUITE SG-P06; do run_uvm.do"
+vsim -do "set DILITHIUM_UVM_SUITE SG-C15; do run_uvm.do"
+```
+
+Run one command at a time. KG-C12 uses six repeatable random seeds and IDs.
+SG-C03 sends the same Sign input twice at each level with a different job ID
+and stall profile. Reports are saved to `results/uvm/KG-C12/` and
+`results/uvm/SG-C03/`.
+
+SG-P06 checks that Sign holds its completion steady and blocks a new command
+while the host delays accepting completion. Its results go to `results/uvm/SG-P06/`.
+
+SG-C15 offers unrelated inputs while Sign runs and checks that the signature
+still matches the reference. Its results go to `results/uvm/SG-C15/`.
+
+## UVM invalid Sign commands
+
+```powershell
+vsim -do "set DILITHIUM_UVM_SUITE SG-C12; do run_uvm.do"
+```
+
+SG-C12 sends invalid command fields, checks that the DUT rejects them before
+starting work, and ends with valid Sign jobs. Its results go to `results/uvm/SG-C12/`.
+
+## UVM KeyGen sampler boundaries
+
+```powershell
+vsim -do "set DILITHIUM_UVM_SUITE KG-A04; do run_uvm.do"
+vsim -do "set DILITHIUM_UVM_SUITE KG-A05; do run_uvm.do"
+vsim -do "set DILITHIUM_UVM_SUITE KG-A10; do run_uvm.do"
+```
+
+These focused tests drive the 64-bit sampler directly. KG-A04 checks matrix
+rejection, KG-A05 checks all secret nibble inputs, and KG-A10 checks every
+signed secret value at every regrouped position. Each test writes its reports
+to its own folder under `results/uvm/`.
+
+## Focused KeyGen batch
+
+From `sim/dilithium`, run these ten suites in one PowerShell loop.
+
+```powershell
+$suites = 'KG-A06','KG-A07','KG-A11','KG-A16','KG-A17','KG-A18','KG-M04','KG-M05','KG-M06','KG-M08'
+foreach ($suite in $suites) {
+    vsim -c -do "set DILITHIUM_UVM_SUITE $suite; do run_uvm.do; quit -f" -l "$suite.log"
+    if ($LASTEXITCODE -ne 0) { throw "$suite failed. See $suite.log." }
+}
+```
+
+All ten tests run in UVM. The focused UVM test class drives module-level
+stimulus and checks the resulting transactions. Each suite uses production
+RTL and writes its reports or captures to its test-ID folder.
+
+## UVM KeyGen reset and recovery
+
+```powershell
+vsim -do "set DILITHIUM_UVM_SUITE KG-R03; do run_uvm.do"
+vsim -do "set DILITHIUM_UVM_SUITE KG-R04; do run_uvm.do"
+```
+
+KG-R03 resets at three observed live conditions. KG-R04 reuses the canceled
+job ID with a different seed, level, or operation. Both use the integrated
+UVM testbench.
+
+## UVM Sign message modes
+
+SG-C04 generates separate custom keys and messages at all three levels. The
+scoreboard compares the signatures with the C reference, and Python verifies
+the captured signatures. Its results go to `results/uvm/SG-C04/`.
+
+```powershell
+vsim -do "set DILITHIUM_UVM_SUITE SG-C04; do run_uvm.do"
+```
+
+```powershell
+vsim -do "set DILITHIUM_UVM_SUITE SG-C06; do run_uvm.do"
+vsim -do "set DILITHIUM_UVM_SUITE SG-C10; do run_uvm.do"
+vsim -do "set DILITHIUM_UVM_SUITE SG-C11; do run_uvm.do"
+```
+
+SG-C06 checks the bytes entering SHAKE256, the digest, and the signature at
+lengths around three block boundaries. Results go to `results/uvm/SG-C06/`.
+
+SG-C10 compares the message digest, retries, and signature from external and
+preformatted Sign inputs. Its results go to `results/uvm/SG-C10/`.
+
+SG-C11 changes the mode flag or the first format byte and compares each digest
+and signature with the reference. Its results go to `results/uvm/SG-C11/`.
+
+## UVM Sign input framing
+
+```powershell
+vsim -do "set DILITHIUM_UVM_SUITE SG-I04; do run_uvm.do"
+vsim -do "set DILITHIUM_UVM_SUITE SG-I05; do run_uvm.do"
+vsim -do "set DILITHIUM_UVM_SUITE SG-I06; do run_uvm.do"
+vsim -do "set DILITHIUM_UVM_SUITE SG-I07; do run_uvm.do"
+vsim -do "set DILITHIUM_UVM_SUITE SG-I08; do run_uvm.do"
+vsim -do "set DILITHIUM_UVM_SUITE SG-I09; do run_uvm.do"
+```
+
+SG-I04 changes secret-key word indices. SG-I05 varies the byte count and last
+flag and offers an extra key word. SG-I06 checks bad message metadata at all
+eight tail widths. SG-I07 checks where key and message indices reset to zero.
+SG-I08 drives nonzero unused bytes and pauses both input frames. SG-I09
+checks truncated frames and retries them after reset. Each result
+goes to its own test-ID folder under `results/uvm/`.
+
+## UVM Sign recovery after reset
+
+```powershell
+vsim -do "set DILITHIUM_UVM_SUITE SG-Z03; do run_uvm.do"
+```
+
+SG-Z03 interrupts a Sign job and reuses its ID for new signing inputs, a
+different signing level, or KeyGen. Results go to `results/uvm/SG-Z03/`.
+
+## UVM Sign output
+
+```powershell
+vsim -do "set DILITHIUM_UVM_SUITE SG-P01; do run_uvm.do"
+vsim -do "set DILITHIUM_UVM_SUITE SG-P04; do run_uvm.do"
+vsim -do "set DILITHIUM_UVM_SUITE SG-P07; do run_uvm.do"
+```
+
+SG-P01 decodes captured signatures and checks their fields. SG-P04 stalls
+signature words at output boundaries. SG-P07 repeats the
+same signatures under four output-ready patterns. Each suite writes to its
+own test-ID folder under `results/uvm/`.
+
+## UVM Sign command acceptance
+
+```powershell
+vsim -do "set DILITHIUM_UVM_SUITE SG-C14; do run_uvm.do"
+```
+
+SG-C14 changes command fields after acceptance and checks a pulsed start and
+a held successor while Sign is busy. Results go to `results/uvm/SG-C14/`.
 
 ## UVM KeyGen seed patterns
 
@@ -225,17 +417,35 @@ and reason code. An `S` row contains the case, word index, data, byte count, and
 last flag. The reason codes are 1 for the `z` norm, 2 for the corrected-low norm,
 3 for the `ct0` norm, and 4 for hint weight.
 
+## UVM first-attempt Sign and arithmetic checks
+
+From `sim/dilithium`, run each verification-plan test by its ID.
+
+```powershell
+vsim -do "set DILITHIUM_UVM_SUITE SG-R01; do run_uvm.do"
+vsim -do "set DILITHIUM_UVM_SUITE SG-A05; do run_uvm.do"
+vsim -do "set DILITHIUM_UVM_SUITE SG-A06; do run_uvm.do"
+vsim -do "set DILITHIUM_UVM_SUITE SG-A09; do run_uvm.do"
+vsim -do "set DILITHIUM_UVM_SUITE VF-A02; do run_uvm.do"
+```
+
+Each test uses one NIST case at each of levels 2, 3, and 5. The launcher prepares
+the expected results before simulation. The scoreboard checks each case as it
+runs. Get the per-test reports in `results/uvm/<test-ID>/`.
+
 ## Find the results
 
 | Path under `sim/dilithium/results/` | Files |
 |---|---|
-| `NIST_full/` | Full files use `main_*` and `outputs_hw.txt`. Diagnostic files use `main_diagnostic_*` and `outputs_hw_diagnostic.txt`. Protocol files use `main_protocol_*`. |
+| `NIST_board_match/` | Full files use `main_*` and `outputs_hw.txt`. Diagnostic files use `main_diagnostic_*` and `outputs_hw_diagnostic.txt`. |
+| `NIST_full/` | Protocol files use `main_protocol_*`. This folder also holds earlier NIST captures. |
 | `uvm/<test ID>/` | `uvm_inputs.txt`, `uvm_expected.txt`, `uvm_outputs.txt`, `uvm_checked.csv`, and the coverage files for an individual run |
 
-When running all UVM tests together, each test writes its checked-case and
-latency CSVs in its own folder. Questa writes the combined coverage reports
-and waveforms in a folder named with the selected test IDs. Selecting a single UVM suite writes
-its coverage reports in that suite's folder.
+Integrated cases write checked-case and latency CSVs in their test-ID folders.
+The `all` run writes integrated coverage and waveforms to `uvm/all_integrated/`.
+A run with the default selection writes those reports to `uvm/default_integrated/`.
+Focused tests and individually selected suites write coverage to their test-ID
+folders. KG-A10 also writes an expansion coverage report in that folder.
 
 Questa shows when each verification-plan test starts and prints a
 `[CHECKED]` line as each case passes. The scoreboard writes the checked-case
@@ -264,10 +474,11 @@ hardware run. See the [golden model instructions](../../dilithium-sw-model/golde
 Run this in PowerShell from the repository root.
 
 ```powershell
-python sim/dilithium/compare_nist_outputs.py --sw dilithium-sw-model/golden/output_compare/outputs_sw.txt --hw sim/dilithium/results/NIST_full/outputs_hw.txt
+python sim/dilithium/compare_nist_outputs.py --sw dilithium-sw-model/golden/output_compare/outputs_sw.txt --hw sim/dilithium/results/NIST_board_match/outputs_hw.txt
 ```
 
 Use `--operation keygen`, `sign`, or `verify` to compare only one operation.
 The script writes `comparison_hw_sw.txt` by default. To recheck the detailed
-NIST capture, use `--capture-dir sim/dilithium/results/NIST_full`. Add
-`--suite diagnostic` or `--suite protocol` to check those captures.
+NIST capture, use `--capture-dir sim/dilithium/results/NIST_board_match`. Add
+`--suite diagnostic` for the diagnostic capture. For the protocol capture, use
+`--capture-dir sim/dilithium/results/NIST_full --suite protocol`.

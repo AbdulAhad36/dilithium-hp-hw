@@ -6,6 +6,7 @@ class dilithium_driver extends uvm_driver #(dilithium_transaction);
   int tick = 0, profile = 0;
   bit running = 0;
   bit targeted_key_stalls = 0;
+  bit targeted_signature_ready = 0;
   function new(string name, uvm_component parent);
     super.new(name, parent);
   endfunction
@@ -42,8 +43,8 @@ class dilithium_driver extends uvm_driver #(dilithium_transaction);
     vif.key_ready_i = 0;
     vif.signature_ready_i = 0;
   endtask
-  task reset_dut();
-    @(negedge vif.clk);
+  task reset_dut(bit wait_for_edge = 1);
+    if (wait_for_edge) @(negedge vif.clk);
     vif.rst = 1;
     vif.start_valid_i = 0;
     vif.sign_input_valid_i = 0;
@@ -53,17 +54,34 @@ class dilithium_driver extends uvm_driver #(dilithium_transaction);
     vif.rst = 0;
     repeat (2) @(negedge vif.clk);
   endtask
-  task send_frame(string bytestring, bit verify_stream);
+  task send_frame(string bytestring, bit verify_stream, int frame_number);
     int n, w = 0;
     bit [63:0] word;
+    bit test_unused_bytes = !verify_stream && req.plan_test == "SG-I08";
     while (w < size_bytes(
         bytestring
     ) && !vif.rst && !vif.done_valid_o && !vif.fault_o) begin
+      // SG-I09: Keep the legal length and metadata, then stop supplying words.
+      if (sign_truncation_test(req.plan_test) && req.abort_cycles && frame_number == req.profile &&
+          w / 8 == sign_truncated_words(frame_number))
+        return;
       n = size_bytes(bytestring) - w;
       if (n > 8) n = 8;
-      word = '1;
+      // SG-I08 BEGIN: Fill unused lanes and present unrelated data during gaps.
+      word = test_unused_bytes ? 64'h89ab_cdef_7654_3210 : '1;
       for (int b = 0; b < n; b++) word[8*b+:8] = octet(bytestring, w + b);
+      if (test_unused_bytes && (w == 0 || (w / 8) % 7 == 1)) begin
+        vif.sign_input_data_i = 64'hbadc_0ffe_1718_1920;
+        vif.sign_input_bytes_i = 0;
+        vif.sign_input_index_i = '1;
+        vif.sign_input_last_i = 1;
+        repeat (3) @(negedge vif.clk);
+      end
+      // SG-I08 END
       if (profile && (w / 8) % 7 == 0) repeat (profile) @(negedge vif.clk);
+      // SG-I05: Make a legal job wait for its final key word.
+      if (req.extra_key_word && req.bad_frame < 0 && frame_number == 0 && w + n == size_bytes(bytestring))
+        repeat (12) @(negedge vif.clk);
       if (vif.rst || vif.done_valid_o) return;
       if (verify_stream) begin
         vif.verify_input_data_i  = word;
@@ -76,6 +94,12 @@ class dilithium_driver extends uvm_driver #(dilithium_transaction);
         vif.sign_input_bytes_i = 4'(n);
         vif.sign_input_index_i = 16'(w / 8);
         vif.sign_input_last_i  = w + n == size_bytes(bytestring);
+        // SG-I04 through SG-I07: Change only the chosen metadata field.
+        if (req.bad_frame == frame_number && req.bad_frame_word == w / 8) begin
+          if (req.bad_wire_index >= 0) vif.sign_input_index_i = 16'(req.bad_wire_index);
+          if (req.bad_wire_bytes >= 0) vif.sign_input_bytes_i = 4'(req.bad_wire_bytes);
+          if (req.bad_wire_last >= 0) vif.sign_input_last_i = 1'(req.bad_wire_last);
+        end
         vif.sign_input_valid_i = 1;
       end
       do
@@ -88,6 +112,18 @@ class dilithium_driver extends uvm_driver #(dilithium_transaction);
       w += n;
     end
   endtask
+  // SG-I05 BEGIN: An extra word must stay unaccepted through completion.
+  task offer_extra_key_word();
+    if (vif.done_valid_o || vif.rst) return;
+    vif.sign_input_data_i = 64'hfedc_ba98_7654_3210;
+    vif.sign_input_index_i = 16'(size_bytes(req.first) / 8);
+    vif.sign_input_bytes_i = 8;
+    vif.sign_input_last_i = 1;
+    vif.sign_input_valid_i = 1;
+    do @(negedge vif.clk); while (!vif.done_valid_o && !vif.rst);
+    vif.sign_input_valid_i = 0;
+  endtask
+  // SG-I05 END
   // KG-C10 BEGIN: Toggle both irrelevant input streams during KeyGen.
   task drive_unused_inputs();
     int word_index = 0;
@@ -113,6 +149,24 @@ class dilithium_driver extends uvm_driver #(dilithium_transaction);
     vif.verify_input_valid_i = 0;
   endtask
   // KG-C10 END
+
+  // SG-C15 BEGIN: Vary the Verify stream and unused command fields during Sign.
+  task drive_sign_unused_inputs();
+    int word_index = 0;
+    while (!vif.done_valid_o) begin
+      vif.verify_input_valid_i = word_index % 3 != 0;
+      vif.verify_input_data_i = {32'h13579bdf, 32'(word_index)};
+      vif.verify_input_bytes_i = 4'(1 + word_index % 8);
+      vif.verify_input_index_i = 16'(word_index);
+      vif.verify_input_last_i = word_index % 7 == 0;
+      vif.start_seed_i = {8{~32'(word_index)}};
+      vif.start_signature_len_i = ~16'(word_index);
+      word_index++;
+      @(negedge vif.clk);
+    end
+    vif.verify_input_valid_i = 0;
+  endtask
+  // SG-C15 END
 
   function void drive_command(dilithium_transaction command);
     vif.start_op_i = 2'(command.op);
@@ -180,6 +234,7 @@ class dilithium_driver extends uvm_driver #(dilithium_transaction);
     drive_command(successor);
     vif.start_id_i = ~16'(successor.id);
     vif.start_seed_i = ~successor.seed;
+    if (req.plan_test == "SG-C14") vif.start_rnd_i = ~successor.rnd;
     vif.start_valid_i = 1;
     @(negedge vif.clk);
     vif.start_valid_i = 0;
@@ -188,6 +243,22 @@ class dilithium_driver extends uvm_driver #(dilithium_transaction);
     vif.start_valid_i = 1;
   endtask
   // KG-C07 END
+
+  // SG-P04 BEGIN: Stall the selected signature words for three clocks each.
+  task stall_signature_boundaries();
+    for (int word = 0; word < (req.siglen + 7) / 8; word++) begin
+      bit should_stall = stall_signature_word(req.p, word, req.siglen);
+      vif.signature_ready_i = !should_stall;
+      if (should_stall) begin
+        while (!vif.signature_valid_o) @(negedge vif.clk);
+        repeat (3) @(negedge vif.clk);
+        vif.signature_ready_i = 1;
+      end
+      do @(posedge vif.clk); while (!vif.signature_valid_o);
+      @(negedge vif.clk);
+    end
+  endtask
+  // SG-P04 END
 
   task run_phase(uvm_phase phase);
     bit hold_busy_next;
@@ -200,14 +271,28 @@ class dilithium_driver extends uvm_driver #(dilithium_transaction);
         tick++;
         if (!targeted_key_stalls)
           vif.key_ready_i = !vif.rst && (profile == 0 || tick % 13 > profile * 3);
-        vif.signature_ready_i = !vif.rst && (profile == 0 || tick % 17 > profile * 4);
+        if (!targeted_signature_ready)
+          vif.signature_ready_i = !vif.rst && (profile == 0 || tick % 17 > profile * 4);
       end
     join_none
     forever begin
       seq_item_port.get_next_item(req);
       profile = req.profile;
+      if (sign_truncation_test(req.plan_test)) profile = 0;
+      // SG-P07: Vary only signature readiness, leaving input and done timing fixed.
+      targeted_signature_ready = req.plan_test inside {"SG-P04", "SG-P07"};
+      if (req.plan_test == "SG-P04") vif.signature_ready_i = 0;
+      if (req.plan_test == "SG-P07") begin
+        profile = 0;
+        vif.signature_ready_i = req.profile == 0;
+        repeat (2) @(negedge vif.clk);
+      end
       targeted_key_stalls = req.plan_test == "KG-P08" || keygen_fork_test(req.plan_test);
-      hold_busy_next = req.plan_test == "KG-C07" && !req.id[0];
+      if (keygen_reset_test(req.plan_test) && req.abort_cycles) begin
+        targeted_key_stalls = 1;
+        vif.key_ready_i = 0;
+      end
+      hold_busy_next = req.plan_test inside {"KG-C07", "SG-C14"} && !req.id[0];
       // KG-C11 BEGIN: Hold a stale request through reset; replace it before release.
       if (req.plan_test == "KG-C11") begin
         @(negedge vif.clk);
@@ -242,7 +327,7 @@ class dilithium_driver extends uvm_driver #(dilithium_transaction);
       vif.start_context_len_i = 511;
       vif.start_signature_len_i = 65535;
       // KG-C08 BEGIN: Invert every command field after the accepting edge.
-      if (req.plan_test == "KG-C08") begin
+      if (req.plan_test inside {"KG-C08", "SG-C14"}) begin
         vif.start_op_i = ~2'(req.op);
         vif.start_param_i = ~2'(req.p);
         vif.start_seed_i = ~req.seed;
@@ -250,20 +335,54 @@ class dilithium_driver extends uvm_driver #(dilithium_transaction);
         vif.start_message_len_i = ~16'(req.mlen);
         vif.start_context_len_i = ~9'(req.ctx);
         vif.start_signature_len_i = ~16'(req.siglen);
-        vif.start_internal_message_i = 1;
+        vif.start_internal_message_i = !req.internal_message;
       end
       // KG-C08 END
       fork
+        // SG-P07 BEGIN: Drive the selected signature-ready pattern.
         begin
-          if (req.op inside {1, 2}) begin
-            send_frame(req.first, req.op == 2);
-            if (req.op == 2) send_frame(req.second, 1);
-            send_frame(req.body, req.op == 2);
+          if (req.plan_test == "SG-P04") stall_signature_boundaries();
+          if (req.plan_test == "SG-P07") begin
+            case (req.profile)
+              0, 1: vif.signature_ready_i = 1;
+              2: while (!vif.done_valid_o) begin
+                vif.signature_ready_i = tick % 17 < 8;
+                @(negedge vif.clk);
+              end
+              3: begin
+                while (!vif.signature_valid_o) @(negedge vif.clk);
+                repeat (96) @(negedge vif.clk);
+                vif.signature_ready_i = 1;
+              end
+              default: `uvm_fatal("SG-P07", "Unknown signature-ready pattern")
+            endcase
+          end
+        end
+        // SG-P07 END
+        begin
+          if (req.plan_test == "SG-C15") drive_sign_unused_inputs();
+          // SG-C14: Allow a clock for the inverted fields before the busy-start pulse.
+          if (req.plan_test == "SG-C14" && hold_busy_next) begin
+            @(negedge vif.clk);
+            offer_busy_commands(cfg.cases[req.serial + 1]);
+          end
+        end
+        begin
+          if (sign_truncation_test(req.plan_test) && req.abort_cycles) begin
+            send_frame(req.first, 0, 0);
+            if (req.profile == 1) send_frame(req.body, 0, 1);
+            repeat (req.abort_cycles) @(negedge vif.clk);
+            reset_dut();
+          end else if (req.op inside {1, 2}) begin
+            send_frame(req.first, req.op == 2, 0);
+            if (req.extra_key_word) offer_extra_key_word();
+            if (req.op == 2) send_frame(req.second, 1, 1);
+            send_frame(req.body, req.op == 2, req.op == 2 ? 2 : 1);
           end else if (req.plan_test == "KG-C10") begin
             drive_unused_inputs();
           end else if (keygen_fork_test(req.plan_test)) begin
             stall_public_fork(req.plan_test, req.p);
-          end else if (targeted_key_stalls) begin
+          end else if (targeted_key_stalls && !keygen_reset_test(req.plan_test)) begin
             stall_key_words(req.p);
           end else if (hold_busy_next) begin
             offer_busy_commands(cfg.cases[req.serial + 1]);
@@ -271,8 +390,21 @@ class dilithium_driver extends uvm_driver #(dilithium_transaction);
         end
         begin
           if (req.abort_cycles) begin
-            repeat (req.abort_cycles) @(negedge vif.clk);
-            reset_dut();
+            // SG-I09 starts the reset wait from its input thread.
+            if (keygen_reset_test(req.plan_test)) begin
+              int waited = 0;
+              while (vif.keygen_reset_targets[req.profile] !== 1'b1) begin
+                @(negedge vif.clk);
+                if (++waited > req.abort_cycles)
+                  `uvm_fatal(req.plan_test, "Never reached the live reset target")
+              end
+              // Let the top record the falling-edge snapshot before reset.
+              #1ps;
+              reset_dut(0);
+            end else if (!sign_truncation_test(req.plan_test)) begin
+              repeat (req.abort_cycles) @(negedge vif.clk);
+              reset_dut();
+            end
           end else begin
             while (!vif.done_valid_o) @(negedge vif.clk);
             repeat (3 + profile * 4) @(negedge vif.clk);
@@ -281,6 +413,13 @@ class dilithium_driver extends uvm_driver #(dilithium_transaction);
               vif.start_seed_i = ~vif.start_seed_i;
               vif.start_id_i = ~vif.start_id_i;
             end
+            // SG-P06 BEGIN: Offer another legal Sign command while done is held.
+            if (req.plan_test == "SG-P06") begin
+              drive_command(req);
+              vif.start_id_i = ~16'(req.id);
+              vif.start_rnd_i = ~req.rnd;
+            end
+            // SG-P06 END
             if (!hold_busy_next) begin
               vif.start_valid_i = 1;
               repeat (3) @(negedge vif.clk);

@@ -4,6 +4,7 @@ import argparse
 import hashlib
 import json
 import os
+import random
 import re
 from pathlib import Path
 import shutil
@@ -356,6 +357,7 @@ def prepare_uvm(suite, out):
         'early-ready': ('KG-P10', 'key ready asserted before valid and held high'),
         'reset-start': ('KG-C11', 'stale command during reset and fresh command after reset'),
         'repeat-keygen': ('KG-C04', 'same seed and level with different IDs and stalls'),
+        'KG-C12': ('KG-C12', 'repeatable random seeds, level order and job IDs'),
         'key-word-stalls': ('KG-P08', 'stall the first middle and last key words'),
         'memory-reuse': ('KG-M07', 'levels 5 2 5 without clearing memory'),
         'matrix-ring': ('KG-M02', 'reuse matrix slots after reading each polynomial'),
@@ -404,6 +406,15 @@ def prepare_uvm(suite, out):
         level_jobs = [job for job in level_jobs for _ in range(2)]
     if suite == 'memory-reuse':
         level_jobs = [(2, 5, 0), (0, 2, 1), (2, 5, 2)]
+    # KG-C12 BEGIN: Keep the random campaign repeatable, including its stalls.
+    if suite == 'KG-C12':
+        rng = random.Random(0x4B47433132)
+        ids = rng.sample(range(1 << 16), 6)
+        stalled_ids = set(ids[3:])
+        level_jobs = [(i % 3, tuple(LEVELS)[i % 3], job_id)
+                      for i, job_id in enumerate(ids)]
+        rng.shuffle(level_jobs)
+    # KG-C12 END
     for p, level, job_id in level_jobs:
         for pattern, seed in seeds.items():
             serial = len(jobs)
@@ -413,6 +424,11 @@ def prepare_uvm(suite, out):
             label = f'{test_id}_{pattern}' if job_id is None else f'{test_id}_id_{job_id:04x}'
             if suite == 'repeat-keygen':
                 label = f'{label}_L{level}_profile{profile}'
+            # KG-C12 BEGIN: Every job uses a new seed and a C reference key pair.
+            if suite == 'KG-C12':
+                seed = rng.randbytes(32)
+                profile = 2 if job_id in stalled_ids else 0
+            # KG-C12 END
             case = normalize(dict(id=label, operation='keygen', level=level, seed=seed.hex()))
             keys, extra = uvm_keygen_reference(case, suite, builds)
             jobs.append((serial, 0, p, serial if job_id is None else job_id, 0, 0, 0, profile, 0, seed[::-1].hex(),
@@ -595,6 +611,336 @@ def compare(actual_path, expected_path, report):
     return 1 if failures else 0
 
 
+# SG-C04 BEGIN: Generate independent keys, signing inputs, and expected signatures.
+def prepare_custom_sign_uvm(out):
+    builds, inputs, expected = {}, [], []
+    for p, level in enumerate(LEVELS):
+        seed = hashlib.sha256(f'SG-C04 key {level}'.encode()).hexdigest()
+        keys = call_c(normalize(dict(level=level, operation='keygen', seed=seed)),
+                      'keygen', None, builds)
+        context = hashlib.shake_256(f'SG-C04 context {level}'.encode()).digest((0, 1, 255)[p])
+        message = hashlib.shake_256(f'SG-C04 message {level}'.encode()).digest((9, 23, 33)[p])
+        # Fixed randomness examples keep this focused test short.
+        rnd_index = (5, 9, 0)[p]
+        rnd = hashlib.sha256(f'SG-C04 rnd {level} {rnd_index}'.encode()).digest()
+        case = normalize(dict(level=level, operation='sign', sk=keys['sk'], rnd=rnd.hex(),
+                              context=context.hex(), message=message.hex()))
+        sig = call_c(case, 'sign', None, builds)['signature']
+        inputs.append(f"{p} 1 {p} {p} {len(context)} {len(message)} {len(sig) // 2} 0 0 "
+                      f"{'0' * 64} {rnd[::-1].hex()} {keys['sk']} - {(context + message).hex()}\n")
+        expected.append(f"{p} 0 0 0 0 - - {sig} custom_sign_L{level} {keys['pk']}\n")
+
+    stimuli, answers = ''.join(inputs), ''.join(expected)
+    header = f"{uvm_source_token('SG-C04', stimuli, answers)} {len(inputs)}\n"
+    out.mkdir(parents=True, exist_ok=True)
+    (out / 'uvm_inputs.txt').write_text(header + '# Custom external Sign commands\n' + stimuli,
+                                       encoding='ascii')
+    (out / 'uvm_expected.txt').write_text(
+        header + '# C signature followed by the matching public key\n' + answers, encoding='ascii')
+    print(f'SG-C04 prepared {len(inputs)} custom C-reference Sign jobs')
+# SG-C04 END
+
+
+# SG-C06 BEGIN: Place formatted external messages around SHAKE256 block edges.
+def prepare_sign_hash_boundaries_uvm(out):
+    builds, keys, inputs, expected = {}, {}, [], []
+    levels = tuple(LEVELS)
+    rnd_indices = ((4, 9, 3), (7, 0, 1), (1, 6, 7))
+    for block in range(1, 4):
+        for neighbor, delta in enumerate((-1, 0, 1)):
+            total = 136 * block + delta
+            p = (block - 1 + neighbor) % len(levels)
+            level = levels[p]
+            if level not in keys:
+                seed = hashlib.sha256(f'SG-C06 key {level}'.encode()).hexdigest()
+                keys[level] = call_c(normalize(dict(level=level, operation='keygen', seed=seed)),
+                                     'keygen', None, builds)
+            sk = bytes.fromhex(keys[level]['sk'])
+            ctx_len = (1, 17, 63)[neighbor]
+            context = hashlib.shake_256(f'SG-C06 context {total}'.encode()).digest(ctx_len)
+            message = hashlib.shake_256(f'SG-C06 message {total}'.encode()).digest(total - 66 - ctx_len)
+            rnd_index = rnd_indices[block - 1][neighbor]
+            rnd = hashlib.sha256(f'SG-C06 rnd {total} {rnd_index}'.encode()).digest()
+            case = normalize(dict(level=level, operation='sign', sk=sk.hex(), rnd=rnd.hex(),
+                                  context=context.hex(), message=message.hex()))
+            sig = call_c(case, 'sign', None, builds)['signature']
+            mu = hashlib.shake_256(sk[64:128] + bytes((0, ctx_len)) + context + message).hexdigest(64)
+            serial = len(inputs)
+            inputs.append(f"{serial} 1 {p} {serial} {ctx_len} {len(message)} {len(sig) // 2} 0 0 "
+                          f"{'0' * 64} {rnd[::-1].hex()} {sk.hex()} - {(context + message).hex()} 0\n")
+            expected.append(f"{serial} 0 0 0 0 - - {sig} L{level}_mu_bytes{total} {mu}\n")
+
+    stimuli, answers = ''.join(inputs), ''.join(expected)
+    header = f"{uvm_source_token('SG-C06', stimuli, answers)} {len(inputs)}\n"
+    out.mkdir(parents=True, exist_ok=True)
+    (out / 'uvm_inputs.txt').write_text(
+        header + '# External Sign inputs around SHAKE256 block boundaries\n' + stimuli, encoding='ascii')
+    (out / 'uvm_expected.txt').write_text(
+        header + '# C reference signature and 64-byte message digest\n' + answers, encoding='ascii')
+    print(f'SG-C06 prepared {len(inputs)} C-reference signing jobs')
+# SG-C06 END
+
+
+# VF-C02 / VF-C09 / VF-C12 BEGIN: Generate Verify inputs entirely in software.
+VERIFY_MESSAGE_SUITES = ('VF-C02', 'VF-C09', 'VF-C12')
+
+
+def prepare_verify_message_uvm(suite, out):
+    builds, inputs, expected = {}, [], []
+    lengths = (135, 136, 137, 271, 272, 273, 407, 408, 409)
+    if suite == 'VF-C09':
+        cases = [((i // 3 + i % 3) % 3, total, (1, 17, 63)[i % 3])
+                 for i, total in enumerate(lengths)]
+    else:
+        cases = [(p, 66 + ctx_len + 19 + p, ctx_len)
+                 for p, ctx_len in enumerate((0, 17, 255))]
+    keys = {}
+    for p, total, ctx_len in cases:
+        level = tuple(LEVELS)[p]
+        label = f'{suite}_L{level}_mu{total}'
+        if p not in keys:
+            seed = hashlib.sha256(f'{suite} key {level}'.encode()).hexdigest()
+            keys[p] = call_c(normalize(dict(level=level, operation='keygen', seed=seed)),
+                             'keygen', None, builds)
+        pk, sk = keys[p]['pk'], keys[p]['sk']
+        context = hashlib.shake_256(f'{label} context'.encode()).digest(ctx_len)
+        message = hashlib.shake_256(f'{label} message'.encode()).digest(total - 66 - ctx_len)
+        rnd = hashlib.sha256(f'{label} randomness'.encode()).hexdigest()
+        sign = normalize(dict(level=level, operation='sign', sk=sk, rnd=rnd,
+                              context=context.hex(), message=message.hex()))
+        sig = call_c(sign, 'sign', None, builds)['signature']
+        variants = [(0, context, message, True)]
+        if suite == 'VF-C02':
+            changed = message[:-1] + bytes((message[-1] ^ 0x80,))
+            variants.append((0, context, changed, False))
+        if suite == 'VF-C12':
+            variants.append((1, b'', bytes((0, ctx_len)) + context + message, True))
+        for mode, ctx, body, want_valid in variants:
+            verify = normalize(dict(level=level, operation='verify', pk=pk, signature=sig,
+                                    interface='internal' if mode else 'external',
+                                    context=ctx.hex(), message=body.hex()))
+            valid = call_c(verify, 'verify', None, builds)['valid']
+            if valid != want_valid:
+                raise ValueError(f'{label}: unexpected C reference verdict')
+            mprime = body if mode else bytes((0, len(ctx))) + ctx + body
+            mu = hashlib.shake_256(hashlib.shake_256(bytes.fromhex(pk)).digest(64) + mprime).hexdigest(64)
+            serial = len(inputs)
+            inputs.append(f"{serial} 2 {p} {serial} {len(ctx)} {len(body)} {len(sig) // 2} 0 0 "
+                          f"{'0' * 64} {'0' * 64} {pk} {sig} {(ctx + body).hex()} {mode}\n")
+            expected.append(f"{serial} 0 0 0 {int(valid)} - - - {label}_{serial} {mu}\n")
+
+    stimuli, answers = ''.join(inputs), ''.join(expected)
+    header = f"{uvm_source_token(suite, stimuli, answers)} {len(inputs)}\n"
+    out.mkdir(parents=True, exist_ok=True)
+    (out / 'uvm_inputs.txt').write_text(header + '# Custom Verify commands\n' + stimuli, encoding='ascii')
+    (out / 'uvm_expected.txt').write_text(header + '# C verdict and 64-byte SHAKE256 digest\n' + answers,
+                                         encoding='ascii')
+    print(f'{suite} prepared {len(inputs)} C-reference Verify jobs')
+# VF-C02 / VF-C09 / VF-C12 END
+
+
+# SG-I04 / SG-I05 / SG-I06 / SG-I07 BEGIN: Generate malformed Sign frame commands.
+def prepare_sign_framing_uvm(suite, out):
+    sys.path.insert(0, str(REPO / 'sim/dilithium'))
+    from prepare_nist import nist_sign_cases
+
+    corpus = nist_sign_cases(True)
+    builds, inputs, expected = {}, [], []
+    for p, level in enumerate(LEVELS):
+        tc = (191, 41, 71)[p]
+        c = next(c for c in corpus if c['p'] == p and c['tc'] == tc)
+        ctx, message, key, rnd = c['ctx'], c['msg'], c['sk'], c['rnd']
+        case = normalize(dict(level=level, operation='sign', sk=key.hex(), rnd=rnd.hex(),
+                              context=ctx.hex(), message=message.hex()))
+        signature = call_c(case, 'sign', None, builds)['signature']
+        if c['internal'] or bytes.fromhex(signature) != c['signature']:
+            raise ValueError(f'{suite}: external C reference differs from NIST case {tc}')
+        words = len(key) // 8
+        middle, last = words // 2, words - 1
+        if suite == 'SG-I04':
+            scenarios = (
+                ('wrong_first', 0, 0, 65535),
+                ('duplicate_middle', 0, middle, middle - 1),
+                ('skip_middle', 0, middle, middle + 1),
+                ('reorder_middle', 0, middle, middle - 2),
+                ('duplicate_last', 0, last, last - 1),
+                ('skip_last', 0, last, last + 1),
+            )
+        elif suite == 'SG-I07':
+            scenarios = (
+                ('reset_inside_key', 0, middle, 0),
+                ('missing_message_reset', 1, 0, words),
+                ('reset_inside_message', 1, 1, 0),
+            )
+        else:
+            scenarios = ()
+        fixture_cases = [
+            (name, frame, word, wire_index, -1, -1, 0, ctx, message, rnd, '-')
+            for name, frame, word, wire_index in scenarios
+        ]
+        if suite == 'SG-I05':
+            # All legal key words are eight bytes. Offer a late last as an extra word.
+            fixture_cases.extend(
+                (f'key_bytes_{count}', 0, middle, -1, count, -1, 0, b'', b'', rnd, '-')
+                for count in range(16) if count != 8
+            )
+            fixture_cases.extend(
+                (name, 0, word, -1, -1, last_flag, extra, b'', b'', rnd, '-')
+                for name, word, last_flag, extra in (
+                    ('early_last', middle, 1, 0), ('missing_last', last, 0, 0),
+                    ('late_last', last, 0, 1),
+                )
+            )
+            empty_case = dict(case, context='', message='')
+            empty_sig = call_c(empty_case, 'sign', None, builds)['signature']
+            fixture_cases.append(('surplus_after_key', -1, 0, -1, -1, -1, 1,
+                                  b'', b'', rnd, empty_sig))
+        else:
+            if suite == 'SG-I06':
+                for tail in range(1, 9):
+                    body = bytes(range(16 + tail))
+                    fixture_cases.extend(
+                        (f'tail{tail}_{name}', 1, 2, index, count, last_flag, 0, b'', body, rnd, '-')
+                        for name, index, count, last_flag in (
+                            ('count', -1, tail - 1, -1), ('index', 3, -1, -1),
+                            ('last', -1, -1, 0),
+                        )
+                    )
+            fixture_cases.append(('recovery', -1, 0, -1, -1, -1, 0, ctx, message, rnd, signature))
+        for variant, (name, frame, word, wire_index, count, last_flag, extra,
+                      case_context, case_message, case_rnd, expected_sig) in enumerate(fixture_cases):
+            serial = len(inputs)
+            status = '3 1 3' if frame == 0 else '4 2 2' if frame == 1 else '0 0 0'
+            body = (case_context + case_message).hex() or '-'
+            inputs.append(f"{serial} 1 {p} {serial} {len(case_context)} {len(case_message)} "
+                          f"{len(signature) // 2} 0 0 {'0' * 64} {case_rnd[::-1].hex()} {key.hex()} - {body} "
+                          f"{variant} {frame} {word} {wire_index} {count} {last_flag} {extra}\n")
+            expected.append(f"{serial} {status} 0 - - {expected_sig} L{level}_{name}\n")
+
+    stimuli, answers = ''.join(inputs), ''.join(expected)
+    header = f'{uvm_source_token(suite, stimuli, answers)} {len(inputs)}\n'
+    out.mkdir(parents=True, exist_ok=True)
+    (out / 'uvm_inputs.txt').write_text(
+        header + '# Extra fields are variant, fault frame, word, index, byte count, last, and extra key word\n'
+        '# Frame: 0 key, 1 body, -1 no fault. Index, count and last: -1 keeps the legal value.\n'
+        + stimuli, encoding='ascii')
+    (out / 'uvm_expected.txt').write_text(
+        header + '# Expected status and complete signature for each recovery job\n' + answers,
+        encoding='ascii')
+    print(f'{suite} prepared {len(inputs)} Sign jobs including three C-checked recoveries')
+# SG-I04 / SG-I05 / SG-I06 / SG-I07 END
+
+
+# SG-Z03 BEGIN: Follow a truncated Sign command with a different job using its ID.
+def prepare_sign_reset_recovery_uvm(out):
+    sys.path.insert(0, str(REPO / 'sim/dilithium'))
+    from prepare_nist import nist_sign_cases
+
+    corpus = nist_sign_cases(True)
+    levels = tuple(LEVELS)
+    abort_cases = [next(c for c in corpus if c['p'] == p and c['tc'] == tc)
+                   for p, tc in enumerate((2, 37, 72))]
+    recovery_cases = [next(c for c in corpus if c['p'] == p and c['tc'] == tc)
+                      for p, tc in enumerate((191, 41, 71))]
+    builds, inputs, expected = {}, [], []
+
+    def sign_row(serial, p, job_id, profile, wait, c):
+        return (f"{serial} 1 {p} {job_id} {len(c['ctx'])} {len(c['msg'])} {len(c['signature'])} "
+                f"{profile} {wait} {'0' * 64} {c['rnd'][::-1].hex()} {c['sk'].hex()} - "
+                f"{(c['ctx'] + c['msg']).hex()}\n")
+
+    for p, level in enumerate(levels):
+        for variant in range(3):
+            serial = len(inputs)
+            job_id = serial
+            abort_case = abort_cases[p]
+            if abort_case['internal'] or len(abort_case['ctx']) + len(abort_case['msg']) <= 8:
+                raise ValueError('SG-Z03 requires a multiword external Sign frame')
+            inputs.append(sign_row(serial, p, job_id, int(variant != 2), 128, abort_case))
+            expected.append(f"{serial} 0 0 0 0 - - - L{level}_abort_{variant}\n")
+            serial += 1
+            if variant == 2:
+                seed = hashlib.sha256(f'SG-Z03 KeyGen level {level}'.encode()).digest()
+                keys = call_c(normalize(dict(level=level, operation='keygen', seed=seed.hex())),
+                              'keygen', None, builds)
+                inputs.append(f"{serial} 0 {p} {job_id} 0 0 0 {variant} 0 "
+                              f"{seed[::-1].hex()} {'0' * 64} - - -\n")
+                expected.append(f"{serial} 0 0 0 0 {keys['pk']} {keys['sk']} - L{level}_to_keygen\n")
+                continue
+            recovery_p = (p + variant) % len(levels)
+            c = recovery_cases[recovery_p]
+            case = normalize(dict(level=levels[recovery_p], operation='sign', sk=c['sk'].hex(),
+                                  rnd=c['rnd'].hex(), context=c['ctx'].hex(), message=c['msg'].hex()))
+            signature = call_c(case, 'sign', None, builds)['signature']
+            if c['internal'] or bytes.fromhex(signature) != c['signature']:
+                raise ValueError('SG-Z03 recovery signature differs from the external NIST reference')
+            inputs.append(sign_row(serial, recovery_p, job_id, variant, 0, c))
+            origin = ('new_inputs', 'new_level')[variant]
+            expected.append(f"{serial} 0 0 0 0 - - {signature} L{level}_{origin}\n")
+
+    stimuli, answers = ''.join(inputs), ''.join(expected)
+    header = f"{uvm_source_token('SG-Z03', stimuli, answers)} {len(inputs)}\n"
+    out.mkdir(parents=True, exist_ok=True)
+    (out / 'uvm_inputs.txt').write_text(
+        header + '# Truncated Sign followed by a same-ID Sign or KeyGen command\n' + stimuli, encoding='ascii')
+    (out / 'uvm_expected.txt').write_text(
+        header + '# Expected keys and signatures for completed recovery jobs\n' + answers, encoding='ascii')
+    print('SG-Z03 prepared nine abort and recovery pairs')
+# SG-Z03 END
+
+
+# KG-R03 / KG-R04: Pair each canceled KeyGen with a C-checked recovery.
+def prepare_keygen_reset_uvm(suite, out):
+    sys.path.insert(0, str(REPO / 'sim/dilithium'))
+    from prepare_nist import nist_verify_corpus
+
+    levels = tuple(LEVELS)
+    verify_cases = nist_verify_corpus(False)[0] if suite == 'KG-R04' else []
+    builds, inputs, expected = {}, [], []
+
+    def add_keygen(p, identifier, profile, abort, seed, label):
+        serial = len(inputs)
+        keys = {} if abort else call_c(
+            normalize(dict(level=levels[p], operation='keygen', seed=seed.hex())),
+            'keygen', None, builds)
+        inputs.append(f"{serial} 0 {p} {identifier} 0 0 0 {profile} {abort} "
+                      f"{seed[::-1].hex()} {'0' * 64} - - -\n")
+        expected.append(f"{serial} 0 0 0 0 {keys.get('pk', '-')} {keys.get('sk', '-')} - {label}\n")
+
+    for p, level in enumerate(levels):
+        for variant in range(3):
+            identifier = len(inputs)
+            label = f'{suite}_L{level}_{variant}'
+            seed = hashlib.sha256(label.encode()).digest()
+            target = variant if suite == 'KG-R03' else 0
+            add_keygen(p, identifier, target, 40000, seed, f'{label}_abort')
+            if suite == 'KG-R04' and variant == 2:
+                c = next(c for c in verify_cases if c['p'] == p and c['valid'] and not c['internal'])
+                ctx, msg, sig, pk = c['ctx'], c['msg'], c['sig'], c['pk']
+                answer = call_c(normalize(dict(level=level, operation='verify', pk=pk.hex(),
+                                               signature=sig.hex(), context=ctx.hex(),
+                                               message=msg.hex())), 'verify', None, builds)
+                if not answer['valid']:
+                    raise ValueError(f'{label}: C model rejected the Verify recovery')
+                serial = len(inputs)
+                inputs.append(f"{serial} 2 {p} {identifier} {len(ctx)} {len(msg)} {len(sig)} 2 0 "
+                              f"{'0' * 64} {'0' * 64} {pk.hex()} {sig.hex()} "
+                              f"{(ctx + msg).hex() or '-'}\n")
+                expected.append(f"{serial} 0 0 0 1 - - - {label}_verify\n")
+            else:
+                new_level = (p + 1) % len(levels) if suite == 'KG-R04' and variant == 1 else p
+                new_seed = hashlib.sha256(seed).digest() if suite == 'KG-R04' and variant == 0 else seed
+                add_keygen(new_level, identifier, variant, 0, new_seed, f'{label}_recovery')
+
+    stimuli, answers = ''.join(inputs), ''.join(expected)
+    header = f"{uvm_source_token(suite, stimuli, answers)} {len(inputs)}\n"
+    out.mkdir(parents=True, exist_ok=True)
+    (out / 'uvm_inputs.txt').write_text(header + '# KeyGen abort and recovery pairs\n' + stimuli, encoding='ascii')
+    (out / 'uvm_expected.txt').write_text(header + '# C reference keys or Verify verdict\n' + answers,
+                                         encoding='ascii')
+    print(f'{suite} prepared {len(inputs) // 2} abort and recovery pairs')
+
+
 def prepare_sign_rejection_uvm(suite, out):
     """Expand NIST's seed and validate the C reference against both published hashes."""
     kats = REPO / 'NIST/ML-DSA-sigGen-FIPS204/rejection_kats.txt'
@@ -637,6 +983,234 @@ def prepare_sign_rejection_uvm(suite, out):
     print(f'{suite} NIST KEY/SIGNATURE HASH PASS   {len(inputs)} fixtures checked')
 
 
+# SG-R01 / SG-A05 / SG-A06 / SG-A09 / VF-A02 BEGIN
+ARITHMETIC_SUITES = ('SG-R01', 'SG-A05', 'SG-A06', 'SG-A09', 'VF-A02', 'SG-C03', 'SG-P06', 'SG-C15',
+                     'SG-C12', 'SG-C10', 'SG-C11', 'SG-C14', 'SG-I08', 'SG-I09', 'SG-P01', 'SG-P04', 'SG-P07')
+
+
+# SG-C12 BEGIN: Build invalid headers with one error at a time.
+def add_invalid_sign_commands(inputs, expected):
+    def reject(level_code, context, message_len, internal, label):
+        serial = len(inputs)
+        inputs.append(f"{serial} 1 {level_code} {serial} {context} {message_len} 0 0 0 "
+                      f"{'0' * 64} {'0' * 64} - - - {internal}\n")
+        expected.append(f"{serial} 1 0 0 0 - - - SG-C12_{label}_{serial} -\n")
+
+    reject(3, 0, 0, 0, 'invalid_level')
+    for p in range(3):
+        for context in range(256, 512):
+            reject(p, context, 0, 0, 'oversized_context')
+        for context in range(1, 256):
+            reject(p, context, 0, 1, 'internal_with_context')
+        for context in range(256):
+            reject(p, context, 65536 - 66 - context, 0, 'external_length_overflow')
+        for message_len in (65536 - 64, 65535):
+            reject(p, 0, message_len, 1, 'internal_length_overflow')
+# SG-C12 END
+
+
+# SG-C11 BEGIN: Reference the bytes implied by each deliberate change.
+def add_sign_message_variants(c, case, label, builds, inputs, expected):
+    ctx, msg = c['ctx'], c['msg']
+    if c['internal'] or not ctx:
+        raise ValueError(f'{label}: expected an external NIST case with context')
+    mprime = bytes((0, len(ctx))) + ctx + msg
+    changed_prefix = b'\x01' + mprime[1:]
+    for mode, body, mutation in ((0, mprime, 'wrong_mode'), (1, changed_prefix, 'changed_prefix')):
+        altered = dict(case, interface='internal' if mode else 'external',
+                       context='', message=body.hex())
+        sig = call_c(normalize(altered), 'sign', None, builds)['signature']
+        # External mode prepends a domain byte and an empty-context length.
+        formatted = body if mode else b'\x00\x00' + body
+        mu = hashlib.shake_256(c['sk'][64:128] + formatted).hexdigest(64)
+        serial = len(inputs)
+        inputs.append(f"{serial} 1 {c['p']} {serial} 0 {len(body)} {len(sig) // 2} 0 0 "
+                      f"{'0' * 64} {c['rnd'][::-1].hex()} {c['sk'].hex()} - {body.hex()} {mode}\n")
+        expected.append(f"{serial} 0 0 0 0 - - {sig} {label}_{mutation} {mu}\n")
+# SG-C11 END
+
+
+def prepare_arithmetic_uvm(suite, out):
+    """Select short NIST inputs and compute the requested internal answers."""
+    sys.path.insert(0, str(REPO / 'sim/dilithium'))
+    import prepare_nist as math
+
+    def words(values):
+        return b''.join(v.to_bytes(3, 'little') for v in values).hex()
+
+    builds, inputs, expected = {}, [], []
+    # SG-C12: Follow the invalid commands with one C-checked Sign job per level.
+    if suite == 'SG-C12':
+        add_invalid_sign_commands(inputs, expected)
+    verify = suite == 'VF-A02'
+    corpus = math.nist_verify_corpus(True)[0] if verify else math.nist_sign_cases(True)
+    for p, level in enumerate(LEVELS):
+        reasons = '-'
+        if verify:
+            c = next(c for c in corpus if c['p'] == p and c['valid'])
+        else:
+            tc = {
+                'SG-C03': (109, 224, 359),
+                'SG-C10': (191, 41, 72),
+                'SG-C14': (191, 41, 71),
+                'SG-C11': (191, 41, 72),
+                # SG-I08: Each case signs on the first attempt and has a partial input word.
+                'SG-I08': (191, 41, 71),
+                'SG-I09': (191, 41, 71),
+                'SG-P01': (191, 41, 71),
+                'SG-P04': (191, 41, 71),
+                'SG-P07': (191, 41, 71),
+            }.get(suite, (116, 219, 66))[p]
+            c = next(c for c in corpus if c['p'] == p and c['tc'] == tc)
+        label = f"{'verify' if verify else 'sign'}_L{level}_tg{c['tg']}_tc{c['tc']}"
+        ctx, msg = c['ctx'], c['msg']
+        case = dict(level=level, operation='verify' if verify else 'sign',
+                    interface='internal' if c['internal'] else 'external',
+                    context=ctx.hex(), message=msg.hex())
+        if verify:
+            case.update(pk=c['pk'].hex(), signature=c['sig'].hex())
+        else:
+            case.update(sk=c['sk'].hex(), rnd=c['rnd'].hex())
+        answer = call_c(normalize(case), case['operation'], None, builds)
+        if suite == 'SG-C11':
+            if bytes.fromhex(answer['signature']) != c['signature']:
+                raise ValueError(f'{label}: baseline C signature differs from NIST')
+            add_sign_message_variants(c, case, label, builds, inputs, expected)
+            continue
+        streams = []
+        if verify:
+            if not answer['valid']:
+                raise ValueError(f'{label}: C model rejected the published valid signature')
+            digest = c['sig'][:(32, 48, 64)[p]]
+        else:
+            if bytes.fromhex(answer['signature']) != c['signature']:
+                raise ValueError(f'{label}: C signature differs from the published signature')
+            model = math.sign_model(c['i'], True)
+            # SG-C03 BEGIN: Use one unambiguous rejection at each level.
+            if suite in ('SG-C03', 'SG-C10'):
+                rejected = model['chain'][:-1]
+                if any(len(attempt['violations']) != 1 for attempt in rejected):
+                    raise ValueError(f'{label}: ambiguous rejection order')
+                if suite == 'SG-C03' and len(rejected) != 1:
+                    raise ValueError(f'{label}: expected exactly one rejection')
+                reasons = ''.join(str(attempt['violations'][0]) for attempt in rejected) or '-'
+            elif model['attempts'] != 1:
+                raise ValueError(f'{label}: selected case needs more than one attempt')
+            # SG-C03 END
+            digest = model['chain'][0]['digest']
+        k, l = ((4, 4), (6, 5), (8, 7))[p]
+        if suite in ('SG-A09', 'VF-A02'):
+            xof = hashlib.shake_256(digest).digest(4096)
+            challenge, used = math.reference.sample(3, p, xof)
+            byte_words = [v for byte in xof[:used] for v in (byte, 0, 0, 0)]
+            streams = [words(challenge), words(math.ntt_reference.forward(challenge)),
+                       words(byte_words)]
+        elif suite in ('SG-A05', 'SG-A06'):
+            matrix = [math.reference.sample(0, p, hashlib.shake_128(
+                c['sk'][:32] + bytes((col, row))).digest(4096))[0]
+                for row in range(k) for col in range(l)]
+            if suite == 'SG-A05':
+                streams = [words(v for poly in matrix for v in poly)]
+            else:
+                seed = model['seed']
+                yhat = [math.ntt_reference.forward(math.reference.sample(2, p,
+                        hashlib.shake_256(seed + col.to_bytes(2, 'little')).digest(4096))[0])
+                        for col in range(l)]
+                mac, inverse, low, high = [], [], [], []
+                for row in range(k):
+                    acc = [0] * 256
+                    for col in range(l):
+                        acc = [(s + a*y) % 8380417 for s, a, y in zip(
+                            acc, matrix[row*l + col], yhat[col], strict=True)]
+                        mac.extend(acc)
+                    result = math.ntt_reference.inverse(acc)
+                    inverse.extend(result)
+                    for value in result:
+                        upper, lower = math.mathematical_decompose(value, p)
+                        high.append(upper)
+                        low.append(lower % 8380417)
+                streams = [words(mac), words(inverse), words(low), words(high)]
+        sig = c['sig'] if verify else c['signature']
+        first = c['pk'] if verify else c['sk']
+        rnd = bytes(32) if verify else c['rnd']
+        body = (ctx + msg).hex() or '-'
+        # SG-C15: Set the two unused fields even on the accepting clock.
+        command_seed = 'f' * 64 if suite == 'SG-C15' else '0' * 64
+        command_siglen = 65535 if suite == 'SG-C15' else len(sig)
+        # SG-C10 BEGIN: Use the same formatted message through both interfaces.
+        if suite in ('SG-C10', 'SG-C14'):
+            if c['internal'] or not ctx:
+                raise ValueError(f'{label}: expected an external NIST case with context')
+            mprime = bytes((0, len(ctx))) + ctx + msg
+            internal_case = dict(case, interface='internal', context='', message=mprime.hex())
+            internal_answer = call_c(normalize(internal_case), 'sign', None, builds)
+            if internal_answer['signature'] != answer['signature']:
+                raise ValueError(f'{label}: reference interfaces produced different signatures')
+            for mode, context_data, message_data in ((0, ctx, msg), (1, b'', mprime)):
+                serial = len(inputs)
+                inputs.append(f"{serial} 1 {p} {serial} {len(context_data)} {len(message_data)} "
+                              f"{len(sig)} 0 0 {'0' * 64} {rnd[::-1].hex()} {first.hex()} - "
+                              f"{(context_data + message_data).hex()} {mode}\n")
+                expected.append(f"{serial} 0 0 0 0 - - {sig.hex()} {label}_mode{mode} "
+                                f"{reasons} {model['mu'].hex()}\n")
+            continue
+        # SG-C10 END
+        # SG-I09 BEGIN: Truncate each frame, then retry the full job with the same ID.
+        if suite == 'SG-I09':
+            if c['internal'] or len(ctx) + len(msg) <= 8:
+                raise ValueError(f'{label}: expected an external message of more than one word')
+            for truncated_frame, frame_name in enumerate(('key', 'message')):
+                job_id = len(inputs)
+                for wait in (128, 0):
+                    serial = len(inputs)
+                    origin = f'{label}_{frame_name}_{"reset" if wait else "recovery"}'
+                    inputs.append(f"{serial} 1 {p} {job_id} {len(ctx)} {len(msg)} {len(sig)} "
+                                  f"{truncated_frame} {wait} {'0' * 64} {rnd[::-1].hex()} "
+                                  f"{first.hex()} - {body} 0\n")
+                    expected.append(f"{serial} 0 0 0 0 - - {sig.hex() if wait == 0 else '-'} {origin} -\n")
+            continue
+        # SG-I09 END
+        # SG-C03 BEGIN: Only the ID and transport profile change in each pair.
+        # SG-P07: Keep the inputs identical while changing output readiness.
+        profiles = {'SG-C03': (0, 2), 'SG-P07': (0, 1, 2, 3)}.get(suite, (0,))
+        for profile in profiles:
+            serial = len(inputs)
+            job_id = 65535 - p if suite == 'SG-C03' and profile else serial
+            origin = f'{label}_profile{profile}' if len(profiles) > 1 else label
+            inputs.append(f"{serial} {2 if verify else 1} {p} {job_id} {len(ctx)} {len(msg)} "
+                          f"{command_siglen} {profile} 0 {command_seed} {rnd[::-1].hex()} {first.hex()} "
+                          f"{sig.hex() if verify else '-'} {body} {int(c['internal'])}\n")
+            expected.append(f"{serial} 0 0 0 {int(verify)} - - {'-' if verify else sig.hex()} {origin}"
+                            + ('' if verify else f' {reasons}')
+                            + (' ' + ' '.join(streams) if streams else '') + '\n')
+        # SG-C03 END
+    stimuli, answers = ''.join(inputs), ''.join(expected)
+    header = f'{uvm_source_token(suite, stimuli, answers)} {len(inputs)}\n'
+    out.mkdir(parents=True, exist_ok=True)
+    input_comment = ('# Invalid Sign commands followed by NIST recovery commands\n'
+                     if suite == 'SG-C12' else
+                     '# NIST-derived commands with a changed mode or message prefix\n'
+                     if suite == 'SG-C11' else '# Prepared NIST commands\n')
+    expected_comment = ('# Expected error status or C-checked NIST recovery signature\n'
+                        if suite == 'SG-C12' else
+                        '# Expected signature, rejection order, and 64-byte message digest\n'
+                        if suite in ('SG-C10', 'SG-C14') else
+                        '# C signature and 64-byte digest for the altered input\n'
+                        if suite == 'SG-C11' else
+                        '# NIST result followed by test-specific arithmetic streams (24-bit little-endian lanes)\n')
+    (out / 'uvm_inputs.txt').write_text(header + input_comment + stimuli, encoding='ascii')
+    (out / 'uvm_expected.txt').write_text(
+        header + expected_comment + answers, encoding='ascii')
+    if suite == 'SG-C12':
+        print(f'{suite} prepared {len(inputs) - len(LEVELS)} invalid commands and '
+              f'{len(LEVELS)} C-checked NIST recovery cases')
+    elif suite == 'SG-C11':
+        print(f'{suite} prepared {len(inputs)} C-reference Sign variants from NIST inputs')
+    else:
+        print(f'{suite} prepared {len(inputs)} C-checked NIST cases')
+# SG-R01 / SG-A05 / SG-A06 / SG-A09 / VF-A02 END
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     sub = p.add_subparsers(dest='command', required=True)
@@ -650,7 +1224,11 @@ def main():
                                         'memory-reuse', 'matrix-ring', 'busy-start',
                                         'key-bit-boundaries', 'pre-ntt', 'pk-host-stall', 'pk-hash-stall',
                                         'pk-both-stall', 'memory-roles', 'matrix-coefficients',
-                                        'rounding-boundaries', 'SG-R02', 'SG-R03'), default='seed-patterns')
+                                        'rounding-boundaries', 'KG-C12', 'SG-C04', 'SG-C06', 'SG-I04',
+                                        'SG-I05', 'SG-I06', 'SG-I07',
+                                        'SG-R02', 'SG-R03', 'SG-Z03', 'KG-R03', 'KG-R04'
+                                        ) + ARITHMETIC_SUITES + VERIFY_MESSAGE_SUITES,
+                     default='seed-patterns')
     uvm.add_argument('--out', type=Path, required=True, help='Directory for UVM fixture files')
     n = sub.add_parser('nist', help='Run stored official NIST inputs against stored expected results')
     n.add_argument('--operation', choices=['all', *NIST_NAMES], default='all')
@@ -669,6 +1247,20 @@ def main():
     cmp.add_argument('--report', type=Path, default=HERE / 'comparison.txt')
     args = p.parse_args()
     if args.command == 'uvm':
+        if args.suite in ('KG-R03', 'KG-R04'):
+            return prepare_keygen_reset_uvm(args.suite, args.out)
+        if args.suite in VERIFY_MESSAGE_SUITES:
+            return prepare_verify_message_uvm(args.suite, args.out)
+        if args.suite == 'SG-C06':
+            return prepare_sign_hash_boundaries_uvm(args.out)
+        if args.suite == 'SG-Z03':
+            return prepare_sign_reset_recovery_uvm(args.out)
+        if args.suite in ('SG-I04', 'SG-I05', 'SG-I06', 'SG-I07'):
+            return prepare_sign_framing_uvm(args.suite, args.out)
+        if args.suite == 'SG-C04':
+            return prepare_custom_sign_uvm(args.out)
+        if args.suite in ARITHMETIC_SUITES:
+            return prepare_arithmetic_uvm(args.suite, args.out)
         if args.suite in ('SG-R02', 'SG-R03'):
             return prepare_sign_rejection_uvm(args.suite, args.out)
         return prepare_uvm(args.suite, args.out)

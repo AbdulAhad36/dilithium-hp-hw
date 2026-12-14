@@ -193,6 +193,7 @@ module datapath (
       .command_low_enable_i(service_i.poly_process.low_enable),
       .command_pack_high_i(service_i.poly_process.pack_enable),
       .command_pack_store_i(service_i.poly_process.pack_store),
+      .command_alternate_port_i(service_i.poly_process.alternate_port),
       .command_pack_op_i(service_i.poly_process.pack_op),
       .command_hint_enable_i(service_i.poly_process.hint_enable),
       .command_a_bank_i(service_i.poly_process.a_bank),

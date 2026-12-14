@@ -351,8 +351,11 @@ module bitunpkg #(
   logic [3:0] invalid_w1;
   logic [3:0] invalid_z;
   logic [7:0] z_beta_r;
+  logic z_narrow_r;
   logic z_reject_r, z_group_reject;
   logic [7:0] count_after_group, count_with_word, count_group_with_word;
+  logic [7:0] terminal_refill_count_r;
+  logic terminal_empty;
   logic [15:0][19:0] field;
   logic [ 3:0][22:0] decoded;
   logic [15:0][ 3:0] small_value;
@@ -437,6 +440,11 @@ module bitunpkg #(
   assign count_group_with_word = {
     count_after_group[7] ^ count_after_group[6], ~count_after_group[6], count_after_group[5:0]
   };
+  // Check where the count must start to finish at zero. This keeps the
+  // subtract and refill selector out of the terminal error check.
+  assign terminal_empty = count_consume
+      ? (push ? count_r == terminal_refill_count_r : count_r == group_bits)
+      : (push ? count_r == 8'd192 : count_r == 0);
 
   // Check the fixed lane layouts in parallel. The command chooses the
   // relevant check once, so the fault path bypasses the coefficient muxes.
@@ -452,9 +460,9 @@ module bitunpkg #(
     end
     if (CHECK_Z_NORM) begin : g_z_norm
       for (lane = 0; lane < 4; lane++) begin : g_lane
-        wire [7:0] low = width_r == 18 ? bits_r[18*lane+:8] : bits_r[20*lane+:8];
-        wire high_zero = width_r == 18 ? !(|bits_r[18*lane+8+:10]) : !(|bits_r[20*lane+8+:12]);
-        wire high_ones = width_r == 18 ? &bits_r[18*lane+8+:10] : &bits_r[20*lane+8+:12];
+        wire [7:0] low = z_narrow_r ? bits_r[18*lane+:8] : bits_r[20*lane+:8];
+        wire high_zero = z_narrow_r ? !(|bits_r[18*lane+8+:10]) : !(|bits_r[20*lane+8+:12]);
+        wire high_ones = z_narrow_r ? &bits_r[18*lane+8+:10] : &bits_r[20*lane+8+:12];
         // z = gamma1 - encoded. Reject encoded <= beta or
         // encoded >= 2*gamma1 - beta, including both equality cases.
         assign invalid_z[lane] = (high_zero && low <= z_beta_r) ||
@@ -528,6 +536,7 @@ module bitunpkg #(
       check_eta4_r <= 0;
       check_w1_r <= 0;
       z_beta_r <= 0;
+      z_narrow_r <= 0;
       z_reject_r <= 0;
       eta_r <= 0;
       penultimate_word_r <= 0;
@@ -539,6 +548,7 @@ module bitunpkg #(
       done_id_o <= 0;
       group_bits <= 0;
       refill_limit_r <= 0;
+      terminal_refill_count_r <= 0;
       window_valid_r <= 0;
       verify_window_r <= 0;
     end else
@@ -546,8 +556,10 @@ module bitunpkg #(
         IDLE:
         if (command_valid_i) begin
           logic [4:0] width;
+          logic [7:0] group_size;
           width=command_op_i==0 || command_op_i==5?10:command_op_i==1?13:command_op_i==2?
           (command_param_i==1?4:3):command_op_i==3?(command_param_i==0?6:4):(command_param_i==0?18:20);
+          group_size = command_op_i == 2 ? (8'(width) << 4) : (8'(width) << 2);
           window_valid_r <= 0;
           verify_window_r <= PIPELINE_VERIFY_WINDOW && (command_op_i == 4 || command_op_i == 5);
           op_r <= command_op_i;
@@ -557,10 +569,12 @@ module bitunpkg #(
           check_w1_r <= command_op_i == 3 && command_param_i == 0;
           z_beta_r <= command_param_i == 0 ? 8'd78 :
                       command_param_i == 1 ? 8'd196 : 8'd120;
+          z_narrow_r <= command_param_i == 0;
           z_reject_r <= 0;
           penultimate_word_r <= {width, 2'b0} - 7'd2;
-          group_bits <= command_op_i == 2 ? (8'(width) << 4) : (8'(width) << 2);
-          refill_limit_r <= 8'd80 + (command_op_i == 2 ? (8'(width) << 4) : (8'(width) << 2));
+          group_bits <= group_size;
+          refill_limit_r <= 8'd80 + group_size;
+          terminal_refill_count_r <= group_size - 8'd64;
           eta_r <= command_param_i == 1 ? 4 : 2;
           count_r <= 0;
           read_slot_r <= 0;  write_slot_r <= 0;
@@ -591,7 +605,7 @@ module bitunpkg #(
             if (z_group_reject) z_reject_r <= 1;
             coefficients_r <= coefficients_r + 9'(output_count_o);
             if (output_last_o) begin
-              if (!ended_r || count_next != 0) done_code_o <= 3;
+              if (!ended_r || !terminal_empty) done_code_o <= 3;
               // Report the norm only after accepting the entire polynomial.
               else if (z_reject_r || z_group_reject) done_code_o <= 4;
               state <= REPORT;
@@ -621,6 +635,10 @@ module bitunpkg #(
 `ifndef SYNTHESIS
   always @(posedge clk)
     if (!rst && state == FEED) begin
+      if (op_r == 4 && z_narrow_r !== (width_r == 18))
+        $fatal(1, "Cached signature coefficient width differs from the active command");
+      if (terminal_empty !== (count_next == 0))
+        $fatal(1, "Unpacker terminal count check differs from next occupancy");
       if(read_slot_r>2 || write_slot_r>2 || ({2'b0,bit_offset_r}+{2'b0,count_r})>192 ||
        (({2'b0,bit_offset_r}+{2'b0,count_r})&63)!=0)
         $fatal(1, "Unpacker word-ring occupancy invariant");
